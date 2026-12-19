@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""
+Hardened, fast, read-only local-network server for the Sanskrit Swara Portal.
+Serves ONLY allowlisted static files (index.html, local .otf fonts, chart .png/.pdf).
+"""
+
+import argparse
+import hashlib
+import json
+import socket
+import sys
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import quote, unquote, urlsplit
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+PORTAL_DIR = ROOT_DIR / "portal"
+FONTS_DIR = (PORTAL_DIR / "fonts").resolve()
+AUDIO_DIR = (PORTAL_DIR / "audio").resolve()
+IMAGES_DIR = (ROOT_DIR / "images").resolve()
+PDF_DIR = (ROOT_DIR / "pdf").resolve()
+INDEX_FILE = (PORTAL_DIR / "index.html").resolve()
+
+ROUTE_DIRS = {
+    "fonts": (FONTS_DIR, {".otf": "font/otf"}, "public, max-age=604800, immutable"),
+    "audio": (
+        AUDIO_DIR,
+        {".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg", ".m4a": "audio/mp4"},
+        "public, max-age=86400",
+    ),
+    "images": (IMAGES_DIR, {".png": "image/png"}, "public, max-age=86400"),
+    "pdf": (PDF_DIR, {".pdf": "application/pdf"}, "public, max-age=86400"),
+}
+
+CSP_HTML = (
+    "default-src 'none'; "
+    "style-src 'unsafe-inline'; "
+    "script-src 'unsafe-inline'; "
+    "font-src 'self'; "
+    "img-src 'self'; "
+    "media-src 'self'; "
+    "connect-src 'self'; "
+    "frame-ancestors 'none'; "
+    "base-uri 'none'"
+)
+
+
+def get_lan_ip() -> str:
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 80))
+            return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+
+
+def resolve_safe_asset(raw_path: str):
+    """Return (Path, content_type, cache_control, is_html) or None if not allowed."""
+    clean = unquote(urlsplit(raw_path).path)
+    if "\x00" in clean or "\\" in clean:
+        return None
+
+    if clean in ("/", "/index.html"):
+        if INDEX_FILE.is_file():
+            return (INDEX_FILE, "text/html; charset=utf-8", "no-cache", True)
+        return None
+
+    parts = [p for p in clean.split("/") if p]
+    if len(parts) != 2:
+        return None
+
+    prefix, filename = parts
+    if prefix not in ROUTE_DIRS:
+        return None
+    if filename in (".", "..") or "/" in filename:
+        return None
+
+    base_dir, ext_map, cache_ctrl = ROUTE_DIRS[prefix]
+    ext = Path(filename).suffix.lower()
+    if ext not in ext_map:
+        return None
+    content_type = ext_map[ext]
+
+    candidate = base_dir / filename
+    if candidate.is_symlink():
+        return None
+
+    try:
+        resolved = candidate.resolve(strict=True)
+    except OSError:
+        return None
+
+    if not resolved.is_relative_to(base_dir) or not resolved.is_file():
+        return None
+
+    return (resolved, content_type, cache_ctrl, False)
+
+
+class ReadOnlyPortalHandler(BaseHTTPRequestHandler):
+    server_version = "SamskritPortal/1.0"
+    sys_version = ""
+    protocol_version = "HTTP/1.1"
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(10)
+
+    def _send_security_headers(self, is_html: bool) -> None:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        if is_html:
+            self.send_header("Content-Security-Policy", CSP_HTML)
+
+    def _serve(self, send_body: bool) -> None:
+        clean_path = unquote(urlsplit(self.path).path)
+        if clean_path == "/audio/manifest.json":
+            manifest = {}
+            allowed_exts = ROUTE_DIRS["audio"][1]
+            if AUDIO_DIR.is_dir():
+                for entry in sorted(AUDIO_DIR.iterdir()):
+                    if entry.is_file() and not entry.is_symlink() and entry.suffix.lower() in allowed_exts:
+                        manifest[entry.stem] = f"/audio/{quote(entry.name)}"
+            body = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
+            self.send_response(HTTPStatus.OK)
+            self._send_security_headers(False)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if send_body:
+                self.wfile.write(body)
+            return
+
+        asset = resolve_safe_asset(self.path)
+        if asset is None:
+            body = b"404 Not Found"
+            self.send_response(HTTPStatus.NOT_FOUND)
+            self._send_security_headers(False)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if send_body:
+                self.wfile.write(body)
+            return
+
+        file_path, content_type, cache_ctrl, is_html = asset
+        stat = file_path.stat()
+        etag = f'"{hashlib.md5(f"{stat.st_mtime_ns}:{stat.st_size}".encode()).hexdigest()}"'
+
+        if self.headers.get("If-None-Match") == etag:
+            self.send_response(HTTPStatus.NOT_MODIFIED)
+            self._send_security_headers(is_html)
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", cache_ctrl)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+
+        data = file_path.read_bytes()
+        self.send_response(HTTPStatus.OK)
+        self._send_security_headers(is_html)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("ETag", etag)
+        self.send_header("Cache-Control", cache_ctrl)
+        self.end_headers()
+        if send_body:
+            self.wfile.write(data)
+
+    def do_GET(self) -> None:
+        self._serve(send_body=True)
+
+    def do_HEAD(self) -> None:
+        self._serve(send_body=False)
+
+    def _reject_method(self) -> None:
+        body = b"405 Method Not Allowed"
+        self.send_response(HTTPStatus.METHOD_NOT_ALLOWED)
+        self._send_security_headers(False)
+        self.send_header("Allow", "GET, HEAD")
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    do_POST = _reject_method
+    do_PUT = _reject_method
+    do_DELETE = _reject_method
+    do_PATCH = _reject_method
+    do_OPTIONS = _reject_method
+
+    def log_message(self, fmt: str, *args) -> None:
+        sys.stdout.write(f"[{self.client_address[0]}] {fmt % args}\n")
+        sys.stdout.flush()
+
+
+class SafeThreadingHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Safe read-only Sanskrit Swara LAN portal")
+    parser.add_argument("--host", default="0.0.0.0", help="Bind address (default: 0.0.0.0 for LAN)")
+    parser.add_argument("--port", type=int, default=8080, help="Port (default: 8080)")
+    args = parser.parse_args()
+
+    lan_ip = get_lan_ip()
+    server = SafeThreadingHTTPServer((args.host, args.port), ReadOnlyPortalHandler)
+    print(f"Sanskrit Swara Portal (read-only) running:", flush=True)
+    print(f"  Local:   http://localhost:{args.port}/", flush=True)
+    if args.host == "0.0.0.0":
+        print(f"  Network: http://{lan_ip}:{args.port}/", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopped.", flush=True)
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

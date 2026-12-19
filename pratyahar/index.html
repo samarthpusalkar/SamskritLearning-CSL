@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>प्रत्याहारनिर्माणम् • माहेश्वरसूत्राणि</title>
+<style>
+:root {
+  --bg: #FAF8F4;
+  --surface: #FFFFFF;
+  --border: #E2DBD0;
+  --border-strong: #CFC6B6;
+  --ink: #1D1B18;
+  --ink-muted: #665F55;
+  --accent: #8C4A22;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Shobhika', 'Kohinoor Devanagari', 'Noto Serif Devanagari', serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.45;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 20px 18px 40px 18px; }
+header {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 10px; border-bottom: 2px solid #DED7C9; padding-bottom: 12px; margin-bottom: 16px;
+}
+header h1 { font-size: clamp(24px, 4vw, 32px); font-weight: 700; }
+.sub { font-size: 15px; color: var(--ink-muted); }
+.card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+}
+.sec-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+  gap: 8px; margin-bottom: 10px;
+}
+.sec-title { font-size: 19px; font-weight: 700; color: #6E3B1B; }
+.preset-bar { display: flex; flex-wrap: wrap; gap: 7px; }
+.preset-btn {
+  font-family: inherit; font-size: 16px; font-weight: 700; padding: 5px 13px;
+  border-radius: 999px; border: 1.5px solid var(--border-strong);
+  background: var(--surface); color: #4B443B; cursor: pointer;
+}
+.preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+.preset-btn.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr); gap: 18px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+.sutra-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 620px) { .sutra-list { grid-template-columns: 1fr; } }
+.sutra-row {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 7px 10px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+}
+.sutra-row.swar { background: #FFFDF8; }
+.sutra-idx { font-size: 13px; font-weight: 700; color: var(--accent); min-width: 22px; text-align: center; }
+.tile {
+  font-family: inherit; min-width: 40px; height: 40px; padding: 0 6px;
+  border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg);
+  color: var(--ink); font-size: 22px; font-weight: 700; cursor: pointer;
+}
+.tile:hover { border-color: var(--accent); }
+.tile.start { background: var(--accent) !important; border-color: var(--accent) !important; color: #FFF !important; }
+.tile.in { background: #ECFDF5 !important; border-color: #61B894 !important; color: #0E5C4E !important; }
+.tile.it { background: #FEF2F2; border-color: #E3A09B; color: #9F1C14; }
+.tile.it.skipped { opacity: 0.45; text-decoration: line-through; }
+.tile.it.end { background: #9F1C14 !important; border-color: #9F1C14 !important; color: #FFF !important; }
+.picker-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 12px; margin-bottom: 14px; }
+@media (max-width: 720px) { .picker-grid { grid-template-columns: 1fr; } }
+.picker-box { background: #FFFDF9; border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+.picker-lbl { font-size: 15px; font-weight: 700; color: #6E3B1B; margin-bottom: 7px; display: flex; justify-content: space-between; }
+.pr-select {
+  width: 100%; font-family: inherit; font-size: 20px; font-weight: 700; padding: 8px 12px;
+  border-radius: 9px; border: 1.5px solid var(--border-strong); background: #FFF; color: var(--ink); cursor: pointer;
+}
+.it-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.it-btn {
+  font-family: inherit; font-size: 18px; font-weight: 700; padding: 5px 10px;
+  border-radius: 8px; border: 1.5px solid #E3A09B; background: #FEF2F2; color: #9F1C14; cursor: pointer;
+}
+.it-btn.active { background: #9F1C14; border-color: #9F1C14; color: #FFF; }
+.it-btn.before { opacity: 0.42; background: #F4F1EA; border-color: #DDD5C7; color: #8A8175; }
+.result {
+  position: sticky; top: 16px; background: var(--surface); border: 2px solid var(--border-strong);
+  border-radius: 16px; padding: 18px 20px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.stage {
+  width: 100%; min-height: 118px; border-radius: 12px; border: 2px solid #DFC8A8;
+  background: #FFFDF9; display: flex; align-items: center; justify-content: center;
+  font-size: 76px; font-weight: 700; color: var(--accent);
+}
+.formula {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 9px; padding: 7px 12px; font-size: 18px;
+}
+.tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.tag {
+  font-size: 14px; font-weight: 700; padding: 3px 11px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg);
+}
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
+.chip {
+  min-width: 38px; height: 38px; padding: 0 8px; border-radius: 8px;
+  border: 1.5px solid #61B894; background: #ECFDF5; color: #0E5C4E;
+  font-size: 21px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+}
+.skipped-box {
+  width: 100%; font-size: 14px; color: #776F64; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px;
+}
+.btn-copy {
+  width: 100%; font-family: inherit; font-size: 16px; font-weight: 700; padding: 9px;
+  border-radius: 10px; border: none; background: var(--accent); color: #FFF; cursor: pointer;
+}
+.links { display: flex; gap: 10px; flex-wrap: wrap; }
+.link-pill {
+  text-decoration: none; font-size: 15px; font-weight: 700; padding: 6px 14px;
+  border-radius: 999px; border: 1.5px solid var(--border-strong); color: var(--accent); background: #FFF;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>प्रत्याहारनिर्माणम् • माहेश्वरसूत्राणि</h1>
+      <div class="sub">आदिरन्त्येन सहेता — चतुर्दश शिवसूत्राणि (१–१४)</div>
+    </div>
+    <div class="links">
+      <a class="link-pill" href="maheshwara_sutra.png" target="_blank">चित्रम् (PNG)</a>
+      <a class="link-pill" href="maheshwara_sutra.pdf" target="_blank">पीडीएफ् (PDF)</a>
+    </div>
+  </header>
+
+  <div class="picker-grid">
+    <div class="picker-box">
+      <div class="picker-lbl"><span>१. आदिवर्णः चिनोतु (प्रारम्भः)</span><span class="sub" id="start-hint">सूत्रम् १</span></div>
+      <select class="pr-select" id="start-select" aria-label="आदिवर्णः"></select>
+    </div>
+    <div class="picker-box">
+      <div class="picker-lbl"><span>२. अन्त्यः इत्-वर्णः चिनोतु (समाप्तिः)</span><span class="sub">१४ इत्-वर्णाः</span></div>
+      <div class="it-bar" id="it-bar"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head">
+      <div class="sec-title">प्रसिद्ध-प्रत्याहाराः</div>
+      <div class="sub">एकस्पर्शेन चयनम् • अथवा अधः सूत्रेभ्यः अक्षरं स्पृशतु</div>
+    </div>
+    <div class="preset-bar" id="presets"></div>
+  </div>
+
+  <div class="grid">
+    <div class="card" style="margin-bottom:0;">
+      <div class="sec-head">
+        <div class="sec-title">चतुर्दश माहेश्वरसूत्राणि</div>
+        <div class="sub">बभ्रुः = आदिः • हरितः = ग्राह्याः • रक्तः = अन्त्यः इत्</div>
+      </div>
+      <div class="sutra-list" id="sutras"></div>
+    </div>
+
+    <aside class="result">
+      <div class="sub" style="font-weight:700;">निर्मितः प्रत्याहारः</div>
+      <div class="stage" id="out-name">अच्</div>
+      <div class="formula" id="out-formula"></div>
+      <div class="tags" id="out-tags"></div>
+      <div style="width:100%; text-align:left;">
+        <div style="font-size:14px; font-weight:700; color:#0E5C4E; margin-bottom:6px;" id="out-cnt"></div>
+        <div class="chips" id="out-chips"></div>
+      </div>
+      <div class="skipped-box" id="out-skip"></div>
+      <button class="btn-copy" id="btn-copy" type="button">प्रतिलिपिः</button>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function() {
+  const SUTRAS = [
+    { num: '१',  swar: true,  chars: ['अ', 'इ', 'उ'], it: 'ण्' },
+    { num: '२',  swar: true,  chars: ['ऋ', 'ऌ'], it: 'क्' },
+    { num: '३',  swar: true,  chars: ['ए', 'ओ'], it: 'ङ्' },
+    { num: '४',  swar: true,  chars: ['ऐ', 'औ'], it: 'च्' },
+    { num: '५',  swar: false, chars: ['ह', 'य', 'व', 'र'], it: 'ट्' },
+    { num: '६',  swar: false, chars: ['ल'], it: 'ण्' },
+    { num: '७',  swar: false, chars: ['ञ', 'म', 'ङ', 'ण', 'न'], it: 'म्' },
+    { num: '८',  swar: false, chars: ['झ', 'भ'], it: 'ञ्' },
+    { num: '९',  swar: false, chars: ['घ', 'ढ', 'ध'], it: 'ष्' },
+    { num: '१०', swar: false, chars: ['ज', 'ब', 'ग', 'ड', 'द'], it: 'श्' },
+    { num: '११', swar: false, chars: ['ख', 'फ', 'छ', 'ठ', 'थ', 'च', 'ट', 'त'], it: 'व्' },
+    { num: '१२', swar: false, chars: ['क', 'प'], it: 'य्' },
+    { num: '१३', swar: false, chars: ['श', 'ष', 'स'], it: 'र्' },
+    { num: '१४', swar: false, chars: ['ह'], it: 'ल्' }
+  ];
+
+  const TOKENS = [];
+  SUTRAS.forEach((s, si) => {
+    s.chars.forEach((ch, ci) => TOKENS.push({ si, ci, ch, isIt: false, swar: s.swar, idx: TOKENS.length }));
+    TOKENS.push({ si, ci: s.chars.length, ch: s.it, isIt: true, swar: s.swar, idx: TOKENS.length });
+  });
+
+  const PRESETS = [
+    { label: 'अच्',    sSi: 0, sCi: 0, eSi: 3,  desc: 'सर्वे स्वराः (९)' },
+    { label: 'हल्',    sSi: 4, sCi: 0, eSi: 13, desc: 'सर्वे व्यञ्जनानि (३३)' },
+    { label: 'अल्',    sSi: 0, sCi: 0, eSi: 13, desc: 'सम्पूर्णवर्णमाला' },
+    { label: 'अक्',    sSi: 0, sCi: 0, eSi: 1,  desc: 'पञ्च मूलस्वराः' },
+    { label: 'इक्',    sSi: 0, sCi: 1, eSi: 1,  desc: 'इ, उ, ऋ, ऌ' },
+    { label: 'एच्',    sSi: 2, sCi: 0, eSi: 3,  desc: 'संयुक्तस्वराः (४)' },
+    { label: 'अण् (१)', sSi: 0, sCi: 0, eSi: 0,  desc: 'पूर्वः अण् — अ, इ, उ' },
+    { label: 'अण् (६)', sSi: 0, sCi: 0, eSi: 5,  desc: 'परः अण् (१४ वर्णाः)' },
+    { label: 'यण्',    sSi: 4, sCi: 1, eSi: 5,  desc: 'अन्तःस्थाः (४)' },
+    { label: 'शल्',    sSi: 12, sCi: 0, eSi: 13, desc: 'ऊष्माणः (४)' },
+    { label: 'खर्',    sSi: 10, sCi: 0, eSi: 12, desc: 'कर्कशव्यञ्जनानि (१३)' },
+    { label: 'हश्',    sSi: 4, sCi: 0, eSi: 9,  desc: 'मृदुव्यञ्जनानि (२०)' },
+    { label: 'जश्',    sSi: 9, sCi: 0, eSi: 9,  desc: 'तृतीयाः वर्णाः (५)' },
+    { label: 'झल्',    sSi: 7, sCi: 0, eSi: 13, desc: 'वर्ग १–४ + ऊष्माणः (२४)' },
+    { label: 'चर्',    sSi: 10, sCi: 5, eSi: 12, desc: 'वर्गप्रथमाः + श्, ष्, स् (८)' }
+  ];
+
+  const dev = n => String(n).replace(/\d/g, d => '०१२३४५६७८९'[d]);
+  const tIdx = (si, ci) => TOKENS.find(t => t.si === si && t.ci === ci).idx;
+  const itIdx = si => TOKENS.find(t => t.si === si && t.isIt).idx;
+
+  let startIdx = 0, endIdx = 12;
+
+  function render() {
+    const sTok = TOKENS[startIdx], eTok = TOKENS[endIdx];
+    const name = sTok.ch + eTok.ch;
+
+    const sel = document.getElementById('start-select');
+    if (sel.options.length === 0) {
+      TOKENS.filter(t => !t.isIt).forEach(t => {
+        const o = document.createElement('option');
+        const s = SUTRAS[t.si];
+        o.value = String(t.idx);
+        o.textContent = t.ch + '   —   सूत्रम् ' + s.num + ' (' + s.chars.join('') + s.it + ')';
+        sel.appendChild(o);
+      });
+      sel.onchange = () => {
+        startIdx = Number(sel.value);
+        if (endIdx < startIdx) endIdx = itIdx(TOKENS[startIdx].si);
+        render();
+      };
+    }
+    sel.value = String(startIdx);
+    document.getElementById('start-hint').textContent = 'सूत्रम् ' + SUTRAS[sTok.si].num;
+
+    const itBar = document.getElementById('it-bar');
+    itBar.innerHTML = '';
+    SUTRAS.forEach((s, si) => {
+      const ii = itIdx(si);
+      const b = document.createElement('button');
+      b.className = 'it-btn' + (ii === endIdx ? ' active' : (ii < startIdx ? ' before' : ''));
+      b.textContent = s.it + ' (' + s.num + ')';
+      b.onclick = () => {
+        if (ii < startIdx) startIdx = tIdx(si, 0);
+        endIdx = ii;
+        render();
+      };
+      itBar.appendChild(b);
+    });
+
+    let desc = '';
+    const pEl = document.getElementById('presets');
+    pEl.innerHTML = '';
+    PRESETS.forEach(p => {
+      const si = tIdx(p.sSi, p.sCi), ei = itIdx(p.eSi);
+      const act = si === startIdx && ei === endIdx;
+      if (act) desc = p.desc;
+      const b = document.createElement('button');
+      b.className = 'preset-btn' + (act ? ' active' : '');
+      b.textContent = p.label;
+      b.onclick = () => { startIdx = si; endIdx = ei; render(); };
+      pEl.appendChild(b);
+    });
+
+    const sEl = document.getElementById('sutras');
+    sEl.innerHTML = '';
+    SUTRAS.forEach((s, si) => {
+      const row = document.createElement('div');
+      row.className = 'sutra-row' + (s.swar ? ' swar' : '');
+      row.innerHTML = '<span class="sutra-idx">' + s.num + '</span>';
+      s.chars.forEach((ch, ci) => {
+        const i = tIdx(si, ci);
+        const b = document.createElement('button');
+        b.className = 'tile' + (i === startIdx ? ' start' : (i > startIdx && i < endIdx ? ' in' : ''));
+        b.textContent = ch;
+        b.onclick = () => { startIdx = i; if (endIdx < i) endIdx = itIdx(si); render(); };
+        row.appendChild(b);
+      });
+      const ii = itIdx(si);
+      const ib = document.createElement('button');
+      ib.className = 'tile it' + (ii === endIdx ? ' end' : (ii > startIdx && ii < endIdx ? ' skipped' : ''));
+      ib.textContent = s.it;
+      ib.onclick = () => { if (ii < startIdx) startIdx = tIdx(si, 0); endIdx = ii; render(); };
+      row.appendChild(ib);
+      sEl.appendChild(row);
+    });
+
+    const inc = [], skp = [], seen = new Set();
+    let dupHa = false;
+    for (let i = startIdx; i <= endIdx; i++) {
+      const t = TOKENS[i];
+      if (t.isIt) skp.push(t.ch);
+      else if (t.ch === 'ह' && seen.has('ह')) dupHa = true;
+      else { seen.add(t.ch); inc.push(t); }
+    }
+
+    document.getElementById('out-name').textContent = name;
+    document.getElementById('out-formula').textContent = 'आदिः (' + sTok.ch + ') + अन्त्यः इत् (' + eTok.ch + ') = ' + name;
+    const rng = sTok.si === eTok.si ? ('सूत्रम् ' + SUTRAS[sTok.si].num) : ('सूत्रम् ' + SUTRAS[sTok.si].num + ' → ' + SUTRAS[eTok.si].num);
+    document.getElementById('out-tags').innerHTML =
+      '<span class="tag">' + rng + '</span>' +
+      '<span class="tag" style="background:#ECFDF5;border-color:#61B894;color:#0E5C4E;">वर्णाः — ' + dev(inc.length) + '</span>' +
+      (desc ? '<span class="tag" style="background:#F5F0FC;border-color:#9A7AC7;color:#513182;">' + desc + '</span>' : '') +
+      (dupHa ? '<span class="tag">ह् एकवारं गणितः</span>' : '');
+    document.getElementById('out-cnt').textContent = 'ग्राह्यवर्णाः (' + dev(inc.length) + '):';
+    document.getElementById('out-chips').innerHTML = inc.map(t => '<span class="chip">' + (t.swar ? t.ch : t.ch + '्') + '</span>').join('');
+    document.getElementById('out-skip').textContent = 'त्यक्ताः इत्-वर्णाः (' + dev(skp.length) + ') — ' + skp.join(', ');
+  }
+
+  document.getElementById('btn-copy').onclick = () => {
+    const txt = document.getElementById('out-name').textContent + ' = ' +
+      Array.from(document.querySelectorAll('.chip')).map(e => e.textContent).join(', ');
+    navigator.clipboard && navigator.clipboard.writeText(txt);
+    const b = document.getElementById('btn-copy');
+    b.textContent = 'प्रतिलिपितम् ✓';
+    setTimeout(() => b.textContent = 'प्रतिलिपिः', 1100);
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
