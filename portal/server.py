@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Hardened, fast, read-only local-network server for the Sanskrit Swara Portal.
-Serves ONLY allowlisted static files (index.html, local .otf fonts, chart .png/.pdf).
+Serves ONLY allowlisted static files (root index.html, local .otf fonts,
+optional audio, chart .png/.pdf, and the standalone pratyahar module).
 """
 
 import argparse
@@ -15,22 +16,33 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-PORTAL_DIR = ROOT_DIR / "portal"
+PORTAL_DIR = (ROOT_DIR / "portal").resolve()
 FONTS_DIR = (PORTAL_DIR / "fonts").resolve()
 AUDIO_DIR = (PORTAL_DIR / "audio").resolve()
 IMAGES_DIR = (ROOT_DIR / "images").resolve()
 PDF_DIR = (ROOT_DIR / "pdf").resolve()
-INDEX_FILE = (PORTAL_DIR / "index.html").resolve()
+PRATYAHAR_DIR = (ROOT_DIR / "pratyahar").resolve()
+INDEX_FILE = (ROOT_DIR / "index.html").resolve()
 
-ROUTE_DIRS = {
-    "fonts": (FONTS_DIR, {".otf": "font/otf"}, "public, max-age=604800, immutable"),
-    "audio": (
-        AUDIO_DIR,
-        {".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg", ".m4a": "audio/mp4"},
-        "public, max-age=86400",
-    ),
-    "images": (IMAGES_DIR, {".png": "image/png"}, "public, max-age=86400"),
-    "pdf": (PDF_DIR, {".pdf": "application/pdf"}, "public, max-age=86400"),
+AUDIO_EXTS = {
+    ".mp3": "audio/mpeg",
+    ".wav": "audio/wav",
+    ".ogg": "audio/ogg",
+    ".m4a": "audio/mp4",
+}
+
+ROUTE_PREFIXES = {
+    ("portal", "fonts"): (FONTS_DIR, {".otf": "font/otf"}, "public, max-age=604800, immutable"),
+    ("fonts",): (FONTS_DIR, {".otf": "font/otf"}, "public, max-age=604800, immutable"),
+    ("portal", "audio"): (AUDIO_DIR, AUDIO_EXTS, "public, max-age=86400"),
+    ("audio",): (AUDIO_DIR, AUDIO_EXTS, "public, max-age=86400"),
+    ("images",): (IMAGES_DIR, {".png": "image/png"}, "public, max-age=86400"),
+    ("pdf",): (PDF_DIR, {".pdf": "application/pdf"}, "public, max-age=86400"),
+}
+
+PRATYAHAR_STATIC = {
+    "maheshwara_sutra.png": ("image/png", "public, max-age=86400"),
+    "maheshwara_sutra.pdf": ("application/pdf", "public, max-age=86400"),
 }
 
 CSP_HTML = (
@@ -55,6 +67,22 @@ def get_lan_ip() -> str:
         return "127.0.0.1"
 
 
+def _resolve_under(base_dir: Path, filename: str):
+    """Safely resolve a single non-symlink file directly under base_dir."""
+    if not filename or filename in (".", "..") or "/" in filename or "\\" in filename:
+        return None
+    candidate = base_dir / filename
+    if candidate.is_symlink():
+        return None
+    try:
+        resolved = candidate.resolve(strict=True)
+    except OSError:
+        return None
+    if not resolved.is_relative_to(base_dir) or not resolved.is_file():
+        return None
+    return resolved
+
+
 def resolve_safe_asset(raw_path: str):
     """Return (Path, content_type, cache_control, is_html) or None if not allowed."""
     clean = unquote(urlsplit(raw_path).path)
@@ -62,39 +90,47 @@ def resolve_safe_asset(raw_path: str):
         return None
 
     if clean in ("/", "/index.html"):
-        if INDEX_FILE.is_file():
-            return (INDEX_FILE, "text/html; charset=utf-8", "no-cache", True)
+        resolved = _resolve_under(ROOT_DIR, "index.html")
+        if resolved is not None and resolved == INDEX_FILE:
+            return (resolved, "text/html; charset=utf-8", "no-cache", True)
+        return None
+
+    if clean in ("/pratyahar/", "/pratyahar/index.html"):
+        resolved = _resolve_under(PRATYAHAR_DIR, "index.html")
+        if resolved is not None:
+            return (resolved, "text/html; charset=utf-8", "no-cache", True)
         return None
 
     parts = [p for p in clean.split("/") if p]
-    if len(parts) != 2:
+    if not parts or any(p in (".", "..") for p in parts):
         return None
 
-    prefix, filename = parts
-    if prefix not in ROUTE_DIRS:
-        return None
-    if filename in (".", "..") or "/" in filename:
+    if len(parts) == 2 and parts[0] == "pratyahar":
+        filename = parts[1]
+        if filename not in PRATYAHAR_STATIC:
+            return None
+        resolved = _resolve_under(PRATYAHAR_DIR, filename)
+        if resolved is None:
+            return None
+        content_type, cache_ctrl = PRATYAHAR_STATIC[filename]
+        return (resolved, content_type, cache_ctrl, False)
+
+    prefix = tuple(parts[:-1])
+    filename = parts[-1]
+    route = ROUTE_PREFIXES.get(prefix)
+    if route is None:
         return None
 
-    base_dir, ext_map, cache_ctrl = ROUTE_DIRS[prefix]
+    base_dir, ext_map, cache_ctrl = route
     ext = Path(filename).suffix.lower()
     if ext not in ext_map:
         return None
-    content_type = ext_map[ext]
 
-    candidate = base_dir / filename
-    if candidate.is_symlink():
+    resolved = _resolve_under(base_dir, filename)
+    if resolved is None:
         return None
 
-    try:
-        resolved = candidate.resolve(strict=True)
-    except OSError:
-        return None
-
-    if not resolved.is_relative_to(base_dir) or not resolved.is_file():
-        return None
-
-    return (resolved, content_type, cache_ctrl, False)
+    return (resolved, ext_map[ext], cache_ctrl, False)
 
 
 class ReadOnlyPortalHandler(BaseHTTPRequestHandler):
@@ -116,23 +152,35 @@ class ReadOnlyPortalHandler(BaseHTTPRequestHandler):
 
     def _serve(self, send_body: bool) -> None:
         clean_path = unquote(urlsplit(self.path).path)
-        if clean_path == "/audio/manifest.json":
-            manifest = {}
-            allowed_exts = ROUTE_DIRS["audio"][1]
-            if AUDIO_DIR.is_dir():
-                for entry in sorted(AUDIO_DIR.iterdir()):
-                    if entry.is_file() and not entry.is_symlink() and entry.suffix.lower() in allowed_exts:
-                        manifest[entry.stem] = f"/audio/{quote(entry.name)}"
-            body = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
-            self.send_response(HTTPStatus.OK)
-            self._send_security_headers(False)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Cache-Control", "no-cache")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            if send_body:
-                self.wfile.write(body)
-            return
+        if "\x00" not in clean_path and "\\" not in clean_path:
+            if clean_path == "/pratyahar":
+                self.send_response(HTTPStatus.MOVED_PERMANENTLY)
+                self._send_security_headers(False)
+                self.send_header("Location", "/pratyahar/")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+
+            if clean_path in ("/portal/audio/manifest.json", "/audio/manifest.json"):
+                manifest = {}
+                if AUDIO_DIR.is_dir():
+                    for entry in sorted(AUDIO_DIR.iterdir()):
+                        if (
+                            entry.is_file()
+                            and not entry.is_symlink()
+                            and entry.suffix.lower() in AUDIO_EXTS
+                        ):
+                            manifest[entry.stem] = f"./portal/audio/{quote(entry.name)}"
+                body = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
+                self.send_response(HTTPStatus.OK)
+                self._send_security_headers(False)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                if send_body:
+                    self.wfile.write(body)
+                return
 
         asset = resolve_safe_asset(self.path)
         if asset is None:
@@ -210,7 +258,7 @@ def main() -> None:
 
     lan_ip = get_lan_ip()
     server = SafeThreadingHTTPServer((args.host, args.port), ReadOnlyPortalHandler)
-    print(f"Sanskrit Swara Portal (read-only) running:", flush=True)
+    print("Sanskrit Swara Portal (read-only) running:", flush=True)
     print(f"  Local:   http://localhost:{args.port}/", flush=True)
     if args.host == "0.0.0.0":
         print(f"  Network: http://{lan_ip}:{args.port}/", flush=True)
