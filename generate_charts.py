@@ -1267,15 +1267,16 @@ def build_07_antastha() -> str:
     <table class="hero-tbl"><tr>{cards}</tr></table>
 
     <div style="text-align:center; margin-top:10px;">
-      <span class="pill" style="background:#F3EFE7; margin:0 6px;">विभागः — अवर्गीयव्यञ्जनानि (४)</span>
-      <span class="pill mridu-bg" style="margin:0 6px;">ध्वनिः — सर्वे मृदु (सघोषाः)</span>
-      <span class="pill alpaprana-bg" style="margin:0 6px;">प्राणः — सर्वे अल्पप्राणाः</span>
+      <span class="pill" style="background:#F3EFE7; margin:0 5px;">अवर्गीयव्यञ्जनानि (४)</span>
+      <span class="pill mridu-bg" style="margin:0 5px;">सर्वे मृदु (सघोषाः)</span>
+      <span class="pill alpaprana-bg" style="margin:0 5px;">सर्वे अल्पप्राणाः</span>
+      <span class="pill anunasika-bg" style="margin:0 5px;">य्, व्, ल् — द्विधा (य्‌ँ, व्‌ँ, ल्‌ँ) • र् अननुनासिकः एव</span>
     </div>
     """
     return page_shell(
         "०७", "अन्तःस्थव्यञ्जनानि", "अर्धस्वराः — ४ वर्णाः",
         body,
-        "य्, र्, ल्, व् — यण् प्रत्याहारः", "सर्वे मृदु + अल्पप्राणाः"
+        "य्, र्, ल्, व् — यण् प्रत्याहारः • यवला द्विधा (अनुनासिकाः: य्‌ँ, व्‌ँ, ल्‌ँ)", "सर्वे मृदु + अल्पप्राणाः"
     )
 
 
@@ -1470,33 +1471,39 @@ def build_11_anunasika() -> str:
         for idx, ch in enumerate(letters):
             if idx == 4:
                 tds.append(
-                    f'<td class="anunasika-bg" style="border-width:2px;">'
-                    f'{ch}<div style="font-family:\'Kohinoor Devanagari\',sans-serif; font-size:11px; font-weight:500; color:#6A4B9C; margin-top:-4px;">{short_sthana} + नासिका</div>'
+                    f'<td class="anunasika-bg" style="height:48px; font-size:30px; border-width:2px;">'
+                    f'{ch}<div style="font-family:\'Kohinoor Devanagari\',sans-serif; font-size:10px; font-weight:500; color:#6A4B9C; margin-top:-5px;">{short_sthana} + नासिका</div>'
                     f'</td>'
                 )
             else:
-                tds.append(f'<td class="ananunasika-bg">{ch}</td>')
+                tds.append(f'<td class="ananunasika-bg" style="height:48px; font-size:30px;">{ch}</td>')
         rows.append(f'<tr><th class="row-head">{name}</th>{"".join(tds)}</tr>')
     rows_html = "\n".join(rows)
 
-    ant_html = "".join(f'<span class="mini-tile ananunasika-bg">{ch}</span>' for ch in ANTASTHA)
-    ush_html = "".join(f'<span class="mini-tile ananunasika-bg">{ch}</span>' for ch in USHMA)
+    ant_html = "".join(
+        f'<span class="mini-tile {"anunasika-bg" if ch != "र्" else "ananunasika-bg"}" style="height:44px; line-height:44px; font-size:28px;{" border-style:dashed;" if ch != "र्" else ""}">{ch}</span>'
+        for ch in ANTASTHA
+    )
+    ush_html = "".join(
+        f'<span class="mini-tile ananunasika-bg" style="height:44px; line-height:44px; font-size:28px;">{ch}</span>'
+        for ch in USHMA
+    )
 
     body = f"""
-    <table style="width:calc(100% + 20px); border-collapse:separate; border-spacing:10px 0; margin:0 -10px 10px -10px;">
+    <table style="width:calc(100% + 20px); border-collapse:separate; border-spacing:10px 0; margin:0 -10px 8px -10px;">
       <tr>
-        <td class="anunasika-bg" style="border:1.5px solid; border-radius:10px; padding:8px 14px; font-family:'Kohinoor Devanagari',sans-serif; font-size:15px;">
+        <td class="anunasika-bg" style="border:1.5px solid; border-radius:10px; padding:6px 14px; font-family:'Kohinoor Devanagari',sans-serif; font-size:14px;">
           <span class="swatch" style="background:#6B46A6;"></span>
-          <strong>अनुनासिकाः (पञ्चमाः) — ५</strong> &nbsp;•&nbsp; स्थानम्: प्रत्येकवर्गस्य ५-स्तम्भः (मुखम् + नासिका)
+          <strong>नित्य-अनुनासिकाः (पञ्चमाः) — ५</strong> &nbsp;•&nbsp; प्रत्येकवर्गस्य ५-स्तम्भः (मुखम् + नासिका)
         </td>
-        <td class="ananunasika-bg" style="border:1.5px solid; border-radius:10px; padding:8px 14px; font-family:'Kohinoor Devanagari',sans-serif; font-size:15px;">
+        <td class="ananunasika-bg" style="border:1.5px solid; border-radius:10px; padding:6px 14px; font-family:'Kohinoor Devanagari',sans-serif; font-size:14px;">
           <span class="swatch" style="background:#64748B;"></span>
-          <strong>अननुनासिकाः (निरनुनासिकाः) — २८</strong> &nbsp;•&nbsp; स्थानम्: स्तम्भाः १–४ (२०) + अवर्गीयाः (८)
+          <strong>अननुनासिकाः — २८</strong> &nbsp;•&nbsp; स्तम्भाः १–४ (२०) + अवर्गीयाः (८; तेषु य्, व्, ल् द्विधा)
         </td>
       </tr>
     </table>
 
-    <table class="matrix">
+    <table class="matrix" style="border-spacing:9px 5px;">
       <colgroup>
         <col style="width:120px;"><col><col><col><col><col>
       </colgroup>
@@ -1507,7 +1514,7 @@ def build_11_anunasika() -> str:
           <th style="color:#4B5A6B;">२ (अननुनासिकः)</th>
           <th style="color:#4B5A6B;">३ (अननुनासिकः)</th>
           <th style="color:#4B5A6B;">४ (अननुनासिकः)</th>
-          <th style="color:#513182;">५ (अनुनासिकः)</th>
+          <th style="color:#513182;">५ (नित्य-अनुनासिकः)</th>
         </tr>
       </thead>
       <tbody>
@@ -1515,27 +1522,44 @@ def build_11_anunasika() -> str:
       </tbody>
     </table>
 
-    <table class="avargiya-tbl" style="margin-top:10px;">
+    <table class="avargiya-tbl" style="margin-top:6px;">
       <tr>
-        <td class="avargiya-cell">
+        <td class="avargiya-cell" style="padding:7px 14px;">
           <table class="inner-av-tbl"><tr>
-            <td class="av-label" style="color:#3E4C5B;">अन्तःस्थाः (४ अननुनासिकाः)<br><span style="font-weight:400; font-size:13px; color:#776F64;">स्थानम् ४१–४४</span></td>
+            <td class="av-label" style="font-size:15px; color:#513182;">अन्तःस्थाः (य्, व्, ल् द्विधा)<br><span style="font-weight:400; font-size:12px; color:#776F64;">र् अननुनासिकः एव • स्थानम् ४१–४४</span></td>
             <td class="av-tiles-cell">{ant_html}</td>
           </tr></table>
         </td>
-        <td class="avargiya-cell">
+        <td class="avargiya-cell" style="padding:7px 14px;">
           <table class="inner-av-tbl"><tr>
-            <td class="av-label" style="color:#3E4C5B;">ऊष्माणः (४ अननुनासिकाः)<br><span style="font-weight:400; font-size:13px; color:#776F64;">स्थानम् ४५–४८</span></td>
+            <td class="av-label" style="font-size:15px; color:#3E4C5B;">ऊष्माणः (४ अननुनासिकाः)<br><span style="font-weight:400; font-size:12px; color:#776F64;">स्थानम् ४५–४८</span></td>
             <td class="av-tiles-cell">{ush_html}</td>
           </tr></table>
         </td>
       </tr>
     </table>
+
+    <div class="anunasika-bg" style="border:1.5px solid #9A7AC7; border-left:5px solid #6B46A6; border-radius:10px; padding:8px 16px; margin-top:8px;">
+      <table style="width:100%; border-collapse:collapse;">
+        <tr>
+          <td style="vertical-align:middle; width:260px;">
+            <span style="font-family:'Kohinoor Devanagari',sans-serif; font-size:14px; font-weight:700; color:#513182;">विशेष-अनुनासिक-अन्तःस्थाः (३):</span><br>
+            <span style="font-family:'Shobhika',serif; font-size:30px; font-weight:700; color:#513182; line-height:1.3;">य्‌ँ &nbsp;&nbsp; व्‌ँ &nbsp;&nbsp; ल्‌ँ</span>
+          </td>
+          <td style="vertical-align:middle; font-family:'Kohinoor Devanagari',sans-serif; font-size:13.5px; color:#3E2A63; line-height:1.45; border-left:1px solid #D3C2EB; padding-left:14px;">
+            <div><strong>य्‌ँ ≠ यं (य् + अ + ं)</strong> — एतानि <strong>स्वररहितानि सानुनासिक-व्यञ्जनानि</strong> (न तु स्वरान्त-अनुस्वारः) • <strong>र्</strong> अननुनासिकः एव।</div>
+            <div style="font-family:'Shobhika',serif; font-size:18px; color:#2E1F4A; margin-top:2px;">
+              सन्धि-उदाहरणानि: &nbsp;संयोगः → <strong>सय्ँयोगः</strong> &nbsp;|&nbsp; संवत्सरः → <strong>सव्ँवत्सरः</strong> &nbsp;|&nbsp; विद्वान् + लिखति → <strong>विद्वाल्ँलिखति</strong>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
     """
     return page_shell(
-        "११", "अनुनासिक-अननुनासिक व्यञ्जनानि", "मुखनासिकावचनो ऽनुनासिकः (५ + २८ = ३३)",
+        "११", "अनुनासिक-अननुनासिक व्यञ्जनानि", "मुखनासिकावचनो ऽनुनासिकः (५ पञ्चमाः + ३ य्‌ँ, व्‌ँ, ल्‌ँ)",
         body,
-        "अनुनासिकाः (ङ्, ञ्, ण्, न्, म्) — सर्वे मृदु + अल्पप्राणाः", "५ + २८ = ३३ व्यञ्जनानि"
+        "पञ्चमाः (ङ्, ञ्, ण्, न्, म्) नित्य-अनुनासिकाः • यवलाः (य्, व्, ल्) द्विधा (य्‌ँ, व्‌ँ, ल्‌ँ)", "अनुस्वारस्य ययि परसवर्णः • तोर्लि"
     )
 
 

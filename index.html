@@ -1097,6 +1097,10 @@ table.live-matrix td { padding: 0; }
           <div style="font-size:14px; font-weight:700; color:#9A410E; margin-bottom:6px;">ऊष्माणः (४५–४८ • महाप्राणाः)</div>
           <div class="letter-row-wrap" id="board-ushma"></div>
         </div>
+        <div style="background:#FAF7FD; border:1.5px dashed #9A7AC7; border-radius:11px; padding:8px 14px;">
+          <div style="font-size:13px; font-weight:700; color:#513182; margin-bottom:5px;">विशेष-अनुनासिक-अन्तःस्थाः (३ • य्‌ँ ≠ यं • र् अननुनासिकः एव)</div>
+          <div class="letter-row-wrap" id="board-nasal-ant"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -2106,6 +2110,42 @@ table.live-matrix td { padding: 0; }
         );
       });
       ushWrap.appendChild(b);
+    }
+
+    // 4. Exceptional 3 Nasalized Semivowels (य्‌ँ, व्‌ँ, ल्‌ँ — pure nasal consonants, NOT यं/वं/लं!)
+    const nasalAntItems = [
+      { id: 'ya_n', disp: 'य्\u200cँ', sthana: 'तालु + नासिका', ex: 'संयोगः → सय्ँयोगः', ac: 'i', pole: 2050 },
+      { id: 'va_n', disp: 'व्\u200cँ', sthana: 'दन्तोष्ठम् + नासिका', ex: 'संवत्सरः → सव्ँवत्सरः', ac: 'u', pole: 920 },
+      { id: 'la_n', disp: 'ल्\u200cँ', sthana: 'दन्ताः + नासिका', ex: 'विद्वान् + लिखति → विद्वाल्ँलिखति', ac: 'li', pole: 1500 }
+    ];
+    const naWrap = document.getElementById('board-nasal-ant');
+    naWrap.innerHTML = '';
+    for (const ni of nasalAntItems) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'l-btn ayoga';
+      b.textContent = ni.disp;
+      b.addEventListener('click', () => {
+        flashBtn(b);
+        const fn = () => {
+          if (tryHumanClip([ni.disp, ni.id])) return;
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const t0 = ctx.currentTime + 0.02;
+          const dur = (audioSettings.unitMs * 1.15) / 1000;
+          // Pure nasalized semivowel glide (simultaneous oral approximant + nasal murmur, no trailing अ+ं!)
+          scheduleMurmur(ctx, t0, dur, ni.pole, 0.52);
+          scheduleVowel(ctx, t0, dur, ni.ac, 'neutral', true, null);
+        };
+        fn();
+        setBoardBanner(
+          ni.disp,
+          ni.disp + ' — विशेष-अनुनासिक-अन्तःस्थम् (य्‌ँ ≠ यं)',
+          'स्वररहितं सानुनासिक-व्यञ्जनम् • स्थानम्: ' + ni.sthana + ' • ' + ni.ex,
+          fn
+        );
+      });
+      naWrap.appendChild(b);
     }
   }
 
