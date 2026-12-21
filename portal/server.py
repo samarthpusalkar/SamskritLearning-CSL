@@ -2,7 +2,7 @@
 """
 Hardened, fast, read-only local-network server for the Sanskrit Swara Portal.
 Serves ONLY allowlisted static files (root index.html, local .otf fonts,
-optional audio, chart .png/.pdf, and the standalone pratyahar module).
+optional audio, chart .png/.pdf, and the standalone pratyahar & transliterate modules).
 """
 
 import argparse
@@ -22,6 +22,7 @@ AUDIO_DIR = (PORTAL_DIR / "audio").resolve()
 IMAGES_DIR = (ROOT_DIR / "images").resolve()
 PDF_DIR = (ROOT_DIR / "pdf").resolve()
 PRATYAHAR_DIR = (ROOT_DIR / "pratyahar").resolve()
+TRANSLITERATE_DIR = (ROOT_DIR / "transliterate").resolve()
 INDEX_FILE = (ROOT_DIR / "index.html").resolve()
 
 AUDIO_EXTS = {
@@ -101,6 +102,12 @@ def resolve_safe_asset(raw_path: str):
             return (resolved, "text/html; charset=utf-8", "no-cache", True)
         return None
 
+    if clean in ("/transliterate/", "/transliterate/index.html"):
+        resolved = _resolve_under(TRANSLITERATE_DIR, "index.html")
+        if resolved is not None:
+            return (resolved, "text/html; charset=utf-8", "no-cache", True)
+        return None
+
     parts = [p for p in clean.split("/") if p]
     if not parts or any(p in (".", "..") for p in parts):
         return None
@@ -153,10 +160,10 @@ class ReadOnlyPortalHandler(BaseHTTPRequestHandler):
     def _serve(self, send_body: bool) -> None:
         clean_path = unquote(urlsplit(self.path).path)
         if "\x00" not in clean_path and "\\" not in clean_path:
-            if clean_path == "/pratyahar":
+            if clean_path in ("/pratyahar", "/transliterate"):
                 self.send_response(HTTPStatus.MOVED_PERMANENTLY)
                 self._send_security_headers(False)
-                self.send_header("Location", "/pratyahar/")
+                self.send_header("Location", clean_path + "/")
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return

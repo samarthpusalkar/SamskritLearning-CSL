@@ -1,0 +1,3005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>लिप्यन्तरणम् • English to Devanagari Transliteration</title>
+<style>
+@font-face {
+  font-family: 'Shobhika';
+  src: url('../portal/fonts/Shobhika-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Shobhika';
+  src: url('../portal/fonts/Shobhika-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #FAF8F4;
+  --surface: #FFFFFF;
+  --surface-warm: #FFFDF9;
+  --border: #E2DBD0;
+  --border-strong: #CFC6B6;
+  --ink: #1D1B18;
+  --ink-muted: #665F55;
+  --accent: #8C4A22;
+  --accent-dark: #6E3818;
+  --accent-soft: #F5EAE0;
+  --green: #0E5C4E;
+  --green-bg: #ECFDF5;
+  --green-bdr: #61B894;
+  --blue: #1B428A;
+  --blue-bg: #EFF6FF;
+  --blue-bdr: #8BB2F0;
+  --purple: #513182;
+  --purple-bg: #F5F0FC;
+  --purple-bdr: #A88AD1;
+  --red: #9F1C14;
+  --red-bg: #FEF2F2;
+  --red-bdr: #E3A09B;
+  --ui-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --dev-font: 'Shobhika', 'Kohinoor Devanagari', 'Noto Serif Devanagari', serif;
+  --mono-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--ui-font);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dev {
+  font-family: var(--dev-font);
+}
+
+.wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 18px 18px 54px 18px;
+}
+
+/* Header */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 2px solid #DED7C9;
+  padding-bottom: 13px;
+  margin-bottom: 16px;
+}
+
+.brand h1 {
+  font-family: var(--dev-font);
+  font-size: clamp(24px, 3.6vw, 33px);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.brand-sub {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nav-pill {
+  text-decoration: none;
+  font-family: var(--dev-font);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--accent);
+  transition: all 0.12s ease;
+}
+
+.nav-pill:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Control Strip */
+.control-bar {
+  background: var(--surface-warm);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 15px;
+  margin-bottom: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ctrl-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.ctrl-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6E3B1B;
+  margin-right: 2px;
+}
+
+.seg-group {
+  display: inline-flex;
+  background: #F2EDE3;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.seg-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+}
+
+.seg-btn:hover { color: var(--ink); }
+.seg-btn.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.scheme-select {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.scheme-select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #463F36;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.toggle-chip:hover { border-color: var(--accent); }
+.toggle-chip input { accent-color: var(--accent); cursor: pointer; }
+
+.size-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 6px;
+}
+
+.mini-icon-btn {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  padding: 3px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.mini-icon-btn:hover { background: var(--accent-soft); }
+
+/* Sample Presets Bar */
+.preset-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 13px;
+}
+
+.preset-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.preset-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: #4B443B;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.preset-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Live Suggestion Bar */
+.suggest-bar {
+  background: var(--surface);
+  border: 1.5px solid #DFC8A8;
+  border-radius: 12px;
+  padding: 8px 13px;
+  margin-bottom: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+}
+
+.suggest-meta {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6E3B1B;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.suggest-word-pill {
+  font-family: var(--mono-font);
+  font-size: 13px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #E3C9B2;
+}
+
+.suggest-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+.cand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.cand-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.cand-btn.primary {
+  background: var(--green-bg);
+  border-color: var(--green-bdr);
+  color: var(--green);
+}
+
+.cand-btn.primary:hover {
+  background: #D8FAEC;
+}
+
+.cand-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 4px;
+  padding: 0 5px;
+  line-height: 1.6;
+}
+
+.cand-text {
+  font-family: var(--dev-font);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cand-btn.raw-eng .cand-text {
+  font-family: var(--mono-font);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.suggest-empty {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+/* Main Workspace */
+.studio-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  align-items: stretch;
+}
+
+@media (max-width: 860px) {
+  .studio-grid { grid-template-columns: 1fr; }
+}
+
+.studio-grid.direct-mode {
+  grid-template-columns: 1fr;
+}
+
+.pane {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(29, 27, 24, 0.03);
+}
+
+.pane.output-pane {
+  border-color: #D7C6AE;
+}
+
+.pane-head {
+  background: var(--surface-warm);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pane-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #5A3117;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pane-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #F3EFE7;
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+}
+
+.pane-badge.edited {
+  background: #FFF7ED;
+  border-color: #DF934D;
+  color: #9A410E;
+}
+
+.pane-badge.direct-on {
+  background: var(--green-bg);
+  border-color: var(--green-bdr);
+  color: var(--green);
+}
+
+.pane-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.12s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface-warm);
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.btn.primary:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: #FFFFFF;
+}
+
+.btn.success {
+  background: var(--green);
+  border-color: var(--green);
+  color: #FFFFFF;
+}
+
+.btn.subtle {
+  font-size: 12px;
+  padding: 4px 9px;
+  border-color: var(--border);
+  color: var(--ink-muted);
+}
+
+.btn.subtle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn.danger:hover {
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--red-bg);
+}
+
+.editor-area {
+  width: 100%;
+  min-height: 310px;
+  flex: 1;
+  border: none;
+  resize: vertical;
+  padding: 15px 16px;
+  background: var(--surface);
+  color: var(--ink);
+  outline: none;
+}
+
+.editor-area:focus {
+  background: #FFFDFB;
+}
+
+.editor-area.roman-input {
+  font-family: var(--ui-font);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.editor-area.dev-output {
+  font-family: var(--dev-font);
+  font-size: 24px;
+  line-height: 1.72;
+}
+
+.pane-foot {
+  background: #FAF8F4;
+  border-top: 1px solid #ECE6DC;
+  padding: 8px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+/* Quick Symbol Strip */
+.symbol-strip {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 13px;
+  margin-top: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sym-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6E3B1B;
+  margin-right: 4px;
+}
+
+.sym-btn {
+  font-family: var(--dev-font);
+  font-size: 20px;
+  font-weight: 700;
+  min-width: 36px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s ease;
+}
+
+.sym-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* IAST Preview Bar */
+.iast-card {
+  background: var(--surface-warm);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.iast-content {
+  flex: 1;
+  min-width: 240px;
+}
+
+.iast-head {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  margin-bottom: 3px;
+}
+
+.iast-text {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  color: #3A342C;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 92px;
+  overflow-y: auto;
+}
+
+/* Paragraph Copy Drawer */
+.para-section {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 16px;
+  margin-top: 14px;
+}
+
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sec-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #5A3117;
+}
+
+.para-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.para-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 13px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.para-idx {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid #E2CDB8;
+  border-radius: 6px;
+  padding: 2px 7px;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.para-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.para-dev {
+  font-family: var(--dev-font);
+  font-size: 20px;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.para-src {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Reference & Visual Pad Tabs */
+.drawer-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 16px;
+}
+
+.drawer-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  border-bottom: 1.5px solid #ECE6DC;
+  padding-bottom: 10px;
+  margin-bottom: 13px;
+}
+
+.dtab-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.dtab-btn:hover { border-color: var(--accent); color: var(--accent); }
+.dtab-btn.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+
+.drawer-panel { display: none; }
+.drawer-panel.active { display: block; }
+
+.ref-group-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #6E3B1B;
+  margin: 12px 0 7px 0;
+}
+
+.ref-group-title:first-child { margin-top: 0; }
+
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 7px;
+}
+
+.k-tile {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 6px 4px 5px 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s ease;
+}
+
+.k-tile:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.k-tile:active { transform: scale(0.97); }
+
+.k-dev {
+  font-family: var(--dev-font);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.k-key {
+  font-family: var(--mono-font);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: 1px;
+}
+
+.tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.tip-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #3D3730;
+}
+
+.tip-box h4 {
+  font-size: 14px;
+  color: var(--accent-dark);
+  margin-bottom: 6px;
+}
+
+.tip-box code {
+  font-family: var(--mono-font);
+  font-size: 12px;
+  background: #EFE9DF;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #5A2E14;
+}
+
+.tip-box ul {
+  padding-left: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  background: #1D1B18;
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.toast-undo {
+  background: var(--accent);
+  color: #FFF;
+  border: none;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>लिप्यन्तरणम् • English → देवनागरी</h1>
+      <div class="brand-sub">Type or paste paragraphs in plain English — get instant, copy-ready Devanagari (no QWERTY Devanagari keyboard required)</div>
+    </div>
+    <nav class="nav-links">
+      <a class="nav-pill" href="../index.html">← मुख्यपटलम् (Portal)</a>
+      <a class="nav-pill" href="../pratyahar/">प्रत्याहारः</a>
+    </nav>
+  </header>
+
+  <!-- Global Controls -->
+  <section class="control-bar" aria-label="Transliteration settings">
+    <div class="ctrl-group">
+      <span class="ctrl-lbl">Mode</span>
+      <div class="seg-group" role="tablist" aria-label="Editor mode">
+        <button class="seg-btn active" id="mode-split" type="button" role="tab" aria-selected="true">Split Paragraph View</button>
+        <button class="seg-btn" id="mode-direct" type="button" role="tab" aria-selected="false">Direct Type (IME)</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <label class="ctrl-lbl" for="scheme-select">Scheme</label>
+      <select class="scheme-select" id="scheme-select" aria-label="Transliteration scheme">
+        <option value="natural" selected>Easy Phonetic (Beginner-Friendly)</option>
+        <option value="itrans">ITRANS (Standard)</option>
+        <option value="hk">Harvard-Kyoto (HK)</option>
+        <option value="iast">IAST Diacritics → देवनागरी</option>
+      </select>
+    </div>
+
+    <div class="ctrl-group">
+      <label class="toggle-chip" id="wrap-smart-dict" title="Automatically suggest and apply common Sanskrit &amp; Devanagari spellings (e.g. krishna → कृष्ण, sanskrit → संस्कृत, shri → श्री)">
+        <input id="opt-smart" type="checkbox" checked>
+        Smart Words
+      </label>
+      <label class="toggle-chip" title="Automatically add halant (्) to consonants at the end of a word (e.g. ram → राम् vs राम)">
+        <input id="opt-halant" type="checkbox">
+        Final Halant (्)
+      </label>
+      <label class="toggle-chip" title="Convert . to । and .. to ॥ (decimals like 3.14 stay unchanged)">
+        <input id="opt-danda" type="checkbox" checked>
+        . → ।
+      </label>
+      <label class="toggle-chip" title="Convert 0-9 to Devanagari digits ०-९">
+        <input id="opt-digits" type="checkbox">
+        0-9 → ०-९
+      </label>
+      <div class="size-ctrl" title="Adjust Devanagari font size">
+        <button class="mini-icon-btn" id="font-dec" type="button" aria-label="Decrease font size">A-</button>
+        <span id="font-size-lbl" style="font-size:11px; color:var(--ink-muted); min-width:30px; text-align:center;">24px</span>
+        <button class="mini-icon-btn" id="font-inc" type="button" aria-label="Increase font size">A+</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sample Presets -->
+  <div class="preset-strip">
+    <span class="preset-lbl">Try Sample:</span>
+    <button class="preset-btn" data-sample="shloka" type="button">श्लोकः (Verse)</button>
+    <button class="preset-btn" data-sample="paragraph" type="button">Multi-Paragraph + {English}</button>
+    <button class="preset-btn" data-sample="greeting" type="button">नमस्कारः (Greeting)</button>
+    <button class="preset-btn" data-sample="conjuncts" type="button">Conjuncts &amp; Special Marks</button>
+    <button class="preset-btn" data-sample="iast" type="button">IAST Academic Sample</button>
+  </div>
+
+  <!-- Live Word Candidate / Suggestion Bar -->
+  <div class="suggest-bar" id="suggest-bar" aria-live="polite">
+    <div class="suggest-meta">
+      <span>Suggestions</span>
+      <span class="suggest-word-pill hidden" id="suggest-word"></span>
+    </div>
+    <div class="suggest-chips" id="suggest-chips">
+      <span class="suggest-empty">Click or type any word to see instant spelling alternatives (e.g., <strong>krishna</strong> → कृष्ण / क्रिष्ण, <strong>ram</strong> → राम / राम्). Press <strong>Alt+1..5</strong> to pick.</span>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="studio-grid" id="studio-grid">
+    <!-- Left Pane: English / Roman Input (Split Mode) -->
+    <section class="pane" id="pane-input">
+      <div class="pane-head">
+        <div class="pane-title">
+          <span>English / Roman Input</span>
+          <span class="pane-badge" id="scheme-badge">Easy Phonetic</span>
+        </div>
+        <div class="pane-actions">
+          <button class="btn subtle" id="btn-paste" type="button" title="Paste English text from clipboard">Paste</button>
+          <button class="btn subtle" id="btn-keep-eng" type="button" title="Wrap selected text in { ... } so it stays in English">{Keep English}</button>
+          <button class="btn subtle" id="btn-undo" type="button" title="Undo last change">Undo</button>
+          <button class="btn subtle danger" id="btn-clear" type="button" title="Clear editor">Clear</button>
+        </div>
+      </div>
+      <textarea
+        id="roman-input"
+        class="editor-area roman-input"
+        spellcheck="false"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        placeholder="Type or paste English / Romanized paragraphs here...
+
+Example:
+namaste! samskritam ateeva madhuram asti.
+vasudhaiva kutumbakam..
+
+Tip: Wrap {English words or URLs} in curly braces to keep them untranslated.
+Tip: Use _ or .h for explicit halant (e.g. raam_ → राम्)."
+      ></textarea>
+      <div class="pane-foot">
+        <span id="input-hint">Tip: Use <strong>T/D/N</strong> for ट/ड/ण, <strong>t/d/n</strong> for त/द/न, <strong>{text}</strong> to keep English.</span>
+        <span id="input-stats">0 words</span>
+      </div>
+    </section>
+
+    <!-- Right Pane: Devanagari Output (Split Mode) OR Direct IME Editor -->
+    <section class="pane output-pane" id="pane-output">
+      <div class="pane-head">
+        <div class="pane-title">
+          <span id="output-pane-title" class="dev" style="font-size:18px;">देवनागरी Output</span>
+          <span class="pane-badge hidden" id="edited-badge">Manually edited</span>
+          <button class="btn subtle hidden" id="btn-resync" type="button" title="Re-sync Devanagari from the English input">Re-sync</button>
+          <button class="btn subtle hidden" id="btn-direct-toggle" type="button" title="Toggle between Devanagari and Raw English typing (Ctrl+G)">IME: ON (देवनागरी)</button>
+        </div>
+        <div class="pane-actions">
+          <button class="btn primary" id="btn-copy-dev" type="button" title="Copy Devanagari text (Ctrl/Cmd+Shift+C)">Copy Devanagari</button>
+          <button class="btn" id="btn-download" type="button" title="Download as UTF-8 .txt file">Download .txt</button>
+          <button class="btn subtle hidden" id="btn-paste-convert" type="button" title="Paste English text and convert entire paragraph into Devanagari">Paste &amp; Convert</button>
+          <button class="btn subtle danger hidden" id="btn-direct-clear" type="button">Clear</button>
+        </div>
+      </div>
+      <textarea
+        id="dev-output"
+        class="editor-area dev-output"
+        lang="sa"
+        spellcheck="false"
+        placeholder="देवनागरी पाठः अत्र तत्क्षणं दृश्यते..."
+      ></textarea>
+      <div class="pane-foot">
+        <span id="output-stats">0 words • 0 chars • 0 paragraphs</span>
+        <span id="output-hint">Directly editable • Press Ctrl/Cmd+Shift+C to copy</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quick Symbol Insert Bar -->
+  <section class="symbol-strip" aria-label="Quick Devanagari symbols">
+    <span class="sym-lbl">Quick Insert:</span>
+    <button class="sym-btn" data-sym="।" title="Danda (Full stop) — type . or |" type="button">।</button>
+    <button class="sym-btn" data-sym="॥" title="Double Danda (Verse end) — type .. or ||" type="button">॥</button>
+    <button class="sym-btn" data-sym="ॐ" title="Om — type OM or AUM" type="button">ॐ</button>
+    <button class="sym-btn" data-sym="ऽ" title="Avagraha — type .a" type="button">ऽ</button>
+    <button class="sym-btn" data-sym="ँ" title="Chandrabindu — type .N or ~" type="button">ँ</button>
+    <button class="sym-btn" data-sym="ं" title="Anusvara — type M" type="button">ं</button>
+    <button class="sym-btn" data-sym="ः" title="Visarga — type H" type="button">ः</button>
+    <button class="sym-btn" data-sym="्" title="Halant / Virama — type _ or .h" type="button">्</button>
+    <button class="sym-btn" data-sym="़" title="Nukta" type="button">़</button>
+    <button class="sym-btn" data-sym="॰" title="Devanagari Abbreviation Sign" type="button">॰</button>
+    <button class="sym-btn" data-sym="ᳵ" title="Jihvamuliya (Ardhavisarga)" type="button">ᳵ</button>
+    <button class="sym-btn" data-sym="ᳶ" title="Upadhmaniya (Ardhavisarga)" type="button">ᳶ</button>
+    <button class="sym-btn" data-sym="॑" title="Vedic Svarita accent" type="button">॑</button>
+    <button class="sym-btn" data-sym="॒" title="Vedic Anudatta accent" type="button">॒</button>
+    <button class="sym-btn" data-sym="३" title="Pluta mark (३)" type="button">३</button>
+  </section>
+
+  <!-- IAST Preview Bar -->
+  <section class="iast-card" id="iast-card">
+    <div class="iast-content">
+      <div class="iast-head">Academic IAST Romanization (auto-generated from Devanagari)</div>
+      <div class="iast-text" id="iast-preview">—</div>
+    </div>
+    <div class="pane-actions">
+      <button class="btn subtle" id="btn-copy-iast" type="button">Copy IAST</button>
+      <button class="btn subtle" id="btn-copy-both" type="button" title="Copy Devanagari + IAST together">Copy Both</button>
+    </div>
+  </section>
+
+  <!-- Multi-Paragraph Copy Cards (appears automatically when 2+ paragraphs exist) -->
+  <section class="para-section hidden" id="para-section">
+    <div class="sec-head">
+      <div class="sec-title">Paragraph-by-Paragraph Copy (<span id="para-count">0</span> paragraphs)</div>
+      <div class="pane-actions">
+        <button class="btn subtle" id="btn-copy-all-para" type="button">Copy All Devanagari</button>
+        <button class="btn subtle" id="btn-copy-bilingual" type="button">Copy Bilingual (Devanagari + Roman)</button>
+      </div>
+    </div>
+    <div class="para-list" id="para-list"></div>
+  </section>
+
+  <!-- Collapsible Key Reference, Clickable Pad & Guide -->
+  <section class="drawer-card">
+    <div class="drawer-tabs" role="tablist">
+      <button class="dtab-btn active" data-drawer="panel-guide" type="button">Quick Key Guide</button>
+      <button class="dtab-btn" data-drawer="panel-pad" type="button">Clickable Devanagari Pad</button>
+      <button class="dtab-btn" data-drawer="panel-tips" type="button">Beginner Tips &amp; Shortcuts</button>
+    </div>
+
+    <div class="drawer-panel active" id="panel-guide">
+      <div id="guide-content"></div>
+    </div>
+
+    <div class="drawer-panel" id="panel-pad">
+      <div style="font-size:13px; color:var(--ink-muted); margin-bottom:10px;">
+        Click any character below to insert it directly into the Devanagari box — great when you only need a rare letter, matra, or conjunct.
+      </div>
+      <div id="pad-content"></div>
+    </div>
+
+    <div class="drawer-panel" id="panel-tips">
+      <div class="tips-grid">
+        <div class="tip-box">
+          <h4>1. Soft vs Hard Sounds (Dental vs Retroflex)</h4>
+          <ul>
+            <li>Lowercase <code>t, th, d, dh, n</code> → <span class="dev">त, थ, द, ध, न</span> (soft, tongue at teeth: <code>namaste</code>, <code>dharma</code>)</li>
+            <li>Capital <code>T, Th, D, Dh, N</code> → <span class="dev">ट, ठ, ड, ढ, ण</span> (retroflex, tongue curled back: <code>paThati</code>, <code>gaNeSha</code>)</li>
+            <li><code>sh</code> → <span class="dev">श</span>, <code>Sh</code> → <span class="dev">ष</span>, <code>s</code> → <span class="dev">स</span></li>
+          </ul>
+        </div>
+        <div class="tip-box">
+          <h4>2. Long Vowels &amp; Half Letters (Conjuncts)</h4>
+          <ul>
+            <li>Double the vowel or capitalize: <code>aa/A</code> <span class="dev">आ</span>, <code>ii/ee/I</code> <span class="dev">ई</span>, <code>uu/oo/U</code> <span class="dev">ऊ</span></li>
+            <li>Type two consonants together for automatic half-letters: <code>sva</code> → <span class="dev">स्व</span>, <code>ksh</code> → <span class="dev">क्ष</span>, <code>gy</code> → <span class="dev">ज्ञ</span>, <code>shr</code> → <span class="dev">श्र</span></li>
+            <li>Force a halant (<span class="dev">्</span>) anywhere using <code>_</code> or <code>.h</code>: <code>raam_</code> → <span class="dev">राम्</span></li>
+          </ul>
+        </div>
+        <div class="tip-box">
+          <h4>3. Keeping English Words &amp; Multi-Paragraphs</h4>
+          <ul>
+            <li>Wrap English names, emails, or URLs in curly braces: <code>{Email: hi@example.com}</code> stays untouched.</li>
+            <li>Paste full multi-paragraph Roman text into the left box (or use <strong>Paste &amp; Convert</strong> in Direct mode) — paragraph breaks stay intact and each paragraph gets its own copy button.</li>
+          </ul>
+        </div>
+        <div class="tip-box">
+          <h4>4. Keyboard Shortcuts</h4>
+          <ul>
+            <li><code>Ctrl / Cmd + Shift + C</code> — Copy Devanagari output immediately</li>
+            <li><code>Alt + 1..5</code> — Pick a word spelling suggestion from the top bar</li>
+            <li><code>Space / Enter</code> (in Direct Type mode) — Convert the active English word to Devanagari</li>
+            <li><code>Ctrl + G</code> (in Direct Type mode) — Toggle Devanagari / Raw English typing</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toast-msg"></span>
+  <button class="toast-undo hidden" id="toast-undo" type="button">Undo</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // =========================================================================
+  // 1. TRANSLITERATION SCHEMES & SMART SANSKRIT / DEVANAGARI DICTIONARY
+  // =========================================================================
+  const HALANT = '\u094D';
+  const DEV_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+
+  // Common Sanskrit & Devanagari words beginners frequently type in plain English
+  // First entry is the default smart spelling; additional entries appear as suggestions.
+  const SMART_DICT = {
+    'om': ['ॐ', 'ओम्', 'ओम'],
+    'aum': ['ॐ', 'औम्'],
+    'shri': ['श्री', 'श्रि'],
+    'shree': ['श्री'],
+    'sri': ['श्री', 'स्रि'],
+    'namaste': ['नमस्ते', 'नमस्टे'],
+    'namaskar': ['नमस्कार', 'नमस्कारः'],
+    'namaskaar': ['नमस्कार', 'नमस्कारः'],
+    'namah': ['नमः', 'नमह'],
+    'pranam': ['प्रणाम', 'प्रणामः', 'प्रणम्'],
+    'pranaam': ['प्रणाम', 'प्रणामः'],
+    'dhanyavad': ['धन्यवाद', 'धन्यवादः'],
+    'dhanyavaad': ['धन्यवाद', 'धन्यवादः'],
+    'swagat': ['स्वागत', 'स्वागतम्'],
+    'swagatam': ['स्वागतम्', 'स्वागतम'],
+    'svagatam': ['स्वागतम्', 'स्वगतम्'],
+    'sanskrit': ['संस्कृत', 'संस्कृतम्'],
+    'samskrit': ['संस्कृत', 'संस्कृतम्'],
+    'sanskritam': ['संस्कृतम्', 'संस्कृतम'],
+    'samskritam': ['संस्कृतम्', 'संस्कृतम'],
+    'sanskriti': ['संस्कृति', 'संस्कृतिः'],
+    'samskriti': ['संस्कृति', 'संस्कृतिः'],
+    'devanagari': ['देवनागरी', 'देवनागरि'],
+    'devnagari': ['देवनागरी'],
+    'hindi': ['हिन्दी', 'हिंदी'],
+    'marathi': ['मराठी'],
+    'bharat': ['भारत', 'भारतम्', 'भरत'],
+    'bhaarat': ['भारत', 'भारतम्'],
+    'bharata': ['भारत', 'भरत'],
+    'bharatam': ['भारतम्'],
+    'krishna': ['कृष्ण', 'कृष्णः', 'कृष्णा'],
+    'krsna': ['कृष्ण', 'कृष्णः'],
+    'vishnu': ['विष्णु', 'विष्णुः'],
+    'visnu': ['विष्णु', 'विष्णुः'],
+    'shiva': ['शिव', 'शिवः'],
+    'shiv': ['शिव', 'शिवः'],
+    'rama': ['राम', 'रामः', 'रमा'],
+    'ram': ['राम', 'राम्'],
+    'sita': ['सीता', 'सिता'],
+    'seeta': ['सीता'],
+    'ganesh': ['गणेश', 'गणेशः'],
+    'ganesha': ['गणेश', 'गणेशः'],
+    'hanuman': ['हनुमान्', 'हनुमान'],
+    'saraswati': ['सरस्वती'],
+    'sarasvati': ['सरस्वती'],
+    'lakshmi': ['लक्ष्मी', 'लक्ष्मीः'],
+    'durga': ['दुर्गा', 'दुर्ग'],
+    'parvati': ['पार्वती'],
+    'brahma': ['ब्रह्मा', 'ब्रह्म'],
+    'brahman': ['ब्रह्मन्', 'ब्राह्मण'],
+    'indira': ['इन्दिरा'],
+    'arjun': ['अर्जुन', 'अर्जुनः'],
+    'arjuna': ['अर्जुन', 'अर्जुनः'],
+    'mahabharata': ['महाभारत', 'महाभारतम्'],
+    'mahabharat': ['महाभारत', 'महाभारतम्'],
+    'ramayana': ['रामायण', 'रामायणम्'],
+    'ramayan': ['रामायण', 'रामायणम्'],
+    'bhagavad': ['भगवद्', 'भगवत्'],
+    'bhagavadgita': ['भगवद्गीता'],
+    'gita': ['गीता', 'गीत'],
+    'geeta': ['गीता'],
+    'veda': ['वेद', 'वेदः'],
+    'vedas': ['वेदाः', 'वेदस्'],
+    'rigveda': ['ऋग्वेद', 'ऋग्वेदः'],
+    'upanishad': ['उपनिषद्', 'उपनिषत्'],
+    'purana': ['पुराण', 'पुराणम्'],
+    'shloka': ['श्लोक', 'श्लोकः'],
+    'sloka': ['श्लोक', 'श्लोकः'],
+    'sutra': ['सूत्र', 'सूत्रम्'],
+    'mantra': ['मन्त्र', 'मन्त्रः'],
+    'stotra': ['स्तोत्र', 'स्तोत्रम्'],
+    'dharma': ['धर्म', 'धर्मः'],
+    'karma': ['कर्म', 'कर्मन्'],
+    'yoga': ['योग', 'योगः'],
+    'moksha': ['मोक्ष', 'मोक्षः'],
+    'artha': ['अर्थ', 'अर्थः'],
+    'kama': ['काम', 'कामः'],
+    'satya': ['सत्य', 'सत्यम्'],
+    'satyam': ['सत्यम्', 'सत्यम'],
+    'satyameva': ['सत्यमेव'],
+    'ahimsa': ['अहिंसा'],
+    'shanti': ['शान्ति', 'शान्तिः', 'शांति'],
+    'shaanti': ['शान्ति', 'शान्तिः'],
+    'shantih': ['शान्तिः'],
+    'prema': ['प्रेम'],
+    'prem': ['प्रेम'],
+    'karuna': ['करुणा'],
+    'vidya': ['विद्या'],
+    'gyan': ['ज्ञान', 'ज्ञानम्'],
+    'gyaan': ['ज्ञान', 'ज्ञानम्'],
+    'jnana': ['ज्ञान', 'ज्ञानम्'],
+    'prajna': ['प्रज्ञा'],
+    'buddhi': ['बुद्धि', 'बुद्धिः'],
+    'viveka': ['विवेक', 'विवेकः'],
+    'guru': ['गुरु', 'गुरुः'],
+    'acharya': ['आचार्य', 'आचार्यः'],
+    'aacharya': ['आचार्य', 'आचार्यः'],
+    'shishya': ['शिष्य', 'शिष्यः'],
+    'vidyalaya': ['विद्यालय', 'विद्यालयः'],
+    'vishwavidyalaya': ['विश्वविद्यालय', 'विश्वविद्यालयः'],
+    'pathshala': ['पाठशाला'],
+    'pustak': ['पुस्तक', 'पुस्तकम्'],
+    'pustakam': ['पुस्तकम्'],
+    'bhasha': ['भाषा'],
+    'bhaasha': ['भाषा'],
+    'vyakaran': ['व्याकरण', 'व्याकरणम्'],
+    'vyakarana': ['व्याकरण', 'व्याकरणम्'],
+    'panini': ['पाणिनि', 'पाणिनिः'],
+    'patanjali': ['पतञ्जलि', 'पतञ्जलिः'],
+    'kalidasa': ['कालिदास', 'कालिदासः'],
+    'kalidas': ['कालिदास'],
+    'valmiki': ['वाल्मीकि', 'वाल्मीकिः'],
+    'vyasa': ['व्यास', 'व्यासः'],
+    'rishi': ['ऋषि', 'ऋषिः'],
+    'muni': ['मुनि', 'मुनिः'],
+    'swami': ['स्वामी', 'स्वामिन्'],
+    'pandit': ['पण्डित', 'पण्डितः', 'पंडित'],
+    'pandita': ['पण्डित', 'पण्डिता'],
+    'prithvi': ['पृथ्वी', 'पृथिवी'],
+    'prithivi': ['पृथिवी', 'पृथ्वी'],
+    'surya': ['सूर्य', 'सूर्यः'],
+    'soorya': ['सूर्य', 'सूर्यः'],
+    'chandra': ['चन्द्र', 'चन्द्रः'],
+    'agni': ['अग्नि', 'अग्निः'],
+    'vayu': ['वायु', 'वायुः'],
+    'akash': ['आकाश', 'आकाशः'],
+    'aakash': ['आकाश', 'आकाशः'],
+    'akasha': ['आकाश', 'आकाशः'],
+    'jala': ['जल', 'जलम्'],
+    'ganga': ['गङ्गा', 'गंगा'],
+    'yamuna': ['यमुना'],
+    'himalaya': ['हिमालय', 'हिमालयः'],
+    'hridaya': ['हृदय', 'हृदयम्'],
+    'hridayam': ['हृदयम्'],
+    'amrit': ['अमृत', 'अमृतम्'],
+    'amritam': ['अमृतम्'],
+    'mrityu': ['मृत्यु', 'मृत्युः'],
+    'mrityorma': ['मृत्योर्मा'],
+    'mrityormaa': ['मृत्योर्मा'],
+    'smriti': ['स्मृति', 'स्मृतिः'],
+    'shruti': ['श्रुति', 'श्रुतिः'],
+    'prakriti': ['प्रकृति', 'प्रकृतिः'],
+    'vikriti': ['विकृति', 'विकृतिः'],
+    'kriti': ['कृति', 'कृतिः'],
+    'srishti': ['सृष्टि', 'सृष्टिः'],
+    'drishti': ['दृष्टि', 'दृष्टिः'],
+    'vritti': ['वृत्ति', 'वृत्तिः'],
+    'vriksha': ['वृक्ष', 'वृक्षः'],
+    'vriddhi': ['वृद्धि', 'वृद्धिः'],
+    'trishna': ['तृष्णा'],
+    'griha': ['गृह', 'गृहम्'],
+    'griham': ['गृहम्'],
+    'matri': ['मातृ'],
+    'pitri': ['पितृ'],
+    'bhratri': ['भ्रातृ'],
+    'tritiya': ['तृतीय', 'तृतीया'],
+    'nrisimha': ['नृसिंह'],
+    'ayurveda': ['आयुर्वेद', 'आयुर्वेदः'],
+    'ayurved': ['आयुर्वेद'],
+    'prana': ['प्राण', 'प्राणः'],
+    'pranayama': ['प्राणायाम', 'प्राणायामः'],
+    'asana': ['आसन', 'आसनम्'],
+    'dhyana': ['ध्यान', 'ध्यानम्'],
+    'samadhi': ['समाधि', 'समाधिः'],
+    'puja': ['पूजा'],
+    'pooja': ['पूजा'],
+    'arti': ['आरती'],
+    'aarti': ['आरती'],
+    'prasad': ['प्रसाद', 'प्रसादः'],
+    'mandir': ['मन्दिर', 'मन्दिरम्', 'मंदिर'],
+    'mangal': ['मङ्गल', 'मंगल', 'मङ्गलम्'],
+    'mangalam': ['मङ्गलम्', 'मंगलम्'],
+    'shubh': ['शुभ', 'शुभम्'],
+    'shubham': ['शुभम्'],
+    'kalyan': ['कल्याण', 'कल्याणम्'],
+    'kalyanam': ['कल्याणम्'],
+    'ananda': ['आनन्द', 'आनन्दः', 'आनंद'],
+    'anand': ['आनन्द', 'आनंद'],
+    'utsava': ['उत्सव', 'उत्सवः'],
+    'utsav': ['उत्सव'],
+    'diwali': ['दीपावली', 'दिवाली'],
+    'deepavali': ['दीपावली'],
+    'aham': ['अहम्', 'अहम'],
+    'tvam': ['त्वम्', 'त्वम'],
+    'vayam': ['वयम्'],
+    'evam': ['एवम्'],
+    'tatha': ['तथा'],
+    'yatha': ['यथा'],
+    'katha': ['कथा'],
+    'sadgamaya': ['सद्गमय'],
+    'jyotirgamaya': ['ज्योतिर्गमय'],
+    'asato': ['असतो'],
+    'tamaso': ['तमसो'],
+    'ma': ['मा', 'म'],
+    'maa': ['मा', 'माँ'],
+    'vasudhaiva': ['वसुधैव'],
+    'kutumbakam': ['कुटुम्बकम्', 'कुटुंबकम्'],
+    'vinayam': ['विनयम्'],
+    'dadati': ['ददाति'],
+    'jayate': ['जयते'],
+    'asti': ['अस्ति'],
+    'nasti': ['नास्ति'],
+    'bhavati': ['भवति'],
+    'gachchhati': ['गच्छति'],
+    'pathati': ['पठति'],
+    'likhati': ['लिखति'],
+    'vadati': ['वदति'],
+    'karoti': ['करोति'],
+    'suprabhatam': ['सुप्रभातम्'],
+    'suprabhat': ['सुप्रभात', 'सुप्रभातम्'],
+    'shubharatri': ['शुभरात्रि', 'शुभरात्रिः'],
+    'kshama': ['क्षमा', 'क्षम'],
+    'kripa': ['कृपा'],
+    'kripaya': ['कृपया'],
+    'jeevan': ['जीवन', 'जीवनम्'],
+    'jivan': ['जीवन', 'जीवनम्'],
+    'jeevanam': ['जीवनम्'],
+    'manas': ['मनस्', 'मनः'],
+    'atma': ['आत्मा'],
+    'aatma': ['आत्मा'],
+    'atman': ['आत्मन्'],
+    'paramatma': ['परमात्मा'],
+    'ishwara': ['ईश्वर', 'ईश्वरः'],
+    'ishwar': ['ईश्वर', 'ईश्वरः'],
+    'bhagavan': ['भगवान्', 'भगवान'],
+    'bhagwan': ['भगवान्', 'भगवान'],
+    'mitra': ['मित्र', 'मित्रम्'],
+    'parivar': ['परिवार', 'परिवारः'],
+    'desh': ['देश', 'देशः'],
+    'vishwa': ['विश्व', 'विश्वम्'],
+    'vishva': ['विश्व', 'विश्वम्'],
+    'varnamala': ['वर्णमाला'],
+    'pratyahara': ['प्रत्याहार', 'प्रत्याहारः'],
+    'swara': ['स्वर', 'स्वरः'],
+    'svara': ['स्वर', 'स्वरः'],
+    'vyanjana': ['व्यञ्जन', 'व्यञ्जनम्'],
+    'sandhi': ['सन्धि', 'सन्धिः', 'संधि'],
+    'samasa': ['समास', 'समासः'],
+    'pratyaya': ['प्रत्यय', 'प्रत्ययः'],
+    'dhatu': ['धातु', 'धातुः'],
+    'kriya': ['क्रिया'],
+    'shabda': ['शब्द', 'शब्दः'],
+    'vakya': ['वाक्य', 'वाक्यम्'],
+    'anuchchheda': ['अनुच्छेद', 'अनुच्छेदः'],
+    'sangeet': ['सङ्गीत', 'संगीत'],
+    'sangita': ['सङ्गीत', 'संगीत'],
+    'shankar': ['शङ्कर', 'शंकर'],
+    'shankara': ['शङ्कर', 'शंकर'],
+    'pankaj': ['पङ्कज', 'पंकज'],
+    'sankalpa': ['सङ्कल्प', 'संकल्प'],
+    'chinta': ['चिन्ता', 'चिंता'],
+    'sundar': ['सुन्दर', 'सुंदर'],
+    'sundaram': ['सुन्दरम्', 'सुंदरम्'],
+    'satyam': ['सत्यम्'],
+    'shivam': ['शिवम्'],
+    'saras': ['सरस'],
+    'uttam': ['उत्तम', 'उत्तमम्'],
+    'uttamam': ['उत्तमम्'],
+    'bahut': ['बहुत'],
+    'dhanyavaadah': ['धन्यवादः']
+  };
+
+  function buildScheme(cfg) {
+    // Combine all token maps into one sorted list by descending token length for greedy matching
+    const entries = [];
+    for (const [k, v] of Object.entries(cfg.vowels)) {
+      entries.push({ key: k, type: 'vowel', indep: v[0], matra: v[1] });
+    }
+    for (const [k, v] of Object.entries(cfg.consonants)) {
+      entries.push({ key: k, type: 'cons', val: v });
+    }
+    for (const [k, v] of Object.entries(cfg.modifiers)) {
+      entries.push({ key: k, type: 'mod', val: v });
+    }
+    for (const [k, v] of Object.entries(cfg.specials)) {
+      entries.push({ key: k, type: 'spec', val: v });
+    }
+    for (const k of cfg.halants) {
+      entries.push({ key: k, type: 'halant' });
+    }
+    entries.sort((a, b) => b.key.length - a.key.length);
+
+    // Bucket by first character for O(1) prefix lookup
+    const byFirst = Object.create(null);
+    for (const e of entries) {
+      const f = e.key[0];
+      if (!byFirst[f]) byFirst[f] = [];
+      byFirst[f].push(e);
+    }
+    return { ...cfg, byFirst };
+  }
+
+  const SCHEMES = {
+    natural: buildScheme({
+      label: 'Easy Phonetic',
+      defaultHalant: false,
+      vowels: {
+        'aa': ['आ', 'ा'], 'A': ['आ', 'ा'],
+        'ii': ['ई', 'ी'], 'ee': ['ई', 'ी'], 'I': ['ई', 'ी'],
+        'uu': ['ऊ', 'ू'], 'oo': ['ऊ', 'ू'], 'U': ['ऊ', 'ू'],
+        'R^I': ['ॠ', 'ॄ'], 'RRI': ['ॠ', 'ॄ'], 'RR': ['ॠ', 'ॄ'],
+        'R^i': ['ऋ', 'ृ'], 'RRi': ['ऋ', 'ृ'], 'R': ['ऋ', 'ृ'],
+        'L^I': ['ॡ', 'ॣ'], 'LLI': ['ॡ', 'ॣ'],
+        'L^i': ['ऌ', 'ॢ'], 'LLi': ['ऌ', 'ॢ'],
+        'ai': ['ऐ', 'ै'], 'au': ['औ', 'ौ'], 'ou': ['औ', 'ौ'],
+        'a': ['अ', ''], 'i': ['इ', 'ि'], 'u': ['उ', 'ु'],
+        'e': ['ए', 'े'], 'E': ['ऍ', 'ॅ'], 'o': ['ओ', 'ो'], 'O': ['ऑ', 'ॉ']
+      },
+      consonants: {
+        'ksh': 'क्ष', 'kSh': 'क्ष', 'x': 'क्ष',
+        'j~n': 'ज्ञ', 'jNy': 'ज्ञ', 'dny': 'ज्ञ', 'gy': 'ज्ञ',
+        'shr': 'श्र',
+        'chh': 'छ', 'Ch': 'छ', 'ch': 'च', 'c': 'च',
+        'kh.': 'ख़', 'gh.': 'ग़', 'kh': 'ख', 'gh': 'घ',
+        '~N': 'ङ', 'N^': 'ङ',
+        'jh': 'झ', '~n': 'ञ', 'JN': 'ञ',
+        '.Dh': 'ढ़', '.D': 'ड़',
+        'Th': 'ठ', 'Dh': 'ढ', 'th': 'थ', 'dh': 'ध',
+        'ph': 'फ', 'bh': 'भ', 'f.': 'फ़', 'f': 'फ',
+        'shh': 'ष', 'Sh': 'ष', 'sh': 'श', 'S': 'श',
+        'k': 'क', 'K': 'ख़', 'q': 'क़', 'g': 'ग', 'G': 'ग़',
+        'j': 'ज', 'J': 'ज़', 'z': 'ज़',
+        'T': 'ट', 'D': 'ड', 'N': 'ण',
+        't': 'त', 'd': 'द', 'n': 'न',
+        'p': 'प', 'b': 'ब', 'm': 'म',
+        'y': 'य', 'r': 'र', 'l': 'ल', 'L': 'ळ',
+        'v': 'व', 'w': 'व', 's': 'स', 'h': 'ह'
+      },
+      modifiers: {
+        '.N': 'ँ', '~': 'ँ',
+        '.m': 'ं', '.n': 'ं', 'M': 'ं',
+        'H': 'ः'
+      },
+      specials: {
+        'AUM': 'ॐ', 'OM': 'ॐ',
+        '||': '॥', '|': '।',
+        '.a': 'ऽ'
+      },
+      halants: ['.h', '_', '\\']
+    }),
+
+    itrans: buildScheme({
+      label: 'ITRANS',
+      defaultHalant: true,
+      vowels: {
+        'aa': ['आ', 'ा'], 'A': ['आ', 'ा'],
+        'ii': ['ई', 'ी'], 'I': ['ई', 'ी'],
+        'uu': ['ऊ', 'ू'], 'U': ['ऊ', 'ू'],
+        'R^I': ['ॠ', 'ॄ'], 'RRI': ['ॠ', 'ॄ'],
+        'R^i': ['ऋ', 'ृ'], 'RRi': ['ऋ', 'ृ'],
+        'L^I': ['ॡ', 'ॣ'], 'LLI': ['ॡ', 'ॣ'],
+        'L^i': ['ऌ', 'ॢ'], 'LLi': ['ऌ', 'ॢ'],
+        'ai': ['ऐ', 'ै'], 'au': ['औ', 'ौ'],
+        'a': ['अ', ''], 'i': ['इ', 'ि'], 'u': ['उ', 'ु'],
+        'e': ['ए', 'े'], 'o': ['ओ', 'ो']
+      },
+      consonants: {
+        'kSh': 'क्ष', 'x': 'क्ष', 'GY': 'ज्ञ', 'j~n': 'ज्ञ', 'dny': 'ज्ञ',
+        'Chh': 'छ', 'Ch': 'छ', 'chh': 'छ', 'ch': 'च',
+        'kh': 'ख', 'gh': 'घ', '~N': 'ङ', 'N^': 'ङ',
+        'jh': 'झ', '~n': 'ञ', 'JN': 'ञ',
+        '.Dh': 'ढ़', '.D': 'ड़',
+        'Th': 'ठ', 'Dh': 'ढ', 'th': 'थ', 'dh': 'ध',
+        'ph': 'फ', 'bh': 'भ',
+        'Sh': 'ष', 'shh': 'ष', 'sh': 'श',
+        'k': 'क', 'q': 'क़', 'K': 'ख़', 'g': 'ग', 'G': 'ग़',
+        'c': 'च', 'j': 'ज', 'J': 'ज़', 'z': 'ज़',
+        'T': 'ट', 'D': 'ड', 'N': 'ण',
+        't': 'त', 'd': 'द', 'n': 'न',
+        'p': 'प', 'f': 'फ़', 'b': 'ब', 'm': 'म',
+        'y': 'य', 'r': 'र', 'l': 'ल', 'L': 'ळ', 'ld': 'ळ',
+        'v': 'व', 'w': 'व', 's': 'स', 'h': 'ह'
+      },
+      modifiers: {
+        '.N': 'ँ', '.m': 'ं', '.n': 'ं', 'M': 'ं', 'H': 'ः'
+      },
+      specials: {
+        'AUM': 'ॐ', 'OM': 'ॐ',
+        '||': '॥', '|': '।', '.a': 'ऽ'
+      },
+      halants: ['.h', '_', '\\']
+    }),
+
+    hk: buildScheme({
+      label: 'Harvard-Kyoto',
+      defaultHalant: true,
+      vowels: {
+        'lRR': ['ॡ', 'ॣ'], 'lR': ['ऌ', 'ॢ'],
+        'RR': ['ॠ', 'ॄ'], 'R': ['ऋ', 'ृ'],
+        'ai': ['ऐ', 'ै'], 'au': ['औ', 'ौ'],
+        'A': ['आ', 'ा'], 'I': ['ई', 'ी'], 'U': ['ऊ', 'ू'],
+        'a': ['अ', ''], 'i': ['इ', 'ि'], 'u': ['उ', 'ु'],
+        'e': ['ए', 'े'], 'o': ['ओ', 'ो']
+      },
+      consonants: {
+        'kh': 'ख', 'gh': 'घ', 'ch': 'छ', 'jh': 'झ',
+        'Th': 'ठ', 'Dh': 'ढ', 'th': 'थ', 'dh': 'ध',
+        'ph': 'फ', 'bh': 'भ',
+        'k': 'क', 'g': 'ग', 'G': 'ङ',
+        'c': 'च', 'j': 'ज', 'J': 'ञ',
+        'T': 'ट', 'D': 'ड', 'N': 'ण',
+        't': 'त', 'd': 'द', 'n': 'न',
+        'p': 'प', 'b': 'ब', 'm': 'म',
+        'y': 'य', 'r': 'र', 'l': 'ल', 'L': 'ळ', 'v': 'व',
+        'z': 'श', 'S': 'ष', 's': 'स', 'h': 'ह'
+      },
+      modifiers: {
+        '~': 'ँ', 'M': 'ं', 'H': 'ः'
+      },
+      specials: {
+        'OM': 'ॐ', '||': '॥', '|': '।', '\'': 'ऽ'
+      },
+      halants: ['_', '\\', '.h']
+    }),
+
+    iast: buildScheme({
+      label: 'IAST → देवनागरी',
+      defaultHalant: true,
+      vowels: {
+        'ai': ['ऐ', 'ै'], 'au': ['औ', 'ौ'],
+        'ā': ['आ', 'ा'], 'Ā': ['आ', 'ा'],
+        'ī': ['ई', 'ी'], 'Ī': ['ई', 'ी'],
+        'ū': ['ऊ', 'ू'], 'Ū': ['ऊ', 'ू'],
+        'ṝ': ['ॠ', 'ॄ'], 'Ṝ': ['ॠ', 'ॄ'],
+        'ṛ': ['ऋ', 'ृ'], 'Ṛ': ['ऋ', 'ृ'],
+        'ḹ': ['ॡ', 'ॣ'], 'Ḹ': ['ॡ', 'ॣ'],
+        'ḷ': ['ऌ', 'ॢ'], 'Ḷ': ['ऌ', 'ॢ'],
+        'a': ['अ', ''], 'A': ['अ', ''],
+        'i': ['इ', 'ि'], 'I': ['इ', 'ि'],
+        'u': ['उ', 'ु'], 'U': ['उ', 'ु'],
+        'e': ['ए', 'े'], 'E': ['ए', 'े'],
+        'o': ['ओ', 'ो'], 'O': ['ओ', 'ो']
+      },
+      consonants: {
+        'kh': 'ख', 'Kh': 'ख', 'gh': 'घ', 'Gh': 'घ',
+        'ch': 'छ', 'Ch': 'छ', 'jh': 'झ', 'Jh': 'झ',
+        'ṭh': 'ठ', 'Ṭh': 'ठ', 'ḍh': 'ढ', 'Ḍh': 'ढ',
+        'th': 'थ', 'Th': 'थ', 'dh': 'ध', 'Dh': 'ध',
+        'ph': 'फ', 'Ph': 'फ', 'bh': 'भ', 'Bh': 'भ',
+        'k': 'क', 'K': 'क', 'g': 'ग', 'G': 'ग', 'ṅ': 'ङ', 'Ṅ': 'ङ',
+        'c': 'च', 'C': 'च', 'j': 'ज', 'J': 'ज', 'ñ': 'ञ', 'Ñ': 'ञ',
+        'ṭ': 'ट', 'Ṭ': 'ट', 'ḍ': 'ड', 'Ḍ': 'ड', 'ṇ': 'ण', 'Ṇ': 'ण',
+        't': 'त', 'T': 'त', 'd': 'द', 'D': 'द', 'n': 'न', 'N': 'न',
+        'p': 'प', 'P': 'प', 'b': 'ब', 'B': 'ब', 'm': 'म', 'M': 'म',
+        'y': 'य', 'Y': 'य', 'r': 'र', 'R': 'र', 'l': 'ल', 'L': 'ल',
+        'ḻ': 'ळ', 'v': 'व', 'V': 'व', 'w': 'व',
+        'ś': 'श', 'Ś': 'श', 'ṣ': 'ष', 'Ṣ': 'ष', 's': 'स', 'S': 'स', 'h': 'ह', 'H': 'ह'
+      },
+      modifiers: {
+        'm̐': 'ँ', 'ṃ': 'ं', 'ṁ': 'ं', 'ḥ': 'ः', 'Ḥ': 'ः'
+      },
+      specials: {
+        'oṃ': 'ॐ', 'Oṃ': 'ॐ', 'OM': 'ॐ',
+        '||': '॥', '|': '।', '\'': 'ऽ', '’': 'ऽ'
+      },
+      halants: ['_', '\\']
+    })
+  };
+
+  function isWordChar(ch) {
+    if (!ch) return false;
+    return /[A-Za-z0-9_^~'āĀīĪūŪṛṚṝṜḷḶḹḸṅṄñÑṭṬḍḌṇṆśŚṣṢṃṁḥḤḻ’]/.test(ch);
+  }
+
+  // Deterministic transliteration of a single segment (no braces)
+  function transliterateRaw(text, schemeName, opts) {
+    const scheme = SCHEMES[schemeName] || SCHEMES.natural;
+    const byFirst = scheme.byFirst;
+    const autoHalant = !!opts.finalHalant;
+    const convertDanda = !!opts.danda;
+    const convertDigits = !!opts.digits;
+
+    let out = '';
+    let prevCons = false;
+    let i = 0;
+    const len = text.length;
+
+    while (i < len) {
+      const ch = text[i];
+
+      // Handle escaped raw English: { ... }
+      if (ch === '{') {
+        const closeIdx = text.indexOf('}', i + 1);
+        if (closeIdx !== -1) {
+          if (prevCons && autoHalant) out += HALANT;
+          prevCons = false;
+          out += text.slice(i + 1, closeIdx);
+          i = closeIdx + 1;
+          continue;
+        }
+      }
+
+      // Digits
+      if (ch >= '0' && ch <= '9') {
+        if (prevCons && autoHalant) out += HALANT;
+        prevCons = false;
+        out += convertDigits ? DEV_DIGITS[ch.charCodeAt(0) - 48] : ch;
+        i++;
+        continue;
+      }
+
+      // Greedy token match
+      let matched = null;
+      const bucket = byFirst[ch];
+      if (bucket) {
+        for (let b = 0; b < bucket.length; b++) {
+          const entry = bucket[b];
+          if (text.startsWith(entry.key, i)) {
+            // Avoid turning 'OM' inside a word like 'kOMal' into ॐ unless standalone
+            if (entry.type === 'spec' && (entry.key === 'OM' || entry.key === 'AUM' || entry.key === 'oṃ' || entry.key === 'Oṃ')) {
+              const prevC = i > 0 ? text[i - 1] : '';
+              const nextC = text[i + entry.key.length] || '';
+              if (isWordChar(prevC) || isWordChar(nextC)) continue;
+            }
+            matched = entry;
+            break;
+          }
+        }
+      }
+
+      if (matched) {
+        if (matched.type === 'cons') {
+          if (prevCons) out += HALANT;
+          out += matched.val;
+          prevCons = true;
+        } else if (matched.type === 'vowel') {
+          if (prevCons) {
+            out += matched.matra;
+            prevCons = false;
+          } else {
+            out += matched.indep;
+            prevCons = false;
+          }
+        } else if (matched.type === 'halant') {
+          out += HALANT;
+          prevCons = false;
+        } else if (matched.type === 'mod') {
+          out += matched.val;
+          prevCons = false;
+        } else if (matched.type === 'spec') {
+          if (prevCons && autoHalant) out += HALANT;
+          prevCons = false;
+          out += matched.val;
+        }
+        i += matched.key.length;
+        continue;
+      }
+
+      // Period -> Danda (skip decimals like 3.14)
+      if (convertDanda && ch === '.') {
+        const prevC = i > 0 ? text[i - 1] : '';
+        const nextC = text[i + 1] || '';
+        const isDecimal = prevC >= '0' && prevC <= '9' && nextC >= '0' && nextC <= '9';
+        if (!isDecimal) {
+          if (prevCons && autoHalant) out += HALANT;
+          prevCons = false;
+          if (nextC === '.') {
+            out += '॥';
+            i += 2;
+          } else {
+            out += '।';
+            i += 1;
+          }
+          continue;
+        }
+      }
+
+      // Unmatched character (whitespace, punctuation, existing Devanagari, etc.)
+      if (prevCons && autoHalant) out += HALANT;
+      prevCons = false;
+      out += ch;
+      i++;
+    }
+
+    if (prevCons && autoHalant) out += HALANT;
+    return out;
+  }
+
+  // Full text transliteration with optional Smart Words support (for Natural mode)
+  function transliterateText(text, schemeName, opts) {
+    if (!text) return '';
+    if (!opts.smartDict || schemeName !== 'natural') {
+      return transliterateRaw(text, schemeName, opts);
+    }
+
+    // Preserve {raw English} blocks; scan cohesive Roman/ITRANS chunks so multi-char
+    // tokens like R^i, L^i, j~n, ko.api, cha~da, raam_ are never split across boundaries.
+    const CHUNK_RE = /\{[^}]*\}|[A-Za-z^~_]+(?:\.(?:a|N|n|m|h|Dh|D)[A-Za-z^~_]*)*|\.(?:a|N|n|m|h|Dh|D)[A-Za-z^~_]*/g;
+    let out = '';
+    let lastIndex = 0;
+    let match;
+
+    while ((match = CHUNK_RE.exec(text)) !== null) {
+      if (match.index > lastIndex) {
+        out += transliterateRaw(text.slice(lastIndex, match.index), schemeName, opts);
+      }
+      const chunk = match[0];
+      if (chunk[0] === '{' && chunk[chunk.length - 1] === '}') {
+        out += chunk.slice(1, -1);
+      } else {
+        const isPureAlpha = /^[A-Za-z]+$/.test(chunk);
+        const hasInternalCaps = /[A-Z]/.test(chunk.slice(1));
+        const dictHit = (isPureAlpha && !hasInternalCaps) ? SMART_DICT[chunk.toLowerCase()] : null;
+        if (dictHit) {
+          out += dictHit[0];
+        } else {
+          out += transliterateRaw(chunk, schemeName, opts);
+        }
+      }
+      lastIndex = CHUNK_RE.lastIndex;
+    }
+
+    if (lastIndex < text.length) {
+      out += transliterateRaw(text.slice(lastIndex), schemeName, opts);
+    }
+    return out;
+  }
+
+  // Generate smart phonetic alternatives for a single English word under cursor
+  function getWordCandidates(word, schemeName, opts) {
+    if (!word || !/[A-Za-zāĀīĪūŪṛṚṝṜḷḶṅṄñÑṭṬḍḌṇṆśŚṣṢ]/.test(word)) return [];
+    const seen = new Set();
+    const list = [];
+    const push = (val) => {
+      if (val && !seen.has(val)) {
+        seen.add(val);
+        list.push(val);
+      }
+    };
+
+    const lower = word.toLowerCase();
+    // 1. Primary rendered output (matching current settings)
+    const primary = transliterateText(word, schemeName, opts);
+    push(primary);
+
+    // 2. Smart dictionary entries if available
+    if (SMART_DICT[lower]) {
+      SMART_DICT[lower].forEach(push);
+    }
+
+    // 3. Raw phonetic without smart dict
+    const rawSame = transliterateRaw(word, schemeName, opts);
+    push(rawSame);
+
+    // 4. Toggle final halant variant (e.g. राम vs राम्)
+    const rawToggleHalant = transliterateRaw(word, schemeName, { ...opts, finalHalant: !opts.finalHalant });
+    push(rawToggleHalant);
+
+    // 5. Phonetic ambiguity expansions (for beginners typing lowercase English)
+    const variantSources = [];
+    if (/[tdn]/.test(word)) {
+      if (word.includes('t')) variantSources.push(word.replace(/t/g, 'T'));
+      if (word.includes('d')) variantSources.push(word.replace(/d/g, 'D'));
+      if (word.includes('n')) variantSources.push(word.replace(/n/g, 'N'));
+    }
+    if (/sh/.test(lower)) {
+      variantSources.push(word.replace(/sh/gi, 'Sh'));
+    }
+    if (/ri/.test(lower)) {
+      variantSources.push(word.replace(/ri/gi, 'R^i'));
+    }
+    if (/n[gk]/i.test(word)) {
+      variantSources.push(word.replace(/n(?=[gk])/gi, 'M'));
+      variantSources.push(word.replace(/n(?=[gk])/gi, '~N'));
+    }
+    if (/n[td]/i.test(word)) {
+      variantSources.push(word.replace(/n(?=[td])/gi, 'M'));
+    }
+    if (/m[pb]/i.test(word)) {
+      variantSources.push(word.replace(/m(?=[pb])/gi, 'M'));
+    }
+    if (/h$/i.test(word) && !/[kgcjtdpb]h$/i.test(word)) {
+      variantSources.push(word.slice(0, -1) + 'H');
+    }
+    if (/[iu]$/.test(word)) {
+      variantSources.push(word + word.slice(-1)); // long final vowel i->ii, u->uu
+    }
+    if (/a$/.test(word) && !/aa$/.test(word)) {
+      variantSources.push(word + 'a'); // long final आ
+    }
+    // Sanskrit masculine visarga suggestion if word ends in a
+    if (/a$/i.test(word) && list.length < 5) {
+      variantSources.push(word + 'H');
+    }
+
+    for (const v of variantSources) {
+      if (list.length >= 6) break;
+      push(transliterateRaw(v, schemeName, opts));
+    }
+
+    return list.slice(0, 6);
+  }
+
+  // =========================================================================
+  // 2. REVERSE TRANSLITERATION: DEVANAGARI -> ACADEMIC IAST
+  // =========================================================================
+  const DEV_VOWELS_INDEP = {
+    'अ': 'a', 'आ': 'ā', 'इ': 'i', 'ई': 'ī', 'उ': 'u', 'ऊ': 'ū',
+    'ऋ': 'ṛ', 'ॠ': 'ṝ', 'ऌ': 'ḷ', 'ॡ': 'ḹ',
+    'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au',
+    'ऍ': 'ê', 'ऑ': 'ô'
+  };
+  const DEV_MATRAS = {
+    'ा': 'ā', 'ि': 'i', 'ी': 'ī', 'ु': 'u', 'ू': 'ū',
+    'ृ': 'ṛ', 'ॄ': 'ṝ', 'ॢ': 'ḷ', 'ॣ': 'ḹ',
+    'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au',
+    'ॅ': 'ê', 'ॉ': 'ô'
+  };
+  const DEV_CONSONANTS = {
+    'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'ṅ',
+    'च': 'c', 'छ': 'ch', 'ज': 'j', 'झ': 'jh', 'ञ': 'ñ',
+    'ट': 'ṭ', 'ठ': 'ṭh', 'ड': 'ḍ', 'ढ': 'ḍh', 'ण': 'ṇ',
+    'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+    'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
+    'य': 'y', 'र': 'r', 'ल': 'l', 'ळ': 'ḻ', 'व': 'v',
+    'श': 'ś', 'ष': 'ṣ', 'स': 's', 'ह': 'h'
+  };
+  const DEV_NUKTA_CONS = {
+    'क': 'q', 'ख': 'k͟h', 'ग': 'ġ', 'ज': 'z', 'ड': 'ṛ', 'ढ': 'ṛh', 'फ': 'f'
+  };
+  const DEV_OTHERS = {
+    'ं': 'ṃ', 'ः': 'ḥ', 'ँ': 'm̐', 'ऽ': '\'', 'ॐ': 'oṃ',
+    '।': '|', '॥': '||', '॰': '.', 'ᳵ': 'ḫ', 'ᳶ': 'ḫ',
+    '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
+    '५': '5', '६': '6', '७': '7', '८': '8', '९': '9'
+  };
+
+  function devanagariToIAST(dev) {
+    if (!dev) return '';
+    let out = '';
+    for (let i = 0; i < dev.length; i++) {
+      const ch = dev[i];
+      if (DEV_CONSONANTS[ch]) {
+        let base = DEV_CONSONANTS[ch];
+        if (dev[i + 1] === '़' && DEV_NUKTA_CONS[ch]) {
+          base = DEV_NUKTA_CONS[ch];
+          i++;
+        }
+        const next = dev[i + 1];
+        if (next === HALANT) {
+          out += base;
+          i++;
+        } else if (DEV_MATRAS[next]) {
+          out += base + DEV_MATRAS[next];
+          i++;
+        } else {
+          out += base + 'a';
+        }
+      } else if (DEV_VOWELS_INDEP[ch]) {
+        out += DEV_VOWELS_INDEP[ch];
+      } else if (DEV_MATRAS[ch]) {
+        out += DEV_MATRAS[ch];
+      } else if (DEV_OTHERS[ch]) {
+        out += DEV_OTHERS[ch];
+      } else if (ch === HALANT || ch === '़') {
+        // Skip stray virama/nukta
+      } else {
+        out += ch;
+      }
+    }
+    return out;
+  }
+
+  // =========================================================================
+  // 3. SAMPLE PRESETS & REFERENCE TABLES
+  // =========================================================================
+  const SAMPLES = {
+    shloka: {
+      scheme: 'natural',
+      text:
+`asato maa sadgamaya.
+tamaso maa jyotirgamaya.
+mrityormaa amritam gamaya..
+om shaantiH shaantiH shaantiH..`
+    },
+    paragraph: {
+      scheme: 'natural',
+      text:
+`namaste! samskritam ateeva madhuram_ praacheenam_ cha bhaaShaa asti.
+vasudhaiva kutumbakam iti asmaakam_ dhyeyavaakyam_.
+
+{Note: You can write multiple paragraphs and keep English terms, dates (2026), or links untouched using curly braces!}
+
+vidyaa dadaati vinayam, vinayaad_ yaati paatrataam_.
+satyameva jayate naanRtam_..`
+    },
+    greeting: {
+      scheme: 'natural',
+      text:
+`suprabhatam!
+bhavataH parivaarasya cha kalyaaNam_ bhavatu.
+adhyayanam_ shubham astu. dhanyavaadaH!`
+    },
+    conjuncts: {
+      scheme: 'natural',
+      text:
+`swaraaH: a aa i ii u uu R^i R^I L^i e ai o au aM aH
+saMyuktaakSharaaNi: kshama ({ksh}), trishuula ({tr}), gyan ({gy / j~n}), shri ({shr})
+visheShaaH: OM, ko.api {(avagraha)}, chaa~da {(chandrabindu)}, raam_ {(explicit halant)}
+saMkhyaaH: 1 2 3 4 5 6 7 8 9 0`
+    },
+    iast: {
+      scheme: 'iast',
+      text:
+`oṃ bhūr bhuvaḥ svaḥ |
+tat savitur vareṇyaṃ bhargo devasya dhīmahi |
+dhiyo yo naḥ pracodayāt ||`
+    }
+  };
+
+  const GUIDE_DATA = {
+    natural: [
+      {
+        title: 'Vowels (स्वराः)',
+        items: [
+          ['अ', 'a'], ['आ', 'aa / A'], ['इ', 'i'], ['ई', 'ii / ee'], ['उ', 'u'], ['ऊ', 'uu / oo'],
+          ['ऋ', 'R / R^i'], ['ॠ', 'RR'], ['ऌ', 'L^i'], ['ए', 'e'], ['ऐ', 'ai'], ['ओ', 'o'],
+          ['औ', 'au / ou'], ['अं', 'aM'], ['अः', 'aH'], ['अँ', 'a~']
+        ]
+      },
+      {
+        title: 'Consonants (व्यञ्जनानि)',
+        items: [
+          ['क', 'k'], ['ख', 'kh'], ['ग', 'g'], ['घ', 'gh'], ['ङ', '~N'],
+          ['च', 'ch / c'], ['छ', 'chh / Ch'], ['ज', 'j'], ['झ', 'jh'], ['ञ', '~n'],
+          ['ट', 'T'], ['ठ', 'Th'], ['ड', 'D'], ['ढ', 'Dh'], ['ण', 'N'],
+          ['त', 't'], ['थ', 'th'], ['द', 'd'], ['ध', 'dh'], ['न', 'n'],
+          ['प', 'p'], ['फ', 'ph / f'], ['ब', 'b'], ['भ', 'bh'], ['म', 'm'],
+          ['य', 'y'], ['र', 'r'], ['ल', 'l'], ['व', 'v / w'], ['ळ', 'L'],
+          ['श', 'sh'], ['ष', 'Sh'], ['स', 's'], ['ह', 'h']
+        ]
+      },
+      {
+        title: 'Conjuncts & Special Marks (संयुक्ताक्षराणि)',
+        items: [
+          ['क्ष', 'ksh / x'], ['त्र', 'tr'], ['ज्ञ', 'gy / j~n'], ['श्र', 'shr'],
+          ['ॐ', 'OM'], ['।', '. / |'], ['॥', '.. / ||'], ['ऽ', '.a'],
+          ['्', '_ / .h'], ['ँ', '.N / ~'], ['ं', 'M'], ['ः', 'H'],
+          ['क़', 'q'], ['ज़', 'z'], ['ड़', '.D'], ['ढ़', '.Dh']
+        ]
+      }
+    ],
+    itrans: [
+      {
+        title: 'Vowels (ITRANS)',
+        items: [
+          ['अ', 'a'], ['आ', 'aa / A'], ['इ', 'i'], ['ई', 'ii / I'], ['उ', 'u'], ['ऊ', 'uu / U'],
+          ['ऋ', 'R^i / RRi'], ['ॠ', 'R^I'], ['ऌ', 'L^i'], ['ए', 'e'], ['ऐ', 'ai'], ['ओ', 'o'], ['औ', 'au']
+        ]
+      },
+      {
+        title: 'Consonants (ITRANS)',
+        items: [
+          ['क', 'k'], ['ख', 'kh'], ['ग', 'g'], ['घ', 'gh'], ['ङ', '~N'],
+          ['च', 'ch'], ['छ', 'Ch'], ['ज', 'j'], ['झ', 'jh'], ['ञ', '~n'],
+          ['ट', 'T'], ['ठ', 'Th'], ['ड', 'D'], ['ढ', 'Dh'], ['ण', 'N'],
+          ['त', 't'], ['थ', 'th'], ['द', 'd'], ['ध', 'dh'], ['न', 'n'],
+          ['प', 'p'], ['फ', 'ph'], ['ब', 'b'], ['भ', 'bh'], ['म', 'm'],
+          ['य', 'y'], ['र', 'r'], ['ल', 'l'], ['व', 'v / w'], ['ळ', 'L'],
+          ['श', 'sh'], ['ष', 'Sh'], ['स', 's'], ['ह', 'h'],
+          ['क्ष', 'x / kSh'], ['ज्ञ', 'GY / j~n'], ['ॐ', 'OM'], ['ऽ', '.a']
+        ]
+      }
+    ],
+    hk: [
+      {
+        title: 'Vowels (Harvard-Kyoto)',
+        items: [
+          ['अ', 'a'], ['आ', 'A'], ['इ', 'i'], ['ई', 'I'], ['उ', 'u'], ['ऊ', 'U'],
+          ['ऋ', 'R'], ['ॠ', 'RR'], ['ऌ', 'lR'], ['ॡ', 'lRR'], ['ए', 'e'], ['ऐ', 'ai'], ['ओ', 'o'], ['औ', 'au']
+        ]
+      },
+      {
+        title: 'Consonants & Modifiers (Harvard-Kyoto)',
+        items: [
+          ['क', 'k'], ['ख', 'kh'], ['ग', 'g'], ['घ', 'gh'], ['ङ', 'G'],
+          ['च', 'c'], ['छ', 'ch'], ['ज', 'j'], ['झ', 'jh'], ['ञ', 'J'],
+          ['ट', 'T'], ['ठ', 'Th'], ['ड', 'D'], ['ढ', 'Dh'], ['ण', 'N'],
+          ['त', 't'], ['थ', 'th'], ['द', 'd'], ['ध', 'dh'], ['न', 'n'],
+          ['प', 'p'], ['फ', 'ph'], ['ब', 'b'], ['भ', 'bh'], ['म', 'm'],
+          ['य', 'y'], ['र', 'r'], ['ल', 'l'], ['व', 'v'], ['ळ', 'L'],
+          ['श', 'z'], ['ष', 'S'], ['स', 's'], ['ह', 'h'],
+          ['ं', 'M'], ['ः', 'H'], ['ँ', '~'], ['ऽ', '\'']
+        ]
+      }
+    ],
+    iast: [
+      {
+        title: 'Vowels (IAST → Devanagari)',
+        items: [
+          ['अ', 'a'], ['आ', 'ā'], ['इ', 'i'], ['ई', 'ī'], ['उ', 'u'], ['ऊ', 'ū'],
+          ['ऋ', 'ṛ'], ['ॠ', 'ṝ'], ['ऌ', 'ḷ'], ['ॡ', 'ḹ'], ['ए', 'e'], ['ऐ', 'ai'], ['ओ', 'o'], ['औ', 'au']
+        ]
+      },
+      {
+        title: 'Diacritic Consonants & Modifiers (IAST)',
+        items: [
+          ['ङ', 'ṅ'], ['ञ', 'ñ'], ['ट', 'ṭ'], ['ठ', 'ṭh'], ['ड', 'ḍ'], ['ढ', 'ḍh'], ['ण', 'ṇ'],
+          ['श', 'ś'], ['ष', 'ṣ'], ['ळ', 'ḻ'], ['ं', 'ṃ'], ['ः', 'ḥ'], ['ँ', 'm̐'], ['ऽ', '\''], ['ॐ', 'oṃ']
+        ]
+      }
+    ]
+  };
+
+  const PAD_SECTIONS = [
+    {
+      title: 'Vowels (स्वराः)',
+      items: [
+        ['अ', 'a'], ['आ', 'aa'], ['इ', 'i'], ['ई', 'ii'], ['उ', 'u'], ['ऊ', 'uu'],
+        ['ऋ', 'R'], ['ॠ', 'RR'], ['ऌ', 'L^i'], ['ए', 'e'], ['ऐ', 'ai'], ['ओ', 'o'], ['औ', 'au'],
+        ['अं', 'aM'], ['अः', 'aH']
+      ]
+    },
+    {
+      title: 'Vowel Signs / Matras (मात्राः)',
+      items: [
+        ['ा', 'aa'], ['ि', 'i'], ['ी', 'ii'], ['ु', 'u'], ['ू', 'uu'], ['ृ', 'R'], ['ॄ', 'RR'],
+        ['े', 'e'], ['ै', 'ai'], ['ो', 'o'], ['ौ', 'au'], ['ं', 'M'], ['ः', 'H'], ['ँ', '.N'], ['्', '_']
+      ]
+    },
+    {
+      title: 'Consonants (व्यञ्जनानि)',
+      items: [
+        ['क', 'k'], ['ख', 'kh'], ['ग', 'g'], ['घ', 'gh'], ['ङ', '~N'],
+        ['च', 'ch'], ['छ', 'chh'], ['ज', 'j'], ['झ', 'jh'], ['ञ', '~n'],
+        ['ट', 'T'], ['ठ', 'Th'], ['ड', 'D'], ['ढ', 'Dh'], ['ण', 'N'],
+        ['त', 't'], ['थ', 'th'], ['द', 'd'], ['ध', 'dh'], ['न', 'n'],
+        ['प', 'p'], ['फ', 'ph'], ['ब', 'b'], ['भ', 'bh'], ['म', 'm'],
+        ['य', 'y'], ['र', 'r'], ['ल', 'l'], ['व', 'v'], ['ळ', 'L'],
+        ['श', 'sh'], ['ष', 'Sh'], ['स', 's'], ['ह', 'h']
+      ]
+    },
+    {
+      title: 'Common Conjuncts & Digits (संयुक्ताक्षराणि • अङ्काः)',
+      items: [
+        ['क्ष', 'ksh'], ['त्र', 'tr'], ['ज्ञ', 'gy'], ['श्र', 'shr'], ['द्य', 'dy'],
+        ['क्त', 'kt'], ['क्र', 'kr'], ['प्र', 'pr'], ['द्ध', 'ddh'], ['त्त', 'tt'],
+        ['०', '0'], ['१', '1'], ['२', '2'], ['३', '3'], ['४', '4'],
+        ['५', '5'], ['६', '6'], ['७', '7'], ['८', '8'], ['९', '9']
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 4. APPLICATION STATE & DOM REFERENCES
+  // =========================================================================
+  const STORAGE_KEY = 'samskrit_translit_v1';
+
+  const state = {
+    mode: 'split',            // 'split' | 'direct'
+    scheme: 'natural',        // 'natural' | 'itrans' | 'hk' | 'iast'
+    smartDict: true,
+    finalHalant: false,
+    danda: true,
+    digits: false,
+    fontSize: 24,
+    directImeEnabled: true,
+    manualDevEdit: false,
+    lastFocused: 'roman',     // 'roman' | 'dev'
+    romanText: '',
+    devText: '',
+    undoStack: [],
+    currentCandidates: [],
+    activeWordRange: null     // { start, end, word, target: 'roman'|'dev' }
+  };
+
+  const els = {
+    modeSplit: document.getElementById('mode-split'),
+    modeDirect: document.getElementById('mode-direct'),
+    schemeSelect: document.getElementById('scheme-select'),
+    schemeBadge: document.getElementById('scheme-badge'),
+    wrapSmartDict: document.getElementById('wrap-smart-dict'),
+    optSmart: document.getElementById('opt-smart'),
+    optHalant: document.getElementById('opt-halant'),
+    optDanda: document.getElementById('opt-danda'),
+    optDigits: document.getElementById('opt-digits'),
+    fontDec: document.getElementById('font-dec'),
+    fontInc: document.getElementById('font-inc'),
+    fontSizeLbl: document.getElementById('font-size-lbl'),
+    studioGrid: document.getElementById('studio-grid'),
+    paneInput: document.getElementById('pane-input'),
+    romanInput: document.getElementById('roman-input'),
+    devOutput: document.getElementById('dev-output'),
+    outputPaneTitle: document.getElementById('output-pane-title'),
+    editedBadge: document.getElementById('edited-badge'),
+    btnResync: document.getElementById('btn-resync'),
+    btnDirectToggle: document.getElementById('btn-direct-toggle'),
+    btnPasteConvert: document.getElementById('btn-paste-convert'),
+    btnDirectClear: document.getElementById('btn-direct-clear'),
+    btnPaste: document.getElementById('btn-paste'),
+    btnKeepEng: document.getElementById('btn-keep-eng'),
+    btnUndo: document.getElementById('btn-undo'),
+    btnClear: document.getElementById('btn-clear'),
+    btnCopyDev: document.getElementById('btn-copy-dev'),
+    btnDownload: document.getElementById('btn-download'),
+    btnCopyIast: document.getElementById('btn-copy-iast'),
+    btnCopyBoth: document.getElementById('btn-copy-both'),
+    inputStats: document.getElementById('input-stats'),
+    outputStats: document.getElementById('output-stats'),
+    outputHint: document.getElementById('output-hint'),
+    suggestWord: document.getElementById('suggest-word'),
+    suggestChips: document.getElementById('suggest-chips'),
+    iastPreview: document.getElementById('iast-preview'),
+    paraSection: document.getElementById('para-section'),
+    paraCount: document.getElementById('para-count'),
+    paraList: document.getElementById('para-list'),
+    btnCopyAllPara: document.getElementById('btn-copy-all-para'),
+    btnCopyBilingual: document.getElementById('btn-copy-bilingual'),
+    guideContent: document.getElementById('guide-content'),
+    padContent: document.getElementById('pad-content'),
+    toast: document.getElementById('toast'),
+    toastMsg: document.getElementById('toast-msg'),
+    toastUndo: document.getElementById('toast-undo')
+  };
+
+  let toastTimer = null;
+  let lastClearedSnapshot = null;
+
+  function showToast(msg, withUndo) {
+    els.toastMsg.textContent = msg;
+    els.toastUndo.classList.toggle('hidden', !withUndo);
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      els.toast.classList.remove('show');
+    }, withUndo ? 4200 : 1900);
+  }
+
+  function copyText(text, successMsg) {
+    if (!text) {
+      showToast('Nothing to copy yet');
+      return;
+    }
+    const done = () => showToast(successMsg || 'Copied to clipboard ✓');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => {
+        fallbackCopy(text);
+        done();
+      });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function pushUndo() {
+    const snap = { roman: els.romanInput.value, dev: els.devOutput.value, manual: state.manualDevEdit };
+    const top = state.undoStack[state.undoStack.length - 1];
+    if (top && top.roman === snap.roman && top.dev === snap.dev) return;
+    state.undoStack.push(snap);
+    if (state.undoStack.length > 40) state.undoStack.shift();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        mode: state.mode,
+        scheme: state.scheme,
+        smartDict: state.smartDict,
+        finalHalant: state.finalHalant,
+        danda: state.danda,
+        digits: state.digits,
+        fontSize: state.fontSize,
+        romanText: els.romanInput.value,
+        devText: els.devOutput.value,
+        manualDevEdit: state.manualDevEdit
+      }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const saved = JSON.parse(raw);
+      if (saved.mode === 'split' || saved.mode === 'direct') state.mode = saved.mode;
+      if (SCHEMES[saved.scheme]) state.scheme = saved.scheme;
+      if (typeof saved.smartDict === 'boolean') state.smartDict = saved.smartDict;
+      if (typeof saved.finalHalant === 'boolean') state.finalHalant = saved.finalHalant;
+      if (typeof saved.danda === 'boolean') state.danda = saved.danda;
+      if (typeof saved.digits === 'boolean') state.digits = saved.digits;
+      if (typeof saved.fontSize === 'number') state.fontSize = Math.min(36, Math.max(16, saved.fontSize));
+      if (typeof saved.romanText === 'string') state.romanText = saved.romanText;
+      if (typeof saved.devText === 'string') state.devText = saved.devText;
+      if (typeof saved.manualDevEdit === 'boolean') state.manualDevEdit = saved.manualDevEdit;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function currentOpts() {
+    return {
+      smartDict: state.smartDict,
+      finalHalant: state.finalHalant,
+      danda: state.danda,
+      digits: state.digits
+    };
+  }
+
+  // =========================================================================
+  // 5. LIVE RENDERING, STATS, PARAGRAPH CARDS & SUGGESTIONS
+  // =========================================================================
+  function countWords(str) {
+    const trimmed = str.trim();
+    return trimmed ? trimmed.split(/\s+/).length : 0;
+  }
+
+  function splitParagraphs(str) {
+    return str
+      .replace(/\r\n/g, '\n')
+      .split(/\n\s*\n+/)
+      .map(p => p.trim())
+      .filter(Boolean);
+  }
+
+  function updateDerivedViews() {
+    const roman = els.romanInput.value;
+    const dev = els.devOutput.value;
+
+    els.inputStats.textContent = countWords(roman) + ' words • ' + roman.length + ' chars';
+    const paras = splitParagraphs(dev);
+    els.outputStats.textContent =
+      countWords(dev) + ' words • ' + dev.length + ' chars • ' + paras.length + (paras.length === 1 ? ' paragraph' : ' paragraphs');
+
+    // IAST Preview
+    const iast = devanagariToIAST(dev).trim();
+    els.iastPreview.textContent = iast || '—';
+
+    // Manual edit indicator
+    const showEdited = state.mode === 'split' && state.manualDevEdit;
+    els.editedBadge.classList.toggle('hidden', !showEdited);
+    els.btnResync.classList.toggle('hidden', !showEdited);
+
+    // Paragraph-by-paragraph copy cards when 2+ paragraphs
+    if (paras.length >= 2) {
+      els.paraSection.classList.remove('hidden');
+      els.paraCount.textContent = String(paras.length);
+      const srcParas = state.mode === 'split' ? splitParagraphs(roman) : [];
+      els.paraList.innerHTML = '';
+      paras.forEach((pText, idx) => {
+        const card = document.createElement('div');
+        card.className = 'para-card';
+
+        const num = document.createElement('span');
+        num.className = 'para-idx';
+        num.textContent = '¶' + (idx + 1);
+
+        const body = document.createElement('div');
+        body.className = 'para-body';
+        const dDiv = document.createElement('div');
+        dDiv.className = 'para-dev';
+        dDiv.textContent = pText;
+        body.appendChild(dDiv);
+
+        if (srcParas[idx]) {
+          const sDiv = document.createElement('div');
+          sDiv.className = 'para-src';
+          sDiv.textContent = srcParas[idx];
+          body.appendChild(sDiv);
+        }
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn subtle';
+        copyBtn.textContent = 'Copy ¶' + (idx + 1);
+        copyBtn.addEventListener('click', () => copyText(pText, 'Paragraph ' + (idx + 1) + ' copied ✓'));
+
+        card.appendChild(num);
+        card.appendChild(body);
+        card.appendChild(copyBtn);
+        els.paraList.appendChild(card);
+      });
+    } else {
+      els.paraSection.classList.add('hidden');
+    }
+  }
+
+  function syncFromRoman(force) {
+    if (state.mode !== 'split') return;
+    if (state.manualDevEdit && !force) {
+      updateDerivedViews();
+      return;
+    }
+    state.manualDevEdit = false;
+    els.devOutput.value = transliterateText(els.romanInput.value, state.scheme, currentOpts());
+    updateDerivedViews();
+    saveState();
+  }
+
+  // Detect the Roman word around cursor in a textarea
+  function getRomanWordAtCursor(textarea, targetName) {
+    const val = textarea.value;
+    const pos = textarea.selectionStart;
+    if (pos == null) return null;
+
+    // Walk backward and forward across ASCII/IAST word letters (excluding inside {braces})
+    let start = pos;
+    while (start > 0 && /[A-Za-z._^~'āĀīĪūŪṛṚṝṜḷḶṅṄñÑṭṬḍḌṇṆśŚṣṢṃṁḥḤ]/.test(val[start - 1])) {
+      start--;
+    }
+    let end = pos;
+    while (end < val.length && /[A-Za-z._^~'āĀīĪūŪṛṚṝṜḷḶṅṄñÑṭṬḍḌṇṆśŚṣṢṃṁḥḤ]/.test(val[end])) {
+      end++;
+    }
+    // Trim leading/trailing dots unless it's .a/.N/.h/.D
+    while (start < end && val[start] === '.' && !/^\.(?:a|N|n|m|h|D|Dh)/.test(val.slice(start, end))) start++;
+    while (end > start && val[end - 1] === '.') end--;
+
+    if (start >= end) return null;
+    // Check if inside { ... }
+    const before = val.slice(0, start);
+    const lastOpen = before.lastIndexOf('{');
+    const lastClose = before.lastIndexOf('}');
+    if (lastOpen > lastClose) return null;
+
+    const word = val.slice(start, end);
+    if (!/[A-Za-zāĀīĪūŪṛṚṝṜḷḶṅṄñÑṭṬḍḌṇṆśŚṣṢ]/.test(word)) return null;
+    return { start, end, word, target: targetName };
+  }
+
+  function updateSuggestions() {
+    const isDirect = state.mode === 'direct';
+    const ta = isDirect ? els.devOutput : els.romanInput;
+    if (isDirect && !state.directImeEnabled) {
+      renderEmptySuggestions('Direct IME is paused (typing raw English). Click "IME: OFF" or press Ctrl+G to resume Devanagari.');
+      return;
+    }
+
+    const range = getRomanWordAtCursor(ta, isDirect ? 'dev' : 'roman');
+    state.activeWordRange = range;
+    if (!range) {
+      state.currentCandidates = [];
+      renderEmptySuggestions(
+        isDirect
+          ? 'Type any English word (e.g. namaste, krishna, samskritam) — press Space or Enter to convert inline, or Alt+1..5 to choose an alternative.'
+          : 'Click or type any word in the English box to see instant spelling alternatives (e.g. krishna → कृष्ण / क्रिष्ण, ram → राम / राम्). Press Alt+1..5 to pick.'
+      );
+      return;
+    }
+
+    const cands = getWordCandidates(range.word, state.scheme, currentOpts());
+    state.currentCandidates = cands;
+
+    els.suggestWord.textContent = range.word;
+    els.suggestWord.classList.remove('hidden');
+    els.suggestChips.innerHTML = '';
+
+    cands.forEach((cand, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cand-btn' + (idx === 0 ? ' primary' : '');
+      btn.innerHTML = '<span class="cand-num">' + (idx + 1) + '</span><span class="cand-text"></span>';
+      btn.querySelector('.cand-text').textContent = cand;
+      btn.title = 'Apply "' + cand + '" (Alt+' + (idx + 1) + ')';
+      btn.addEventListener('click', () => applyCandidate(idx));
+      els.suggestChips.appendChild(btn);
+    });
+
+    // "Keep English" option
+    const keepBtn = document.createElement('button');
+    keepBtn.type = 'button';
+    keepBtn.className = 'cand-btn raw-eng';
+    keepBtn.innerHTML = '<span class="cand-num">Esc</span><span class="cand-text"></span>';
+    keepBtn.querySelector('.cand-text').textContent = 'Keep "' + range.word + '"';
+    keepBtn.addEventListener('click', () => applyRawEnglish());
+    els.suggestChips.appendChild(keepBtn);
+  }
+
+  function renderEmptySuggestions(msg) {
+    els.suggestWord.classList.add('hidden');
+    els.suggestChips.innerHTML = '';
+    const sp = document.createElement('span');
+    sp.className = 'suggest-empty';
+    sp.textContent = msg;
+    els.suggestChips.appendChild(sp);
+  }
+
+  function applyCandidate(index, trailingStr) {
+    const range = state.activeWordRange;
+    const cand = state.currentCandidates[index];
+    if (!range || !cand) return;
+
+    pushUndo();
+    const ta = range.target === 'dev' ? els.devOutput : els.romanInput;
+    const val = ta.value;
+    const suffix = trailingStr || '';
+    const replacement = cand + suffix;
+    ta.value = val.slice(0, range.start) + replacement + val.slice(range.end);
+    const nextPos = range.start + replacement.length;
+    ta.focus();
+    ta.setSelectionRange(nextPos, nextPos);
+
+    if (range.target === 'roman') {
+      syncFromRoman(true);
+    } else {
+      updateDerivedViews();
+      saveState();
+    }
+    updateSuggestions();
+  }
+
+  function applyRawEnglish() {
+    const range = state.activeWordRange;
+    if (!range) return;
+    pushUndo();
+    const ta = range.target === 'dev' ? els.devOutput : els.romanInput;
+    const val = ta.value;
+    if (range.target === 'roman') {
+      const wrapped = '{' + range.word + '}';
+      ta.value = val.slice(0, range.start) + wrapped + val.slice(range.end);
+      const nextPos = range.start + wrapped.length;
+      ta.focus();
+      ta.setSelectionRange(nextPos, nextPos);
+      syncFromRoman(true);
+    } else {
+      // In Direct mode, just move cursor past word and add space
+      const nextPos = range.end;
+      ta.focus();
+      ta.setSelectionRange(nextPos, nextPos);
+    }
+    updateSuggestions();
+  }
+
+  // Insert a character/string at the active cursor position
+  function insertAtCursor(str, preferDev) {
+    pushUndo();
+    let ta;
+    if (state.mode === 'direct' || preferDev || state.lastFocused === 'dev') {
+      ta = els.devOutput;
+    } else {
+      ta = els.romanInput;
+    }
+    const start = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+    const end = ta.selectionEnd != null ? ta.selectionEnd : ta.value.length;
+    ta.value = ta.value.slice(0, start) + str + ta.value.slice(end);
+    const pos = start + str.length;
+    ta.focus();
+    ta.setSelectionRange(pos, pos);
+
+    if (ta === els.romanInput) {
+      syncFromRoman(true);
+    } else {
+      if (state.mode === 'split') state.manualDevEdit = true;
+      updateDerivedViews();
+      saveState();
+    }
+    updateSuggestions();
+  }
+
+  // =========================================================================
+  // 6. MODE, SCHEME & UI SYNC
+  // =========================================================================
+  function renderModeUI() {
+    const isDirect = state.mode === 'direct';
+    els.modeSplit.classList.toggle('active', !isDirect);
+    els.modeSplit.setAttribute('aria-selected', String(!isDirect));
+    els.modeDirect.classList.toggle('active', isDirect);
+    els.modeDirect.setAttribute('aria-selected', String(isDirect));
+
+    els.studioGrid.classList.toggle('direct-mode', isDirect);
+    els.paneInput.classList.toggle('hidden', isDirect);
+    els.btnDirectToggle.classList.toggle('hidden', !isDirect);
+    els.btnPasteConvert.classList.toggle('hidden', !isDirect);
+    els.btnDirectClear.classList.toggle('hidden', !isDirect);
+
+    if (isDirect) {
+      els.outputPaneTitle.textContent = 'Direct Devanagari Editor (Type English + Space)';
+      els.devOutput.placeholder = 'Type English directly here and press Space or Enter to convert word-by-word (e.g. namaste + Space → नमस्ते )...';
+      els.outputHint.textContent = 'Space / Enter converts active word • Ctrl+G toggles English • Ctrl/Cmd+Shift+C copies';
+      updateDirectBadge();
+    } else {
+      els.outputPaneTitle.textContent = 'देवनागरी Output';
+      els.devOutput.placeholder = 'देवनागरी पाठः अत्र तत्क्षणं दृश्यते...';
+      els.outputHint.textContent = 'Directly editable • Press Ctrl/Cmd+Shift+C to copy';
+    }
+    updateDerivedViews();
+    updateSuggestions();
+  }
+
+  function updateDirectBadge() {
+    if (state.directImeEnabled) {
+      els.btnDirectToggle.textContent = 'IME: ON (देवनागरी)';
+      els.btnDirectToggle.style.background = '#ECFDF5';
+      els.btnDirectToggle.style.borderColor = '#61B894';
+      els.btnDirectToggle.style.color = '#0E5C4E';
+    } else {
+      els.btnDirectToggle.textContent = 'IME: OFF (English)';
+      els.btnDirectToggle.style.background = '#FEF2F2';
+      els.btnDirectToggle.style.borderColor = '#E3A09B';
+      els.btnDirectToggle.style.color = '#9F1C14';
+    }
+  }
+
+  function renderGuide() {
+    const groups = GUIDE_DATA[state.scheme] || GUIDE_DATA.natural;
+    els.guideContent.innerHTML = '';
+    groups.forEach(group => {
+      const h = document.createElement('div');
+      h.className = 'ref-group-title';
+      h.textContent = group.title;
+      els.guideContent.appendChild(h);
+
+      const grid = document.createElement('div');
+      grid.className = 'tile-grid';
+      group.items.forEach(([dev, key]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'k-tile';
+        btn.title = 'Click to insert ' + dev + ' (type: ' + key + ')';
+        btn.innerHTML = '<span class="k-dev">' + dev + '</span><span class="k-key">' + key + '</span>';
+        btn.addEventListener('click', () => {
+          const primaryKey = key.split('/')[0].trim();
+          if (state.mode === 'split') {
+            insertAtCursor(primaryKey, false);
+          } else {
+            insertAtCursor(dev, true);
+          }
+        });
+        grid.appendChild(btn);
+      });
+      els.guideContent.appendChild(grid);
+    });
+  }
+
+  function renderClickablePad() {
+    els.padContent.innerHTML = '';
+    PAD_SECTIONS.forEach(sec => {
+      const h = document.createElement('div');
+      h.className = 'ref-group-title';
+      h.textContent = sec.title;
+      els.padContent.appendChild(h);
+
+      const grid = document.createElement('div');
+      grid.className = 'tile-grid';
+      sec.items.forEach(([dev, hint]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'k-tile';
+        btn.title = 'Insert ' + dev + ' into Devanagari';
+        btn.innerHTML = '<span class="k-dev">' + dev + '</span><span class="k-key">' + hint + '</span>';
+        btn.addEventListener('click', () => insertAtCursor(dev, true));
+        grid.appendChild(btn);
+      });
+      els.padContent.appendChild(grid);
+    });
+  }
+
+  function syncControlsFromState() {
+    els.schemeSelect.value = state.scheme;
+    els.schemeBadge.textContent = SCHEMES[state.scheme].label;
+    els.optSmart.checked = state.smartDict;
+    els.wrapSmartDict.classList.toggle('hidden', state.scheme !== 'natural');
+    els.optHalant.checked = state.finalHalant;
+    els.optDanda.checked = state.danda;
+    els.optDigits.checked = state.digits;
+    els.devOutput.style.fontSize = state.fontSize + 'px';
+    els.fontSizeLbl.textContent = state.fontSize + 'px';
+    renderGuide();
+  }
+
+  // =========================================================================
+  // 7. EVENT LISTENERS
+  // =========================================================================
+  els.modeSplit.addEventListener('click', () => {
+    state.mode = 'split';
+    renderModeUI();
+    saveState();
+  });
+
+  els.modeDirect.addEventListener('click', () => {
+    state.mode = 'direct';
+    renderModeUI();
+    els.devOutput.focus();
+    saveState();
+  });
+
+  els.schemeSelect.addEventListener('change', () => {
+    state.scheme = els.schemeSelect.value;
+    state.finalHalant = SCHEMES[state.scheme].defaultHalant;
+    syncControlsFromState();
+    syncFromRoman(true);
+    updateSuggestions();
+    saveState();
+  });
+
+  els.optSmart.addEventListener('change', () => {
+    state.smartDict = els.optSmart.checked;
+    syncFromRoman(true);
+    updateSuggestions();
+    saveState();
+  });
+
+  els.optHalant.addEventListener('change', () => {
+    state.finalHalant = els.optHalant.checked;
+    syncFromRoman(true);
+    updateSuggestions();
+    saveState();
+  });
+
+  els.optDanda.addEventListener('change', () => {
+    state.danda = els.optDanda.checked;
+    syncFromRoman(true);
+    saveState();
+  });
+
+  els.optDigits.addEventListener('change', () => {
+    state.digits = els.optDigits.checked;
+    syncFromRoman(true);
+    saveState();
+  });
+
+  els.fontDec.addEventListener('click', () => {
+    state.fontSize = Math.max(16, state.fontSize - 2);
+    els.devOutput.style.fontSize = state.fontSize + 'px';
+    els.fontSizeLbl.textContent = state.fontSize + 'px';
+    saveState();
+  });
+
+  els.fontInc.addEventListener('click', () => {
+    state.fontSize = Math.min(36, state.fontSize + 2);
+    els.devOutput.style.fontSize = state.fontSize + 'px';
+    els.fontSizeLbl.textContent = state.fontSize + 'px';
+    saveState();
+  });
+
+  // Roman input typing & cursor navigation (Split Mode)
+  els.romanInput.addEventListener('focus', () => { state.lastFocused = 'roman'; });
+  els.romanInput.addEventListener('input', () => {
+    state.manualDevEdit = false;
+    syncFromRoman(true);
+    updateSuggestions();
+  });
+  els.romanInput.addEventListener('keyup', updateSuggestions);
+  els.romanInput.addEventListener('click', updateSuggestions);
+
+  // Devanagari box editing + Direct IME mode handling
+  els.devOutput.addEventListener('focus', () => { state.lastFocused = 'dev'; });
+  els.devOutput.addEventListener('input', () => {
+    if (state.mode === 'split') {
+      state.manualDevEdit = true;
+    }
+    updateDerivedViews();
+    updateSuggestions();
+    saveState();
+  });
+  els.devOutput.addEventListener('keyup', () => {
+    if (state.mode === 'direct') updateSuggestions();
+  });
+  els.devOutput.addEventListener('click', () => {
+    if (state.mode === 'direct') updateSuggestions();
+  });
+
+  // Direct Type IME keydown: Space / Enter / Punctuation commits active Roman word
+  els.devOutput.addEventListener('keydown', (e) => {
+    if (state.mode !== 'direct') return;
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'g') {
+      e.preventDefault();
+      state.directImeEnabled = !state.directImeEnabled;
+      updateDirectBadge();
+      updateSuggestions();
+      showToast(state.directImeEnabled ? 'Direct IME: ON (देवनागरी)' : 'Direct IME: OFF (Raw English)');
+      return;
+    }
+
+    if (!state.directImeEnabled) return;
+
+    const triggerKeys = [' ', 'Enter', ',', '!', '?', ';', ':', ')', ']', '"'];
+    const isPeriod = e.key === '.';
+
+    if (triggerKeys.includes(e.key) || isPeriod) {
+      const range = getRomanWordAtCursor(els.devOutput, 'dev');
+      if (range && state.currentCandidates.length > 0) {
+        // Don't trigger on '.' if user might be typing .a / .N / .h (wait unless space/enter? Actually convert word + danda on '.' if danda enabled!)
+        if (isPeriod && !state.danda) {
+          // Convert word + '.'
+          e.preventDefault();
+          state.activeWordRange = range;
+          applyCandidate(0, '.');
+          return;
+        }
+        e.preventDefault();
+        state.activeWordRange = range;
+        const trail = e.key === 'Enter' ? '\n' : (isPeriod && state.danda ? '।' : e.key);
+        applyCandidate(0, trail);
+        return;
+      } else if (isPeriod && state.danda) {
+        // Double danda check: if char immediately before cursor is '।', upgrade to '॥'
+        const pos = els.devOutput.selectionStart;
+        if (pos > 0 && els.devOutput.value[pos - 1] === '।') {
+          e.preventDefault();
+          const v = els.devOutput.value;
+          els.devOutput.value = v.slice(0, pos - 1) + '॥' + v.slice(pos);
+          els.devOutput.setSelectionRange(pos, pos);
+          updateDerivedViews();
+          saveState();
+        } else {
+          e.preventDefault();
+          insertAtCursor('।', true);
+        }
+      }
+    }
+  });
+
+  // Global keyboard shortcuts (Ctrl/Cmd+Shift+C copy, Alt+1..6 pick suggestion)
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'c') {
+      e.preventDefault();
+      copyText(els.devOutput.value, 'Devanagari copied to clipboard ✓');
+      return;
+    }
+    if (e.altKey && e.key >= '1' && e.key <= '6') {
+      const idx = Number(e.key) - 1;
+      if (state.currentCandidates[idx]) {
+        e.preventDefault();
+        applyCandidate(idx, state.mode === 'direct' ? ' ' : '');
+      }
+    }
+  });
+
+  // Action Buttons
+  els.btnDirectToggle.addEventListener('click', () => {
+    state.directImeEnabled = !state.directImeEnabled;
+    updateDirectBadge();
+    updateSuggestions();
+  });
+
+  els.btnResync.addEventListener('click', () => {
+    pushUndo();
+    syncFromRoman(true);
+    showToast('Re-synced Devanagari from English input ✓');
+  });
+
+  els.btnPaste.addEventListener('click', () => {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(txt => {
+        if (!txt) return;
+        pushUndo();
+        els.romanInput.value = txt;
+        syncFromRoman(true);
+        updateSuggestions();
+        showToast('Pasted & transliterated ✓');
+      }).catch(() => {
+        els.romanInput.focus();
+        showToast('Press Ctrl/Cmd+V in the English box to paste');
+      });
+    } else {
+      els.romanInput.focus();
+      showToast('Press Ctrl/Cmd+V in the English box to paste');
+    }
+  });
+
+  els.btnPasteConvert.addEventListener('click', () => {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(txt => {
+        if (!txt) return;
+        pushUndo();
+        const converted = transliterateText(txt, state.scheme, currentOpts());
+        insertAtCursor(converted, true);
+        showToast('Pasted & converted to Devanagari ✓');
+      }).catch(() => {
+        showToast('Clipboard read blocked — switch to Split View to paste paragraphs');
+      });
+    } else {
+      showToast('Switch to Split View to paste entire paragraphs');
+    }
+  });
+
+  els.btnKeepEng.addEventListener('click', () => {
+    const ta = els.romanInput;
+    const s = ta.selectionStart;
+    const e = ta.selectionEnd;
+    if (s == null || e == null || s === e) {
+      insertAtCursor('{English}', false);
+      return;
+    }
+    pushUndo();
+    const sel = ta.value.slice(s, e);
+    ta.value = ta.value.slice(0, s) + '{' + sel + '}' + ta.value.slice(e);
+    ta.focus();
+    ta.setSelectionRange(s, e + 2);
+    syncFromRoman(true);
+  });
+
+  els.btnUndo.addEventListener('click', () => {
+    const prev = state.undoStack.pop();
+    if (!prev) {
+      showToast('Nothing to undo');
+      return;
+    }
+    els.romanInput.value = prev.roman;
+    els.devOutput.value = prev.dev;
+    state.manualDevEdit = prev.manual;
+    updateDerivedViews();
+    updateSuggestions();
+    saveState();
+    showToast('Undone ✓');
+  });
+
+  function clearWorkspace() {
+    if (!els.romanInput.value && !els.devOutput.value) return;
+    lastClearedSnapshot = {
+      roman: els.romanInput.value,
+      dev: els.devOutput.value,
+      manual: state.manualDevEdit
+    };
+    pushUndo();
+    els.romanInput.value = '';
+    els.devOutput.value = '';
+    state.manualDevEdit = false;
+    updateDerivedViews();
+    updateSuggestions();
+    saveState();
+    showToast('Cleared editor', true);
+  }
+
+  els.btnClear.addEventListener('click', clearWorkspace);
+  els.btnDirectClear.addEventListener('click', clearWorkspace);
+
+  els.toastUndo.addEventListener('click', () => {
+    if (!lastClearedSnapshot) return;
+    els.romanInput.value = lastClearedSnapshot.roman;
+    els.devOutput.value = lastClearedSnapshot.dev;
+    state.manualDevEdit = lastClearedSnapshot.manual;
+    lastClearedSnapshot = null;
+    updateDerivedViews();
+    updateSuggestions();
+    saveState();
+    showToast('Restored text ✓');
+  });
+
+  els.btnCopyDev.addEventListener('click', () => {
+    copyText(els.devOutput.value, 'Devanagari copied to clipboard ✓');
+  });
+
+  els.btnCopyIast.addEventListener('click', () => {
+    copyText(devanagariToIAST(els.devOutput.value), 'IAST Romanization copied ✓');
+  });
+
+  els.btnCopyBoth.addEventListener('click', () => {
+    const dev = els.devOutput.value.trim();
+    if (!dev) { showToast('Nothing to copy yet'); return; }
+    const iast = devanagariToIAST(dev);
+    copyText(dev + '\n\n' + iast, 'Copied Devanagari + IAST ✓');
+  });
+
+  els.btnCopyAllPara.addEventListener('click', () => {
+    copyText(els.devOutput.value, 'All Devanagari paragraphs copied ✓');
+  });
+
+  els.btnCopyBilingual.addEventListener('click', () => {
+    const devParas = splitParagraphs(els.devOutput.value);
+    const srcParas = state.mode === 'split' ? splitParagraphs(els.romanInput.value) : [];
+    const combined = devParas.map((dp, i) => {
+      const rom = srcParas[i] || devanagariToIAST(dp);
+      return dp + '\n' + rom;
+    }).join('\n\n');
+    copyText(combined, 'Copied bilingual paragraphs ✓');
+  });
+
+  els.btnDownload.addEventListener('click', () => {
+    const content = els.devOutput.value;
+    if (!content.trim()) {
+      showToast('Nothing to download yet');
+      return;
+    }
+    const a = document.createElement('a');
+    try {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      a.href = url;
+      a.download = 'devanagari-text.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
+      a.download = 'devanagari-text.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+    showToast('Downloaded devanagari-text.txt ✓');
+  });
+
+  // Sample buttons
+  document.querySelectorAll('[data-sample]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-sample');
+      const sample = SAMPLES[key];
+      if (!sample) return;
+      pushUndo();
+      state.scheme = sample.scheme;
+      state.finalHalant = SCHEMES[state.scheme].defaultHalant;
+      syncControlsFromState();
+      if (state.mode === 'split') {
+        els.romanInput.value = sample.text;
+        syncFromRoman(true);
+      } else {
+        els.romanInput.value = sample.text;
+        els.devOutput.value = transliterateText(sample.text, state.scheme, currentOpts());
+        updateDerivedViews();
+        saveState();
+      }
+      updateSuggestions();
+      showToast('Sample loaded ✓');
+    });
+  });
+
+  // Quick Symbol Insert Bar
+  document.querySelectorAll('[data-sym]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      insertAtCursor(btn.getAttribute('data-sym'), true);
+    });
+  });
+
+  // Reference Drawer Tabs
+  document.querySelectorAll('[data-drawer]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-drawer');
+      document.querySelectorAll('[data-drawer]').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.drawer-panel').forEach(p => p.classList.toggle('active', p.id === target));
+    });
+  });
+
+  // =========================================================================
+  // 8. INITIALIZATION
+  // =========================================================================
+  renderClickablePad();
+  const hadSaved = loadState();
+  if (hadSaved) {
+    els.romanInput.value = state.romanText;
+    els.devOutput.value = state.devText;
+  } else {
+    els.romanInput.value = SAMPLES.paragraph.text;
+  }
+  syncControlsFromState();
+  renderModeUI();
+  if (state.mode === 'split' && !state.manualDevEdit) {
+    syncFromRoman(true);
+  } else {
+    updateDerivedViews();
+  }
+})();
+</script>
+</body>
+</html>
