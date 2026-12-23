@@ -880,8 +880,8 @@ header {
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>लिप्यन्तरणम् • English → देवनागरी</h1>
-      <div class="brand-sub">Type or paste paragraphs in plain English — get instant, copy-ready Devanagari (no QWERTY Devanagari keyboard required)</div>
+      <h1>लिप्यन्तरणम् • English ⇄ देवनागरी</h1>
+      <div class="brand-sub">Two-way live transliteration — type or paste paragraphs in English, tweak Devanagari directly, and both stay in sync</div>
     </div>
     <nav class="nav-links">
       <a class="nav-pill" href="../index.html">← मुख्यपटलम् (Portal)</a>
@@ -998,8 +998,7 @@ Tip: Use _ or .h for explicit halant (e.g. raam_ → राम्)."
       <div class="pane-head">
         <div class="pane-title">
           <span id="output-pane-title" class="dev" style="font-size:18px;">देवनागरी Output</span>
-          <span class="pane-badge hidden" id="edited-badge">Manually edited</span>
-          <button class="btn subtle hidden" id="btn-resync" type="button" title="Re-sync Devanagari from the English input">Re-sync</button>
+          <span class="pane-badge direct-on" id="sync-badge" title="Edits in either English or Devanagari update the other box automatically">⇄ Two-Way Sync</span>
           <button class="btn subtle hidden" id="btn-direct-toggle" type="button" title="Toggle between Devanagari and Raw English typing (Ctrl+G)">IME: ON (देवनागरी)</button>
         </div>
         <div class="pane-actions">
@@ -1018,7 +1017,7 @@ Tip: Use _ or .h for explicit halant (e.g. raam_ → राम्)."
       ></textarea>
       <div class="pane-foot">
         <span id="output-stats">0 words • 0 chars • 0 paragraphs</span>
-        <span id="output-hint">Directly editable • Press Ctrl/Cmd+Shift+C to copy</span>
+        <span id="output-hint">Two-way synced — edits here update English automatically • Ctrl/Cmd+Shift+C to copy</span>
       </div>
     </section>
   </main>
@@ -1105,10 +1104,11 @@ Tip: Use _ or .h for explicit halant (e.g. raam_ → राम्)."
           </ul>
         </div>
         <div class="tip-box">
-          <h4>3. Keeping English Words &amp; Multi-Paragraphs</h4>
+          <h4>3. Two-Way Editing, Keeping English &amp; Paragraphs</h4>
           <ul>
+            <li><strong>Two-way sync:</strong> Edit Devanagari directly anytime (or insert from the Symbol Bar / Clickable Pad) — only the edited words update in the English box so your later English edits never overwrite your Devanagari tweaks.</li>
             <li>Wrap English names, emails, or URLs in curly braces: <code>{Email: hi@example.com}</code> stays untouched.</li>
-            <li>Paste full multi-paragraph Roman text into the left box (or use <strong>Paste &amp; Convert</strong> in Direct mode) — paragraph breaks stay intact and each paragraph gets its own copy button.</li>
+            <li>Paste full multi-paragraph text into either box — paragraph breaks stay intact and each paragraph gets its own copy button.</li>
           </ul>
         </div>
         <div class="tip-box">
@@ -1907,6 +1907,361 @@ Tip: Use _ or .h for explicit halant (e.g. raam_ → राम्)."
   }
 
   // =========================================================================
+  // 2.5 TWO-WAY REVERSE TRANSLITERATION: DEVANAGARI -> ACTIVE SCHEME
+  //     + SURGICAL TOKEN-ALIGNED SYNC (PRESERVES UNCHANGED ENGLISH & {BRACES})
+  // =========================================================================
+  const REVERSE_SCHEMES = {
+    natural: {
+      vowels: {
+        'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ii', 'उ': 'u', 'ऊ': 'uu',
+        'ऋ': 'R', 'ॠ': 'RR', 'ऌ': 'L^i', 'ॡ': 'L^I',
+        'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au', 'ऍ': 'E', 'ऑ': 'O'
+      },
+      matras: {
+        'ा': 'aa', 'ि': 'i', 'ी': 'ii', 'ु': 'u', 'ू': 'uu',
+        'ृ': 'R', 'ॄ': 'RR', 'ॢ': 'L^i', 'ॣ': 'L^I',
+        'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ॅ': 'E', 'ॉ': 'O'
+      },
+      cons: {
+        'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': '~N',
+        'च': 'ch', 'छ': 'chh', 'ज': 'j', 'झ': 'jh', 'ञ': '~n',
+        'ट': 'T', 'ठ': 'Th', 'ड': 'D', 'ढ': 'Dh', 'ण': 'N',
+        'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+        'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
+        'य': 'y', 'र': 'r', 'ल': 'l', 'ळ': 'L', 'व': 'v',
+        'श': 'sh', 'ष': 'Sh', 'स': 's', 'ह': 'h'
+      },
+      nukta: { 'क': 'q', 'ख': 'kh.', 'ग': 'gh.', 'ज': 'z', 'ड': '.D', 'ढ': '.Dh', 'फ': 'f.' },
+      anusvara: 'M', visarga: 'H', chandrabindu: '~', avagraha: '.a', om: 'OM', halant: '_'
+    },
+    itrans: {
+      vowels: {
+        'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ii', 'उ': 'u', 'ऊ': 'uu',
+        'ऋ': 'R^i', 'ॠ': 'R^I', 'ऌ': 'L^i', 'ॡ': 'L^I',
+        'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au'
+      },
+      matras: {
+        'ा': 'aa', 'ि': 'i', 'ी': 'ii', 'ु': 'u', 'ू': 'uu',
+        'ृ': 'R^i', 'ॄ': 'R^I', 'ॢ': 'L^i', 'ॣ': 'L^I',
+        'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au'
+      },
+      cons: {
+        'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': '~N',
+        'च': 'ch', 'छ': 'Ch', 'ज': 'j', 'झ': 'jh', 'ञ': '~n',
+        'ट': 'T', 'ठ': 'Th', 'ड': 'D', 'ढ': 'Dh', 'ण': 'N',
+        'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+        'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
+        'य': 'y', 'र': 'r', 'ल': 'l', 'ळ': 'L', 'व': 'v',
+        'श': 'sh', 'ष': 'Sh', 'स': 's', 'ह': 'h'
+      },
+      nukta: { 'क': 'q', 'ख': 'K', 'ग': 'G', 'ज': 'z', 'ड': '.D', 'ढ': '.Dh', 'फ': 'f' },
+      anusvara: 'M', visarga: 'H', chandrabindu: '.N', avagraha: '.a', om: 'OM', halant: '_'
+    },
+    hk: {
+      vowels: {
+        'अ': 'a', 'आ': 'A', 'इ': 'i', 'ई': 'I', 'उ': 'u', 'ऊ': 'U',
+        'ऋ': 'R', 'ॠ': 'RR', 'ऌ': 'lR', 'ॡ': 'lRR',
+        'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au'
+      },
+      matras: {
+        'ा': 'A', 'ि': 'i', 'ी': 'I', 'ु': 'u', 'ू': 'U',
+        'ृ': 'R', 'ॄ': 'RR', 'ॢ': 'lR', 'ॣ': 'lRR',
+        'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au'
+      },
+      cons: {
+        'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'G',
+        'च': 'c', 'छ': 'ch', 'ज': 'j', 'झ': 'jh', 'ञ': 'J',
+        'ट': 'T', 'ठ': 'Th', 'ड': 'D', 'ढ': 'Dh', 'ण': 'N',
+        'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+        'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
+        'य': 'y', 'र': 'r', 'ल': 'l', 'ळ': 'L', 'व': 'v',
+        'श': 'z', 'ष': 'S', 'स': 's', 'ह': 'h'
+      },
+      nukta: {},
+      anusvara: 'M', visarga: 'H', chandrabindu: '~', avagraha: '\'', om: 'OM', halant: '_'
+    },
+    iast: {
+      vowels: {
+        'अ': 'a', 'आ': 'ā', 'इ': 'i', 'ई': 'ī', 'उ': 'u', 'ऊ': 'ū',
+        'ऋ': 'ṛ', 'ॠ': 'ṝ', 'ऌ': 'ḷ', 'ॡ': 'ḹ',
+        'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au'
+      },
+      matras: {
+        'ा': 'ā', 'ि': 'i', 'ी': 'ī', 'ु': 'u', 'ू': 'ū',
+        'ृ': 'ṛ', 'ॄ': 'ṝ', 'ॢ': 'ḷ', 'ॣ': 'ḹ',
+        'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au'
+      },
+      cons: {
+        'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'ṅ',
+        'च': 'c', 'छ': 'ch', 'ज': 'j', 'झ': 'jh', 'ञ': 'ñ',
+        'ट': 'ṭ', 'ठ': 'ṭh', 'ड': 'ḍ', 'ढ': 'ḍh', 'ण': 'ṇ',
+        'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+        'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
+        'य': 'y', 'र': 'r', 'ल': 'l', 'ळ': 'ḻ', 'व': 'v',
+        'श': 'ś', 'ष': 'ṣ', 'स': 's', 'ह': 'h'
+      },
+      nukta: {},
+      anusvara: 'ṃ', visarga: 'ḥ', chandrabindu: 'm̐', avagraha: '\'', om: 'oṃ', halant: '_'
+    }
+  };
+
+  const DEV_DIGIT_TO_ASCII = {
+    '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
+    '५': '5', '६': '6', '७': '7', '८': '8', '९': '9'
+  };
+
+  function isDevanagariChar(ch) {
+    if (!ch) return false;
+    const code = ch.charCodeAt(0);
+    return (code >= 0x0900 && code <= 0x097F) || (code >= 0x1CD0 && code <= 0x1CFF);
+  }
+
+  // Convert a single contiguous Devanagari word/token to the active Roman scheme,
+  // guaranteeing exact round-trip fidelity with transliterateText().
+  function devanagariWordToScheme(word, schemeName, opts) {
+    const rev = REVERSE_SCHEMES[schemeName] || REVERSE_SCHEMES.natural;
+    const autoHalant = !!opts.finalHalant;
+    let out = '';
+    let i = 0;
+    const len = word.length;
+
+    while (i < len) {
+      const ch = word[i];
+
+      if (rev.cons[ch]) {
+        let base = rev.cons[ch];
+        let devCons = ch;
+        if (word[i + 1] === '़' && rev.nukta[ch]) {
+          base = rev.nukta[ch];
+          devCons = ch + '़';
+          i++;
+        }
+        const next = word[i + 1];
+
+        if (next === HALANT) {
+          i++; // consume halant
+          const afterHalant = word[i + 1];
+          if (afterHalant && rev.cons[afterHalant]) {
+            // Check if base + nextCons could collide with a digraph (e.g. gy -> ज्ञ, kh -> ख, sh -> श)
+            let nextBase = rev.cons[afterHalant];
+            let nextDev = afterHalant;
+            if (word[i + 2] === '़' && rev.nukta[afterHalant]) {
+              nextBase = rev.nukta[afterHalant];
+              nextDev = afterHalant + '़';
+            }
+            const probe = transliterateRaw(base + nextBase + 'a', schemeName, { ...opts, finalHalant: false });
+            out += (probe === devCons + HALANT + nextDev) ? base : (base + rev.halant);
+          } else if (afterHalant) {
+            // Halant followed by vowel or modifier -> force explicit halant so it won't merge
+            out += base + rev.halant;
+          } else {
+            // Word-final halant: omit '_' only if autoHalant already adds it
+            out += autoHalant ? base : (base + rev.halant);
+          }
+        } else if (next && rev.matras[next]) {
+          out += base + rev.matras[next];
+          i++;
+        } else {
+          out += base + 'a';
+        }
+      } else if (rev.vowels[ch]) {
+        const vRom = rev.vowels[ch];
+        // Prevent rare adjacent-vowel merging (e.g. अ + इ -> ai = ऐ instead of अइ)
+        if (out.length > 0 && /[aeiouAEIOUāīūṛṝḷḹ]$/.test(out)) {
+          const probe = transliterateRaw(out.slice(-1) + vRom, schemeName, { ...opts, finalHalant: false });
+          if (probe.length < 2) {
+            out += '{}';
+          }
+        }
+        out += vRom;
+      } else if (ch === 'ं') {
+        out += rev.anusvara;
+      } else if (ch === 'ः') {
+        out += rev.visarga;
+      } else if (ch === 'ँ') {
+        out += rev.chandrabindu;
+      } else if (ch === 'ऽ') {
+        out += rev.avagraha;
+      } else if (ch === 'ॐ') {
+        // Standalone OM only converts when not glued to word chars
+        const prevC = i > 0 ? word[i - 1] : '';
+        const nextC = word[i + 1] || '';
+        out += (!prevC && !nextC) ? rev.om : 'ॐ';
+      } else if (ch === '॥') {
+        out += opts.danda ? '..' : '||';
+      } else if (ch === '।') {
+        const prevC = i > 0 ? word[i - 1] : '';
+        const nextC = word[i + 1] || '';
+        if (prevC === '।' || nextC === '।') {
+          out += '।';
+        } else {
+          out += opts.danda ? '.' : '|';
+        }
+      } else if (DEV_DIGIT_TO_ASCII[ch]) {
+        out += opts.digits ? DEV_DIGIT_TO_ASCII[ch] : ch;
+      } else {
+        out += ch;
+      }
+      i++;
+    }
+
+    // Round-trip safety net: if Smart Words or an exotic Unicode sequence would
+    // forward-transliterate to something different, preserve the exact Devanagari token
+    // (forward transliteration passes Devanagari characters through untouched).
+    if (transliterateText(out, schemeName, opts) !== word) {
+      return word;
+    }
+    return out;
+  }
+
+  // Convert any Devanagari (or mixed Devanagari + English) slice into the active Roman scheme
+  function devanagariToScheme(text, schemeName, opts) {
+    if (!text) return '';
+    // Split into: whitespace, punctuation separators, Devanagari tokens, or non-Devanagari tokens
+    const parts = text.match(/(\s+|[,!?;:()[\]"]+|[\u0900-\u097F\u1CD0-\u1CFF]+|[^\s,!?;:()[\]"\u0900-\u097F\u1CD0-\u1CFF]+)/g);
+    if (!parts) return text;
+
+    let out = '';
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      if (/^[\s,!?;:()[\]"]+$/.test(part)) {
+        out += part;
+      } else if (/^[\u0900-\u097F\u1CD0-\u1CFF]+$/.test(part)) {
+        // Split trailing/leading danda out of word so Smart Words / OM checks work cleanly
+        const sub = part.match(/([।॥]+|[^।॥]+)/g) || [part];
+        for (const s of sub) {
+          out += devanagariWordToScheme(s, schemeName, opts);
+        }
+      } else {
+        // Non-Devanagari chunk (e.g. raw English word or digits typed inside the Devanagari box):
+        // Wrap in { ... } only if forward transliteration would alter it!
+        if (transliterateText(part, schemeName, opts) !== part && !part.includes('{') && !part.includes('}')) {
+          out += '{' + part + '}';
+        } else {
+          out += part;
+        }
+      }
+    }
+    return out;
+  }
+
+  const ROMAN_SPLIT_RE = /(\{[^}]*\}|\s+|[,!?;:()[\]"]+)/;
+
+  // Surgical token-aligned two-way sync:
+  // Updates ONLY the tokens touched by a Devanagari edit, preserving all untouched
+  // English words, spelling preferences, and {raw English} blocks in the Roman box.
+  function syncRomanFromDevanagari(prevRoman, prevDev, newDev, schemeName, opts) {
+    if (newDev === prevDev) return prevRoman;
+    if (!newDev) return '';
+    if (!prevRoman || !prevDev) {
+      return devanagariToScheme(newDev, schemeName, opts);
+    }
+
+    const rawTokens = prevRoman.split(ROMAN_SPLIT_RE).filter(Boolean);
+    const mapped = [];
+    let cursor = 0;
+    for (let i = 0; i < rawTokens.length; i++) {
+      const rom = rawTokens[i];
+      const dev = transliterateText(rom, schemeName, opts);
+      mapped.push({ rom, dev, start: cursor, end: cursor + dev.length });
+      cursor += dev.length;
+    }
+
+    // Fallback if previous snapshots were not in exact sync
+    if (cursor !== prevDev.length || mapped.map(m => m.dev).join('') !== prevDev) {
+      return devanagariToScheme(newDev, schemeName, opts);
+    }
+
+    // Minimal common prefix / suffix diff between prevDev and newDev
+    let p = 0;
+    const minLen = Math.min(prevDev.length, newDev.length);
+    while (p < minLen && prevDev[p] === newDev[p]) p++;
+
+    let prevEnd = prevDev.length;
+    let newEnd = newDev.length;
+    while (prevEnd > p && newEnd > p && prevDev[prevEnd - 1] === newDev[newEnd - 1]) {
+      prevEnd--;
+      newEnd--;
+    }
+
+    let firstTok = mapped.length;
+    for (let i = 0; i < mapped.length; i++) {
+      if (mapped[i].end > p) { firstTok = i; break; }
+    }
+
+    let lastTok;
+    if (p === prevEnd) {
+      if (firstTok < mapped.length && mapped[firstTok].start < p) {
+        lastTok = firstTok + 1;
+      } else {
+        lastTok = firstTok;
+      }
+    } else {
+      lastTok = firstTok;
+      for (let i = firstTok; i < mapped.length; i++) {
+        if (mapped[i].start < prevEnd) lastTok = i + 1;
+        else break;
+      }
+    }
+
+    const rawInserted = newDev.slice(p, newEnd);
+    const isSepStr = (s) => /^[\s,!?;:()[\]"]+$/.test(s);
+    const isSepChar = (c) => !c || /[\s,!?;:()[\]"]/.test(c);
+
+    if (rawInserted.length > 0) {
+      const curStart = (firstTok < lastTok) ? mapped[firstTok].start : p;
+      if (firstTok > 0 && mapped[firstTok - 1].end === curStart) {
+        const leftTok = mapped[firstTok - 1];
+        const leftEdgeChar = (firstTok < lastTok) ? newDev[curStart] : rawInserted[0];
+        if (!isSepStr(leftTok.dev) && !isSepChar(leftEdgeChar)) {
+          firstTok--;
+        }
+      }
+      const curEndPrev = (firstTok < lastTok) ? mapped[lastTok - 1].end : prevEnd;
+      if (lastTok < mapped.length && mapped[lastTok].start === curEndPrev) {
+        const rightTok = mapped[lastTok];
+        const rightEdgePos = (firstTok < lastTok)
+          ? (newDev.length - (prevDev.length - curEndPrev) - 1)
+          : (newEnd - 1);
+        const rightEdgeChar = newDev[rightEdgePos];
+        if (!isSepStr(rightTok.dev) && !isSepChar(rightEdgeChar)) {
+          lastTok++;
+        }
+      }
+    } else if (firstTok > 0 && lastTok < mapped.length &&
+               !isSepStr(mapped[firstTok - 1].dev) && !isSepStr(mapped[lastTok].dev)) {
+      firstTok--;
+      lastTok++;
+    }
+
+    const cutDevStart = (firstTok < lastTok) ? mapped[firstTok].start : p;
+    const cutDevEndPrev = (firstTok < lastTok) ? mapped[lastTok - 1].end : prevEnd;
+    const cutDevEndNew = newDev.length - (prevDev.length - cutDevEndPrev);
+    const changedDevSlice = newDev.slice(cutDevStart, cutDevEndNew);
+
+    let replacementRom;
+    if (!changedDevSlice) {
+      replacementRom = '';
+    } else if (
+      lastTok === firstTok + 1 &&
+      mapped[firstTok].rom.startsWith('{') &&
+      mapped[firstTok].rom.endsWith('}') &&
+      !/[\u0900-\u097F\u1CD0-\u1CFF]/.test(changedDevSlice) &&
+      !changedDevSlice.includes('{') &&
+      !changedDevSlice.includes('}')
+    ) {
+      // Preserve single {raw English} block cleanly when edited directly in Devanagari box
+      replacementRom = '{' + changedDevSlice + '}';
+    } else {
+      replacementRom = devanagariToScheme(changedDevSlice, schemeName, opts);
+    }
+
+    const prefixRom = mapped.slice(0, firstTok).map(m => m.rom).join('');
+    const suffixRom = mapped.slice(lastTok).map(m => m.rom).join('');
+    return prefixRom + replacementRom + suffixRom;
+  }
+
+  // =========================================================================
   // 3. SAMPLE PRESETS & REFERENCE TABLES
   // =========================================================================
   const SAMPLES = {
@@ -2100,10 +2455,11 @@ dhiyo yo naḥ pracodayāt ||`
     digits: false,
     fontSize: 24,
     directImeEnabled: true,
-    manualDevEdit: false,
     lastFocused: 'roman',     // 'roman' | 'dev'
     romanText: '',
     devText: '',
+    lastSyncedRoman: '',
+    lastSyncedDev: '',
     undoStack: [],
     currentCandidates: [],
     activeWordRange: null     // { start, end, word, target: 'roman'|'dev' }
@@ -2127,8 +2483,7 @@ dhiyo yo naḥ pracodayāt ||`
     romanInput: document.getElementById('roman-input'),
     devOutput: document.getElementById('dev-output'),
     outputPaneTitle: document.getElementById('output-pane-title'),
-    editedBadge: document.getElementById('edited-badge'),
-    btnResync: document.getElementById('btn-resync'),
+    syncBadge: document.getElementById('sync-badge'),
     btnDirectToggle: document.getElementById('btn-direct-toggle'),
     btnPasteConvert: document.getElementById('btn-paste-convert'),
     btnDirectClear: document.getElementById('btn-direct-clear'),
@@ -2159,7 +2514,23 @@ dhiyo yo naḥ pracodayāt ||`
   };
 
   let toastTimer = null;
+  let syncBadgeTimer = null;
+  let typingUndoTimer = null;
   let lastClearedSnapshot = null;
+
+  function flashSyncBadge(label) {
+    if (!els.syncBadge || state.mode !== 'split') return;
+    els.syncBadge.textContent = label;
+    clearTimeout(syncBadgeTimer);
+    syncBadgeTimer = setTimeout(() => {
+      if (els.syncBadge) els.syncBadge.textContent = '⇄ Two-Way Sync';
+    }, 1100);
+  }
+
+  function scheduleTypingUndo() {
+    clearTimeout(typingUndoTimer);
+    typingUndoTimer = setTimeout(() => pushUndo(), 600);
+  }
 
   function showToast(msg, withUndo) {
     els.toastMsg.textContent = msg;
@@ -2200,7 +2571,7 @@ dhiyo yo naḥ pracodayāt ||`
   }
 
   function pushUndo() {
-    const snap = { roman: els.romanInput.value, dev: els.devOutput.value, manual: state.manualDevEdit };
+    const snap = { roman: els.romanInput.value, dev: els.devOutput.value };
     const top = state.undoStack[state.undoStack.length - 1];
     if (top && top.roman === snap.roman && top.dev === snap.dev) return;
     state.undoStack.push(snap);
@@ -2218,8 +2589,7 @@ dhiyo yo naḥ pracodayāt ||`
         digits: state.digits,
         fontSize: state.fontSize,
         romanText: els.romanInput.value,
-        devText: els.devOutput.value,
-        manualDevEdit: state.manualDevEdit
+        devText: els.devOutput.value
       }));
     } catch (e) {}
   }
@@ -2238,7 +2608,6 @@ dhiyo yo naḥ pracodayāt ||`
       if (typeof saved.fontSize === 'number') state.fontSize = Math.min(36, Math.max(16, saved.fontSize));
       if (typeof saved.romanText === 'string') state.romanText = saved.romanText;
       if (typeof saved.devText === 'string') state.devText = saved.devText;
-      if (typeof saved.manualDevEdit === 'boolean') state.manualDevEdit = saved.manualDevEdit;
       return true;
     } catch (e) {
       return false;
@@ -2283,10 +2652,8 @@ dhiyo yo naḥ pracodayāt ||`
     const iast = devanagariToIAST(dev).trim();
     els.iastPreview.textContent = iast || '—';
 
-    // Manual edit indicator
-    const showEdited = state.mode === 'split' && state.manualDevEdit;
-    els.editedBadge.classList.toggle('hidden', !showEdited);
-    els.btnResync.classList.toggle('hidden', !showEdited);
+    // Two-way sync badge (visible in Split mode)
+    els.syncBadge.classList.toggle('hidden', state.mode !== 'split');
 
     // Paragraph-by-paragraph copy cards when 2+ paragraphs
     if (paras.length >= 2) {
@@ -2332,14 +2699,31 @@ dhiyo yo naḥ pracodayāt ||`
     }
   }
 
-  function syncFromRoman(force) {
+  function syncFromRoman(silent) {
     if (state.mode !== 'split') return;
-    if (state.manualDevEdit && !force) {
-      updateDerivedViews();
-      return;
-    }
-    state.manualDevEdit = false;
-    els.devOutput.value = transliterateText(els.romanInput.value, state.scheme, currentOpts());
+    const rom = els.romanInput.value;
+    const dev = transliterateText(rom, state.scheme, currentOpts());
+    els.devOutput.value = dev;
+    state.lastSyncedRoman = rom;
+    state.lastSyncedDev = dev;
+    if (!silent) flashSyncBadge('English → देवनागरी ✓');
+    updateDerivedViews();
+    saveState();
+  }
+
+  function syncFromDevanagari(silent) {
+    const newDev = els.devOutput.value;
+    const newRoman = syncRomanFromDevanagari(
+      state.lastSyncedRoman,
+      state.lastSyncedDev,
+      newDev,
+      state.scheme,
+      currentOpts()
+    );
+    els.romanInput.value = newRoman;
+    state.lastSyncedRoman = newRoman;
+    state.lastSyncedDev = newDev;
+    if (!silent) flashSyncBadge('देवनागरी → English ✓');
     updateDerivedViews();
     saveState();
   }
@@ -2495,9 +2879,10 @@ dhiyo yo naḥ pracodayāt ||`
     ta.setSelectionRange(pos, pos);
 
     if (ta === els.romanInput) {
-      syncFromRoman(true);
+      syncFromRoman();
+    } else if (state.mode === 'split') {
+      syncFromDevanagari();
     } else {
-      if (state.mode === 'split') state.manualDevEdit = true;
       updateDerivedViews();
       saveState();
     }
@@ -2528,7 +2913,7 @@ dhiyo yo naḥ pracodayāt ||`
     } else {
       els.outputPaneTitle.textContent = 'देवनागरी Output';
       els.devOutput.placeholder = 'देवनागरी पाठः अत्र तत्क्षणं दृश्यते...';
-      els.outputHint.textContent = 'Directly editable • Press Ctrl/Cmd+Shift+C to copy';
+      els.outputHint.textContent = 'Two-way synced — edits here update English automatically • Ctrl/Cmd+Shift+C to copy';
     }
     updateDerivedViews();
     updateSuggestions();
@@ -2619,7 +3004,11 @@ dhiyo yo naḥ pracodayāt ||`
   // 7. EVENT LISTENERS
   // =========================================================================
   els.modeSplit.addEventListener('click', () => {
+    const wasDirect = state.mode === 'direct';
     state.mode = 'split';
+    if (wasDirect) {
+      syncFromDevanagari(true);
+    }
     renderModeUI();
     saveState();
   });
@@ -2683,22 +3072,24 @@ dhiyo yo naḥ pracodayāt ||`
   // Roman input typing & cursor navigation (Split Mode)
   els.romanInput.addEventListener('focus', () => { state.lastFocused = 'roman'; });
   els.romanInput.addEventListener('input', () => {
-    state.manualDevEdit = false;
-    syncFromRoman(true);
+    syncFromRoman();
     updateSuggestions();
+    scheduleTypingUndo();
   });
   els.romanInput.addEventListener('keyup', updateSuggestions);
   els.romanInput.addEventListener('click', updateSuggestions);
 
-  // Devanagari box editing + Direct IME mode handling
+  // Devanagari box editing (Two-Way Sync in Split Mode + Direct IME in Direct Mode)
   els.devOutput.addEventListener('focus', () => { state.lastFocused = 'dev'; });
   els.devOutput.addEventListener('input', () => {
     if (state.mode === 'split') {
-      state.manualDevEdit = true;
+      syncFromDevanagari();
+      scheduleTypingUndo();
+    } else {
+      updateDerivedViews();
+      updateSuggestions();
+      saveState();
     }
-    updateDerivedViews();
-    updateSuggestions();
-    saveState();
   });
   els.devOutput.addEventListener('keyup', () => {
     if (state.mode === 'direct') updateSuggestions();
@@ -2782,12 +3173,6 @@ dhiyo yo naḥ pracodayāt ||`
     updateSuggestions();
   });
 
-  els.btnResync.addEventListener('click', () => {
-    pushUndo();
-    syncFromRoman(true);
-    showToast('Re-synced Devanagari from English input ✓');
-  });
-
   els.btnPaste.addEventListener('click', () => {
     if (navigator.clipboard && navigator.clipboard.readText) {
       navigator.clipboard.readText().then(txt => {
@@ -2847,7 +3232,8 @@ dhiyo yo naḥ pracodayāt ||`
     }
     els.romanInput.value = prev.roman;
     els.devOutput.value = prev.dev;
-    state.manualDevEdit = prev.manual;
+    state.lastSyncedRoman = prev.roman;
+    state.lastSyncedDev = prev.dev;
     updateDerivedViews();
     updateSuggestions();
     saveState();
@@ -2858,13 +3244,13 @@ dhiyo yo naḥ pracodayāt ||`
     if (!els.romanInput.value && !els.devOutput.value) return;
     lastClearedSnapshot = {
       roman: els.romanInput.value,
-      dev: els.devOutput.value,
-      manual: state.manualDevEdit
+      dev: els.devOutput.value
     };
     pushUndo();
     els.romanInput.value = '';
     els.devOutput.value = '';
-    state.manualDevEdit = false;
+    state.lastSyncedRoman = '';
+    state.lastSyncedDev = '';
     updateDerivedViews();
     updateSuggestions();
     saveState();
@@ -2878,7 +3264,8 @@ dhiyo yo naḥ pracodayāt ||`
     if (!lastClearedSnapshot) return;
     els.romanInput.value = lastClearedSnapshot.roman;
     els.devOutput.value = lastClearedSnapshot.dev;
-    state.manualDevEdit = lastClearedSnapshot.manual;
+    state.lastSyncedRoman = lastClearedSnapshot.roman;
+    state.lastSyncedDev = lastClearedSnapshot.dev;
     lastClearedSnapshot = null;
     updateDerivedViews();
     updateSuggestions();
@@ -2956,7 +3343,10 @@ dhiyo yo naḥ pracodayāt ||`
         syncFromRoman(true);
       } else {
         els.romanInput.value = sample.text;
-        els.devOutput.value = transliterateText(sample.text, state.scheme, currentOpts());
+        const dev = transliterateText(sample.text, state.scheme, currentOpts());
+        els.devOutput.value = dev;
+        state.lastSyncedRoman = sample.text;
+        state.lastSyncedDev = dev;
         updateDerivedViews();
         saveState();
       }
@@ -2994,11 +3384,21 @@ dhiyo yo naḥ pracodayāt ||`
   }
   syncControlsFromState();
   renderModeUI();
-  if (state.mode === 'split' && !state.manualDevEdit) {
-    syncFromRoman(true);
+  if (state.mode === 'split') {
+    if (hadSaved && state.devText && transliterateText(state.romanText, state.scheme, currentOpts()) !== state.devText) {
+      // Preserve any previously edited Devanagari draft by syncing it cleanly to Roman
+      state.lastSyncedRoman = '';
+      state.lastSyncedDev = '';
+      syncFromDevanagari(true);
+    } else {
+      syncFromRoman(true);
+    }
   } else {
+    state.lastSyncedRoman = els.romanInput.value;
+    state.lastSyncedDev = els.devOutput.value;
     updateDerivedViews();
   }
+  pushUndo();
 })();
 </script>
 </body>
