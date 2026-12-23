@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 venv/
 *.log
+samskrit_course_slides/
