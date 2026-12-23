@@ -1080,7 +1080,7 @@ Tip: Use _ or .h for explicit halant (e.g. raam_ → राम्)."
 
     <div class="drawer-panel" id="panel-pad">
       <div style="font-size:13px; color:var(--ink-muted); margin-bottom:10px;">
-        Click any character below to insert it directly into the Devanagari box — great when you only need a rare letter, matra, or conjunct.
+        Click any tile below — inserts <strong>English keys</strong> when your cursor is in the left panel, or <strong>Devanagari lipi directly</strong> when your cursor is in the right panel.
       </div>
       <div id="pad-content"></div>
     </div>
@@ -2460,10 +2460,112 @@ dhiyo yo naḥ pracodayāt ||`
     devText: '',
     lastSyncedRoman: '',
     lastSyncedDev: '',
+    devComp: { active: false, startPos: 0, renderedLen: 0, romanBuf: '' },
     undoStack: [],
     currentCandidates: [],
     activeWordRange: null     // { start, end, word, target: 'roman'|'dev' }
   };
+
+  function resetDevComp() {
+    state.devComp.active = false;
+    state.devComp.startPos = 0;
+    state.devComp.renderedLen = 0;
+    state.devComp.romanBuf = '';
+  }
+
+  // Handle a single printable English/scheme keystroke while focused in the Right Devanagari panel (Split mode)
+  // so typing on an English keyboard produces Devanagari lipi directly in the right panel!
+  function applyRightPanelKey(val, selStart, selEnd, key, comp, schemeName, opts) {
+    const rev = REVERSE_SCHEMES[schemeName] || REVERSE_SCHEMES.natural;
+    const isLetter = /^[A-Za-z]$/.test(key);
+    const isDigitKey = opts.digits && /^[0-9]$/.test(key);
+    const isDot = key === '.' && (opts.danda || schemeName === 'natural' || schemeName === 'itrans');
+    const isQuote = key === '\'' && (schemeName === 'hk' || schemeName === 'iast');
+    const isSchemePunct = key === '^' || key === '~' || key === '_' || key === '\\' || key === '|';
+
+    if (!isLetter && !isDigitKey && !isDot && !isQuote && !isSchemePunct) {
+      return null;
+    }
+
+    const nextComp = { ...comp };
+    let text = val;
+    let pos = selStart;
+
+    if (selStart !== selEnd) {
+      text = val.slice(0, selStart) + val.slice(selEnd);
+      nextComp.active = false;
+    }
+
+    const canContinue = nextComp.active && pos === nextComp.startPos + nextComp.renderedLen;
+    if (!canContinue) {
+      nextComp.active = true;
+      nextComp.startPos = pos;
+      nextComp.renderedLen = 0;
+      nextComp.romanBuf = '';
+
+      const prevCh = pos > 0 ? text[pos - 1] : '';
+      const prev2 = pos > 1 ? text[pos - 2] : '';
+      const isVowelKey = /^[aiueoAIUERO]$/.test(key);
+      const isHalantKey = key === '_' || key === '\\';
+
+      // Helper to read a consonant (with optional nukta) ending at index `endIdx` (exclusive)
+      const readConsBefore = (endIdx) => {
+        if (endIdx <= 0) return null;
+        const c1 = text[endIdx - 1];
+        if (c1 === '़' && endIdx >= 2 && rev.nukta[text[endIdx - 2]]) {
+          return { len: 2, rom: rev.nukta[text[endIdx - 2]] };
+        }
+        if (rev.cons[c1]) {
+          return { len: 1, rom: rev.cons[c1] };
+        }
+        return null;
+      };
+
+      if (prevCh === '।' && key === '.' && opts.danda) {
+        nextComp.startPos = pos - 1;
+        nextComp.renderedLen = 1;
+        nextComp.romanBuf = '.';
+      } else if (prevCh === HALANT && isVowelKey) {
+        const cInfo = readConsBefore(pos - 1);
+        if (cInfo) {
+          nextComp.startPos = pos - 1 - cInfo.len;
+          nextComp.renderedLen = cInfo.len + 1;
+          nextComp.romanBuf = cInfo.rom;
+        }
+      } else if ((prevCh === 'ि' && key === 'i') || (prevCh === 'ु' && key === 'u')) {
+        if (schemeName === 'natural' || schemeName === 'itrans') {
+          const cInfo = readConsBefore(pos - 1);
+          if (cInfo) {
+            nextComp.startPos = pos - 1 - cInfo.len;
+            nextComp.renderedLen = cInfo.len + 1;
+            nextComp.romanBuf = cInfo.rom + (prevCh === 'ि' ? 'i' : 'u');
+          }
+        }
+      } else if (isVowelKey || isHalantKey) {
+        const cInfo = readConsBefore(pos);
+        if (cInfo) {
+          nextComp.startPos = pos - cInfo.len;
+          nextComp.renderedLen = cInfo.len;
+          // Inherent 'a' is already present on bare consonant: pressing 'a' in natural/itrans lengthens to 'aa' (आ)
+          if (key === 'a' && (schemeName === 'natural' || schemeName === 'itrans')) {
+            nextComp.romanBuf = cInfo.rom + 'a';
+          } else {
+            nextComp.romanBuf = cInfo.rom;
+          }
+        }
+      }
+    }
+
+    nextComp.romanBuf += key;
+    const isWordStart = nextComp.startPos === 0 || !isDevanagariChar(text[nextComp.startPos - 1]);
+    const renderOpts = isWordStart ? opts : { ...opts, smartDict: false };
+    const rendered = transliterateText(nextComp.romanBuf, schemeName, renderOpts);
+    const nextVal = text.slice(0, nextComp.startPos) + rendered + text.slice(nextComp.startPos + nextComp.renderedLen);
+    nextComp.renderedLen = rendered.length;
+    const nextCursor = nextComp.startPos + rendered.length;
+
+    return { val: nextVal, cursor: nextCursor, comp: nextComp };
+  }
 
   const els = {
     modeSplit: document.getElementById('mode-split'),
@@ -2761,20 +2863,31 @@ dhiyo yo naḥ pracodayāt ||`
 
   function updateSuggestions() {
     const isDirect = state.mode === 'direct';
-    const ta = isDirect ? els.devOutput : els.romanInput;
     if (isDirect && !state.directImeEnabled) {
       renderEmptySuggestions('Direct IME is paused (typing raw English). Click "IME: OFF" or press Ctrl+G to resume Devanagari.');
       return;
     }
 
-    const range = getRomanWordAtCursor(ta, isDirect ? 'dev' : 'roman');
+    let range = null;
+    if (!isDirect && state.lastFocused === 'dev' && state.devComp.active && state.devComp.romanBuf) {
+      range = {
+        start: state.devComp.startPos,
+        end: state.devComp.startPos + state.devComp.renderedLen,
+        word: state.devComp.romanBuf,
+        target: 'dev-comp'
+      };
+    } else {
+      const ta = isDirect ? els.devOutput : els.romanInput;
+      range = getRomanWordAtCursor(ta, isDirect ? 'dev' : 'roman');
+    }
+
     state.activeWordRange = range;
     if (!range) {
       state.currentCandidates = [];
       renderEmptySuggestions(
         isDirect
           ? 'Type any English word (e.g. namaste, krishna, samskritam) — press Space or Enter to convert inline, or Alt+1..5 to choose an alternative.'
-          : 'Click or type any word in the English box to see instant spelling alternatives (e.g. krishna → कृष्ण / क्रिष्ण, ram → राम / राम्). Press Alt+1..5 to pick.'
+          : 'Click or type any word to see instant spelling alternatives (e.g. krishna → कृष्ण / क्रिष्ण, ram → राम / राम्). Press Alt+1..5 to pick.'
       );
       return;
     }
@@ -2822,7 +2935,8 @@ dhiyo yo naḥ pracodayāt ||`
     if (!range || !cand) return;
 
     pushUndo();
-    const ta = range.target === 'dev' ? els.devOutput : els.romanInput;
+    const isDevTarget = range.target === 'dev' || range.target === 'dev-comp';
+    const ta = isDevTarget ? els.devOutput : els.romanInput;
     const val = ta.value;
     const suffix = trailingStr || '';
     const replacement = cand + suffix;
@@ -2832,7 +2946,10 @@ dhiyo yo naḥ pracodayāt ||`
     ta.setSelectionRange(nextPos, nextPos);
 
     if (range.target === 'roman') {
-      syncFromRoman(true);
+      syncFromRoman();
+    } else if (range.target === 'dev-comp') {
+      resetDevComp();
+      syncFromDevanagari();
     } else {
       updateDerivedViews();
       saveState();
@@ -2844,7 +2961,8 @@ dhiyo yo naḥ pracodayāt ||`
     const range = state.activeWordRange;
     if (!range) return;
     pushUndo();
-    const ta = range.target === 'dev' ? els.devOutput : els.romanInput;
+    const isDevTarget = range.target === 'dev' || range.target === 'dev-comp';
+    const ta = isDevTarget ? els.devOutput : els.romanInput;
     const val = ta.value;
     if (range.target === 'roman') {
       const wrapped = '{' + range.word + '}';
@@ -2852,9 +2970,15 @@ dhiyo yo naḥ pracodayāt ||`
       const nextPos = range.start + wrapped.length;
       ta.focus();
       ta.setSelectionRange(nextPos, nextPos);
-      syncFromRoman(true);
+      syncFromRoman();
+    } else if (range.target === 'dev-comp') {
+      ta.value = val.slice(0, range.start) + range.word + val.slice(range.end);
+      const nextPos = range.start + range.word.length;
+      ta.focus();
+      ta.setSelectionRange(nextPos, nextPos);
+      resetDevComp();
+      syncFromDevanagari();
     } else {
-      // In Direct mode, just move cursor past word and add space
       const nextPos = range.end;
       ta.focus();
       ta.setSelectionRange(nextPos, nextPos);
@@ -2862,31 +2986,70 @@ dhiyo yo naḥ pracodayāt ||`
     updateSuggestions();
   }
 
-  // Insert a character/string at the active cursor position
-  function insertAtCursor(str, preferDev) {
+  // Insert text directly into the left English/Roman pane
+  function insertIntoRoman(str) {
     pushUndo();
-    let ta;
-    if (state.mode === 'direct' || preferDev || state.lastFocused === 'dev') {
-      ta = els.devOutput;
-    } else {
-      ta = els.romanInput;
-    }
+    resetDevComp();
+    const ta = els.romanInput;
     const start = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
     const end = ta.selectionEnd != null ? ta.selectionEnd : ta.value.length;
     ta.value = ta.value.slice(0, start) + str + ta.value.slice(end);
     const pos = start + str.length;
     ta.focus();
     ta.setSelectionRange(pos, pos);
+    syncFromRoman();
+    updateSuggestions();
+  }
 
-    if (ta === els.romanInput) {
-      syncFromRoman();
-    } else if (state.mode === 'split') {
+  // Insert Devanagari lipi directly into the right Devanagari pane
+  function insertIntoDev(str) {
+    pushUndo();
+    resetDevComp();
+    const ta = els.devOutput;
+    const start = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+    const end = ta.selectionEnd != null ? ta.selectionEnd : ta.value.length;
+    ta.value = ta.value.slice(0, start) + str + ta.value.slice(end);
+    const pos = start + str.length;
+    ta.focus();
+    ta.setSelectionRange(pos, pos);
+    if (state.mode === 'split') {
       syncFromDevanagari();
     } else {
       updateDerivedViews();
       saveState();
     }
     updateSuggestions();
+  }
+
+  // Consistent panel-aware button insert:
+  // - Focused in Left panel (Split mode): inserts English/Roman key -> Left stays English, Right shows Devanagari
+  // - Focused in Right panel (or Direct mode): inserts Devanagari lipi directly -> Right stays Devanagari, Left syncs English
+  function insertSchemeItem(devStr, romanStr) {
+    if (state.mode === 'split' && state.lastFocused === 'roman' && romanStr) {
+      insertIntoRoman(romanStr);
+    } else {
+      insertIntoDev(devStr);
+    }
+  }
+
+  function getSchemeKeyForChar(ch, fallbackHint) {
+    const rev = REVERSE_SCHEMES[state.scheme] || REVERSE_SCHEMES.natural;
+    if (rev.vowels[ch]) return rev.vowels[ch];
+    if (rev.matras[ch]) return rev.matras[ch];
+    if (rev.cons[ch]) return rev.cons[ch];
+    if (ch === 'ं') return rev.anusvara;
+    if (ch === 'ः') return rev.visarga;
+    if (ch === 'ँ') return rev.chandrabindu;
+    if (ch === 'ऽ') return rev.avagraha;
+    if (ch === 'ॐ') return rev.om;
+    if (ch === HALANT) return rev.halant;
+    if (ch === '।') return state.danda ? '.' : '|';
+    if (ch === '॥') return state.danda ? '..' : '||';
+    if (DEV_DIGIT_TO_ASCII[ch]) return DEV_DIGIT_TO_ASCII[ch];
+    if (ch.length > 1) {
+      return devanagariToScheme(ch, state.scheme, { ...currentOpts(), finalHalant: false });
+    }
+    return fallbackHint || '';
   }
 
   // =========================================================================
@@ -2952,11 +3115,7 @@ dhiyo yo naḥ pracodayāt ||`
         btn.innerHTML = '<span class="k-dev">' + dev + '</span><span class="k-key">' + key + '</span>';
         btn.addEventListener('click', () => {
           const primaryKey = key.split('/')[0].trim();
-          if (state.mode === 'split') {
-            insertAtCursor(primaryKey, false);
-          } else {
-            insertAtCursor(dev, true);
-          }
+          insertSchemeItem(dev, primaryKey);
         });
         grid.appendChild(btn);
       });
@@ -2974,13 +3133,14 @@ dhiyo yo naḥ pracodayāt ||`
 
       const grid = document.createElement('div');
       grid.className = 'tile-grid';
-      sec.items.forEach(([dev, hint]) => {
+      sec.items.forEach(([dev, fallbackHint]) => {
+        const keyForScheme = getSchemeKeyForChar(dev, fallbackHint);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'k-tile';
-        btn.title = 'Insert ' + dev + ' into Devanagari';
-        btn.innerHTML = '<span class="k-dev">' + dev + '</span><span class="k-key">' + hint + '</span>';
-        btn.addEventListener('click', () => insertAtCursor(dev, true));
+        btn.title = 'Left panel: inserts "' + keyForScheme + '" • Right panel: inserts "' + dev + '"';
+        btn.innerHTML = '<span class="k-dev">' + dev + '</span><span class="k-key">' + keyForScheme + '</span>';
+        btn.addEventListener('click', () => insertSchemeItem(dev, keyForScheme));
         grid.appendChild(btn);
       });
       els.padContent.appendChild(grid);
@@ -2998,6 +3158,7 @@ dhiyo yo naḥ pracodayāt ||`
     els.devOutput.style.fontSize = state.fontSize + 'px';
     els.fontSizeLbl.textContent = state.fontSize + 'px';
     renderGuide();
+    renderClickablePad();
   }
 
   // =========================================================================
@@ -3070,8 +3231,12 @@ dhiyo yo naḥ pracodayāt ||`
   });
 
   // Roman input typing & cursor navigation (Split Mode)
-  els.romanInput.addEventListener('focus', () => { state.lastFocused = 'roman'; });
+  els.romanInput.addEventListener('focus', () => {
+    state.lastFocused = 'roman';
+    resetDevComp();
+  });
   els.romanInput.addEventListener('input', () => {
+    resetDevComp();
     syncFromRoman();
     updateSuggestions();
     scheduleTypingUndo();
@@ -3079,11 +3244,13 @@ dhiyo yo naḥ pracodayāt ||`
   els.romanInput.addEventListener('keyup', updateSuggestions);
   els.romanInput.addEventListener('click', updateSuggestions);
 
-  // Devanagari box editing (Two-Way Sync in Split Mode + Direct IME in Direct Mode)
+  // Devanagari box editing (Live Devanagari typing + Two-Way Sync in Split Mode, Direct IME in Direct Mode)
   els.devOutput.addEventListener('focus', () => { state.lastFocused = 'dev'; });
   els.devOutput.addEventListener('input', () => {
     if (state.mode === 'split') {
+      resetDevComp();
       syncFromDevanagari();
+      updateSuggestions();
       scheduleTypingUndo();
     } else {
       updateDerivedViews();
@@ -3091,16 +3258,52 @@ dhiyo yo naḥ pracodayāt ||`
       saveState();
     }
   });
-  els.devOutput.addEventListener('keyup', () => {
-    if (state.mode === 'direct') updateSuggestions();
+  els.devOutput.addEventListener('keyup', (e) => {
+    if (state.mode === 'direct') {
+      updateSuggestions();
+    } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
+      resetDevComp();
+      updateSuggestions();
+    }
   });
   els.devOutput.addEventListener('click', () => {
-    if (state.mode === 'direct') updateSuggestions();
+    resetDevComp();
+    updateSuggestions();
   });
 
-  // Direct Type IME keydown: Space / Enter / Punctuation commits active Roman word
+  // Right-panel keyboard handler:
+  // - Split mode: converts English keyboard typing directly into Devanagari lipi live & syncs to left panel
+  // - Direct mode: Space / Enter / Punctuation commits active Roman word (Google Input Tools style)
   els.devOutput.addEventListener('keydown', (e) => {
-    if (state.mode !== 'direct') return;
+    if (state.mode === 'split') {
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.length === 1) {
+        const res = applyRightPanelKey(
+          els.devOutput.value,
+          els.devOutput.selectionStart,
+          els.devOutput.selectionEnd,
+          e.key,
+          state.devComp,
+          state.scheme,
+          currentOpts()
+        );
+        if (res) {
+          e.preventDefault();
+          els.devOutput.value = res.val;
+          els.devOutput.setSelectionRange(res.cursor, res.cursor);
+          state.devComp = res.comp;
+          syncFromDevanagari();
+          updateSuggestions();
+          scheduleTypingUndo();
+          return;
+        }
+      }
+      // Space, Enter, Backspace, Delete, arrows, or non-scheme punctuation end current word buffer
+      if (e.key !== 'Shift' && e.key !== 'CapsLock') {
+        resetDevComp();
+      }
+      return;
+    }
 
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'g') {
       e.preventDefault();
@@ -3144,7 +3347,7 @@ dhiyo yo naḥ pracodayāt ||`
           saveState();
         } else {
           e.preventDefault();
-          insertAtCursor('।', true);
+          insertIntoDev('।');
         }
       }
     }
@@ -3198,7 +3401,7 @@ dhiyo yo naḥ pracodayāt ||`
         if (!txt) return;
         pushUndo();
         const converted = transliterateText(txt, state.scheme, currentOpts());
-        insertAtCursor(converted, true);
+        insertIntoDev(converted);
         showToast('Pasted & converted to Devanagari ✓');
       }).catch(() => {
         showToast('Clipboard read blocked — switch to Split View to paste paragraphs');
@@ -3213,7 +3416,7 @@ dhiyo yo naḥ pracodayāt ||`
     const s = ta.selectionStart;
     const e = ta.selectionEnd;
     if (s == null || e == null || s === e) {
-      insertAtCursor('{English}', false);
+      insertIntoRoman('{English}');
       return;
     }
     pushUndo();
@@ -3355,10 +3558,12 @@ dhiyo yo naḥ pracodayāt ||`
     });
   });
 
-  // Quick Symbol Insert Bar
+  // Quick Symbol Insert Bar (Left panel -> Roman key, Right panel -> Devanagari symbol directly)
   document.querySelectorAll('[data-sym]').forEach(btn => {
     btn.addEventListener('click', () => {
-      insertAtCursor(btn.getAttribute('data-sym'), true);
+      const sym = btn.getAttribute('data-sym');
+      const romKey = getSchemeKeyForChar(sym, '');
+      insertSchemeItem(sym, romKey);
     });
   });
 
@@ -3374,7 +3579,6 @@ dhiyo yo naḥ pracodayāt ||`
   // =========================================================================
   // 8. INITIALIZATION
   // =========================================================================
-  renderClickablePad();
   const hadSaved = loadState();
   if (hadSaved) {
     els.romanInput.value = state.romanText;
