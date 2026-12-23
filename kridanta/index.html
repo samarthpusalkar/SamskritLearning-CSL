@@ -980,8 +980,11 @@ table.k-table tr:hover td { background: #FFFDF8; }
     </nav>
   </header>
 
-  <!-- Main 5-Tab Navigation -->
+  <!-- Main 6-Tab Navigation -->
   <nav class="main-tabs" role="tablist" aria-label="Kridanta learning sections">
+    <button class="mtab" data-view="view-course" type="button">
+      ०. कृत्-परिचयः &amp; कृद्वृत्तिः <span class="mtab-sub">(Course Map)</span>
+    </button>
     <button class="mtab active" data-view="view-kosh" type="button">
       १. प्रत्यय-कोशः <span class="mtab-sub">(All 35 Pratyayas)</span>
     </button>
@@ -1000,6 +1003,163 @@ table.k-table tr:hover td { background: #FFFDF8; }
   </nav>
 
   <!-- =======================================================================
+       VIEW 0: COURSE OVERVIEW, KRD-ATING (3.1.93) DIAGRAM, KRDVRITTI & DEEP-DIVES
+       ======================================================================= -->
+  <section id="view-course" class="view">
+    <div class="card card-warm">
+      <div class="sec-head">
+        <div class="sec-title">१. What is कृत्? — कृदतिङ् (३.१.९३) &amp; कृदन्त-प्रातिपदिक</div>
+        <span class="sec-hint"><code>धातु + कृत्-प्रत्यय ⇒ कृदन्त-प्रातिपदिक</code> (also called <strong>कृदन्त-क्रियापद</strong> because it retains क्रिया info)</span>
+      </div>
+      <div style="overflow-x:auto; background:#FFFFFF; border:1.5px solid var(--border); border-radius:12px; padding:14px;">
+        <svg viewBox="0 0 860 300" style="width:100%; max-width:820px; display:block; margin:0 auto; font-family:'Shobhika','Kohinoor Devanagari',serif;" role="img" aria-label="Paninian derivation map: Prātipadika, Dhātu, Kṛt, Suṅp, Tiṅ, Taddhita, Strī, Sanādi to Pada">
+          <defs>
+            <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#8C4A22"/>
+            </marker>
+            <marker id="arr-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B428A"/>
+            </marker>
+          </defs>
+          <!-- Top Nodes: प्रातिपदिक & धातु -->
+          <ellipse cx="320" cy="52" rx="95" ry="30" fill="#FFFDF9" stroke="#DF934D" stroke-width="2.2"/>
+          <text x="320" y="59" text-anchor="middle" font-size="23" font-weight="700" fill="#0E5C4E">प्रातिपदिक</text>
+
+          <ellipse cx="645" cy="52" rx="68" ry="30" fill="#FFFDF9" stroke="#DF934D" stroke-width="2.2"/>
+          <text x="645" y="59" text-anchor="middle" font-size="23" font-weight="700" fill="#0E5C4E">धातु</text>
+
+          <!-- Middle Row: सुँप्, तद्धित, स्त्री, कृत्, सनादि, तिङ् -->
+          <ellipse cx="95" cy="166" rx="56" ry="27" fill="#E8E4D4" stroke="#C4A876" stroke-width="2"/>
+          <text x="95" y="173" text-anchor="middle" font-size="21" font-weight="700" fill="#8C2A1A">सुँप्</text>
+
+          <ellipse cx="225" cy="166" rx="58" ry="27" fill="#FFFFFF" stroke="#DF934D" stroke-width="2"/>
+          <text x="225" y="173" text-anchor="middle" font-size="20" font-weight="700" fill="#8C2A1A">तद्धित</text>
+
+          <ellipse cx="355" cy="166" rx="54" ry="27" fill="#FFFFFF" stroke="#DF934D" stroke-width="2"/>
+          <text x="355" y="173" text-anchor="middle" font-size="20" font-weight="700" fill="#8C2A1A">स्त्री</text>
+
+          <ellipse cx="485" cy="166" rx="56" ry="28" fill="#FFF2B8" stroke="#D18A2A" stroke-width="2.6"/>
+          <text x="485" y="173" text-anchor="middle" font-size="23" font-weight="700" fill="#8C2A1A">कृत्</text>
+
+          <ellipse cx="620" cy="166" rx="60" ry="27" fill="#FFFFFF" stroke="#DF934D" stroke-width="2"/>
+          <text x="620" y="173" text-anchor="middle" font-size="20" font-weight="700" fill="#8C2A1A">सनादि</text>
+
+          <ellipse cx="765" cy="166" rx="56" ry="27" fill="#E8E4D4" stroke="#C4A876" stroke-width="2"/>
+          <text x="765" y="173" text-anchor="middle" font-size="21" font-weight="700" fill="#8C2A1A">तिङ्</text>
+
+          <!-- Bottom Node: पद -->
+          <circle cx="430" cy="260" r="34" fill="#FFFDF9" stroke="#DF934D" stroke-width="2.2"/>
+          <text x="430" y="268" text-anchor="middle" font-size="23" font-weight="700" fill="#1B428A">पद</text>
+
+          <!-- Input arcs (Blue) -->
+          <path d="M 226 56 Q 115 70 95 139" fill="none" stroke="#3B71A8" stroke-width="2"/>
+          <path d="M 248 75 Q 195 105 205 140" fill="none" stroke="#3B71A8" stroke-width="2"/>
+          <path d="M 305 82 Q 305 118 330 142" fill="none" stroke="#3B71A8" stroke-width="2"/>
+          <path d="M 594 74 Q 545 110 515 142" fill="none" stroke="#3B71A8" stroke-width="2.3"/>
+          <path d="M 622 81 Q 605 112 612 139" fill="none" stroke="#3B71A8" stroke-width="2"/>
+          <path d="M 412 62 Q 520 82 582 144" fill="none" stroke="#3B71A8" stroke-width="1.8" stroke-dasharray="5,5"/>
+          <path d="M 702 70 Q 752 98 765 139" fill="none" stroke="#3B71A8" stroke-width="2"/>
+
+          <!-- Return arcs (Red -> प्रातिपदिक / आतिदेशिक धातु) -->
+          <path d="M 242 139 Q 252 104 275 82" fill="none" stroke="#8C4A22" stroke-width="2" marker-end="url(#arr-red)"/>
+          <path d="M 374 140 Q 388 106 362 82" fill="none" stroke="#8C4A22" stroke-width="2" marker-end="url(#arr-red)"/>
+          <path d="M 476 138 Q 462 86 410 68" fill="none" stroke="#8C4A22" stroke-width="2.6" marker-end="url(#arr-red)"/>
+          <path d="M 642 140 Q 662 112 655 83" fill="none" stroke="#8C4A22" stroke-width="2" marker-end="url(#arr-red)"/>
+
+          <!-- Final Pada arcs (Navy) -->
+          <path d="M 118 190 Q 220 250 394 260" fill="none" stroke="#1B428A" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+          <path d="M 742 190 Q 640 250 466 260" fill="none" stroke="#1B428A" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+
+          <!-- + annotations -->
+          <text x="82" y="135" font-size="18" font-weight="700" fill="#9A410E">+</text>
+          <text x="192" y="137" font-size="18" font-weight="700" fill="#9A410E">+</text>
+          <text x="315" y="137" font-size="18" font-weight="700" fill="#9A410E">+</text>
+          <text x="512" y="137" font-size="18" font-weight="700" fill="#9A410E">+</text>
+          <text x="602" y="135" font-size="18" font-weight="700" fill="#9A410E">+</text>
+          <text x="752" y="135" font-size="18" font-weight="700" fill="#9A410E">+</text>
+        </svg>
+      </div>
+      <div class="insp-grid-2" style="margin-top:12px;">
+        <div class="info-box">
+          <h4>कृत्-प्रत्ययार्थ (Meaning &amp; 1-Hot Principle)</h4>
+          <p>कृत्-प्रत्ययs are prescribed to specify one or more of the <strong>6 कारकs</strong> (<code>कर्तृ, कर्म, करण, सम्प्रदान, अपादान, अधिकरण</code>) OR <strong>भाव (क्रिया / action)</strong> — however, <strong>in any single usage/context, a derived word carries ONLY ONE अभिहित-अर्थ</strong> (a strict 1-Hot state: <code>कर्तृ-अभिहित</code>, <code>कर्म-अभिहित</code>, <code>करण-अभिहित</code>, <code>अधिकरण-अभिहित</code>, <code>सम्प्रदान-अभिहित</code>, <code>अपादान-अभिहित</code>, or <code>भाव-अभिहित</code>)!</p>
+        </div>
+        <div class="info-box">
+          <h4>विशेष्यनिघ्न vs नित्यलिङ्ग vs अव्यय</h4>
+          <ul style="padding-left:18px; display:flex; flex-direction:column; gap:4px;">
+            <li><strong>विशेष्यनिघ्न-प्रातिपदिक (त्रिलिङ्ग):</strong> Gender/number/case follow the विशेष्य noun (`गन्ता भीमः / गन्त्री शकुन्तला / गन्तृ मित्रम्`; `प्रहरणः आयुधः`; `शयनः मञ्चः`; `दोहनी स्थाली`).</li>
+            <li><strong>नित्यलिङ्ग-प्रातिपदिक (भाव-अभिहित):</strong> Fixed gender — <code>घञ्/अप्</code> (पुं.), <code>क्तिन्/अङ्/युच्/अ+टाप्</code> (स्त्री.), <code>ल्युट्/कृत्य/क्त भावे</code> (नपुं. एक.).</li>
+            <li><strong>अव्यय-प्रातिपदिक:</strong> <code>क्त्वा, ल्यप्, तुमुँन्, णमुँल्</code> = भाव-अभिहित (action) with additional modes/senses, zero declension.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Krdvrtti Studio -->
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">२. कृद्वृत्तिः (Kṛd-Vṛtti) — Explaining Any Kṛdanta Using Its Tiṅanta Equivalent</div>
+        <span class="sec-hint">Convention: write the corresponding तिङन्त-पद + <code>इति</code> matching the exact <strong>वचन</strong> of the सुबन्त-पद in context!</span>
+      </div>
+      <div class="pill-row" style="margin-bottom:11px;" id="vrtti-pills">
+        <button class="fpill active" data-vr="kartr" type="button">कर्तृ-अभिहित कृद्वृत्तिः (14 examples)</button>
+        <button class="fpill" data-vr="karma" type="button">कर्म-अभिहित कृद्वृत्तिः (matches वचन)</button>
+        <button class="fpill" data-vr="bhava" type="button">भाव-अभिहित कृद्वृत्तिः (ALWAYS एकवचनम्)</button>
+      </div>
+      <div id="vrtti-content"></div>
+    </div>
+
+    <!-- 4 Course Deep-Dive Cards -->
+    <div class="insp-grid-2">
+      <div class="card" style="margin-bottom:0;">
+        <div class="sec-title" style="font-size:18px; margin-bottom:7px;">३. आतिदेशिक-धातुs (Derived Roots → नित्य-स्त्री. भाव)</div>
+        <p style="font-size:13px; color:#4D453B; margin-bottom:8px;">When <code>सनादि</code> affixes (<code>णिच्</code>, <code>सन्</code>) derive an <strong>आतिदेशिक-धातु</strong>, specific feminine भाव-प्रत्ययs attach (+ टाप्):</p>
+        <div class="info-box" style="margin-bottom:8px;">
+          <h4>युच् (स्त्री.) — after णिच्-derived आतिदेशिक-धातु</h4>
+          <div class="dev" style="font-size:18px;">युजिँर् + णिच् ⇒ <strong>योजि</strong> (आतिदेशिक-धातु)<br>योजि + युच् (+ टाप्) ⇒ योजि + अन + आ ⇒ <strong>योजना</strong></div>
+          <div style="font-size:12px; color:var(--ink-muted); margin-top:3px;">Similarly: कल्पना, प्रार्थना, भावना, रचना, धारणा</div>
+        </div>
+        <div class="info-box">
+          <h4>अ (स्त्री.) — after सन्-derived आतिदेशिक-धातु (३.३.१०२)</h4>
+          <div class="dev" style="font-size:18px;">ज्ञा + सन् ⇒ <strong>जिज्ञास</strong> (आतिदेशिक-धातु)<br>जिज्ञास + अ (+ टाप्) ⇒ जिज्ञास + अ + आ ⇒ <strong>जिज्ञासा</strong></div>
+          <div style="font-size:12px; color:var(--ink-muted); margin-top:3px;">Similarly: विवक्षा, चिकीर्षा, पिपासा, बुभुक्षा</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="sec-title" style="font-size:18px; margin-bottom:7px;">४. तुमुँन् — All 4 Course Cases (भाव-अभिहित अव्यय)</div>
+        <ul style="padding-left:18px; font-size:13px; display:flex; flex-direction:column; gap:6px;">
+          <li><strong>Case 1 (३.३.१०):</strong> क्रिया-1 performed for the sake of क्रिया-2 → <span class="dev" style="font-size:17px;"><strong>पठितुं गच्छति</strong>, <strong>ज्ञातुं पठति</strong>, <strong>नेतुम् आगच्छति</strong></span></li>
+          <li><strong>Case 2 (३.३.१५८):</strong> क्रिया-1 expresses intention/desire (इच्छा) → <span class="dev" style="font-size:17px;"><strong>भोक्तुम् इच्छति</strong>, <strong>पातुं वाञ्छति</strong>, <strong>अध्येतुं कामयते</strong></span></li>
+          <li><strong>Case 3 (३.४.६५):</strong> उपपद-क्रिया from <code>शक्, धृष्, ज्ञा, ग्लै, घट्, रभ्, लभ्, क्रम्, सह्, अर्ह्, अस्</code> → <span class="dev" style="font-size:17px;"><strong>द्रष्टुं शक्नोति</strong>, <strong>कर्तुं जानाति</strong>, <strong>प्रष्टुं ग्लायति</strong>, <strong>योद्धुम् अर्हति</strong>, <strong>भोक्तुम् अस्ति</strong></span></li>
+          <li><strong>Case 4 (३.३.१६७):</strong> With time उपपदs <code>काल, समय, वेला</code> → <span class="dev" style="font-size:17px;"><strong>कालः स्नातुम्</strong>, <strong>समयः गन्तुम्</strong>, <strong>वेला पठितुम्</strong></span></li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="sec-title" style="font-size:18px; margin-bottom:7px;">५. क्त-प्रत्यय — All 5 अनेक-अभिहितार्थs</div>
+        <ul style="padding-left:18px; font-size:13px; display:flex; flex-direction:column; gap:5px;">
+          <li><strong>कर्म-अभिहित (भूतकाल):</strong> <span class="dev" style="font-size:17px;">श्रुतः नादः, श्रुता गीता, श्रुतं गानम्</span> (विशेष्यनिघ्न)</li>
+          <li><strong>भाव-अभिहित (भूतकाल, नपुं. एक. only):</strong> <span class="dev" style="font-size:17px;">ञिभी + क्त ⇒ भीतम् • स्थितम्</span></li>
+          <li><strong>कर्तृ-अभिहित (भूतकाल, ३.४.७१–७२):</strong> गति/अकर्मक/श्लिष्/शीङ् → <span class="dev" style="font-size:17px;">गतः बालः, गता बालिका, गतं कलत्रम् • भीतः रावणः</span></li>
+          <li><strong>अधिकरण-अभिहित (भूतकाल, ३.४.७६):</strong> ध्रौव्य/गति/प्रत्यवसान → <span class="dev" style="font-size:17px;">आसितः कटः / आसिता शय्या • यातः मार्गः • भुक्तः प्रकोष्ठः / भुक्ता स्थाली</span></li>
+          <li><strong>वर्तमान-काल (३.२.१८८):</strong> मति/बुद्धि/पूजा → <span class="dev" style="font-size:17px;">मतः नायकः, माता शिक्षिका • पूजितः कविः, पूजिता लक्ष्मी</span></li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="sec-title" style="font-size:18px; margin-bottom:7px;">६. ल्युट् (विशेष्यनिघ्न!) &amp; शतृँ-शानच् (स्य / यक्)</div>
+        <ul style="padding-left:18px; font-size:13px; display:flex; flex-direction:column; gap:5px;">
+          <li><strong>ल्युट् भाव-अभिहित (always नपुं.):</strong> <span class="dev" style="font-size:17px;">पुस्तकस्य पठनम्, नयनम्, शास्त्रस्य श्रवणम्, मित्रस्य दर्शनम्, फलस्य भोजनम्</span></li>
+          <li><strong>ल्युट् करण-अभिहित (विशेष्यनिघ्न!):</strong> <span class="dev" style="font-size:17px;">प्रहरणः आयुधः, प्रव्रश्चनः कुठारः, शातनः दण्डः, वाहनः मूषकः, दर्शनं शास्त्रम्, नयनं नेत्रम्</span></li>
+          <li><strong>ल्युट् अधिकरण-अभिहित (विशेष्यनिघ्न!):</strong> <span class="dev" style="font-size:17px;">शयनः मञ्चः, दोहनी स्थाली, धानी पात्री</span></li>
+          <li><strong>शतृँ/शानच् + स्य (भविष्यत्):</strong> <span class="dev" style="font-size:17px;">गमिष्यन् बालः / गमिष्यती बालिका • करिष्यमाणः बालः</span> • <strong>यक् + शानच् (कर्म/भाव):</strong> <span class="dev" style="font-size:17px;">पठ्यमानः, क्रियमाणः</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
        VIEW 1: COMPLETE KRT PRATYAYA KOSH (ENUMERATE, SEARCH, FILTER, 1-HOT)
        ======================================================================= -->
   <section id="view-kosh" class="view active">
@@ -1008,7 +1168,7 @@ table.k-table tr:hover td { background: #FFFDF8; }
         <input id="pr-search" class="search-input" type="search" placeholder="Search any pratyaya by Sanskrit, ITRANS/English, sūtra, meaning, or example (e.g. tavyat, क्त, shatr, bhava, विद्वान्, 3.1.96, instrument)..." autocomplete="off">
         <select id="pr-linga-filter" class="filter-select" aria-label="Filter by Linga behavior">
           <option value="all">All Liṅga Types</option>
-          <option value="trilinga">त्रिलिङ्ग-विशेषणम् (3-Gender Adj.)</option>
+          <option value="trilinga">विशेष्यनिघ्न (त्रिलिङ्ग-विशेषणम्)</option>
           <option value="nitya-pum">नित्य-पुँल्लिङ्गम् (Always Masc.)</option>
           <option value="nitya-stri">नित्य-स्त्रीलिङ्गम् (Always Fem.)</option>
           <option value="nitya-nap">नित्य-नपुंसकम् (Always Neut.)</option>
@@ -1410,7 +1570,7 @@ table.k-table tr:hover td { background: #FFFDF8; }
       meaning: 'भूतकालः (Past Participle) — "was done" (कर्मणि), "went/became" (कर्तरि for अकर्मक/गत्यर्थक), or impersonal past (भावे)',
       domain: 'ALL Dhātus! Pivotal rule: सकर्मक → कर्मणि; अकर्मक + गत्यर्थक (`गम्, या, पद्, स्था, आस्, शी, वस्, जन्, रुह्, जृ`) → कर्तरि; अकर्मक impersonal → भावे.',
       onehot: [1, 2, 0, 0, 0, 1, 1],
-      onehotNote: 'Context-driven 1-Hot! सकर्मक → [कर्म=1] (`ग्रन्थः पठितः`); गत्यर्थक/अकर्मक (३.४.७२) → [कर्ता=1] (`रामः गतः`); <strong>अधिकरण (३.४.७६ `क्तोऽधिकरणे च`) → [अधि.=1*] (`इदम् एषाम् आसितम् / यातम्`)</strong>; भावे → [भाव=1*] (`तेन हसितम्`).',
+      onehotNote: 'Context-driven 1-Hot! सकर्मक → [कर्म=1] (`श्रुतः नादः, श्रुता गीता, श्रुतं गानम्`); गत्यर्थक/अकर्मक (३.४.७१–७२) → [कर्ता=1] (`गतः बालः, भीतः रावणः`); <strong>अधिकरण (३.४.७६) → [अधि.=1*] (`आसितः कटः, यातः मार्गः, भुक्तः प्रकोष्ठः`)</strong>; भावे → [भाव=1*] (`भीतम्, स्थितम्` नपुं. एक. only); वर्तमान-काल (३.२.१८८) for मति/बुद्धि/पूजा (`मतः नायकः, पूजितः कविः`)!',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग-विशेषणम् (-तः / -ता / -तम्); भावे नित्य-नपुं. एक.',
       prakriya: 'धातु (कित् → NO गुण, सम्प्रसारण!) + [इडागम for सेट्] + त (→ न after द्/र् etc.) → अकारान्त प्रातिपदिकम्',
       rules: ['**कित्** → blocks गुण/वृद्धि (`कृ→कृत`, `श्रु→श्रुत`, `भू→भूत`, `भुज्→भुक्त`)', '**सम्प्रसारण (6.1.15)** on वच्/स्वप्/यज्/वप्/वह्/ग्रह्/प्रच्छ् (`उक्त, सुप्त, इष्ट, उप्त, ऊढ, गृहीत, पृष्ट`)', '**निष्ठा त → न (8.2.42)**: after द्/र् (`भिद्→भिन्न`, `छिद्→छिन्न`, `पद्→पन्न`, `सद्→सन्न`, `लग्→लग्न`, `क्षै→क्षाम`)', 'अनुनासिक लोप (`गम्→गत`, `मन्→मत`, `हन्→हत`, `तन्→तत`); `दा→दत्त`, `धा→हित`, `पा→पीत`, `स्था→स्थित`'],
@@ -1715,8 +1875,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       meaning: 'भावः (Action Noun — "-ing") / करण (Tool) / अधिकरण (Place) — ALWAYS Neuter in Bhāva!',
       domain: 'UNIVERSAL! Applies cleanly to virtually EVERY Sanskrit Dhātu (`पठनम्, गमनम्, करणम्, दानम्, दर्शनम्, श्रवणम्, भोजनम्`).',
       onehot: [0, 1, 1, 1, 1, 1, 2],
-      onehotNote: 'Primary (३.३.११५): भाव = 1 (`पठनम्, गमनम्`) • By <strong>कृत्यल्युटो बहुलम् (३.३.११३) &amp; करणाधिकरणयोश्च (३.३.११७)</strong>: <strong>कर्म</strong> (`अशनम्, भोजनम्`), <strong>करण</strong> (`करणम्, वाहनम्, लेखनी`), <strong>सम्प्रदान</strong> (`सम्प्रदानम्`), <strong>अपादान</strong> (`प्रस्रवणम्` spring, `अपादानम्`), <strong>अधिकरण</strong> (`आसनम्, शयनम्, भवनम्`)!',
-      lingaType: 'nitya-nap', lingaLabel: 'नित्य-नपुंसकलिङ्गम्! (`-अनम्` like फलम्; fem. `-अनी` with ङीप् only for tools like `लेखनी, मार्जनी`)',
+      onehotNote: 'Primary (३.३.११५): भाव = 1 (ALWAYS नपुं.: `पुस्तकस्य पठनम्, शास्त्रस्य श्रवणम्, फलस्य भोजनम्`) • In <strong>करण/अधिकरण (३.३.११७)</strong> becomes <strong>विशेष्यनिघ्न (3-gender!)</strong>: करण (`प्रहरणः आयुधः, प्रव्रश्चनः कुठारः, शातनः दण्डः, वाहनः मूषकः, दर्शनं शास्त्रम्, नयनं नेत्रम्, लेखनी`), अधिकरण (`शयनः मञ्चः, दोहनी स्थाली, धानी पात्री`), अपादान (`प्रस्रवणम्`), सम्प्रदान (`सम्प्रदानम्`)!',
+      lingaType: 'nitya-nap', lingaLabel: 'भावे नित्य-नपुंसकलिङ्गम् (`पठनम्, गमनम्`); करणे / अधिकरणे <strong>विशेष्यनिघ्न</strong> (`प्रहरणः आयुधः`, `शयनः मञ्चः`, `दोहनी स्थाली`, `लेखनी`)!',
       prakriya: 'धातु + गुण (+ अयादि) + अन (`युवोरनाकौ` ७.१.१) [+ णत्व] → नपुंसक अकारान्त (`-अनम्`)',
       rules: ['**नित्य-नपुंसकलिङ्गम्**: Easiest way to turn ANY verb into an action noun (`पठ्→पठनम्`, `लिख्→लेखनम्`, `गम्→गमनम्`, `दृश्→दर्शनम्`, `श्रु→श्रवणम्`, `नी→नयनम्`, `भुज्→भोजनम्`, `दा→दानम्`)!', 'Triggers **गुण** (NEVER वृद्धि — `कृ→करणम्`, NOT कारणम् unless णिजन्त!).', 'In करण with ङीप् (`टित्`), yields feminine tool nouns: `लेखनी` (pen), `मार्जनी` (broom), `दर्शनी`.'],
       exceptions: 'आकारान्त roots drop no आ, merging आ+अ (`दा→दानम्`, `पा→पानम्`, `स्था→स्थानम्`, `ज्ञा→ज्ञानम्`, `स्ना→स्नानम्`).',
@@ -1860,8 +2020,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'समानकर्तृकयोः पूर्वकाले (३.४.२१) • क्त्वातोसुन्कसुनः (१.१.४०)',
       meaning: 'पूर्वकालिक-क्रिया (Absolutive / Gerund) — "having done X, [same subject] does Y"',
       domain: 'STRICT DOMAIN: (1) ONLY when **NO उपसर्ग** precedes the धातु (unless नञ् `अ-`: `अकृत्वा`!); (2) Both actions MUST share the **SAME कर्ता** (`समानकर्तृकयोः`)!',
-      onehot: [0, 0, 0, 0, 0, 0, 0],
-      onehotNote: 'नित्य-अव्ययम् (Indeclinable! Zero nominal kāraka embedding — links an earlier action to the main verb of the SAME कर्ता).',
+      onehot: [0, 0, 0, 0, 0, 0, 1],
+      onehotNote: 'भाव-अभिहित (Action) with पूर्वकाल sense → नित्य-अव्ययम्! Links an earlier action to the main verb of the SAME कर्ता.',
       lingaType: 'avyaya', lingaLabel: 'नित्य-अव्ययम्! (ZERO लिङ्ग, ZERO वचन, ZERO विभक्ति — identical for बालकः / बालिका / बालकाः!)',
       prakriya: 'धातु (कित् → NO गुण, सम्प्रसारण!) + [इडागम for सेट्] + त्वा → अव्ययम् (`क्त्वातोसुन्कसुनः` 1.1.40)',
       rules: ['**कित्** → same stem rules as `क्त`: NO गुण (`कृ→कृत्वा, श्रु→श्रुत्वा, भू→भूत्वा`), सम्प्रसारण (`वच्→उक्त्वा, स्वप्→सुप्त्वा, ग्रह्→गृहीत्वा, प्रच्छ्→पृष्ट्वा`), अनुनासिक लोप (`गम्→गत्वा, हन्→हत्वा, मन्→मत्वा`)', 'Special forms: `दा→दत्त्वा`, `पा→पीत्वा`, `स्था→स्थित्वा`, `धा→हित्वा`, `हा→हित्वा`, `दृश्→दृष्ट्वा`, `लभ्→लब्ध्वा`, `भुज्→भुक्त्वा`, `भिद्→भित्त्वा`, `चिन्त्→चिन्तयित्वा`', '**NO उपसर्ग!** If an उपसर्ग is added (`प्र, वि, आ, सम्...`), क्त्वा MUST switch to **ल्यप्** (`गत्वा → आगत्य`, `कृत्वा → प्रकृत्य`)!'],
@@ -1878,8 +2038,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'समासेऽनञ्पूर्वे क्त्वो ल्यप् (७.१.३७)',
       meaning: 'उपसर्गयुक्त पूर्वकालिक-क्रिया — exact substitute for क्त्वा when an उपसर्ग precedes the धातु ("having come, having bowed")',
       domain: 'STRICT DOMAIN: **उपसर्ग (प्र, परा, उप, आ, वि, सम्, अनु, नि, अभि...) + धातु** ONLY! (Never without उपसर्ग, and never with bare नञ् `अ-`).',
-      onehot: [0, 0, 0, 0, 0, 0, 0],
-      onehotNote: 'नित्य-अव्ययम् (Indeclinable पूर्वकालिक क्रिया — exact twin of क्त्वा in उपसर्ग-compounds).',
+      onehot: [0, 0, 0, 0, 0, 0, 1],
+      onehotNote: 'भाव-अभिहित (Action) with पूर्वकाल sense (उपसर्गयुक्त) → नित्य-अव्ययम्! Exact substitute for क्त्वा in उपसर्ग-compounds.',
       lingaType: 'avyaya', lingaLabel: 'नित्य-अव्ययम्! (ZERO लिङ्ग, ZERO वचन, ZERO विभक्ति)',
       prakriya: 'उपसर्ग + धातु + [तुक् `त्` after short vowel!] + य → अव्ययम्',
       rules: ['**ह्रस्वस्य पिति कृति तुक् (6.1.71)** — HUGE RULE: Short final vowel (or short after म्/न् लोप) inserts **`त्`** before `य` (`आ+गम्→आगत्य`, `प्र+कृ→प्रकृत्य`, `वि+जि→विजित्य`, `उप+श्रु→उपश्रुत्य`, `नि+हन्→निहत्य`)!', 'Long vowels & consonants attach `य` directly (`प्र+दा→प्रदाय`, `वि+ज्ञा→विज्ञाय`, `अनु+भू→अनुभूय`, `प्र+णम्→प्रणम्य`, `सम्+पठ्→सम्पठ्य`, `वि+चिन्त्→विचिन्त्य`)!', 'Note: `प्र+वच्→प्रोच्य` (`प्र+उच्य` सम्प्रसारण + गुणसन्धि!), `उप+ग्रह्→उपगृह्य`.'],
@@ -1893,11 +2053,11 @@ table.k-table tr:hover td { background: #FFFDF8; }
     },
     {
       id: 'tumun', name: 'तुमुन्', rom: 'tumun tum', rem: 'तुम् (नित्य-अव्ययम्!)', cat: 'avyaya', catSa: 'अव्यय-कृदन्त',
-      sutra: 'तुमुन्ण्वुलौ क्रियायां क्रियार्थायाम् (३.३.१०) • शकधृषज्ञाग्ला... (३.४.६५)',
-      meaning: 'हेतु / उद्देश्य (Infinitive of Purpose) — "in order to do / to read / can do"',
-      domain: 'ALL Dhātus! Used (1) to express purpose (`पठितुं गच्छति`), (2) with `शक्, इष्, ज्ञा, अर्ह्, आरभ्, अलम्, समयः` (`कर्तुं शक्नोति`, `गन्तुम् इच्छति`).',
-      onehot: [0, 0, 0, 0, 0, 0, 0],
-      onehotNote: 'नित्य-अव्ययम् (`कृन्मेजन्तः` 1.1.39 — all `म्`-ending Kṛdantas are Avyayas!). Zero gender/case inflection.',
+      sutra: 'तुमुन्ण्वुलौ क्रियायां क्रियार्थायाम् (३.३.१०) • समानकर्तृकेषु तुमुन् (३.३.१५८) • शकधृषज्ञाग्ला... (३.४.६५) • कालसमयवेलासु तुमुन् (३.३.१६७)',
+      meaning: 'भाव-अभिहित अव्ययम् (Infinitive — 4 Cases: purpose, desire, modal verbs, time) — "to read, desires to eat, able to see, time to bathe"',
+      domain: 'ALL Dhātus! 4 Course Cases: (1) Purpose 3.3.10 (`पठितुं गच्छति`), (2) Desire 3.3.158 (`भोक्तुम् इच्छति, पातुं वाञ्छति, अध्येतुं कामयते`), (3) Modal verbs 3.4.65 (`शक्, धृष्, ज्ञा, ग्लै, घट्, रभ्, लभ्, क्रम्, सह्, अर्ह्, अस्`), (4) Time 3.3.167 (`कालः स्नातुम्, समयः गन्तुम्, वेला पठितुम्`).',
+      onehot: [0, 0, 0, 0, 0, 0, 1],
+      onehotNote: 'भाव-अभिहित (Action) with purpose/modal senses → नित्य-अव्ययम् (`कृन्मेजन्तः` 1.1.39). Zero gender/case inflection!',
       lingaType: 'avyaya', lingaLabel: 'नित्य-अव्ययम्! (ZERO लिङ्ग, ZERO वचन, ZERO विभक्ति)',
       prakriya: 'Exact तव्यत् / तृच् stem (गुण + इडागम for सेट्!) + तुम् → अव्ययम्',
       rules: ['**PRO TIP**: Once you know **तव्यत्** or **तृच्**, just swap `-तव्य` → **`-तुम्`**! (`पठितव्य→पठितुम्`, `कर्तव्य→कर्तुम्`, `गन्तव्य→गन्तुम्`, `द्रष्टव्य→द्रष्टुम्`, `वक्तव्य→वक्तुम्`, `भोक्तव्य→भोक्तुम्`, `श्रोतव्य→श्रोतुम्`, `लब्धव्य→लब्धुम्`, `भेत्तव्य→भेत्तुम्`)!', 'When paired with `शक्यम्` / `युक्तम्` in कर्मणि, the object becomes प्रथमा (`अयं ग्रन्थः मया पठितुं शक्यः`).'],
@@ -1914,8 +2074,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'आभीक्ष्ण्ये णमुल् च (३.४.२२) • कृन्मेजन्तः (१.१.३९)',
       meaning: 'पौनःपुन्यम् / रीतिः (Repeated / Emphatic Gerund) — "remembering again and again, drinking repeatedly"',
       domain: 'ALL Dhātus! Used (1) reduplicated for repeated action (`स्मारं स्मारम्`, `पायं पायम्`), (2) with उपपद for manner (`स्वादुङ्कारम्`, `जीवग्राहम्`, `नामग्राहम्`).',
-      onehot: [0, 0, 0, 0, 0, 0, 0],
-      onehotNote: 'नित्य-अव्ययम् (`कृन्मेजन्तः` 1.1.39). Expresses repeated or manner-of-action adverbial link.',
+      onehot: [0, 0, 0, 0, 0, 0, 1],
+      onehotNote: 'भाव-अभिहित (Action) with पौनःपुन्य (repeated/emphatic) sense → नित्य-अव्ययम् (`कृन्मेजन्तः` 1.1.39).',
       lingaType: 'avyaya', lingaLabel: 'नित्य-अव्ययम्! (Indeclinable, usually doubled `द्विरुक्तिः`: `स्मारं स्मारम्`)',
       prakriya: 'धातु + वृद्धि (णित्!) + [युक् `य्` after आ] + अम् → अव्ययम् (doubled for repetition)',
       rules: ['**णित्** → **वृद्धि** (`स्मृ→स्मारम्`, `कृ→कारम्`, `पठ्→पाठम्`, `श्रु→श्रावम्`); गुण on इक् उपधा (`भुज्→भोजम्`, `दृश्→दर्शम्`)', '**आतो युक् (7.3.33)**: आकारान्त roots insert **`य्`** (`पा→पायं पायम्`, `दा→दायं दायम्`, `ज्ञा→ज्ञायं ज्ञायम्`)!', 'Usually doubled (`नित्यवीप्सयोः` 8.1.4): `स्मारं स्मारं नमति` (remembering again and again, bows)!'],
@@ -2207,6 +2367,88 @@ table.k-table tr:hover td { background: #FFFDF8; }
   }
 
   // =========================================================================
+  // 1.6 KRDVRITTI (कृद्वृत्तिः — COURSE CONVENTION: TINANTA + इति -> KRDANTA)
+  // =========================================================================
+  const KRDVRITTI = {
+    tavyat:  'कर्मणि: गम्यते इति गन्तव्यः ग्रामः • भावे (एक. only): चल्यते इति चलितव्यम्',
+    aniyar:  'कर्मणि: वन्द्येते इति वन्दनीयौ रामलक्ष्मणौ • भावे (एक. only): चल्यते इति चलनीयम्',
+    yat:     'कर्मणि: दीयते इति देयं धनम् • भावे (एक. only): रम्यते इति रम्यम्',
+    nyat:    'कर्मणि: क्रियते इति कार्यं कर्म • पठ्यते इति पाठ्यः ग्रन्थः',
+    kyap:    'कर्मणि: दृश्यन्ते इति दृश्याः देशाः • स्तूयते इति स्तुत्यः',
+    kelimar: 'कर्मकर्तरि: सुखेन पच्यन्ते इति पचेलिमाः माषाः',
+    kta:     'कर्मणि: श्रूयते इति श्रुतः नादः • कर्तरि: गतः बालः • भावे: भीतम् / स्थितम् • अधिकरणे: आसितः कटः',
+    ktavatu: 'कर्तरि: पठन्ति इति पठितवन्तः • गच्छति इति गतवान् वानरः',
+    shatr:   'कर्तरि: गच्छति इति गच्छन् बालः • पठति इति पठन् छात्रः',
+    shanach: 'कर्तरि: वन्देते इति वन्दमानौ • करोति इति कुर्वाणः बालः • कर्मणि: पठ्यते इति पठ्यमानः',
+    kvasu_kanach: 'कर्तरि: वेत्ति इति विद्वान् • चक्राणः',
+    lrt_sat: 'कर्तरि भविष्यति: गमिष्यति इति गमिष्यन् बालः • करिष्यते इति करिष्यमाणः',
+    nvul:    'कर्तरि: गायति इति गायकः (गायकः जोशिः, गायिका लता) • पचति इति पाचकः भीमः',
+    trch:    'कर्तरि: गच्छति इति गन्ता (गन्ता भीमः, गन्त्री शकुन्तला, गन्तृ मित्रम्) • भुङ्क्ते इति भोक्ता कृष्णः',
+    ach:     'कर्तरि: चलतः इति चलौ • पचति इति पचः देवदत्तः (पचा देवी, पचं कलत्रम्)',
+    nini:    'कर्तरि: मन्त्रयन्ति इति मन्त्रिणः • धर्मं चरति इति धर्मचारी • गृह्णाति इति ग्राही देवदत्तः',
+    lyu:     'कर्तरि: रमते इति रमणः (रमणः रामः, रमणा सीता) • वर्धयति इति वर्धनः लक्ष्मणः',
+    kvip:    'कर्तरि: वाचं वित्तः इति वाग्विदौ • शास्त्रं वेत्ति इति शास्त्रविद् कृष्णः / द्रौपदी',
+    an_upapada: 'कर्तरि: कुम्भं करोति इति कुम्भकारः पुरुषः (कुम्भकारी महिला)',
+    ka_krt:  'कर्तरि: गां दत्तः इति गोदौ • गां ददाति इति गोदः राजा (गोदा राज्ञी)',
+    ta_da_khach: 'कर्तरि: वने चरन्ति इति वनचराः • जले जायते इति जलजम् • प्रियं वदन्तीति प्रियंवदाः',
+    tacchilika_u: 'कर्तरि: ज्ञातुम् इच्छति इति जिज्ञासुः • मोक्तुम् इच्छति इति मुमुक्षुः',
+    ghan:    'भावे (नित्य-पुं.): पठनं पाठः • युज्यते इति योगः',
+    lyut:    'भावे (नपुं.): पुस्तकस्य पठनम् • करणे (विशेष्यनिघ्न): प्रहरणः आयुधः • अधिकरणे (विशेष्यनिघ्न): शयनः मञ्चः, दोहनी स्थाली',
+    ktin:    'भावे (नित्य-स्त्री.): गमनं गतिः • दर्शनं दृष्टिः • करणं कृतिः',
+    ap_a_tap:'भावे: स्तवनं स्तवः (अप् पुं.) • चिन्तनं चिन्ता (अङ्+टाप् स्त्री.) • जिज्ञासनं जिज्ञासा (सन्+अ+टाप् स्त्री.)',
+    yuch:    'भावे (आतिदेशिक णिच् → नित्य-स्त्री.): योजनं योजना • कल्पनं कल्पना • प्रार्थनं प्रार्थना',
+    shtran_itra: 'करणे: नीयते अनेन इति नेत्रम् • श्रूयते अनेन इति श्रोत्रम्',
+    khal:    'कर्मणि: सुखेन क्रियते इति सुकरम् • दुःखेन लभ्यते इति दुर्लभम्',
+    manin_nan_athuch: 'कर्मणि/भावे: क्रियते इति कर्म • जायते इति जन्म • पृच्छ्यते इति प्रश्नः',
+    adhikarana_krt: 'अधिकरणे: शेते अस्मिन् इति शयनः मञ्चः • आस्यते अस्मिन् इति आसितः कटः',
+    ktva:    'भाव-अभिहित अव्यय (पूर्वकाल): भोजनं कृत्वा पाठं पठति • धनं दत्त्वा पुस्तकं क्रीत्वा गृहं गच्छति',
+    lyap:    'भाव-अभिहित अव्यय (उपसर्गयुक्त पूर्वकाल): धनं प्रदाय अन्तः आगम्य उपविशति • भोजनं प्रकृत्य पश्यति',
+    tumun:   'भाव-अभिहित अव्यय (हेतु/इच्छा/शक्/काल): पठितुं गच्छति • भोक्तुम् इच्छति • द्रष्टुं शक्नोति • कालः स्नातुम्',
+    namul:   'भाव-अभिहित अव्यय (आभीक्ष्ण्य): स्मारं स्मारं नमति • पायं पायं हसति'
+  };
+
+  const VRTTI_DATA = {
+    kartr: {
+      rule: 'In <strong>कर्तृ-अभिहित कृदन्त-प्रातिपदिक</strong>, कृद्वृत्तिः is written using the <strong>कर्तृ-अभिहित तिङन्त-पद</strong> of the corresponding धातु, matching the exact <strong>वचन</strong> (एक. / द्वि. / बहु.) of the सुबन्त-पद in context:',
+      items: [
+        ['गच्छति इति गन्ता', 'तृच् • एक.'],
+        ['चलतः इति चलौ', 'अच् • द्वि.'],
+        ['मन्त्रयन्ति इति मन्त्रिणः', 'णिनिँ • बहु.'],
+        ['रमते इति रमणः', 'ल्यु • एक.'],
+        ['गायति इति गायकः', 'ण्वुल् • एक.'],
+        ['गच्छति इति गच्छन्', 'शतृँ • एक.'],
+        ['वन्देते इति वन्दमानौ', 'शानच् • द्वि.'],
+        ['पठन्ति इति पठितवन्तः', 'क्तवतुँ • बहु.'],
+        ['कुम्भं करोति इति कुम्भकारः', 'अण् (उपपद) • एक.'],
+        ['धर्मं चरति इति धर्मचारी', 'णिनिँ (उपपद) • एक.'],
+        ['गां दत्तः इति गोदौ', 'क (उपपद) • द्वि.'],
+        ['वने चरन्ति इति वनचराः', 'ट (उपपद) • बहु.'],
+        ['जले जायते इति जलजम्', 'ड (उपपद) • एक.'],
+        ['वाचं वित्तः इति वाग्विदौ • प्रियं वदन्तीति प्रियंवदाः', 'क्विप् / खच् (उपपद)']
+      ]
+    },
+    karma: {
+      rule: 'In <strong>कर्म-अभिहित कृदन्त-प्रातिपदिक</strong>, कृद्वृत्तिः uses the <strong>कर्म-अभिहित तिङन्त-पद</strong> matching the <strong>वचन</strong> of the सुबन्त-पद in context (notice the stem is identical to भाव-अभिहित — context decides!):',
+      items: [
+        ['गम्यते इति गन्तव्यः ग्रामः', 'तव्यत् • कर्म-अभिहित • एकवचनम्'],
+        ['वन्द्येते इति वन्दनीयौ रामलक्ष्मणौ', 'अनीयर् • कर्म-अभिहित • द्विवचनम्'],
+        ['दृश्यन्ते इति दृश्याः देशाः', 'क्यप् • कर्म-अभिहित • बहुवचनम्'],
+        ['श्रूयते इति श्रुतः नादः / श्रुता गीता / श्रुतं गानम्', 'क्त • कर्म-अभिहित (विशेष्यनिघ्न!)'],
+        ['पठ्यते इति पठ्यमानः ग्रन्थः', 'यक् + शानच् • कर्म-अभिहित']
+      ]
+    },
+    bhava: {
+      rule: 'In <strong>भाव-अभिहित कृदन्त-प्रातिपदिक</strong>, कृद्वृत्तिः uses the <strong>भाव-अभिहित तिङन्त-पद</strong> and is <strong>ALWAYS in एकवचनम् (and नपुंसकम्)</strong> because the corresponding सुबन्त-पद is always एकवचनम्:',
+      items: [
+        ['चल्यते इति चलनीयम्', 'अनीयर् • भाव-अभिहित • एक. नपुं.'],
+        ['रम्यते इति रम्यम्', 'यत् • भाव-अभिहित • एक. नपुं.'],
+        ['भीयते इति भीतम् • स्थीयते इति स्थितम्', 'क्त • भाव-अभिहित • एक. नपुं.'],
+        ['पठनम् (पुस्तकस्य पठनम्) • दर्शनम् (मित्रस्य दर्शनम्)', 'ल्युट् • भाव-अभिहित • नित्य-नपुं.']
+      ]
+    }
+  };
+
+  // =========================================================================
   // 2. DHATU KOSH (24 ROOTS SPANNING ALL 10 GANAS) WITH EXACT PRAKRIYA FORMS
   // =========================================================================
   const GANA_META = {
@@ -2228,6 +2470,16 @@ table.k-table tr:hover td { background: #FFFDF8; }
     'tavyat', 'aniyar', 'yat', 'nyat', 'kyap', 'kta', 'ktavatu',
     'shatr', 'shanach', 'nvul', 'trch', 'ghan', 'lyut', 'ktin', 'ktva', 'lyap', 'tumun'
   ];
+
+  const AUPADESHIKA = {
+    path: 'पठँ व्यक्तायां वाचि', gam: 'गमॢँ गतौ', bhu: 'भू सत्तायाम्', drsh: 'दृशिँर् प्रेक्षणे',
+    pa: 'पा पाने', stha: 'ष्ठा गतिनिवृत्तौ', ji: 'जि जये', ni: 'णीञ् प्रापणे',
+    labh: 'डुलभँष् प्राप्तौ', as: 'असँ भुवि', vach: 'वचँ परिभाषणे', han: 'हनँ हिंसागत्योः',
+    da: 'डुदाञ् दाने', nrt: 'नृतीँ गात्रविक्षेपे', jan: 'जनीँ प्रादुर्भावे', shru: 'श्रु श्रवणे',
+    likh: 'लिखँ अक्षरविन्यासे', prachchh: 'प्रच्छँ ज्ञीप्सायाम्', bhuj: 'भुजँ पालनाभ्यवहारयोः',
+    bhid: 'भिदिँर् विदारणे', kr: 'डुकृञ् करणे', kri: 'डुक्रीञ् द्रव्यविनिमये',
+    jna: 'ज्ञा अवबोधने', chint: 'चितिँ स्मृत्याम्'
+  };
 
   const DHATUS = [
     {
@@ -3040,7 +3292,7 @@ table.k-table tr:hover td { background: #FFFDF8; }
   }
 
   function lingaShort(t) {
-    if (t === 'trilinga') return 'त्रिलिङ्ग-विशेषणम्';
+    if (t === 'trilinga') return 'विशेष्यनिघ्न (त्रिलिङ्ग)';
     if (t === 'nitya-pum') return 'नित्य-पुँल्लिङ्गम्';
     if (t === 'nitya-stri') return 'नित्य-स्त्रीलिङ्गम्';
     if (t === 'nitya-nap') return 'नित्य-नपुंसकम्';
@@ -3148,6 +3400,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
 
       '<div style="font-size:15px;"><strong>अर्थः (Meaning):</strong> ' + p.meaning + '</div>' +
 
+      (KRDVRITTI[p.id] ? '<div class="info-box" style="background:#F7F4EC; border-color:#D8CCB8;"><h4>कृद्वृत्तिः (Course Tiṅanta Paraphrase)</h4><div class="dev" style="font-size:19px; color:#1B428A; font-weight:700;">' + KRDVRITTI[p.id] + '</div></div>' : '') +
+
       renderItBreakdownBox(p.id) +
 
       renderOneHotHTML(p.onehot, p.onehotNote, p.lingaType === 'avyaya') +
@@ -3250,7 +3504,7 @@ table.k-table tr:hover td { background: #FFFDF8; }
             renderAnatomyInline(pr.id, 'an-lg') +
             '<span style="font-size:17px; color:var(--ink-muted);">→ ' + pr.rem.split(' ')[0] + '</span>' +
           '</div>' +
-          '<div style="font-size:13px; color:var(--ink-muted); margin-top:3px;">' + dhatu.sense + ' • ' + gMeta.name + ' (' + gMeta.vik + ') • ' + pFull + ' • ' + dhatu.it + ' • ' + dhatu.trans + '</div>' +
+          '<div style="font-size:13px; color:var(--ink-muted); margin-top:3px;"><strong>औपदेशिकः:</strong> <span class="dev" style="font-size:16px; color:var(--ink);">' + (AUPADESHIKA[dhatu.id] || dhatu.name) + '</span> • ' + gMeta.name + ' (' + gMeta.vik + ') • ' + pFull + ' • ' + dhatu.it + ' • ' + dhatu.trans + '</div>' +
         '</div>' +
         ganaImpactHTML +
       '</div>';
@@ -3511,7 +3765,31 @@ table.k-table tr:hover td { background: #FFFDF8; }
     });
   });
 
+  // --- TAB 0: COURSE VRTTI RENDERER ---
+  function renderVrtti(kind) {
+    const data = VRTTI_DATA[kind] || VRTTI_DATA.kartr;
+    const el = document.getElementById('vrtti-content');
+    if (!el) return;
+    const chips = data.items.map(([txt, tag]) =>
+      '<div class="sent-card" style="padding:9px 12px;">' +
+        '<div class="dev" style="font-size:20px; font-weight:700; color:var(--ink);">' + txt + '</div>' +
+        '<div style="font-size:12px; color:var(--accent);">' + tag + '</div>' +
+      '</div>'
+    ).join('');
+    el.innerHTML =
+      '<div style="font-size:14px; color:#3F3931; margin-bottom:10px;">' + data.rule + '</div>' +
+      '<div class="insp-grid-2">' + chips + '</div>';
+  }
+
+  document.querySelectorAll('#vrtti-pills .fpill').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#vrtti-pills .fpill').forEach(x => x.classList.toggle('active', x === b));
+      renderVrtti(b.getAttribute('data-vr'));
+    });
+  });
+
   // Initial render of all views
+  renderVrtti('kartr');
   renderKosh();
   renderLab();
   renderSamanaadhikarana();
