@@ -1023,21 +1023,23 @@ table.k-table tr:hover td { background: #FFFDF8; }
         <button class="fpill" data-cat="krtya" type="button">कृत्याः (6)</button>
         <button class="fpill" data-cat="nishtha" type="button">निष्ठा (2)</button>
         <button class="fpill" data-cat="sat" type="button">सत् / लिट् / लृट् (4)</button>
-        <button class="fpill" data-cat="kartr" type="button">कर्तृ-प्रत्ययाः (10)</button>
-        <button class="fpill" data-cat="bhava" type="button">भाव-प्रत्ययाः (5)</button>
+        <button class="fpill" data-cat="kartr" type="button">कर्तृ / बहुकारक (10)</button>
+        <button class="fpill" data-cat="bhava" type="button">भाव / अकर्तृ-संज्ञा (5)</button>
         <button class="fpill" data-cat="karaka" type="button">करण / अधि. / खल् (4)</button>
         <button class="fpill" data-cat="avyaya" type="button">अव्यय-कृदन्ताः (4)</button>
       </div>
 
       <div class="pill-row" id="karaka-pills">
-        <span class="pill-lbl">Embedded Kāraka (1-Hot = 1):</span>
+        <span class="pill-lbl">Embedded Kāraka (1-Hot):</span>
         <button class="fpill active" data-k="all" type="button">Any</button>
         <button class="fpill" data-k="karta" type="button">कर्ता (Agent)</button>
         <button class="fpill" data-k="karma" type="button">कर्म (Object)</button>
-        <button class="fpill" data-k="karana" type="button">करण (Instrument)</button>
+        <button class="fpill" data-k="karana" type="button">करण (Instr.)</button>
+        <button class="fpill" data-k="sampradana" type="button">सम्प्रदान (Dat.)</button>
+        <button class="fpill" data-k="apadana" type="button">अपादान (Abl.)</button>
         <button class="fpill" data-k="adhikarana" type="button">अधिकरण (Locus)</button>
-        <button class="fpill" data-k="bhava" type="button">भाव (Action/State)</button>
-        <button class="fpill" data-k="avyaya" type="button">अव्यय (Indeclinable)</button>
+        <button class="fpill" data-k="bhava" type="button">भाव (Action)</button>
+        <button class="fpill" data-k="avyaya" type="button">अव्यय</button>
         <button class="fpill" id="btn-filter-anu" type="button" title="Filter pratyayas containing an अनुनासिक अच्-इत् (1.3.2)">अनुनासिक-इत् (ँ) Only</button>
       </div>
 
@@ -1298,8 +1300,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'तव्यत्तव्यानीयरः (३.१.९६)',
       meaning: 'योग्यम् / कर्तव्यम् — should be done, worthy of being done, obligation / potentiality',
       domain: 'All Dhātus (सकर्मक → कर्मणि; अकर्मक → भावे). Ārdhadhātuka (Gaṇa-independent except Gaṇa 10 णिच्).',
-      onehot: [0, 2, 0, 0, 0, 0, 1],
-      onehotNote: 'कर्म = 1 for सकर्मक धातु (`ग्रन्थः पठितव्यः`); भाव = 1 (नित्य-नपुं. एक.) for अकर्मक धातु (`मया शयितव्यम्`).',
+      onehot: [0, 2, 1, 1, 0, 1, 1],
+      onehotNote: 'Primary: कर्म = 1 (`ग्रन्थः पठितव्यः`) • भाव = 1* (अकर्मक `शयितव्यम्`) • By <strong>कृत्यल्युटो बहुलम् (३.३.११३)</strong> also सम्प्रदान (`दातव्यः विप्रः`), करण, अधिकरण (`वस्तव्यः ग्रामः`)! Each derived word activates 1 slot.',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग-विशेषणम् (पुं. -तव्यः / स्त्री. -तव्या / नपुं. -तव्यम्); भावे नित्य-नपुं. एक.',
       prakriya: 'धातु + [इडागम for सेट्] + गुण + तव्य → अकारान्त प्रातिपदिकम्',
       rules: ['सेट् roots take इडागम (पठ् → पठितव्य); अनिट् roots attach directly (कृ → कर्तव्य, गम् → गन्तव्य)', 'Triggers गुण on vowel/उपधा (नी→नेतव्य, श्रु→श्रोतव्य, भुज्→भोक्तव्य)', 'ष्ठुत्व/चर्त्व sandhi on consonant stems (दृश्→द्रष्टव्य, लभ्→लब्धव्य, वच्→वक्तव्य)'],
@@ -1316,8 +1318,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'तव्यत्तव्यानीयरः (३.१.९६)',
       meaning: 'योग्यम् / अर्हम् — worthy of, fit to be, ought to be done',
       domain: 'All Dhātus (सकर्मक → कर्मणि; अकर्मक → भावे). No इडागम because अनीय starts with vowel अ!',
-      onehot: [0, 2, 0, 0, 0, 0, 1],
-      onehotNote: 'कर्म = 1 for सकर्मक (`दर्शनीया नगरी`); भाव = 1 for अकर्मक (`भवता अत्र भवनीयम्`).',
+      onehot: [0, 2, 1, 1, 0, 1, 1],
+      onehotNote: 'Primary: कर्म = 1 (`दर्शनीया नगरी`) • भाव = 1* (`भवनीयम्`) • By <strong>कृत्यल्युटो बहुलम् (३.३.११३)</strong>: सम्प्रदान (`स्नानीयं चूर्णम्`, `दानीयः विप्रः`), अधिकरण (`स्थानीयम्`), करण!',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग-विशेषणम् (पुं. -अनीयः / स्त्री. -अनीया / नपुं. -अनीयम्)',
       prakriya: 'धातु + गुण (+ अयादि if vowel-final) + अनीय (+ णत्व after र/ष) → अकारान्त प्रातिपदिकम्',
       rules: ['Starts with vowel अ → NEVER takes इडागम (cleanest कृत्य to form!)', 'Triggers गुण + अयादि सन्धि (`श्रु→श्रवणीय`, `नी→नयनीय`, `भू→भवनीय`)', 'णत्व applies after ऋ/र्/ष् (`कृ→करणीय`, `स्मृ→स्मरणीय`, `दृश्→दर्शनीय` — श् blocks णत्व!)'],
@@ -1334,8 +1336,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'अचो यत् (३.१.९७) • पोरदुपधात् (३.१.९८)',
       meaning: 'योग्यम् / शक्यम् — fit/possible/ought to be done (for vowel-ending & labial-ending roots)',
       domain: 'STRICT DOMAIN: (1) अजन्त धातुs (vowel-ending: दा, पा, जि, चि, नी, भू, श्रु) AND (2) पवर्गान्त (प/फ/ब/भ/म) with short अ उपधा (लभ्, गम्, रम्, शप्, जप्) + शक्/सह् (3.1.99).',
-      onehot: [0, 2, 0, 0, 0, 0, 1],
-      onehotNote: 'कर्म = 1 (`पेयं जलम्`, `देयं धनम्`); भाव = 1 for अकर्मक (`स्थेयम्`).',
+      onehot: [0, 2, 1, 1, 0, 1, 1],
+      onehotNote: 'Primary: कर्म = 1 (`पेयं जलम्`, `देयं धनम्`) • भाव = 1* (`स्थेयम्`) • By <strong>३.३.११३ बहुलम्</strong> also सम्प्रदान (`देयः विप्रः`), करण, अधिकरण!',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग-विशेषणम् (-यः / -या / -यम्)',
       prakriya: 'अजन्त: आ→ए (ईद्यति ६.४.६५) / इ,उ→गुण (ए,ओ→अव्) + य | पवर्गान्त: धातु + य (no वृद्धि!)',
       rules: ['आकारान्त roots change आ → ए before यत् (`दा→देय`, `पा→पेय`, `गा→गेय`, `स्था→स्थेय`, `ज्ञा→ज्ञेय`)', 'इ/ई→ए (`जि→जेय`, `नी→नेय`), उ/ऊ→ओ→अव् (`भू→भव्य`, `श्रु→श्रव्य`)', 'पवर्गान्त अदुपध keeps short अ (`लभ्→लभ्य`, `गम्→गम्य`, `रम्→रम्य`, NOT लाभ्य/गाम्य!)'],
@@ -1352,8 +1354,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'ऋहलोर्ण्यत् (३.१.१२४)',
       meaning: 'कर्तव्यम् / योग्यम् — should/must be done (for ऋ-ending & consonant-ending roots)',
       domain: 'STRICT DOMAIN: (1) ऋ/ॠ-ending roots (`कृ, हृ, धृ, स्मृ, तृ`) AND (2) हलन्त (consonant-ending) roots NOT covered by यत् (`पठ्, लिख्, त्यज्, वच्, भुज्, पच्, भिद्`).',
-      onehot: [0, 2, 0, 0, 0, 0, 1],
-      onehotNote: 'कर्म = 1 (`पाठ्यः ग्रन्थः`, `कार्यं कर्म`); भाव = 1 for अकर्मक.',
+      onehot: [0, 2, 1, 0, 0, 1, 1],
+      onehotNote: 'Primary: कर्म = 1 (`पाठ्यः ग्रन्थः`, `कार्यं कर्म`) • भाव = 1* (`भाव्यम्`) • By <strong>३.३.११३ बहुलम्</strong> also करण (`वाद्यम्` = instrument!) & अधिकरण!',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग-विशेषणम् (-यः / -या / -यम्)',
       prakriya: 'धातु + वृद्धि (णित्!) [+ कुत्व in संज्ञा] + य → अकारान्त प्रातिपदिकम्',
       rules: ['णित् → triggers **वृद्धि** on ऋ (`कृ→कार्य`, `हृ→हार्य`, `धृ→धार्य`, `स्मृ→स्मार्य`) & उपधा अ (`पठ्→पाठ्य`, `त्यज्→त्याज्य`, `वच्→वाच्य`)', 'इक् उपधा gets गुण (`लिख्→लेख्य`, `भिद्→भेद्य`, `भुज्→भोज्य`)', '**चजोः कु घिण्यतोः (७.३.५२)**: च्/ज् shifts to क्/ग् (`पच्→पाक्य`, `वच्→वाक्य`, `भुज्→भोग्य`, `त्यज्→त्याग्य` vs सामान्य `वाच्य/भोज्य/त्याज्य`!)'],
@@ -1370,8 +1372,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'एतिस्तुशास्वृदृजुषः क्यप् (३.१.१०९) • विभाषा कृवृषोः (३.१.१२०)',
       meaning: 'योग्यम् / कर्तव्यम् — fit/worthy (for specific closed list of roots; NO गुण/वृद्धि!)',
       domain: 'CLOSED DOMAIN: `इ, स्तु, शास्, वृ, दृ, जुष्, भृ, कृ (कृत्य), दृश् (दृश्य), शंस्, मृज्, हन् (ब्रह्महत्या)`.',
-      onehot: [0, 2, 0, 0, 0, 0, 1],
-      onehotNote: 'कर्म = 1 (`स्तुत्यः देवः`, `शिष्यः = शासितव्यः`, `भृत्यः = भर्तव्यः`).',
+      onehot: [0, 2, 0, 0, 0, 1, 1],
+      onehotNote: 'Primary: कर्म = 1 (`स्तुत्यः देवः`, `शिष्यः`, `भृत्यः`) • भाव = 1* (`नृत्यम्`, `हत्या`) • अधिकरण = 1* by ३.३.११३!',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग-विशेषणम् (-यः / -या / -यम्)',
       prakriya: 'धातु (NO गुण — कित्!) + [तुक् `त्` after short vowel] + य → प्रातिपदिकम्',
       rules: ['**कित्** → `क्ङिति च` (1.1.5) BLOCKS गुण and वृद्धि (`स्तु→स्तुत्य`, `कृ→कृत्य`, `भृ→भृत्य`, `दृश्→दृश्य`)', '**पित्** → `ह्रस्वस्य पिति कृति तुक्` (6.1.71) inserts **त्** after short final vowel (`इ→इत्य`, `स्तु→स्तुत्य`, `कृ→कृत्य`, `वृ→वृत्य`, `आ+दृ→आदृत्य`)', '`शास्` changes आ→इ (`शास इदङ्हलोः` 6.4.34) → **`शिष्यः`** (one who is to be instructed!)'],
@@ -1407,8 +1409,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'निष्ठा (३.२.१०२) • गत्यर्थाकर्मक... (३.४.७२)',
       meaning: 'भूतकालः (Past Participle) — "was done" (कर्मणि), "went/became" (कर्तरि for अकर्मक/गत्यर्थक), or impersonal past (भावे)',
       domain: 'ALL Dhātus! Pivotal rule: सकर्मक → कर्मणि; अकर्मक + गत्यर्थक (`गम्, या, पद्, स्था, आस्, शी, वस्, जन्, रुह्, जृ`) → कर्तरि; अकर्मक impersonal → भावे.',
-      onehot: [1, 2, 0, 0, 0, 0, 1],
-      onehotNote: 'Dynamic 1-Hot! सकर्मक → [कर्म=1] (`ग्रन्थः पठितः`); गत्यर्थक/अकर्मक → [कर्ता=1] (`रामः गतः`, `पुष्पं जातम्`); भावे → [भाव=1] (`तेन हसितम्`).',
+      onehot: [1, 2, 0, 0, 0, 1, 1],
+      onehotNote: 'Context-driven 1-Hot! सकर्मक → [कर्म=1] (`ग्रन्थः पठितः`); गत्यर्थक/अकर्मक (३.४.७२) → [कर्ता=1] (`रामः गतः`); <strong>अधिकरण (३.४.७६ `क्तोऽधिकरणे च`) → [अधि.=1*] (`इदम् एषाम् आसितम् / यातम्`)</strong>; भावे → [भाव=1*] (`तेन हसितम्`).',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग-विशेषणम् (-तः / -ता / -तम्); भावे नित्य-नपुं. एक.',
       prakriya: 'धातु (कित् → NO गुण, सम्प्रसारण!) + [इडागम for सेट्] + त (→ न after द्/र् etc.) → अकारान्त प्रातिपदिकम्',
       rules: ['**कित्** → blocks गुण/वृद्धि (`कृ→कृत`, `श्रु→श्रुत`, `भू→भूत`, `भुज्→भुक्त`)', '**सम्प्रसारण (6.1.15)** on वच्/स्वप्/यज्/वप्/वह्/ग्रह्/प्रच्छ् (`उक्त, सुप्त, इष्ट, उप्त, ऊढ, गृहीत, पृष्ट`)', '**निष्ठा त → न (8.2.42)**: after द्/र् (`भिद्→भिन्न`, `छिद्→छिन्न`, `पद्→पन्न`, `सद्→सन्न`, `लग्→लग्न`, `क्षै→क्षाम`)', 'अनुनासिक लोप (`गम्→गत`, `मन्→मत`, `हन्→हत`, `तन्→तत`); `दा→दत्त`, `धा→हित`, `पा→पीत`, `स्था→स्थित`'],
@@ -1519,8 +1521,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'ण्वुल्तृचौ (३.१.१३३) • युवोरनाकौ (७.१.१)',
       meaning: 'कर्ता (Agent / Doer / Profession) — "doer of, writer, reader, singer"',
       domain: 'ALL Dhātus! Also used in क्रियार्था क्रिया (`पठकः व्रजति` = goes in order to read, 3.3.10).',
-      onehot: [2, 0, 0, 0, 0, 0, 0],
-      onehotNote: 'STRICT 1-HOT: [कर्ता = 1]. Always denotes the Agent/Doer.',
+      onehot: [2, 1, 1, 0, 0, 1, 0],
+      onehotNote: 'Primary (३.४.६७): कर्ता = 1 (`पाठकः, लेखकः`) • Extended/संज्ञा: करण = 1* (`दीपकः` lamp, `स्मारकम्` memorial, `शोधकः`), कर्म = 1* (`मोदकः` sweet!), अधिकरण = 1* (`आश्रयकः`).',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग-विशेषणम् (पुं. कारकः / स्त्री. कारिका -इका! / नपुं. कारकम्)',
       prakriya: 'धातु + वृद्धि (णित्!) + [युक् `य्` after आ] + अक → अकारान्त प्रातिपदिकम्',
       rules: ['**युवोरनाकौ (7.1.1)**: `वु` becomes **`अक`**!', '**णित्** → triggers **वृद्धि** on final vowel & उपधा अ (`कृ→कारक`, `पठ्→पाठक`, `नी→नायक`, `गै→गायक`, `श्रु→श्रावक`, `हन्→घातक`)', '**आतो युक् चिण्कृतोः (7.3.33)**: आकारान्त roots insert **य्** (`दा→दायक`, `पा→पायक`, `स्था→स्थायक`)', '**Feminine rule (7.3.44)**: `अक` + `टाप्` → **`इका`** (`पाठिका, लेखिका, गायिका, नायिका, सेविका`)!'],
@@ -1537,8 +1539,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'ण्वुल्तृचौ (३.१.१३३) • तृन् (३.२.१३५)',
       meaning: 'कर्ता (Doer / Performer / Habitual Agent) — "creator, speaker, giver, listener"',
       domain: 'ALL Dhātus! (तृच् = general agent; तृन् = habitual/skilled agent `तच्छीलतद्धर्मतत्साधुकारिषु`).',
-      onehot: [2, 0, 0, 0, 0, 0, 0],
-      onehotNote: 'STRICT 1-HOT: [कर्ता = 1] (`कर्ता`, `दाता`, `नेता`, `श्रोता`, `वक्ता`, `द्रष्टा`).',
+      onehot: [2, 0, 1, 0, 0, 0, 0],
+      onehotNote: 'Primary: कर्ता = 1 (`कर्ता, दाता, नेता, श्रोता, वक्ता`) • Occasional करण-like agentive nouns (`सविता`, `धाता`).',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग (पुं. कर्ता like पितृ/कर्तृ / स्त्री. कर्त्री like नदी / नपुं. कर्तृ)',
       prakriya: 'धातु + [इडागम for सेट्] + गुण + तृ → ऋकारान्त प्रातिपदिकम् (प्र.एक. -ता)',
       rules: ['Same stem as **तव्यत्** and **तुमुन्**! (`कर्तव्य → कर्ता`, `द्रष्टव्य → द्रष्टा`, `वक्तव्य → वक्ता`, `गन्तव्य → गन्ता`, `श्रोतव्य → श्रोता`, `पठितव्य → पठिता`)', 'पुं. प्रथमा: `कर्ता, कर्तारौ, कर्तारः` (long आर्!); स्त्री. adds ङीप्: `कर्त्री, दात्री, नेत्री, वक्त्री`'],
@@ -1555,8 +1557,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'नन्दिग्रहिपचादिभ्यो ल्युणिन्यचः (३.१.१३४)',
       meaning: 'कर्ता (Simple Agent / Active Adjective) — "moving, flowing, cooking, shining"',
       domain: 'पचादि गण (open आकृतिगण: `पच्, चर्, चल्, सृ, भू, जि, क्षर्, ज्वल्, नद्, प्लु, देव्, सर्प्`).',
-      onehot: [2, 0, 0, 0, 0, 0, 0],
-      onehotNote: 'STRICT 1-HOT: [कर्ता = 1] (`चरः` = that which moves; `प्लवः` = that which floats).',
+      onehot: [2, 1, 1, 0, 1, 1, 1],
+      onehotNote: 'Primary (३.१.१३४): कर्ता = 1 (`चरः, भवः, पचः`) • Extended (`अच्/अप्/घञर्थे` संज्ञायाम् ३.३.१९): कर्म (`चयः`), करण (`करः` hand = क्रियते अनेन!), अपादान (`प्रभवः` source), अधिकरण (`आलयः, आश्रमः`), भाव (`जयः`).',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग-विशेषणम् (-अः / -आ / -अम्)',
       prakriya: 'धातु + गुण (NO वृद्धि!) + अ → अकारान्त प्रातिपदिकम्',
       rules: ['Triggers गुण + अयादि (`जि→जय`, `भू→भव`, `प्लु→प्लव`, `चर्→चर`), NEVER वृद्धि!', 'Forms many everyday Sanskrit adjectives (`चलः`, `चरः`, `अचरः`, `देवः`, `नदः`, `सरः`).'],
@@ -1590,8 +1592,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'नन्दिग्रहिपचादिभ्यो ल्युणिन्यचः (३.१.१३४)',
       meaning: 'कर्ता (Delighter / Causative Doer) — "one who delights, purifies, destroys"',
       domain: 'नन्द्यादि roots (`नन्द्, रम्, जन्, मद्, दह्, सूद्, पू, भूष्, वर्ध्`) — contrast with नपुंसक भाव `ल्युट्`!',
-      onehot: [2, 0, 0, 0, 0, 0, 0],
-      onehotNote: 'STRICT 1-HOT: [कर्ता = 1] (`नन्दनः` = son/delighter; `दहनः` = fire/burner; `पवनः` = wind/purifier).',
+      onehot: [2, 0, 1, 0, 0, 1, 0],
+      onehotNote: 'Primary (३.१.१३४ नन्द्यादि): कर्ता = 1 (`नन्दनः, दहनः, पवनः`) • Parallel `यु` (`ल्युट्` ३.३.११७) embeds करण (`नयनम्, वाहनम्`) & अधिकरण (`सदनम्, भवनम्`)!',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग-विशेषणम् (-अनः / -अना or -अनी / -अनम्)',
       prakriya: 'धातु + गुण + अन (`युवोरनाकौ` ७.१.१) → अकारान्त प्रातिपदिकम्',
       rules: ['Same form `-अन` as भाव `ल्युट्`, EXCEPT `ल्यु` is **कर्ता** (and takes all 3 genders!), while `ल्युट्` is **भाव** (नित्य-नपुंसक)!', 'Example contrast: `दहनः` (ल्यु, पुं. = Fire, the burner) vs `दहनम्` (ल्युट्, नपुं. = the act of burning)!'],
@@ -1607,8 +1609,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'क्विप् च (३.२.७६) • सत्सूद्विषद्रुहदुहयुजविदभिद... (३.२.६१)',
       meaning: 'कर्ता / भाव (Zero-suffix root noun, usually in उपपद-समास) — "knower, conqueror, doer, speech"',
       domain: 'Productive with उपपद (`धर्मविद्, विश्वजित्, कर्मकृत्, भूभृत्`) and standalone root nouns (`वाक्, दिक्, विद्युत्`).',
-      onehot: [2, 0, 0, 0, 0, 0, 1],
-      onehotNote: 'Primary [कर्ता = 1] (`धर्मविद्` = knower of dharma); occasionally [भाव = 1] (`सम्पद्`, `विपद्`, `मुद्`).',
+      onehot: [2, 1, 1, 0, 1, 1, 1],
+      onehotNote: '<strong>Multi-Kāraka Showcase (३.२.७६):</strong> Each word picks 1 latent slot — कर्ता (`धर्मविद्, विश्वजित्`), <strong>कर्म</strong> (`समित्` = kindled fuel!), <strong>करण</strong> (`वाक्` = speech, `स्रुच्` = ladle), <strong>अपादान</strong> (`दिक्`), <strong>अधिकरण</strong> (`संसद्, उपनिषद्, परिषद्`), <strong>भाव</strong> (`सम्पद्, विपद्, मुद्`)!',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग-विशेषणम् (consonant-ending stem! `विद् / जित् / कृत्`); standalone nouns often स्त्री. (`वाक्, दिक्`)',
       prakriya: 'उपपद + धातु (NO गुण — कित्!) + [तुक् `त्` after short vowel] + ∅ → हलन्त प्रातिपदिकम्',
       rules: ['**सर्वापहारी लोपः**: Entire `क्विप्` disappears (`क्`, `व्`, `इ`, `प्` all drop!), leaving the bare root!', '**ह्रस्वस्य पिति कृति तुक् (6.1.71)**: Short-vowel roots get **`त्`** (`कृ→कृत्`, `जि→जित्`, `हृ→हृत्`, `भृ→भृत्`, `सृ→सृत्`)!', 'Final consonant undergoes जश्त्व/चर्त्व (`धर्मविद् → धर्मवित्/धर्मविद्`, `वाच् → वाक्`, `दिश् → दिक्`).'],
@@ -1624,8 +1626,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'कर्मण्यण् (३.२.१)',
       meaning: 'उपपद-कर्ता (Maker / Performer of a specific object) — "pot-maker, author, goldsmith"',
       domain: 'REQUIRES कर्म as उपपद! (`कुम्भ + कृ + अण् → कुम्भकारः`). Cannot attach without a preceding कर्म-उपपद.',
-      onehot: [2, 0, 0, 0, 0, 0, 0],
-      onehotNote: 'STRICT 1-HOT: [कर्ता = 1] with the कर्म fused directly as the first half (उपपद) of the compound!',
+      onehot: [2, 1, 1, 0, 0, 1, 0],
+      onehotNote: 'Primary (३.२.१): कर्ता = 1 (`कुम्भकारः, ग्रन्थकारः`, कर्म fused as उपपद) • Non-कर्ता extensions (३.३.१२/१९): कर्म (`आहारः`), करण (`प्रहारः`), अधिकरण (`गोचारः` pasture)!',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग (पुं. कुम्भकारः / स्त्री. कुम्भकारी ङीप्! / नपुं. कुम्भकारम्)',
       prakriya: 'कर्म-उपपद + धातु + वृद्धि (णित्!) + अ → उपपद-समास प्रातिपदिकम्',
       rules: ['**णित्** → triggers **वृद्धि** (`कृ→कार`, `हृ→हार`, `पठ्→पाठ`, `दा→दाय`)', 'Feminine takes **ङीप्** (`टिड्ढाणञ्...` 4.1.15): `कुम्भकारी`, `ग्रन्थकारी`!', 'Contrast with `क` (3.2.3) used for आकारान्त roots (`गोदः, जलदः`).'],
@@ -1641,8 +1643,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'इगुपधज्ञाप्रीकिरः कः (३.१.१३५) • आतोऽनुपसर्गे कः (३.२.३)',
       meaning: 'कर्ता (Doer / Giver / Knower) — "wise, cloud/water-giver, omniscient, resident"',
       domain: '(1) इक्-उपध roots (`बुध्, कृष्, क्षिप्`), `ज्ञा, प्री, कॄ`; (2) आकारान्त roots with उपपद & no उपसर्ग (`गो+दा, जल+दा, धर्म+ज्ञा, गृह+स्था`).',
-      onehot: [2, 0, 0, 0, 0, 0, 0],
-      onehotNote: 'STRICT 1-HOT: [कर्ता = 1] (`जलदः` = water-giver/cloud; `सर्वज्ञः` = all-knower; `बुधः` = wise one).',
+      onehot: [2, 1, 1, 0, 1, 1, 0],
+      onehotNote: 'Primary (३.१.१३५ / ३.२.३): कर्ता = 1 (`जलदः, सर्वज्ञः, बुधः`) • Extended (३.३.११८ संज्ञायाम्): कर्म (`किरः`), करण (`प्रदः`), अपादान (`आकरः` = mine!), <strong>अधिकरण (`प्रस्थः, गोष्ठः, द्वीपः`)</strong>!',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग-विशेषणम् (-अः / -आ / -अम्)',
       prakriya: 'धातु (NO गुण — कित्!; आ drops by `आतो लोप इटि च` 6.4.64!) + अ → अकारान्त प्रातिपदिकम्',
       rules: ['**कित्** → NO गुण (`बुध्→बुधः`, NOT बोधः; `कृष्→कृशः`)', '**आतो लोप इटि च (6.4.64)**: Final `आ` drops completely before `क` (`दा→द`, `ज्ञा→ज्ञ`, `स्था→स्थ`, `पा→प`, `त्रा→त्र`) → `धनदः, सर्वज्ञः, गृहस्थः, द्विपः`!'],
@@ -1658,8 +1660,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'अन्तात्यन्ताध्व... (३.२.४८ ड) • चरेष्टः (३.२.१६) • प्रियवशे वदः खच् (३.२.३८)',
       meaning: 'उपपद-कर्ता — "lotus (mud-born), sky-goer, sweet-speaker, forest-dweller"',
       domain: 'Specific उपपद combinations: `ड` (`गम्, जन्, हन्` → drops टि!); `ट` (`चर्, कृ, भृ` → fem ङीप् `-ई`); `खच्/खश्` (inserts `मुम्` `म्` on उपपद!).',
-      onehot: [2, 0, 0, 0, 0, 0, 0],
-      onehotNote: 'STRICT 1-HOT: [कर्ता = 1] (`पङ्कजम्` = born in mud; `प्रियंवदः` = speaker of kind words).',
+      onehot: [2, 1, 0, 0, 0, 1, 0],
+      onehotNote: 'Primary: कर्ता = 1 (`पङ्कजम्, खगः, प्रियंवदः`) with अधिकरण/कर्म fused as उपपद • Also कर्म/अधिकरण in `ड/ट` (`अध्वगः, सरसिजम्, कुरुचरः`).',
       lingaType: 'trilinga', lingaLabel: 'त्रिलिङ्ग (ट takes स्त्री. ङीप् `कुरुचरी`; ड/खच् take टाप् `पङ्कजा/प्रियंवदा`)',
       prakriya: 'ड: drops last vowel+cons (`जन्→ज`, `गम्→ग`) | खच्/खश्: inserts `म्` (`अरुर्द्विषदजन्तस्य मुम्` 6.3.67)',
       rules: ['**डित् (`ड`)** drops the entire **टि** (`जन्→ज` → `पङ्कजः/अण्डजः/द्विजः`; `गम्→ग` → `खगः/गगनगः/अनुगः`)!', '**खित् (`खच्/खश्`)** inserts **`म्` (मुम्)** onto the उपपद (`प्रिय + म् + वद → प्रियंवदः`, `वशंवदः`, `असूर्यम्पश्या`, `सर्वङ्कषः`)!', '**टित् (`ट`)** gives feminine `-ई` (`कुरुचरः → कुरुचरी`, `दिनकरः → दिनकरी`).'],
@@ -1694,8 +1696,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'भावे (३.३.१८) • अकर्तरि च कारके संज्ञायाम् (३.३.१९)',
       meaning: 'भावः (Abstract Verbal Action Noun — ALWAYS Masculine!) — "reading, renunciation, joy, yoga, cooking"',
       domain: 'Broadly across हलन्त & अजन्त roots (`पठ्, कृ, हृ, भू, त्यज्, भुज्, युज्, पच्, क्रुध्, लिख्, हन्, रञ्ज्`).',
-      onehot: [0, 0, 1, 0, 0, 1, 2],
-      onehotNote: 'Primary [भाव = 1] (`पाठः, त्यागः, भोगः, योगः`). Secondary [करण/अधिकरण = 1*] in संज्ञा (`रङ्गः` = stage, `प्रकारः`).',
+      onehot: [0, 1, 1, 1, 1, 1, 2],
+      onehotNote: 'Primary (३.३.१८): भाव = 1 (`पाठः, त्यागः, भोगः`) • By <strong>अकर्तरि च कारके संज्ञायाम् (३.३.१९)</strong> embeds ANY non-कर्ता kāraka: <strong>कर्म</strong> (`आहारः, सङ्ग्रहः`), <strong>करण</strong> (`प्रहारः, प्रकारः`), <strong>सम्प्रदान</strong> (`सम्प्रदायः`), <strong>अपादान</strong> (`आकरः` mine, `प्रभवः` origin), <strong>अधिकरण</strong> (`आवासः, रङ्गः`)!',
       lingaType: 'nitya-pum', lingaLabel: 'नित्य-पुँल्लिङ्गम्! (ALWAYS Masculine — `पाठः, त्यागः, भावः`; NEVER a 3-gender adjective!)',
       prakriya: 'धातु + वृद्धि (ञित्!) + [कुत्व `च्→क्, ज्→ग्` 7.3.52!] + अ → पुँल्लिङ्ग अकारान्त',
       rules: ['**नित्य-पुँल्लिङ्गम्**: Regardless of what you talk about, every घञ् noun is Masculine (`पाठः`, `भावः`, `त्यागः`, `लाभः`, `क्रोधः`)!', '**ञित्** → **वृद्धि** on final vowel & उपधा अ (`कृ→कारः`, `भू→भावः`, `पठ्→पाठः`, `लभ्→लाभः`, `हृ→हारः`); गुण on इक् उपधा (`लिख्→लेखः`, `क्रुध्→क्रोधः`, `भिद्→भेदः`)', '**चजोः कु घिण्यतोः (7.3.52)** — HUGE RULE: `च्→क्` and `ज्→ग्` (`पच्→पाकः`, `त्यज्→त्यागः`, `भुज्→भोगः`, `युज्→योगः`, `रञ्ज्→रागः`, `रुज्→रोगः`, `शच्→शोकः`)!'],
@@ -1712,8 +1714,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'ल्युट् च (३.३.११५) • करणाधिकरणयोश्च (३.३.११७)',
       meaning: 'भावः (Action Noun — "-ing") / करण (Tool) / अधिकरण (Place) — ALWAYS Neuter in Bhāva!',
       domain: 'UNIVERSAL! Applies cleanly to virtually EVERY Sanskrit Dhātu (`पठनम्, गमनम्, करणम्, दानम्, दर्शनम्, श्रवणम्, भोजनम्`).',
-      onehot: [0, 0, 1, 0, 0, 1, 2],
-      onehotNote: 'Primary [भाव = 1] (`पठनम्, गमनम्`). Also [करण = 1*] (`करणम्, वाहनम्, लेखनी + ङीप्`) & [अधिकरण = 1*] (`शयनम्, आसनम्, भवनम्`)!',
+      onehot: [0, 1, 1, 1, 1, 1, 2],
+      onehotNote: 'Primary (३.३.११५): भाव = 1 (`पठनम्, गमनम्`) • By <strong>कृत्यल्युटो बहुलम् (३.३.११३) &amp; करणाधिकरणयोश्च (३.३.११७)</strong>: <strong>कर्म</strong> (`अशनम्, भोजनम्`), <strong>करण</strong> (`करणम्, वाहनम्, लेखनी`), <strong>सम्प्रदान</strong> (`सम्प्रदानम्`), <strong>अपादान</strong> (`प्रस्रवणम्` spring, `अपादानम्`), <strong>अधिकरण</strong> (`आसनम्, शयनम्, भवनम्`)!',
       lingaType: 'nitya-nap', lingaLabel: 'नित्य-नपुंसकलिङ्गम्! (`-अनम्` like फलम्; fem. `-अनी` with ङीप् only for tools like `लेखनी, मार्जनी`)',
       prakriya: 'धातु + गुण (+ अयादि) + अन (`युवोरनाकौ` ७.१.१) [+ णत्व] → नपुंसक अकारान्त (`-अनम्`)',
       rules: ['**नित्य-नपुंसकलिङ्गम्**: Easiest way to turn ANY verb into an action noun (`पठ्→पठनम्`, `लिख्→लेखनम्`, `गम्→गमनम्`, `दृश्→दर्शनम्`, `श्रु→श्रवणम्`, `नी→नयनम्`, `भुज्→भोजनम्`, `दा→दानम्`)!', 'Triggers **गुण** (NEVER वृद्धि — `कृ→करणम्`, NOT कारणम् unless णिजन्त!).', 'In करण with ङीप् (`टित्`), yields feminine tool nouns: `लेखनी` (pen), `मार्जनी` (broom), `दर्शनी`.'],
@@ -1730,8 +1732,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'स्त्रियां क्तिन् (३.३.९४)',
       meaning: 'भावः (Abstract Action/State Noun — ALWAYS Feminine!) — "creation, devotion, intellect, liberation, movement"',
       domain: 'Wide range of Dhātus (`कृ, भू, गम्, मन्, दृश्, सृज्, श्रु, स्मृ, बुध्, लभ्, भज्, मुच्, शक्, वच्, यज्`).',
-      onehot: [0, 0, 1, 0, 0, 1, 2],
-      onehotNote: 'Primary [भाव = 1] (`कृतिः, भक्तिः, बुद्धिः, गतिः`). Secondary [करण/अधिकरण = 1*] (`अकर्तरि च कारके संज्ञायाम्` 3.3.19).',
+      onehot: [0, 1, 1, 0, 1, 1, 2],
+      onehotNote: 'Primary (३.३.९४): भाव = 1 (`भक्तिः, गतिः, बुद्धिः`) • By <strong>अकर्तरि च कारके संज्ञायाम् (३.३.१९)</strong>: <strong>कर्म</strong> (`कृतिः` work, `उक्तिः` saying, `सृष्टिः` creation!), <strong>करण</strong> (`दृष्टिः` sight, `युक्तिः` device), <strong>अपादान</strong> (`प्रभृतिः`), <strong>अधिकरण</strong> (`वसतिः` dwelling)!',
       lingaType: 'nitya-stri', lingaLabel: 'नित्य-स्त्रीलिङ्गम्! (ALWAYS Feminine, declines like `मति` — `कृतिः, कृती, कृतयः`)',
       prakriya: 'Exact क्त stem (कित् → NO गुण, सम्प्रसारण, अनुनासिक लोप!) + ति → स्त्रीलिङ्ग इकारान्त',
       rules: ['**नित्य-स्त्रीलिङ्गम्**: Every क्तिन् noun is Feminine (`भक्तिः, मुक्तिः, शक्तिः, बुद्धिः, सिद्धिः, दृष्टिः, सृष्टिः, श्रुतिः, स्मृतिः, नीतिः`)!', '**कित्** → shares exact stem changes of `क्त`: सम्प्रसारण (`वच्→उक्तिः`, `यज्→इष्टिः`, `स्वप्→सुप्तिः`), अनुनासिक लोप (`गम्→गतिः`, `मन्→मतिः`, `रम्→रतिः`, `हन्→हतिः`, `जन्→जातिः`)', '**ति → नि** (`ग्लै→ग्लानिः`, `हा→हानिः`, `ज्या→ज्यानिः`, `लूनिः`). Sandhi: `बुध्+ति→बुद्धिः`, `लभ्+ति→लब्धिः`, `दृश्+ति→दृष्टिः`, `मुच्+ति→मुक्तिः`!'],
@@ -1748,8 +1750,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'ऋदोरप् (३.३.५७) • ग्रहवृदृनिश्चिगमश्च (३.३.५८) • अ प्रत्ययात् / गुरोश्च हलः (३.३.१०२–१०४)',
       meaning: 'भावः (Action Nouns): `अप्` = Masculine without वृद्धि (`जयः, नयः, चयः, गमः`); `अ/अङ् + टाप्` = Feminine (`चिन्ता, पूजा, इच्छा, विद्या, जिज्ञासा`)',
       domain: '`अप्`: ॠ/उ/ऊ-ending + `ग्रह्, वृ, दृ, चि, गम्, जि, नी, क्षि`. `अ + टाप्`: प्रत्ययान्त (णिजन्त/सन्नन्त `चिकीर्षा, जिज्ञासा`) & गुरुमत् हलन्त (`चिन्ता, पूजा, कथा, क्रीडा, रक्षा, सेवा`).',
-      onehot: [0, 0, 0, 0, 0, 0, 2],
-      onehotNote: 'STRICT 1-HOT: [भाव = 1] (`जयः`, `नयः`, `चिन्ता`, `पूजा`, `जिज्ञासा`, `इच्छा`).',
+      onehot: [0, 1, 1, 0, 1, 1, 2],
+      onehotNote: 'Primary: भाव = 1 (`जयः, नयः, चिन्ता, पूजा`) • Extended (३.३.१९): <strong>कर्म</strong> (`कथा` story, `भिक्षा` alms, `चयः`), <strong>करण</strong> (`ग्रहः`), <strong>अपादान</strong> (`प्रभवः`), <strong>अधिकरण</strong> (`गोष्ठः`)!',
       lingaType: 'nitya-stri', lingaLabel: 'अप् → नित्य-पुँल्लिङ्गम् (`जयः, नयः, करः`); अ/अङ्+टाप् → नित्य-स्त्रीलिङ्गम् (`चिन्ता, पूजा, विद्या, जिज्ञासा`)',
       prakriya: 'अप्: धातु + गुण (NO वृद्धि!) + अ → पुं. | अ+टाप्: धातु + अ + आ → स्त्री. (`रमा` declension)',
       rules: ['**अप्** differs from `घञ्` by having ONLY **गुण**, never वृद्धि (`जि→जयः`, `नी→नयः`, `चि→चयः`, `कृ→करः`, `भू→भवः`, `गम्→गमः`, `ग्रह्→ग्रहः`, `क्री→क्रयः`)!', '**गुरोश्च हलः (3.3.103)**: Heavy-syllable consonant roots prefer **`अ + टाप्` (आ)** over `क्तिन्` (`चिन्त्→चिन्ता`, `पूज्→पूजा`, `ईह्→ईहा`, `रक्ष्→रक्षा`, `शिक्ष्→शिक्षा`, `क्रीड्→क्रीडा`)!', '**अ प्रत्ययात् (3.3.102)**: Desiderative/causative roots take `अ + टाप्` (`जिज्ञासा, पिपासा, चिकीर्षा, बुभुक्षा`)!'],
@@ -1766,8 +1768,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'ण्यासश्रन्थो युच् (३.३.१०७)',
       meaning: 'भावः (Feminine Action/Concept Noun from Causative / Gaṇa 10 roots) — "feeling, creation, plan, prayer, meditation"',
       domain: 'णिजन्त (Causative / Gaṇa 10) roots + `आस्, श्रन्थ्, घट्, वन्द्, विद्, याच्` (`भावना, रचना, कल्पना, योजना, प्रार्थना, धारणा, वेदना, घटना`).',
-      onehot: [0, 0, 0, 0, 0, 0, 2],
-      onehotNote: 'STRICT 1-HOT: [भाव = 1] — huge source of modern & classical Sanskrit abstract nouns!',
+      onehot: [0, 1, 1, 0, 0, 1, 2],
+      onehotNote: 'Primary: भाव = 1 (`भावना, प्रार्थना`) • Also <strong>कर्म</strong> (`रचना` literary composition, `योजना` plan) &amp; <strong>करण</strong> (`धारणा, चेतना`)!',
       lingaType: 'nitya-stri', lingaLabel: 'नित्य-स्त्रीलिङ्गम्! (ALWAYS Feminine `-अना`, declines like `रमा`)',
       prakriya: 'णिजन्त धातु + अन (`युवोरनाकौ`) + टाप् (`आ`) → स्त्रीलिङ्ग आकारान्त (`-अना`)',
       rules: ['Forms some of the most common abstract words in Sanskrit/Indian languages: `भावना, रचना, कल्पना, योजना, प्रार्थना, आराधना, धारणा, चेतना, वेदना, याचना, घटना, विवेचना`!', 'Always Feminine (`रमा` declension), even when derived from the same root as neuter `ल्युट्` (`रचनम्` vs `रचना`, `प्रार्थनम्` vs `प्रार्थना`)!'],
@@ -1785,8 +1787,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'दाम्नीशसयुयुजस्तुतुद... ष्ट्रन् (३.२.१८२) • अर्तिलूधूसूखनसहचर इत्रः (३.२.१८४)',
       meaning: 'करणम् (Instrument / Tool / Means) — "eye (means of leading), ear, scripture, weapon, purifier, plow"',
       domain: 'Specific classical root lists (`नी, श्रु, स्तु, शास्, पा, वस्, यम्, मन्, खन्, पू, चर्, लू`).',
-      onehot: [0, 0, 2, 0, 0, 0, 0],
-      onehotNote: 'STRICT 1-HOT: [करण = 1]! Literally means "the instrument BY WHICH the action is done" (`नीयते अनेन इति नेत्रम्`).',
+      onehot: [0, 0, 2, 0, 0, 1, 0],
+      onehotNote: 'Primary: [करण = 1] (`नेत्रम्, श्रोत्रम्, शास्त्रम्, पवित्रम्` = instrument BY WHICH) • Also [अधिकरण = 1*] (`पात्रम्` = vessel/receptacle)!',
       lingaType: 'nitya-nap', lingaLabel: 'प्रायः नित्य-नपुंसकम् (`नेत्रम्, श्रोत्रम्, शास्त्रम्, वस्त्रम्, पवित्रम्`; exc. `मन्त्रः` पुं., `दंष्ट्रा` स्त्री.)',
       prakriya: 'धातु + गुण + त्र (or इत्र) → अकारान्त प्रातिपदिकम् (mostly नपुंसकम्)',
       rules: ['**करण-व्युत्पत्ति**: `नीयते अनेन = नेत्रम्` (eye), `श्रूयते अनेन = श्रोत्रम्` (ear), `शिष्यते अनेन = शास्त्रम्` (scripture/teaching), `स्तूयते अनेन = स्तोत्रम्` (hymn), `पायते अनेन = पात्रम्` (vessel), `पूयते अनेन = पवित्रम्` (purifier)!', 'Because करण is already embedded, these words act as full nouns (`नेत्रेण पश्यति`, `शास्त्रेण जानाति`).'],
@@ -1820,8 +1822,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       sutra: 'यजयाचयतविच्छप्रच्छरक्षो नङ् (३.३.९०) • ट्वितोऽथुच् (३.३.८९) • उणादि मनिन्',
       meaning: 'मूलभूत-संज्ञाः — foundational Sanskrit nouns: `कर्म, जन्म, ब्रह्म, यज्ञः, यत्नः, प्रश्नः, स्वप्नः, वेपथुः`',
       domain: '`नङ्`: `यज्, याच्, यत्, विच्छ्, प्रच्छ्, रक्ष्` (+ `स्वप्` नन्); `अथुच्`: टु-इत् roots (`टुवेपृ→वेपथुः`, `टुओश्वि→श्वयथुः`); `मनिन्`: `कृ→कर्मन्, जन्→जन्मन्, धृ→धर्मन्, बृंह्→ब्रह्मन्, सद्→सद्मन्`.',
-      onehot: [0, 1, 1, 0, 0, 0, 2],
-      onehotNote: 'Primary [भाव = 1] (`यज्ञः, यत्नः, प्रश्नः, जन्म, वेपथुः`); `कर्मन्` embeds [कर्म = 1] ("that which is done")!',
+      onehot: [0, 1, 1, 0, 0, 1, 2],
+      onehotNote: 'Primary: [भाव = 1] (`यज्ञः, यत्नः, प्रश्नः, जन्म, वेपथुः`) • <strong>कर्म</strong> (`कर्मन्` = that which is done!), <strong>करण</strong> (`वर्मन्` armour, `चर्मन्`), <strong>अधिकरण</strong> (`सद्मन्` house)!',
       lingaType: 'nitya-nap', lingaLabel: 'मनिन् → नित्य-नपुं. (`कर्म, जन्म, ब्रह्म` नकारान्त); नङ् & अथुच् → नित्य-पुं. (`यज्ञः, प्रश्नः, वेपथुः` — exc. `याच्ञा` स्त्री.)',
       prakriya: 'मनिन्: धातु + मन् (नकारान्त) | नङ्: धातु (कित्/ङित् → NO गुण!) + न | अथुच्: धातु + गुण + अथु',
       rules: ['**`कर्मन्`** (`कृ+मनिन्`) → प्र.एक. `कर्म`, द्विव. `कर्मणी`, बहु. `कर्माणि`! **`जन्मन्`** → `जन्म, जन्मनी, जन्मानि`!', '**`नङ्` (3.3.90)** explains the famous `यज्ञः` (`यज्+न` → श्चुत्व `ञ्`!), `प्रश्नः` (`प्रच्छ्+न`), `यत्नः` (`यत्+न`), `याच्ञा` (`याच्+न+टाप्` स्त्री.!), `स्वप्नः`!', '**`अथुच्` (3.3.89)**: `वेपथुः` (trembling), `श्वयथुः` (swelling), `दवथुः` (pain) — always पुं. उकारान्त!'],
@@ -3018,7 +3020,7 @@ table.k-table tr:hover td { background: #FFFDF8; }
 
     const badge = isAvyaya
       ? '<span class="tag amber">अव्ययम् — Zero Nominal Kāraka Vector</span>'
-      : '<span class="tag green">1 = Primary • 1* = Conditional / Context • 0 = Unexpressed</span>';
+      : '<span class="tag green">1 = Default (३.४.६७) • 1* = Extended / संज्ञा (३.३.१९) / बहुलम् (३.३.११३) • Each word instantiates ONE 1-Hot slot</span>';
 
     return (
       '<div class="onehot-box">' +
