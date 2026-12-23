@@ -320,6 +320,111 @@ header {
 .oh-cell.on-bhava .oh-lbl { color: var(--purple); }
 .oh-cell.on-bhava .oh-en { color: #6B499B; }
 
+/* It & Anunasika Highlight Anatomy */
+.it-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #4D453B;
+  background: #FFFDF8;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  padding: 6px 11px;
+}
+
+.an-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--dev);
+  line-height: 1.15;
+}
+
+.an-core {
+  background: var(--green-bg);
+  border: 1px solid var(--green-bdr);
+  color: var(--green);
+  border-radius: 5px;
+  padding: 0 5px;
+  font-weight: 700;
+}
+
+.an-it {
+  background: var(--red-bg);
+  border: 1px solid var(--red-bdr);
+  color: var(--red);
+  border-radius: 5px;
+  padding: 0 4px;
+  font-weight: 700;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.an-anu {
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-bdr);
+  color: var(--purple);
+  border-radius: 5px;
+  padding: 0 4px;
+  font-weight: 700;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.an-sep {
+  color: var(--ink-muted);
+  font-weight: 700;
+  padding: 0 3px;
+}
+
+.an-lg { font-size: 24px; gap: 4px; }
+.an-lg .an-core, .an-lg .an-it, .an-lg .an-anu { padding: 2px 8px; border-radius: 7px; border-width: 1.5px; }
+
+.an-sm { font-size: 16px; gap: 2px; }
+
+.it-box {
+  background: #FFFDF9;
+  border: 1.5px solid #E5D4CC;
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+
+.it-box-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6E3B1B;
+}
+
+.it-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.it-chip {
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.it-chip.it { background: var(--red-bg); border-color: var(--red-bdr); color: #7C150F; }
+.it-chip.anu { background: var(--purple-bg); border-color: var(--purple-bdr); color: #43256D; }
+.it-chip.core { background: var(--green-bg); border-color: var(--green-bdr); color: #0B4B3F; }
+.it-chip .dev { font-size: 16px; font-weight: 700; }
+
 /* Filter Bar */
 .filter-bar {
   display: flex;
@@ -933,6 +1038,14 @@ table.k-table tr:hover td { background: #FFFDF8; }
         <button class="fpill" data-k="adhikarana" type="button">अधिकरण (Locus)</button>
         <button class="fpill" data-k="bhava" type="button">भाव (Action/State)</button>
         <button class="fpill" data-k="avyaya" type="button">अव्यय (Indeclinable)</button>
+        <button class="fpill" id="btn-filter-anu" type="button" title="Filter pratyayas containing an अनुनासिक अच्-इत् (1.3.2)">अनुनासिक-इत् (ँ) Only</button>
+      </div>
+
+      <div class="it-legend">
+        <strong>Pratyaya Highlight Key:</strong>
+        <span class="an-wrap an-sm"><span class="an-core">अवशिष्टम्</span></span> = Surviving suffix
+        <span class="an-wrap an-sm"><span class="an-it">इत्</span></span> = Consonant इत् (<code>हलन्त्यम्</code> 1.3.3 / <code>चुटू</code> 1.3.7 / <code>लशक्वतद्धिते</code> 1.3.8 / <code>षः</code> 1.3.6 — dropped)
+        <span class="an-wrap an-sm"><span class="an-anu">अच्-इत् (ँ)</span></span> = अनुनासिक अच्-इत् (<code>उपदेशेऽजनुनासिक इत्</code> 1.3.2 — nasal vowel dropped)
       </div>
     </div>
 
@@ -976,7 +1089,7 @@ table.k-table tr:hover td { background: #FFFDF8; }
         <div class="card" style="margin-bottom:0;">
           <div class="sec-head">
             <div class="sec-title">२. प्रत्यय-चयनम् (Select Kṛt Pratyaya)</div>
-            <span class="sec-hint">Experiment with how the chosen Dhātu reacts!</span>
+            <span class="sec-hint"><span class="an-core" style="padding:0 4px;">अवशिष्टम्</span> • <span class="an-it" style="padding:0 4px;">इत्</span> • <span class="an-anu" style="padding:0 4px;">अनुनासिक-इत् ँ</span></span>
           </div>
           <div class="pill-row" id="lab-pratyay-pills"></div>
         </div>
@@ -1815,6 +1928,283 @@ table.k-table tr:hover td { background: #FFFDF8; }
   ];
 
   // =========================================================================
+  // 1.5 IT-SAMJNA & ANUNASIKA-IT ANATOMY FOR ALL 35 PRATYAYAS
+  //     parts: [text, 'core' | 'it' | 'anu' | 'sep']
+  //     details: [{ ch, kind: 'it'|'anu'|'core', label, effect }]
+  // =========================================================================
+  const PRATYAYA_ANATOMY = {
+    tavyat: {
+      parts: [['तव्य', 'core'], ['त्', 'it'], ['/', 'sep'], ['तव्य', 'core']],
+      details: [{ ch: 'त्', kind: 'it', label: 'तित् (हलन्त्यम् १.३.३)', effect: 'स्वरित-स्वरः (तित्स्वरितम् ६.१.१८५); तव्य अवशिष्यते' }]
+    },
+    aniyar: {
+      parts: [['अनीय', 'core'], ['र्', 'it']],
+      details: [{ ch: 'र्', kind: 'it', label: 'रित् (हलन्त्यम् १.३.३)', effect: 'उपात्त्य-स्वरः; अनीय अवशिष्यते (नो इडागमः)' }]
+    },
+    yat: {
+      parts: [['य', 'core'], ['त्', 'it']],
+      details: [{ ch: 'त्', kind: 'it', label: 'तित् (हलन्त्यम् १.३.३)', effect: 'तित्स्वरितम् ६.१.१८५; य अवशिष्यते' }]
+    },
+    nyat: {
+      parts: [['ण्', 'it'], ['य', 'core'], ['त्', 'it']],
+      details: [
+        { ch: 'ण्', kind: 'it', label: 'णित् (चुटू १.३.७)', effect: 'वृद्धिः (अचो ञ्णिति ७.२.११५ • कृ→कार्य, पठ्→पाठ्य) + कुत्वम् ७.३.५२' },
+        { ch: 'त्', kind: 'it', label: 'तित् (हलन्त्यम् १.३.३)', effect: 'तित्स्वरितम् ६.१.१८५' }
+      ]
+    },
+    kyap: {
+      parts: [['क्', 'it'], ['य', 'core'], ['प्', 'it']],
+      details: [
+        { ch: 'क्', kind: 'it', label: 'कित् (लशक्वतद्धिते १.३.८)', effect: 'गुणवृद्धिनिषेधः (क्ङिति च १.१.५ • कृ→कृत्य, स्तु→स्तुत्य)' },
+        { ch: 'प्', kind: 'it', label: 'पित् (हलन्त्यम् १.३.३)', effect: 'तुगागमः (ह्रस्वस्य पिति कृति तुक् ६.१.७१ • स्तुत्य, कृत्य)' }
+      ]
+    },
+    kelimar: {
+      parts: [['क्', 'it'], ['एलिम', 'core'], ['र्', 'it']],
+      details: [
+        { ch: 'क्', kind: 'it', label: 'कित् (लशक्वतद्धिते १.३.८)', effect: 'गुणनिषेधः (भिद्→भिदेलिम, NOT भेदेलिम)' },
+        { ch: 'र्', kind: 'it', label: 'रित् (हलन्त्यम् १.३.३)', effect: 'स्वरकार्यम्; एलिम अवशिष्यते' }
+      ]
+    },
+    kta: {
+      parts: [['क्', 'it'], ['त', 'core']],
+      details: [{ ch: 'क्', kind: 'it', label: 'कित् (लशक्वतद्धिते १.३.८)', effect: 'गुणनिषेधः (१.१.५) + सम्प्रसारणम् (वच्→उक्त ६.१.१५) + अनुनासिकलोपः (गम्→गत ६.४.३७)' }]
+    },
+    ktavatu: {
+      parts: [['क्', 'it'], ['तवत्', 'core'], ['उँ', 'anu']],
+      details: [
+        { ch: 'क्', kind: 'it', label: 'कित् (लशक्वतद्धिते १.३.८)', effect: 'गुणनिषेधः + सम्प्रसारणम् (उक्तवान्, गतवान्)' },
+        { ch: 'उँ', kind: 'anu', label: 'अनुनासिक अच्-इत् (१.३.२) → उगित्!', effect: 'उगिदचाम् नुम् (७.१.७० → गतवान्/गतवन्तौ) + उगितश्च ङीप् (४.१.६ → गतवती)!' }
+      ]
+    },
+    shatr: {
+      parts: [['श्', 'it'], ['अत्', 'core'], ['ऋँ', 'anu']],
+      details: [
+        { ch: 'श्', kind: 'it', label: 'शित् (लशक्वतद्धिते १.३.८)', effect: 'सार्वधातुक-सञ्ज्ञा (तिङ्शित्सार्वधातुकम् ३.४.११३) → गणविकरणम् (पठन्, नृत्यन्, कुर्वन्)!' },
+        { ch: 'ऋँ', kind: 'anu', label: 'अनुनासिक अच्-इत् (१.३.२) → ऋदित् (उगित्)!', effect: 'उगिदचाम् नुम् (७.१.७० → पठन्/पठन्तः) + उगितश्च ङीप् (४.१.६ → पठन्ती / कुर्वती)!' }
+      ]
+    },
+    shanach: {
+      parts: [['श्', 'it'], ['आन', 'core'], ['च्', 'it']],
+      details: [
+        { ch: 'श्', kind: 'it', label: 'शित् (लशक्वतद्धिते १.३.८)', effect: 'सार्वधातुक-सञ्ज्ञा (३.४.११३) → गणविकरणम् + आने मुक् (लभमानः vs कुर्वाणः)!' },
+        { ch: 'च्', kind: 'it', label: 'चित् (हलन्त्यम् १.३.३)', effect: 'अन्तोदात्त-स्वरः; आन अवशिष्यते' }
+      ]
+    },
+    kvasu_kanach: {
+      parts: [['क्', 'it'], ['वस्', 'core'], ['उँ', 'anu'], ['/', 'sep'], ['क्', 'it'], ['आन', 'core'], ['च्', 'it']],
+      details: [
+        { ch: 'क्', kind: 'it', label: 'कित् (लशक्वतद्धिते १.३.८)', effect: 'गुणनिषेधः + सम्प्रसारणम् (विदुषी)' },
+        { ch: 'उँ', kind: 'anu', label: 'अनुनासिक अच्-इत् (१.३.२) → उगित्!', effect: 'उगितश्च ङीप् (४.१.६ → विदुषी, जग्मुषी) + नुम् (विद्वान्)!' },
+        { ch: 'च्', kind: 'it', label: 'चित् (हलन्त्यम् १.३.३)', effect: 'कानच् अन्तोदात्तः' }
+      ]
+    },
+    lrt_sat: {
+      parts: [['स्य', 'core'], ['+', 'sep'], ['श्', 'it'], ['अत्', 'core'], ['ऋँ', 'anu'], ['/', 'sep'], ['श्', 'it'], ['आन', 'core'], ['च्', 'it']],
+      details: [
+        { ch: 'श्', kind: 'it', label: 'शित् (१.३.८)', effect: 'लृट्-अङ्गेन युज्यते → करिष्यन् / करिष्यमाणः' },
+        { ch: 'ऋँ', kind: 'anu', label: 'अनुनासिक अच्-इत् (१.३.२) → उगित्!', effect: 'नुम् + ङीप् (करिष्यन् / करिष्यन्ती / करिष्यत्)' }
+      ]
+    },
+    nvul: {
+      parts: [['ण्', 'it'], ['वु', 'core'], ['ल्', 'it']],
+      details: [
+        { ch: 'ण्', kind: 'it', label: 'णित् (चुटू १.३.७)', effect: 'वृद्धिः (७.२.११५ • कृ→कारक, पठ्→पाठक) + युक् (दा→दायक)' },
+        { ch: 'वु', kind: 'core', label: 'अवशिष्टम् → अक (युवोरनाकौ ७.१.१)', effect: 'वु आदेशः अक; स्त्री. इका (पाठिका)' },
+        { ch: 'ल्', kind: 'it', label: 'लित् (हलन्त्यम् १.३.३)', effect: 'लिति स्वरः (६.१.१९३)' }
+      ]
+    },
+    trch: {
+      parts: [['तृ', 'core'], ['च्', 'it'], ['/', 'sep'], ['तृ', 'core'], ['न्', 'it']],
+      details: [
+        { ch: 'च्', kind: 'it', label: 'चित् (हलन्त्यम् १.३.३ — तृच्)', effect: 'अन्तोदात्तः; कर्मणि षष्ठी भवति (जगतः कर्ता २.३.६५)' },
+        { ch: 'न्', kind: 'it', label: 'नित् (हलन्त्यम् १.३.३ — तृन्)', effect: 'आद्युदात्तः; षष्ठीनिषेधः (कटान् कर्ता २.३.६९)!' }
+      ]
+    },
+    ach: {
+      parts: [['अ', 'core'], ['च्', 'it']],
+      details: [{ ch: 'च्', kind: 'it', label: 'चित् (हलन्त्यम् १.३.३)', effect: 'अन्तोदात्तः; गुणमात्रम् (नो वृद्धिः • पचः, चरः)' }]
+    },
+    nini: {
+      parts: [['ण्', 'it'], ['इन्', 'core'], ['इँ', 'anu']],
+      details: [
+        { ch: 'ण्', kind: 'it', label: 'णित् (चुटू १.३.७)', effect: 'वृद्धिः (ग्रह्→ग्राही, वद्→वादी, त्यज्→त्यागी) + युक् (स्था→स्थायी)' },
+        { ch: 'इँ', kind: 'anu', label: 'अनुनासिक अच्-इत् (१.३.२) / उच्चारणार्थः', effect: 'इन् अवशिष्यते (नकारान्त प्रातिपदिकम् • वादिन् → वादी / वादिनी)' }
+      ]
+    },
+    lyu: {
+      parts: [['ल्', 'it'], ['यु', 'core']],
+      details: [
+        { ch: 'ल्', kind: 'it', label: 'लित् (लशक्वतद्धिते १.३.८)', effect: 'लिति स्वरः (६.१.१९३); यु → अन (७.१.१ • नन्दनः, पवनः)' }
+      ]
+    },
+    kvip: {
+      parts: [['क्', 'it'], ['व्', 'it'], ['इँ', 'anu'], ['प्', 'it']],
+      details: [
+        { ch: 'क्', kind: 'it', label: 'कित् (१.३.८)', effect: 'गुणनिषेधः (धर्मविद्, विश्वजित्)' },
+        { ch: 'व् + इँ', kind: 'anu', label: 'अनुनासिक इँ (१.३.२) + वेरपृक्तस्य (६.१.६७)', effect: 'सर्वापहारी लोपः — शून्यम् (∅) अवशिष्यते!' },
+        { ch: 'प्', kind: 'it', label: 'पित् (१.३.३)', effect: 'तुगागमः (६.१.७१ • कर्मकृत्, विश्वजित्, भूभृत्)!' }
+      ]
+    },
+    an_upapada: {
+      parts: [['अ', 'core'], ['ण्', 'it']],
+      details: [{ ch: 'ण्', kind: 'it', label: 'णित् (हलन्त्यम् १.३.३)', effect: 'वृद्धिः (कुम्भकारः, भारहारः) + स्त्री. ङीप् (४.१.१५ कुम्भकारी)' }]
+    },
+    ka_krt: {
+      parts: [['क्', 'it'], ['अ', 'core']],
+      details: [{ ch: 'क्', kind: 'it', label: 'कित् (लशक्वतद्धिते १.३.८)', effect: 'गुणनिषेधः (बुधः) + आतो लोप इटि च (६.४.६४ • जलदः, सर्वज्ञः, गृहस्थः)!' }]
+    },
+    ta_da_khach: {
+      parts: [['ड्', 'it'], ['अ', 'core'], ['/', 'sep'], ['ट्', 'it'], ['अ', 'core'], ['/', 'sep'], ['ख्', 'it'], ['अ', 'core'], ['च्', 'it']],
+      details: [
+        { ch: 'ड्', kind: 'it', label: 'डित् (चुटू १.३.७)', effect: 'टेः लोपः (६.४.१४३ • जन्→ज → पङ्कजम्, गम्→ग → खगः)!' },
+        { ch: 'ट्', kind: 'it', label: 'टित् (चुटू १.३.७)', effect: 'स्त्री. ङीप् (४.१.१५ • कुरुचरी, दिनकरी)!' },
+        { ch: 'ख्', kind: 'it', label: 'खित् (लशक्वतद्धिते १.३.८)', effect: 'उपपदे मुमागमः (६.३.६७ • प्रियंवदः, वशंवदः)!' }
+      ]
+    },
+    tacchilika_u: {
+      parts: [['उ', 'core'], ['/', 'sep'], ['इष्णु', 'core'], ['च्', 'it'], ['/', 'sep'], ['उक', 'core'], ['ञ्', 'it'], ['/', 'sep'], ['क्', 'it'], ['वर', 'core'], ['प्', 'it']],
+      details: [
+        { ch: 'उ', kind: 'core', label: 'अनिबन्धः (नो इत्!)', effect: 'सन्नन्तात् उः (जिज्ञासुः, मुमुक्षुः); २.३.६९ द्वितीया!' },
+        { ch: 'ञ्', kind: 'it', label: 'ञित् (१.३.३ — उकञ्)', effect: 'वृद्धिः (भू→भावुकः, हन्→घातुकः)' },
+        { ch: 'क् + प्', kind: 'it', label: 'कित् + पित् (क्वरप्)', effect: 'गुणनिषेधः + तुक् (गम्→गत्वरः)!' }
+      ]
+    },
+    ghan: {
+      parts: [['घ्', 'it'], ['अ', 'core'], ['ञ्', 'it']],
+      details: [
+        { ch: 'घ्', kind: 'it', label: 'घित् (लशक्वतद्धिते १.३.८)', effect: 'चजोः कु घिण्यतोः (७.३.५२ • त्यज्→त्यागः, पच्→पाकः, भुज्→भोगः, युज्→योगः)!' },
+        { ch: 'ञ्', kind: 'it', label: 'ञित् (हलन्त्यम् १.३.३)', effect: 'वृद्धिः (७.२.११५ • पठ्→पाठः, भू→भावः, कृ→कारः)!' }
+      ]
+    },
+    lyut: {
+      parts: [['ल्', 'it'], ['यु', 'core'], ['ट्', 'it']],
+      details: [
+        { ch: 'ल्', kind: 'it', label: 'लित् (लशक्वतद्धिते १.३.८)', effect: 'लिति स्वरः; यु → अन (७.१.१ • पठनम्, गमनम्)' },
+        { ch: 'ट्', kind: 'it', label: 'टित् (हलन्त्यम् १.३.३)', effect: 'करणे स्त्री. ङीप् (४.१.१५ • लेखनी, मार्जनी)!' }
+      ]
+    },
+    ktin: {
+      parts: [['क्', 'it'], ['ति', 'core'], ['न्', 'it']],
+      details: [
+        { ch: 'क्', kind: 'it', label: 'कित् (लशक्वतद्धिते १.३.८)', effect: 'गुणनिषेधः + सम्प्रसारणम् (उक्तिः, इष्टिः) + म्/न् लोपः (गतिः, मतिः)' },
+        { ch: 'न्', kind: 'it', label: 'नित् (हलन्त्यम् १.३.३)', effect: 'आद्युदात्त-स्वरः (६.१.१९७); ति अवशिष्यते (नित्य-स्त्री.)' }
+      ]
+    },
+    ap_a_tap: {
+      parts: [['अ', 'core'], ['प्', 'it'], ['/', 'sep'], ['अ', 'core'], ['ङ्', 'it'], ['+', 'sep'], ['ट्', 'it'], ['आ', 'core'], ['प्', 'it']],
+      details: [
+        { ch: 'प्', kind: 'it', label: 'पित् (१.३.३ — अप्)', effect: 'अनुदात्तः; गुणमात्रम् (नो वृद्धिः • जयः, नयः, करः)' },
+        { ch: 'ङ्', kind: 'it', label: 'ङित् (१.३.३ — अङ्)', effect: 'गुणनिषेधः (विद्या, भिदा, जरा)' },
+        { ch: 'ट् + प्', kind: 'it', label: 'टाप् (स्त्रीप्रत्ययः)', effect: 'आ अवशिष्यते (चिन्ता, पूजा, जिज्ञासा)' }
+      ]
+    },
+    yuch: {
+      parts: [['यु', 'core'], ['च्', 'it'], ['+', 'sep'], ['ट्', 'it'], ['आ', 'core'], ['प्', 'it']],
+      details: [
+        { ch: 'च्', kind: 'it', label: 'चित् (हलन्त्यम् १.३.३)', effect: 'अन्तोदात्तः; यु → अन + टाप् (आ) = अना (भावना, रचना, प्रार्थना)' }
+      ]
+    },
+    shtran_itra: {
+      parts: [['ष्', 'it'], ['त्र', 'core'], ['न्', 'it'], ['/', 'sep'], ['इत्र', 'core']],
+      details: [
+        { ch: 'ष्', kind: 'it', label: 'षित् (षः प्रत्ययस्य १.३.६)', effect: 'षिद्गौरादिभ्यश्च ङीष् (४.१.४१ • दंष्ट्रा / स्त्रीलिङ्गकार्यम्)' },
+        { ch: 'न्', kind: 'it', label: 'नित् (हलन्त्यम् १.३.३)', effect: 'आद्युदात्तः; त्र अवशिष्यते (नेत्रम्, श्रोत्रम्, शास्त्रम्)' }
+      ]
+    },
+    khal: {
+      parts: [['ख्', 'it'], ['अ', 'core'], ['ल्', 'it']],
+      details: [
+        { ch: 'ख्', kind: 'it', label: 'खित् (लशक्वतद्धिते १.३.८)', effect: 'खित्कार्यम्; गुणमात्रम् (सुकरः, दुष्करः, दुर्लभः)' },
+        { ch: 'ल्', kind: 'it', label: 'लित् (हलन्त्यम् १.३.३)', effect: 'लिति स्वरः; २.३.६९ षष्ठीनिषेधः' }
+      ]
+    },
+    manin_nan_athuch: {
+      parts: [['मन्', 'core'], ['इँ', 'anu'], ['न्', 'it'], ['/', 'sep'], ['न', 'core'], ['ङ्', 'it'], ['/', 'sep'], ['अथु', 'core'], ['च्', 'it']],
+      details: [
+        { ch: 'इँ', kind: 'anu', label: 'अनुनासिक अच्-इत् (१.३.२ — मनिन्)', effect: 'मन् अवशिष्यते (नकारान्त • कर्मन्→कर्म, जन्मन्→जन्म)' },
+        { ch: 'ङ्', kind: 'it', label: 'ङित् (१.३.३ — नङ्)', effect: 'गुणनिषेधः (यज्ञः, प्रश्नः, यत्नः)' },
+        { ch: 'च्', kind: 'it', label: 'चित् (१.३.३ — अथुच्)', effect: 'अन्तोदात्तः (वेपथुः, श्वयथुः)' }
+      ]
+    },
+    adhikarana_krt: {
+      parts: [['ल्', 'it'], ['यु', 'core'], ['ट्', 'it'], ['/', 'sep'], ['घ्', 'it'], ['अ', 'core'], ['ञ्', 'it'], ['/', 'sep'], ['क्', 'it'], ['त', 'core']],
+      details: [
+        { ch: 'ल् + ट् / घ् + ञ् / क्', kind: 'it', label: 'इत्-सञ्ज्ञकाः', effect: 'ल्युट् (आसनम्, भवनम्), घञ् (आवासः), क्त (आसितम् — अधिकरणे २.३.६८ षष्ठी!)' }
+      ]
+    },
+    ktva: {
+      parts: [['क्', 'it'], ['त्वा', 'core']],
+      details: [{ ch: 'क्', kind: 'it', label: 'कित् (लशक्वतद्धिते १.३.८)', effect: 'गुणनिषेधः (कृत्वा, श्रुत्वा) + सम्प्रसारणम् (उक्त्वा, पृष्ट्वा) + म्/न् लोपः (गत्वा, हत्वा)' }]
+    },
+    lyap: {
+      parts: [['ल्', 'it'], ['य', 'core'], ['प्', 'it']],
+      details: [
+        { ch: 'ल्', kind: 'it', label: 'लित् (लशक्वतद्धिते १.३.८)', effect: 'लिति स्वरः; क्त्वास्थाने समासे (७.१.३७)' },
+        { ch: 'प्', kind: 'it', label: 'पित् (हलन्त्यम् १.३.३)', effect: 'तुगागमः (ह्रस्वस्य पिति कृति तुक् ६.१.७१ • आगत्य, प्रकृत्य, विजित्य, उपश्रुत्य)!' }
+      ]
+    },
+    tumun: {
+      parts: [['तुम्', 'core'], ['उँ', 'anu'], ['न्', 'it']],
+      details: [
+        { ch: 'उँ', kind: 'anu', label: 'अनुनासिक अच्-इत् (उपदेशेऽजनुनासिक इत् १.३.२)', effect: 'उच्चारणार्थ/अनुनासिक अच् लोपः → तुम् (मकारान्त → कृन्मेजन्तः अव्ययम् १.१.३९)!' },
+        { ch: 'न्', kind: 'it', label: 'नित् (हलन्त्यम् १.३.३)', effect: 'आद्युदात्त-स्वरः (६.१.१९७)' }
+      ]
+    },
+    namul: {
+      parts: [['ण्', 'it'], ['अम्', 'core'], ['उँ', 'anu'], ['ल्', 'it']],
+      details: [
+        { ch: 'ण्', kind: 'it', label: 'णित् (चुटू १.३.७)', effect: 'वृद्धिः (स्मारं स्मारम्, कारम्) + युक् (पायं पायम्)' },
+        { ch: 'उँ', kind: 'anu', label: 'अनुनासिक अच्-इत् (१.३.२)', effect: 'अनुनासिक उँ लोपः → अम् अवशिष्यते (कृन्मेजन्तः अव्ययम् १.१.३९)!' },
+        { ch: 'ल्', kind: 'it', label: 'लित् (हलन्त्यम् १.३.३)', effect: 'लिति स्वरः' }
+      ]
+    }
+  };
+
+  function hasAnunasikaIt(prId) {
+    const an = PRATYAYA_ANATOMY[prId];
+    return !!(an && an.parts.some(seg => seg[1] === 'anu'));
+  }
+
+  function renderAnatomyInline(prId, sizeClass) {
+    const an = PRATYAYA_ANATOMY[prId];
+    if (!an) return '';
+    const cls = sizeClass || 'an-sm';
+    const spans = an.parts.map(([txt, kind]) => {
+      if (kind === 'sep') return '<span class="an-sep">' + txt + '</span>';
+      if (kind === 'it') return '<span class="an-it" title="व्यञ्जन-इत् (लोपः)">' + txt + '</span>';
+      if (kind === 'anu') return '<span class="an-anu" title="अनुनासिक अच्-इत् (१.३.२ • लोपः)">' + txt + '</span>';
+      return '<span class="an-core" title="अवशिष्टम् (Surviving suffix)">' + txt + '</span>';
+    }).join('');
+    return '<span class="an-wrap ' + cls + '">' + spans + '</span>';
+  }
+
+  function renderItBreakdownBox(prId) {
+    const an = PRATYAYA_ANATOMY[prId];
+    if (!an) return '';
+    const hasAnu = hasAnunasikaIt(prId);
+    const chips = an.details.map(d =>
+      '<div class="it-chip ' + d.kind + '">' +
+        '<span class="dev">' + d.ch + '</span>' +
+        '<span><strong>' + d.label + ':</strong> ' + d.effect + '</span>' +
+      '</div>'
+    ).join('');
+
+    return (
+      '<div class="it-box">' +
+        '<div class="it-box-head">' +
+          '<span>इत्-सञ्ज्ञा तथा अनुनासिक-विश्लेषणम् (It-Markers &amp; Anunāsika Highlight)</span>' +
+          (hasAnu ? '<span class="tag purple">Contains अनुनासिक अच्-इत् (१.३.२)</span>' : '<span class="tag red">व्यञ्जन-इत् (तस्य लोपः १.३.९)</span>') +
+        '</div>' +
+        '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px;">' +
+          renderAnatomyInline(prId, 'an-lg') +
+        '</div>' +
+        '<div class="it-chips">' + chips + '</div>' +
+      '</div>'
+    );
+  }
+
+  // =========================================================================
   // 2. DHATU KOSH (24 ROOTS SPANNING ALL 10 GANAS) WITH EXACT PRAKRIYA FORMS
   // =========================================================================
   const GANA_META = {
@@ -2589,6 +2979,7 @@ table.k-table tr:hover td { background: #FFFDF8; }
     cat: 'all',
     karaka: 'all',
     linga: 'all',
+    onlyAnunasika: false,
     selectedPrId: 'tavyat',
     // Tab 2 Lab
     labGana: 'all',
@@ -2668,10 +3059,13 @@ table.k-table tr:hover td { background: #FFFDF8; }
           if (idx === -1 || p.onehot[idx] === 0) return false;
         }
       }
+      if (state.onlyAnunasika && !hasAnunasikaIt(p.id)) return false;
       if (q) {
+        const an = PRATYAYA_ANATOMY[p.id];
+        const itText = an ? an.details.map(d => d.ch + ' ' + d.label + ' ' + d.effect).join(' ') + (hasAnunasikaIt(p.id) ? ' anunasika अनुनासिक उगित् ugit it इत्' : ' it इत्') : '';
         const hay = [
           p.name, p.rom, p.rem, p.catSa, p.sutra, p.meaning, p.domain,
-          p.lingaLabel, p.prakriya, p.exceptions, p.vibhakti,
+          p.lingaLabel, p.prakriya, p.exceptions, p.vibhakti, itText,
           p.examples.map(e => e.join(' ')).join(' ')
         ].join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
@@ -2706,10 +3100,12 @@ table.k-table tr:hover td { background: #FFFDF8; }
 
       btn.innerHTML =
         '<div class="p-card-top"><span class="p-name">' + p.name + '</span><span class="p-rem">' + p.rem.split(' ')[0] + '</span></div>' +
+        '<div style="margin:2px 0;">' + renderAnatomyInline(p.id, 'an-sm') + '</div>' +
         '<div class="p-short">' + p.meaning.split('—')[0].trim() + '</div>' +
         '<div class="p-mini-tags">' +
           '<span class="mini-badge">' + p.catSa + '</span>' +
           '<span class="mini-badge ' + lCls + '">' + lingaShort(p.lingaType) + '</span>' +
+          (hasAnunasikaIt(p.id) ? '<span class="mini-badge p">अनुनासिक-इत् ँ</span>' : '') +
           '<span class="mini-badge">' + karakaMini + '</span>' +
         '</div>';
 
@@ -2749,6 +3145,8 @@ table.k-table tr:hover td { background: #FFFDF8; }
       '</div>' +
 
       '<div style="font-size:15px;"><strong>अर्थः (Meaning):</strong> ' + p.meaning + '</div>' +
+
+      renderItBreakdownBox(p.id) +
 
       renderOneHotHTML(p.onehot, p.onehotNote, p.lingaType === 'avyaya') +
 
@@ -2845,8 +3243,12 @@ table.k-table tr:hover td { background: #FFFDF8; }
     let headerHTML =
       '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:11px;">' +
         '<div>' +
-          '<div class="dev" style="font-size:26px; font-weight:700; color:var(--accent-dark);">' + dhatu.name + ' + ' + pr.name + '</div>' +
-          '<div style="font-size:13px; color:var(--ink-muted);">' + dhatu.sense + ' • ' + gMeta.name + ' (' + gMeta.vik + ') • ' + pFull + ' • ' + dhatu.it + ' • ' + dhatu.trans + '</div>' +
+          '<div class="dev" style="font-size:26px; font-weight:700; color:var(--accent-dark); display:flex; flex-wrap:wrap; align-items:center; gap:7px;">' +
+            '<span>' + dhatu.name + ' +</span>' +
+            renderAnatomyInline(pr.id, 'an-lg') +
+            '<span style="font-size:17px; color:var(--ink-muted);">→ ' + pr.rem.split(' ')[0] + '</span>' +
+          '</div>' +
+          '<div style="font-size:13px; color:var(--ink-muted); margin-top:3px;">' + dhatu.sense + ' • ' + gMeta.name + ' (' + gMeta.vik + ') • ' + pFull + ' • ' + dhatu.it + ' • ' + dhatu.trans + '</div>' +
         '</div>' +
         ganaImpactHTML +
       '</div>';
@@ -3045,12 +3447,17 @@ table.k-table tr:hover td { background: #FFFDF8; }
       renderKosh();
     });
   });
-  document.querySelectorAll('#karaka-pills .fpill').forEach(b => {
+  document.querySelectorAll('#karaka-pills .fpill[data-k]').forEach(b => {
     b.addEventListener('click', () => {
       state.karaka = b.getAttribute('data-k');
-      document.querySelectorAll('#karaka-pills .fpill').forEach(x => x.classList.toggle('active', x === b));
+      document.querySelectorAll('#karaka-pills .fpill[data-k]').forEach(x => x.classList.toggle('active', x === b));
       renderKosh();
     });
+  });
+  document.getElementById('btn-filter-anu').addEventListener('click', (e) => {
+    state.onlyAnunasika = !state.onlyAnunasika;
+    e.currentTarget.classList.toggle('active', state.onlyAnunasika);
+    renderKosh();
   });
 
   // Tab 2 controls
