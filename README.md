@@ -8,6 +8,7 @@ Minimal, pure-Devanagari Sanskrit 1st-class study charts, printable PDFs, standa
 - `images/` — 19 high-DPI pure-Devanagari PNG charts (`01_वर्णः.png` … `19_वर्णमाला_स्थानमानचित्रम्.png`)
 - `pdf/` — Individual printable PDFs + `00_सम्पूर्ण_संस्कृत_वर्णमाला.pdf` (combined 19-page PDF)
 - `pratyahar/` — Standalone Pratyāhāra module (`index.html`, `maheshwara_sutra.png`, `maheshwara_sutra.pdf`)
+- `kridanta/` — Interactive Kṛdanta learning studio (`index.html`) covering all Pāṇinian Kṛt pratyayas, 1-hot Abhihita Kāraka / Bhāva encoding, Nitya-Liṅga vs Viśeṣaṇa, 24-dhātu Prakriyā lab across all 10 Gaṇas, Subanta declensions, Vibhakti rules (`2.3.65–71`), Samānādhikaraṇa lab, and annotated sentences
 - `transliterate/` — Standalone English-to-Devanagari transliteration studio (`index.html`) supporting Easy Phonetic, ITRANS, Harvard-Kyoto, and IAST, Split Paragraph & Direct Inline IME modes, smart word suggestions, paragraph-by-paragraph copy, clickable Devanagari pad, and IAST preview
 - `portal/` — Local LAN server & static portal assets (`server.py`, redirect stub `index.html`, bundled `fonts/Shobhika-*.otf`, optional human `audio/` drop-in + `audio/manifest.json`)
 - `research_paper_relation/` — Independent mathematical & computer-science study on the graph-theoretic optimality of Pāṇini's Māheśvara Sūtras (`README.md`, `verify_optimality.py`, `panini_graph_optimality.png`, `panini_graph_optimality.pdf`); kept strictly separate from the website and not served by `portal/server.py`
@@ -26,6 +27,7 @@ Minimal, pure-Devanagari Sanskrit 1st-class study charts, printable PDFs, standa
 4. Click **Save**. After deployment completes:
    - Main portal: `https://<username>.github.io/<repo>/`
    - Standalone Pratyāhāra builder: `https://<username>.github.io/<repo>/pratyahar/`
+   - Kṛdanta learning studio: `https://<username>.github.io/<repo>/kridanta/`
    - English → Devanagari transliteration studio: `https://<username>.github.io/<repo>/transliterate/`
 
 ## Run the Local-Network Portal
