@@ -1487,7 +1487,7 @@ import {
               '<span class="etag kosha">गण ' + d.g + '</span>' +
               (d.p ? '<span class="etag sutra">' + padaLabel(d.p) + '</span>' : '') +
               (d.it ? '<span class="etag gana">' + itLabel(d.it) + '</span>' : '') +
-              (d.k ? '<span class="etag krd">' + (d.k === 'S' ? 'सकर्मक' : 'अकर्मक') + '</span>' : '') +
+              (d.k ? '<span class="etag krd">' + (d.k === 'D' ? 'द्विकर्मक' : (d.k === 'S' ? 'सकर्मक' : 'अकर्मक')) + '</span>' : '') +
             '</div>' +
           '</div>' +
           '<div class="dev" style="font-size:16px; color:#3E372F;">अर्थः — ' + esc(d.ar) + '</div>' +

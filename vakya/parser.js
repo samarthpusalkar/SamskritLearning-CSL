@@ -412,7 +412,7 @@ const KTA_KARTARI_ROOTS = new Set([
 
 function isKtaKartariDhatu(dhatu) {
   if (!dhatu) return false;
-  return !!dhatu.ak || KTA_KARTARI_ROOTS.has(dhatu.r);
+  return dhatu.k === 'A' || KTA_KARTARI_ROOTS.has(dhatu.r);
 }
 
 function findKrdantaSubantaMatches(dhatu, pratyayaId, prefix, normWord) {

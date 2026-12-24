@@ -2095,7 +2095,7 @@ import {
       const cellForms = (grid && grid[pbState.purusha] && grid[pbState.purusha][pbState.tinVacana]) || [];
       const activeIdx = Math.min(pbState.selectedAltIdx, Math.max(0, cellForms.length - 1));
       const activeForm = cellForms[activeIdx] || null;
-      const abhihita = prayoga === 'Kartari' ? 'कर्ता ★' : (d.ak ? 'भावः ★' : 'कर्म ★');
+      const abhihita = prayoga === 'Kartari' ? 'कर्ता ★' : (d.k === 'A' ? 'भावः ★' : 'कर्म ★');
       const meaning = PaniniEngine.composeEnglishMeaning({
         kind: 'tinanta',
         dhatu: d,
@@ -2248,7 +2248,7 @@ import {
     const PUR_OPTS = [[0, 'प्रथम'], [1, 'मध्यम'], [2, 'उत्तम']];
 
     const dhatuPadiLbl = d ? (d.p === 'P' ? 'परस्मैपदी' : d.p === 'A' ? 'आत्मनेपदी' : 'उभयपदी') : '—';
-    const dhatuKarmakaLbl = d ? (d.ak ? 'अकर्मक' : 'सकर्मक') : '—';
+    const dhatuKarmakaLbl = d ? (d.k === 'D' ? 'द्विकर्मक' : (d.k === 'A' ? 'अकर्मक' : 'सकर्मक')) : '—';
 
     // Header matching Images 0, 1, 2
     const headerHTML =
