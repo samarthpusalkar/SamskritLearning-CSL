@@ -816,7 +816,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261224d';
+} from '../panini/engine.js?v=20261224f';
 
 (function () {
   'use strict';
@@ -983,11 +983,9 @@ import {
   function selectWord(word, linga = 'm', meta = null) {
     state.wb.kind = 'word';
     state.wb.word = word.trim();
-    state.wb.wordLinga = (linga === 'f' || linga === 'n') ? linga : 'm';
-    state.wb.wordMeta = meta || (PaniniEngine.shabdas ? PaniniEngine.shabdas.find(x => x.w === state.wb.word) : null);
-    if (!linga && state.wb.wordMeta && ['m', 'f', 'n'].includes(state.wb.wordMeta.l)) {
-      state.wb.wordLinga = state.wb.wordMeta.l;
-    }
+    state.wb.wordMeta = meta || PaniniEngine.getKoshaEntry(state.wb.word);
+    const inferredLg = linga || (state.wb.wordMeta && ['m', 'f', 'n'].includes(state.wb.wordMeta.l) ? state.wb.wordMeta.l : 'm');
+    state.wb.wordLinga = (inferredLg === 'f' || inferredLg === 'n') ? inferredLg : 'm';
     state.wb.inspectedForm = null;
     renderWorkbench();
   }
@@ -1051,22 +1049,24 @@ import {
             '<button class="f-pill' + (state.koshaLinga === k ? ' active' : '') + '" data-kl="' + k + '" type="button">' + lbl + '</button>'
           ).join('') +
           '<span style="color:var(--border-strong);">|</span>' +
-          [['','All Sources'],['sp','Śabdapāṭha (504)'],['am','Amarakosha (3,500)']].map(([k,lbl]) =>
+          [['','All Sources (54k+)'],['sp','Śabdapāṭha (504)'],['am','Amarakosha (3,500)'],['ap','Apte / Macdonell (54k+)']].map(([k,lbl]) =>
             '<button class="f-pill' + (state.koshaSrc === k ? ' active' : '') + '" data-ks="' + k + '" type="button">' + lbl + '</button>'
           ).join('') +
         '</div>';
 
       const items = PaniniEngine.searchShabdas(q, { linga: state.koshaLinga, source: state.koshaSrc, limit: 80 });
-      metaEl.textContent = items.length + (items.length === 80 ? '+ shown' : ' entries');
+      metaEl.textContent = items.length + (items.length === 80 ? '+ shown' : ' entries') + (PaniniEngine.koshaFullCount ? ' • ' + PaniniEngine.koshaFullCount.toLocaleString() + ' total words' : '');
       bodyEl.innerHTML = '<div class="cards-grid">' + items.map((w, i) => {
         const wEn = w.en || PaniniEngine.getWordEnglish(w.w);
+        const srcTag = w.src === 'am' ? ' • अमर' : (w.src === 'ap' ? ' • आप्टे' : '');
         return (
           '<button type="button" class="ecard" data-sh-idx="' + i + '">' +
             '<div class="ecard-top">' +
               '<span class="ecard-main">' + highlight(w.w, q) + '</span>' +
-              '<span class="etag kosha">' + lingaLabel(w.l) + (w.src === 'am' ? ' • अमर' : '') + '</span>' +
+              '<span class="etag kosha">' + lingaLabel(w.l) + srcTag + '</span>' +
             '</div>' +
             (wEn ? '<div style="font-size:12.5px; font-weight:600; color:#1D1B18;">' + highlight(wEn, q) + '</div>' : '') +
+            (w.vyut ? '<div class="dev" style="font-size:12.5px; color:var(--purple);">व्युत्पत्तिः: ' + highlight(w.vyut, q) + '</div>' : '') +
             (w.ar ? '<div class="dev" style="font-size:13px; color:#5A5147;">' + highlight(w.ar, q) + '</div>' : '') +
             (w.syn ? '<div class="ecard-sub dev" style="font-size:12.5px; color:var(--blue);">पर्यायाः: ' + highlight(w.syn.slice(0, 58), q) + '</div>' : '') +
           '</button>'
@@ -1326,10 +1326,12 @@ import {
         '<div><div class="sec-group-title"><span class="etag kosha">📖 कोशः / शब्दपाठः (Words • ' + res.shabdas.length + ')</span></div>' +
         '<div class="cards-grid">' + res.shabdas.map((w, i) => {
           const wEn = w.en || PaniniEngine.getWordEnglish(w.w);
+          const srcTag = w.src === 'am' ? ' • अमर' : (w.src === 'ap' ? ' • आप्टे' : '');
           return (
             '<button type="button" class="ecard" data-x-sh="' + i + '">' +
-              '<div class="ecard-top"><span class="ecard-main">' + highlight(w.w, q) + '</span><span class="etag kosha">' + lingaLabel(w.l) + '</span></div>' +
+              '<div class="ecard-top"><span class="ecard-main">' + highlight(w.w, q) + '</span><span class="etag kosha">' + lingaLabel(w.l) + srcTag + '</span></div>' +
               (wEn ? '<div style="font-size:12.5px; font-weight:600; color:#1D1B18;">' + highlight(wEn, q) + '</div>' : '') +
+              (w.vyut ? '<div class="dev" style="font-size:12px; color:var(--purple);">व्युत्पत्तिः: ' + highlight(w.vyut, q) + '</div>' : '') +
               (w.ar ? '<div class="ecard-sub dev">' + highlight(w.ar, q) + '</div>' : '') +
             '</button>'
           );
@@ -1781,6 +1783,7 @@ import {
             '</div>' +
           '</div>' +
           (wordEn ? '<div style="font-size:14px; color:#166534; font-weight:700;"><strong>English Meaning:</strong> ' + esc(wordEn) + '</div>' : '') +
+          (meta && meta.vyut ? '<div class="dev" style="font-size:15px; color:var(--purple); font-weight:700;">व्युत्पत्तिः — ' + esc(meta.vyut) + '</div>' : '') +
           (meta && meta.ar ? '<div class="dev" style="font-size:15px; color:#3E372F;">संस्कृत-अर्थः — ' + esc(meta.ar) + '</div>' : '') +
           (meta && meta.syn
             ? '<div><div style="font-size:11px; font-weight:700; color:var(--ink-muted); margin-bottom:4px;">AMARAKOSHA SYNONYMS (click any to decline):</div>' +
@@ -1999,6 +2002,14 @@ import {
       const cacheTag = cs.hits > 0 ? ' • ⚡ Local Cache' : (cs.persistent ? ' • 💾 Cached' : '');
       badge.textContent = '✓ Vidyut WASM • ' + PaniniEngine.dhatus.length.toLocaleString() + ' धातवः • ' + PaniniEngine.sutrasKosh.length.toLocaleString() + ' सूत्राणि' + cacheTag;
       renderWorkbench();
+      // Background-load full 54,600+ Apte + Macdonell Śabdakośa (cached persistently in local Cache Storage!)
+      PaniniEngine.loadFullKosha().then(() => {
+        if (PaniniEngine.koshaFullCount > 0) {
+          document.getElementById('cnt-kosha').textContent = PaniniEngine.koshaFullCount.toLocaleString() + '+';
+          badge.textContent = '✓ Vidyut WASM • ' + PaniniEngine.koshaFullCount.toLocaleString() + ' कोशाः • ' + PaniniEngine.dhatus.length.toLocaleString() + ' धातवः' + cacheTag;
+          if (state.query.trim() || state.tab === 'kosha') renderBrowser();
+        }
+      }).catch(() => {});
     } catch (err) {
       console.error('Failed to boot Ashtadhyayi explorer:', err);
       badge.classList.remove('loading');

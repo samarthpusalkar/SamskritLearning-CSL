@@ -38,7 +38,7 @@ const WASM_URL = new URL('./wasm/vidyut_prakriya_bg.wasm', BASE_URL);
 // 0. PERSISTENT BROWSER CACHE STORAGE (WASM + KOŚA — 0 RE-FETCH ACROSS RELOADS!)
 // ============================================================================
 const CACHE_PREFIX = 'panini-kosh-';
-const CACHE_NAME = 'panini-kosh-v3';
+const CACHE_NAME = 'panini-kosh-v4';
 let _cacheOpenPromise = null;
 let _cacheCleaned = false;
 export const CACHE_STATS = { hits: 0, misses: 0, persistent: false };
@@ -502,6 +502,8 @@ class PaniniEngineImpl {
     this.sutraByCode = new Map();
     this.shabdas = null;
     this.enGloss = null;
+    this.koshaFull = null;
+    this.koshaFullCount = 0;
     this.ganas = null;
     this.wordToGanas = new Map();
     this.shivasutras = null;
@@ -515,6 +517,7 @@ class PaniniEngineImpl {
     this._sutraKoshPromise = null;
     this._shabdaPromise = null;
     this._enGlossPromise = null;
+    this._koshaFullPromise = null;
     this._ganaPromise = null;
     this._shivaPromise = null;
     this._tinPromise = null;
@@ -554,6 +557,55 @@ class PaniniEngineImpl {
   }
 
   /**
+   * Load full 54,600+ headword Śabdakośa (Apte + Macdonell + Curated, with gender & Pāṇinian vyutpatti).
+   * Cached permanently in local Cache Storage so subsequent reloads take <150ms.
+   */
+  async loadFullKosha() {
+    if (this.koshaFull) return this.koshaFull;
+    if (!this._koshaFullPromise) {
+      this._koshaFullPromise = cachedFetch(new URL('kosha_full.json', DATA_URL))
+        .then(r => (r.ok ? r.json() : {}))
+        .then(data => {
+          this.koshaFull = data || {};
+          this.koshaFullCount = Object.keys(this.koshaFull).length;
+          return this.koshaFull;
+        })
+        .catch(() => {
+          this.koshaFull = {};
+          this.koshaFullCount = 0;
+          return this.koshaFull;
+        });
+    }
+    return this._koshaFullPromise;
+  }
+
+  /**
+   * Parse a packed kosha_full entry "lg|vyut|en" into a uniform Kośa object.
+   */
+  getKoshaEntry(wordDeva) {
+    if (!wordDeva) return null;
+    const w = wordDeva.trim();
+    if (this.shabdas) {
+      const sh = this.shabdas.find(x => x.w === w);
+      if (sh) {
+        if (this.koshaFull && this.koshaFull[w]) {
+          const [, vyut, en] = this.koshaFull[w].split('|', 3);
+          return { ...sh, vyut: sh.vyut || vyut || '', en: sh.en || en || '' };
+        }
+        return sh;
+      }
+    }
+    if (this.koshaFull && this.koshaFull[w]) {
+      const [l, vyut, en] = this.koshaFull[w].split('|', 3);
+      return { w, l: l || 'm', vyut: vyut || '', en: en || '', ar: '', syn: '', src: 'ap', _idx: 90000 };
+    }
+    if (this.enGloss && this.enGloss[w]) {
+      return { w, l: 'm', vyut: '', en: this.enGloss[w], ar: '', syn: '', src: 'ap', _idx: 95000 };
+    }
+    return null;
+  }
+
+  /**
    * Look up clean English meaning for a Devanagari pratipadika / word stem.
    */
   getWordEnglish(wordDeva) {
@@ -563,6 +615,10 @@ class PaniniEngineImpl {
     const tryLookup = (k) => {
       if (!k) return '';
       if (this.enGloss && this.enGloss[k]) return this.enGloss[k];
+      if (this.koshaFull && this.koshaFull[k]) {
+        const parts = this.koshaFull[k].split('|', 3);
+        if (parts[2]) return parts[2];
+      }
       if (this.shabdas) {
         const hit = this.shabdas.find(s => s.w === k && s.en);
         if (hit) return hit.en;
@@ -1166,30 +1222,109 @@ class PaniniEngineImpl {
   }
 
   searchShabdas(query, { linga = '', source = '', limit = 80 } = {}) {
-    if (!this.shabdas) return [];
+    if (!this.shabdas && !this.koshaFull && !this.enGloss) return [];
     const qRaw = (query || '').trim();
     const qLow = qRaw.toLowerCase();
+    const isDevaQ = isDevanagari(qRaw);
+    const devaCands = (!isDevaQ && qRaw)
+      ? [...new Set(romanToSlp1Candidates(qRaw).map(slp1ToDeva).filter(Boolean))]
+      : (qRaw ? [qRaw] : []);
+
     const out = [];
-    for (const w of this.shabdas) {
-      if (linga && w.l !== linga) continue;
-      if (source && w.src !== source) continue;
-      if (!qRaw) {
-        out.push([w.src === 'sp' ? 100 : 10, w]);
-        continue;
-      }
-      let score = 0;
-      if (w.w === qRaw || w.rm === qLow) score = 1000;
-      else if (w.w.startsWith(qRaw) || w.rm.startsWith(qLow)) score = 750;
-      else if (w.w.includes(qRaw) || w.rm.includes(qLow)) score = 500;
-      else if (w.syn && w.syn.includes(qRaw)) score = 420;
-      else if (w.ar && w.ar.includes(qRaw)) score = 360;
-      else if (w._enLow.includes(qLow)) score = 340;
-      if (score > 0) {
-        if (w.src === 'sp') score += 60;
-        out.push([score, w]);
+    const seenW = new Set();
+
+    // 1. Search curated Śabdapāṭha + Amarakosha (4,004 rich entries with synonyms)
+    if (this.shabdas && source !== 'ap') {
+      for (const w of this.shabdas) {
+        if (linga && w.l !== linga) continue;
+        if (source && w.src !== source) continue;
+        if (!qRaw) {
+          out.push([w.src === 'sp' ? 120 : 20, w]);
+          seenW.add(w.w);
+          continue;
+        }
+        let score = 0;
+        if (w.w === qRaw || w.rm === qLow || devaCands.includes(w.w)) score = 1000;
+        else if (w.w.startsWith(qRaw) || w.rm.startsWith(qLow) || devaCands.some(dc => w.w.startsWith(dc))) score = 760;
+        else if (w.w.includes(qRaw) || w.rm.includes(qLow) || devaCands.some(dc => w.w.includes(dc))) score = 510;
+        else if (w.syn && w.syn.includes(qRaw)) score = 430;
+        else if (w.ar && w.ar.includes(qRaw)) score = 370;
+        else if (w._enLow.includes(qLow)) score = 350;
+        if (score > 0) {
+          if (w.src === 'sp') score += 60;
+          const packed = this.koshaFull && this.koshaFull[w.w];
+          const item = packed ? { ...w, vyut: w.vyut || packed.split('|', 3)[1] || '' } : w;
+          out.push([score, item]);
+          seenW.add(w.w);
+        }
       }
     }
-    out.sort((a, b) => b[0] - a[0] || a[1]._idx - b[1]._idx);
+
+    // 2. Search full 54,600+ Apte + Macdonell Śabdakośa (fallback to 17k enGloss if koshaFull still loading)
+    if (source === '' || source === 'ap') {
+      const dict = this.koshaFull || this.enGloss;
+      const isPacked = !!this.koshaFull;
+      if (dict) {
+        const makeItem = (w, rawVal, idx = 50000) => {
+          if (isPacked) {
+            const [l, vyut, en] = rawVal.split('|', 3);
+            return { w, l: l || 'm', vyut: vyut || '', en: en || '', ar: '', syn: '', src: 'ap', _idx: idx };
+          }
+          return { w, l: 'm', vyut: '', en: rawVal, ar: '', syn: '', src: 'ap', _idx: idx };
+        };
+
+        if (!qRaw && source === 'ap') {
+          let i = 0;
+          for (const [w, val] of Object.entries(dict)) {
+            if (seenW.has(w)) continue;
+            const item = makeItem(w, val, 10000 + i);
+            if (linga && item.l !== linga) continue;
+            out.push([50, item]);
+            seenW.add(w);
+            if (++i >= limit) break;
+          }
+        } else if (qRaw) {
+          // O(1) exact Devanagari / Roman-transliterated hits first (e.g. अध्यापक / adhyapaka!)
+          for (const dc of devaCands) {
+            if (!seenW.has(dc) && dict[dc]) {
+              const item = makeItem(dc, dict[dc], 10000);
+              if (!linga || item.l === linga) {
+                out.push([990, item]);
+                seenW.add(dc);
+              }
+            }
+          }
+          // Scan for prefix / substring / English meaning matches
+          const wantEn = !isDevaQ && qLow.length >= 3;
+          const enWordRe = wantEn ? new RegExp(`\\b${qLow.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i') : null;
+          let scannedHits = 0;
+          let idx = 20000;
+          for (const [w, val] of Object.entries(dict)) {
+            if (seenW.has(w)) continue;
+            let score = 0;
+            if (isDevaQ) {
+              if (w.startsWith(qRaw)) score = 740 - Math.min(80, (w.length - qRaw.length) * 8);
+              else if (w.includes(qRaw)) score = 480;
+            } else {
+              if (devaCands.some(dc => dc.length >= 2 && w.startsWith(dc))) {
+                score = 730 - Math.min(80, w.length * 4);
+              } else if (wantEn && val.toLowerCase().includes(qLow)) {
+                score = enWordRe.test(val) ? 360 : 240;
+              }
+            }
+            if (score > 0) {
+              const item = makeItem(w, val, idx++);
+              if (linga && item.l !== linga) continue;
+              out.push([score, item]);
+              seenW.add(w);
+              if (++scannedHits >= limit * 3) break;
+            }
+          }
+        }
+      }
+    }
+
+    out.sort((a, b) => b[0] - a[0] || (a[1]._idx || 0) - (b[1]._idx || 0));
     return out.slice(0, limit).map(x => x[1]);
   }
 
