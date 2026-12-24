@@ -775,6 +775,246 @@ table.sub-table tr:last-child td { border-bottom: none; }
 .m-dhatu.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
 .m-dhatu.dim { opacity: 0.52; }
 
+/* Reverse Krdanta Tracer & Vidyut Engine UI */
+.trace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.trace-input {
+  flex: 1 1 260px;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #C8A986;
+  background: #FFFDF8;
+  color: var(--ink);
+}
+.trace-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(140, 74, 34, 0.12); }
+
+.trace-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.trace-chip {
+  font-family: var(--dev);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--accent-dark);
+  cursor: pointer;
+}
+.trace-chip:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+.engine-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--green-bdr);
+  background: var(--green-bg);
+  color: var(--green);
+  white-space: nowrap;
+}
+.engine-badge.loading {
+  border-color: var(--amber-bdr);
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.trace-results {
+  margin-top: 6px;
+  background: #FFFDF8;
+  border: 1.5px solid #DFC8A8;
+  border-radius: 11px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trace-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.trace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 7px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.trace-card {
+  text-align: left;
+  font-family: inherit;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.12s, background 0.12s;
+}
+.trace-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+.trace-eq {
+  font-family: var(--dev);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.trace-meta {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.m-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.m-badge.exact { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bdr); }
+.m-badge.subanta { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bdr); }
+.m-badge.upasarga { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-bdr); }
+.m-badge.compound { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bdr); }
+.m-badge.prefix { background: #F2EDE3; color: var(--ink-muted); border: 1px solid var(--border-strong); }
+
+/* Prakriya steps & All-Krdantas drawers inside playground */
+details.sub-acc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 7px 11px;
+}
+details.sub-acc summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+details.sub-acc summary::-webkit-details-marker { display: none; }
+details.sub-acc summary::after { content: '▸'; color: var(--accent); }
+details.sub-acc[open] summary::after { content: '▾'; }
+
+.prakriya-steps {
+  margin-top: 8px;
+  border-top: 1px solid #EFEAE0;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.p-step {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12.5px;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+.p-step:nth-child(even) { background: #FAF7F1; }
+.p-step-code { font-family: monospace; font-size: 11.5px; color: var(--blue); font-weight: 700; }
+.p-step-sutra { font-family: var(--dev); font-size: 14px; color: #524B42; }
+.p-step-res { font-family: var(--dev); font-size: 15px; font-weight: 700; color: var(--green); text-align: right; }
+
+@media (max-width: 640px) {
+  .p-step { grid-template-columns: 64px 1fr; }
+  .p-step-res { grid-column: 1 / -1; text-align: left; }
+}
+
+.all-krt-grid {
+  margin-top: 8px;
+  border-top: 1px solid #EFEAE0;
+  padding-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.krt-pill {
+  font-family: inherit;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 4px 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 12px;
+}
+.krt-pill:hover { border-color: var(--accent); background: var(--accent-soft); }
+.krt-pill.active { border-color: var(--accent); background: var(--accent); color: #FFF; }
+.krt-pill.active .dev { color: #FFF !important; }
+
+.modal-filters {
+  padding: 6px 14px 4px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  border-bottom: 1px solid #EFEAE0;
+}
+
+.g-chip {
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.g-chip:hover { border-color: var(--accent); color: var(--accent); }
+.g-chip.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+
+.upasarga-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+
 /* Collapsible Extra Reference Accordions (Optional, Zero Clutter) */
 .ref-accordions {
   margin-top: 18px;
@@ -821,7 +1061,7 @@ details.ref-acc[open] summary::after { content: '▾'; }
   <header>
     <div class="brand">
       <h1>कृदन्त • कृत्-प्रत्ययाः</h1>
-      <div class="brand-sub">Course-aligned Kṛdanta Explorer (30 slide pratyayas • 1-hot Kāraka • इत्/अनुनासिक • Inline Dhātu &amp; Subanta Inflections)</div>
+      <div class="brand-sub">Course Kṛdanta Explorer (30 slide pratyayas • 1-hot Kāraka • इत्/अनुनासिक • Full 2,229-Dhātu Pāṇinian Kosh + Vidyut WASM + Reverse Tracer)</div>
     </div>
     <nav class="nav-links">
       <a class="nav-pill" href="../index.html">← मुख्यपटलम्</a>
@@ -858,7 +1098,23 @@ details.ref-acc[open] summary::after { content: '▾'; }
       <span><span class="an-core" style="font-family:var(--dev); font-size:15px;">अवशिष्टम्</span> Content added</span>
       <span><span class="an-it" style="font-family:var(--dev); font-size:15px;">इत्</span> Consonant इत् (dropped)</span>
       <span><span class="an-anu" style="font-family:var(--dev); font-size:15px;">अच्-इत् ँ</span> अनुनासिक अच्-इत् (1.3.2, dropped)</span>
+      <span id="engine-badge" class="engine-badge loading" style="margin-left:auto;">⏳ Loading Pāṇinian Kosh &amp; Vidyut WASM…</span>
     </div>
+
+    <div class="trace-bar">
+      <span class="hier-lbl">4. Reverse Trace</span>
+      <input id="reverse-input" class="trace-input" type="search" placeholder="Trace any Kṛdanta → Dhātu + Pratyaya (e.g. नमस्कार, नत, प्रणम्य, कारकेण, namaskara)..." autocomplete="off">
+      <div class="trace-samples" id="trace-samples">
+        <span style="font-size:11px; color:var(--ink-muted);">Try:</span>
+        <button class="trace-chip" type="button" data-sample="नमस्कार">नमस्कार</button>
+        <button class="trace-chip" type="button" data-sample="प्रणम्य">प्रणम्य</button>
+        <button class="trace-chip" type="button" data-sample="नमनम्">नमनम्</button>
+        <button class="trace-chip" type="button" data-sample="कुम्भकार">कुम्भकार</button>
+        <button class="trace-chip" type="button" data-sample="पठितवान्">पठितवान्</button>
+        <button class="trace-chip" type="button" data-sample="जिज्ञासा">जिज्ञासा</button>
+      </div>
+    </div>
+    <div id="trace-results" class="trace-results hidden"></div>
   </section>
 
   <!-- Main Master-Detail Workspace -->
@@ -917,21 +1173,43 @@ details.ref-acc[open] summary::after { content: '▾'; }
   </section>
 </div>
 
-<!-- Searchable Dhatu Picker Popup Modal -->
+<!-- Searchable Dhatu Picker Popup Modal (Full 2,229 Paninian Dhatupatha) -->
 <div class="modal-backdrop" id="dhatu-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="modal">
+  <div class="modal" style="max-width:720px;">
     <div class="modal-head">
-      <strong id="modal-title" class="dev" style="font-size:20px; color:var(--accent-dark);">धातुं चिनोतु (Select Dhātu to Inflect)</strong>
+      <div>
+        <strong id="modal-title" class="dev" style="font-size:20px; color:var(--accent-dark);">पाणिनीय-धातुपाठः (Select Any Dhātu)</strong>
+        <div id="modal-subtitle" style="font-size:11.5px; color:var(--ink-muted);">Search across all 2,229 Pāṇinian roots by Devanagari, Roman, English, or code</div>
+      </div>
       <button class="kpill" id="btn-close-modal" type="button">✕ Close</button>
     </div>
     <div style="padding:10px 14px 4px 14px;">
-      <input id="modal-search" class="modal-search" type="search" placeholder="Search Dhātu in English or Devanagari (e.g. gam, path, कृ, eat, to go, gana 8)..." autocomplete="off">
+      <input id="modal-search" class="modal-search" type="search" placeholder="Search Dhātu: nam, नम्, णमँ, salute, bow, gam, कृ, 01.1136..." autocomplete="off">
+    </div>
+    <div class="modal-filters" id="modal-filters">
+      <button class="g-chip active" data-scope="all" type="button">All (2,229)</button>
+      <button class="g-chip" data-scope="common" type="button">Common (220+)</button>
+      <span style="color:var(--border-strong);">|</span>
+      <button class="g-chip active" data-gana="0" type="button">All Gaṇas</button>
+      <button class="g-chip" data-gana="1" type="button">1</button>
+      <button class="g-chip" data-gana="2" type="button">2</button>
+      <button class="g-chip" data-gana="3" type="button">3</button>
+      <button class="g-chip" data-gana="4" type="button">4</button>
+      <button class="g-chip" data-gana="5" type="button">5</button>
+      <button class="g-chip" data-gana="6" type="button">6</button>
+      <button class="g-chip" data-gana="7" type="button">7</button>
+      <button class="g-chip" data-gana="8" type="button">8</button>
+      <button class="g-chip" data-gana="9" type="button">9</button>
+      <button class="g-chip" data-gana="10" type="button">10</button>
+      <span id="modal-count" style="margin-left:auto; font-size:11.5px; color:var(--ink-muted); font-weight:700;"></span>
     </div>
     <div class="modal-list" id="modal-list"></div>
   </div>
 </div>
 
-<script>
+<script type="module">
+import { PaniniEngine, slp1ToDeva } from '../panini/engine.js';
+
 (function () {
   'use strict';
 
@@ -1494,69 +1772,71 @@ details.ref-acc[open] summary::after { content: '▾'; }
   //                'ii' (ईकारान्त स्त्री), 'r' (ऋकारान्त पुं/नपुं), 'at' (शतृँ),
   //                'vat' (क्तवतुँ), 'in' (णिनिँ), 'vid' (क्विप्), 'avy' (अव्यय)
   const DHATUS = [
-    { id: 'gam',  root: 'गम्',  aup: 'गमॢँ गतौ',          en: 'to go',       gana: 1, pada: 'P',
+    { id: 'gam',  code: '01.1137', root: 'गम्',  aup: 'गमॢँ गतौ',          en: 'to go',       gana: 1, pada: 'P',
       f: { trch:['गन्तृ','r','गन्त्री'], nvul:['गामक','a','गामिका'], ktavatu:['गतवत्','vat','गतवती'], shatr:['गच्छत्','at','गच्छन्ती'], shanach:['गम्यमान','a','गम्यमाना','कर्मणि (यक्)'], da_krt:['खग','a','खगा','उपपद ख'], tavyat:['गन्तव्य','a','गन्तव्या'], aniyar:['गमनीय','a','गमनीया'], yat:['गम्य','a','गम्या'], ktin:['गति','i'], ktva:['गत्वा','avy'], lyap:['आगम्य','avy','उपसर्ग आङ्'], tumun:['गन्तुम्','avy'], kta:['गत','a','गता'], lyut:['गमन','a','गमनम्'] } },
-    { id: 'path', root: 'पठ्',  aup: 'पठँ व्यक्तायां वाचि', en: 'to read',     gana: 1, pada: 'P',
+    { id: 'nam',  code: '01.1136', root: 'नम्',  aup: 'णमँ प्रह्वत्वे शब्दे च', en: 'to bow / salute', gana: 1, pada: 'P',
+      f: { trch:['नन्तृ','r','नन्त्री'], ach:['नम','a','नमा'], nini:['नामिन्','in','नामिनी'], nvul:['नामक','a','नामिका'], ktavatu:['नतवत्','vat','नतवती'], shatr:['नमत्','at','नमन्ती'], shanach:['नम्यमान','a','नम्यमाना','कर्मणि (यक्)'], tavyat:['नन्तव्य','a','नन्तव्या'], aniyar:['नमनीय','a','नमनीया'], yat:['नम्य','a','नम्या'], ghan:['नाम','a'], ktin:['नति','i'], a_san:['निनंसा','aa','सन् → निनंस'], ktva:['नत्वा','avy'], lyap:['प्रणम्य','avy','उपसर्ग प्र'], tumun:['नन्तुम्','avy'], kta:['नत','a','नता'], lyut:['नमन','a'] } },
+    { id: 'path', code: '01.0381', root: 'पठ्',  aup: 'पठँ व्यक्तायां वाचि', en: 'to read',     gana: 1, pada: 'P',
       f: { trch:['पठितृ','r','पठित्री'], nvul:['पाठक','a','पाठिका'], ktavatu:['पठितवत्','vat','पठितवती'], shatr:['पठत्','at','पठन्ती'], shanach:['पठ्यमान','a','पठ्यमाना','कर्मणि (यक्)'], tavyat:['पठितव्य','a','पठितव्या'], aniyar:['पठनीय','a','पठनीया'], nyat:['पाठ्य','a','पाठ्या'], ghan:['पाठ','a'], ktva:['पठित्वा','avy'], lyap:['सम्पठ्य','avy','उपसर्ग सम्'], tumun:['पठितुम्','avy'], kta:['पठित','a','पठिता'], lyut:['पठन','a'] } },
-    { id: 'kr',   root: 'कृ',   aup: 'डुकृञ् करणे',        en: 'to do/make',  gana: 8, pada: 'U',
+    { id: 'kr',   code: '08.0010', root: 'कृ',   aup: 'डुकृञ् करणे',        en: 'to do/make',  gana: 8, pada: 'U',
       f: { trch:['कर्तृ','r','कर्त्री'], nvul:['कारक','a','कारिका'], ktavatu:['कृतवत्','vat','कृतवती'], shatr:['कुर्वत्','at','कुर्वती'], shanach:['कुर्वाण','a','कुर्वाणा'], an:['कुम्भकार','a','कुम्भकारी','उपपद कुम्भ'], tavyat:['कर्तव्य','a','कर्तव्या'], aniyar:['करणीय','a','करणीया'], nyat:['कार्य','a','कार्या'], kyap:['कृत्य','a','कृत्या'], ghan:['कार','a'], ktin:['कृति','i'], ap:['कर','a'], a_san:['चिकीर्षा','aa','सन् → चिकीर्ष'], ktva:['कृत्वा','avy'], lyap:['प्रकृत्य','avy','उपसर्ग प्र'], tumun:['कर्तुम्','avy'], kta:['कृत','a','कृता'], lyut:['करण','a'] } },
-    { id: 'bhuj', root: 'भुज्', aup: 'भुजँ पालनाभ्यवहारयोः', en: 'to eat/enjoy', gana: 7, pada: 'U',
+    { id: 'bhuj', code: '07.0017', root: 'भुज्', aup: 'भुजँ पालनाभ्यवहारयोः', en: 'to eat/enjoy', gana: 7, pada: 'U',
       f: { trch:['भोक्तृ','r','भोक्त्री'], nvul:['भोजक','a','भोजिका'], ktavatu:['भुक्तवत्','vat','भुक्तवती'], shatr:['भुञ्जत्','at','भुञ्जती'], shanach:['भुञ्जान','a','भुञ्जाना'], tavyat:['भोक्तव्य','a','भोक्तव्या'], aniyar:['भोजनीय','a','भोजनीया'], nyat:['भोज्य','a','भोज्या'], ghan:['भोग','a'], ktin:['भुक्ति','i'], ktva:['भुक्त्वा','avy'], lyap:['उपभुज्य','avy','उपसर्ग उप'], tumun:['भोक्तुम्','avy'], kta:['भुक्त','a','भुक्ता'], lyut:['भोजन','a'] } },
-    { id: 'pach', root: 'पच्',  aup: 'डुपचँष् पाके',        en: 'to cook',     gana: 1, pada: 'U',
+    { id: 'pach', code: '01.1151', root: 'पच्',  aup: 'डुपचँष् पाके',        en: 'to cook',     gana: 1, pada: 'U',
       f: { trch:['पक्तृ','r','पक्त्री'], ach:['पच','a','पचा'], nvul:['पाचक','a','पाचिका'], ktavatu:['पक्ववत्','vat','पक्ववती'], shatr:['पचत्','at','पचन्ती'], shanach:['पचमान','a','पचमाना'], tavyat:['पक्तव्य','a','पक्तव्या'], aniyar:['पचनीय','a','पचनीया'], nyat:['पाच्य','a','पाच्या'], ghan:['पाक','a'], ktin:['पक्ति','i'], ktva:['पक्त्वा','avy'], tumun:['पक्तुम्','avy'], kta:['पक्व','a','पक्वा'], lyut:['पचन','a'] } },
-    { id: 'chal', root: 'चल्',  aup: 'चलँ कम्पने',         en: 'to move',     gana: 1, pada: 'P',
+    { id: 'chal', code: '01.0963', root: 'चल्',  aup: 'चलँ कम्पने',         en: 'to move',     gana: 1, pada: 'P',
       f: { ach:['चल','a','चला'], nvul:['चालक','a','चालिका'], ktavatu:['चलितवत्','vat','चलितवती'], shatr:['चलत्','at','चलन्ती'], tavyat:['चलितव्य','a','चलितव्या'], aniyar:['चलनीय','a','चलनीया'], ktva:['चलित्वा','avy'], tumun:['चलितुम्','avy'], kta:['चलित','a','चलिता'], lyut:['चलन','a'] } },
-    { id: 'grah', root: 'ग्रह्', aup: 'ग्रहँ उपादाने',      en: 'to grasp/take', gana: 9, pada: 'U',
+    { id: 'grah', code: '09.0071', root: 'ग्रह्', aup: 'ग्रहँ उपादाने',      en: 'to grasp/take', gana: 9, pada: 'U',
       f: { trch:['ग्रहीतृ','r','ग्रहीत्री'], nini:['ग्राहिन्','in','ग्राहिणी'], nvul:['ग्राहक','a','ग्राहिका'], ktavatu:['गृहीतवत्','vat','गृहीतवती'], shatr:['गृह्णत्','at','गृह्णती'], shanach:['गृह्णान','a','गृह्णाना'], tavyat:['ग्रहीतव्य','a','ग्रहीतव्या'], aniyar:['ग्रहणीय','a','ग्रहणीया'], nyat:['ग्राह्य','a','ग्राह्या'], ghan:['ग्राह','a'], ktva:['गृहीत्वा','avy'], lyap:['सङ्गृह्य','avy','उपसर्ग सम्'], tumun:['ग्रहीतुम्','avy'], kta:['गृहीत','a','गृहीता'], lyut:['ग्रहण','a'] } },
-    { id: 'mantr', root: 'मन्त्र्', aup: 'मत्रिँ गुप्तपरिभाषणे', en: 'to counsel', gana: 10, pada: 'A',
+    { id: 'mantr', code: '10.0357', root: 'मन्त्र्', aup: 'मत्रिँ गुप्तपरिभाषणे', en: 'to counsel', gana: 10, pada: 'A',
       f: { nini:['मन्त्रिन्','in','मन्त्रिणी'], shanach:['मन्त्रयमाण','a','मन्त्रयमाणा'], tavyat:['मन्त्रयितव्य','a','मन्त्रयितव्या'], aniyar:['मन्त्रणीय','a','मन्त्रणीया'], kta:['मन्त्रित','a','मन्त्रिता'], lyut:['मन्त्रण','a'] } },
-    { id: 'ram',  root: 'रम्',  aup: 'रमुँ क्रीडायाम्',     en: 'to delight',  gana: 1, pada: 'A',
+    { id: 'ram',  code: '01.0989', root: 'रम्',  aup: 'रमुँ क्रीडायाम्',     en: 'to delight',  gana: 1, pada: 'A',
       f: { lyu:['रमण','a','रमणा'], shanach:['रममाण','a','रममाणा'], tavyat:['रन्तव्य','a','रन्तव्या'], aniyar:['रमणीय','a','रमनीया'], yat:['रम्य','a','रम्या'], ghan:['राम','a'], ktin:['रति','i'], ktva:['रत्वा','avy'], tumun:['रन्तुम्','avy'], kta:['रत','a','रता'], lyut:['रमण','a'] } },
-    { id: 'vrdh', root: 'वृध्', aup: 'वृधुँ वृद्धौ',       en: 'to grow',     gana: 1, pada: 'A',
+    { id: 'vrdh', code: '01.0866', root: 'वृध्', aup: 'वृधुँ वृद्धौ',       en: 'to grow',     gana: 1, pada: 'A',
       f: { lyu:['वर्धन','a','वर्धना'], nvul:['वर्धक','a','वर्धिका'], shanach:['वर्धमान','a','वर्धमाना'], tavyat:['वर्धितव्य','a','वर्धितव्या'], aniyar:['वर्धनीय','a','वर्धनीया'], ktin:['वृद्धि','i'], kta:['वृद्ध','a','वृद्धा'], lyut:['वर्धन','a'] } },
-    { id: 'gai',  root: 'गै',   aup: 'गै शब्दे',           en: 'to sing',     gana: 1, pada: 'P',
+    { id: 'gai',  code: '01.1064', root: 'गै',   aup: 'गै शब्दे',           en: 'to sing',     gana: 1, pada: 'P',
       f: { trch:['गातृ','r','गात्री'], nvul:['गायक','a','गायिका'], ktavatu:['गीतवत्','vat','गीतवती'], shatr:['गायत्','at','गायन्ती'], tavyat:['गातव्य','a','गातव्या'], aniyar:['गानीय','a','गानीया'], yat:['गेय','a','गेया'], ktin:['गीति','i'], ktva:['गीत्वा','avy'], tumun:['गातुम्','avy'], kta:['गीत','a','गीता'], lyut:['गान','a'] } },
-    { id: 'vand', root: 'वन्द्', aup: 'वदिँ अभिवादनस्तुत्योः', en: 'to salute/bow', gana: 1, pada: 'A',
+    { id: 'vand', code: '01.0011', root: 'वन्द्', aup: 'वदिँ अभिवादनस्तुत्योः', en: 'to salute/bow', gana: 1, pada: 'A',
       f: { shanach:['वन्दमान','a','वन्दमाना'], nvul:['वन्दक','a','वन्दिका'], tavyat:['वन्दितव्य','a','वन्दितव्या'], aniyar:['वन्दनीय','a','वन्दनीया'], nyat:['वन्द्य','a','वन्द्या'], ktva:['वन्दित्वा','avy'], lyap:['अभिवन्द्य','avy','उपसर्ग अभि'], tumun:['वन्दितुम्','avy'], kta:['वन्दित','a','वन्दिता'], lyut:['वन्दन','a'] } },
-    { id: 'vid',  root: 'विद्', aup: 'विदँ ज्ञाने',         en: 'to know',     gana: 2, pada: 'P',
+    { id: 'vid',  code: '02.0059', root: 'विद्', aup: 'विदँ ज्ञाने',         en: 'to know',     gana: 2, pada: 'P',
       f: { kvip:['शास्त्रविद्','vid','शास्त्रविद्','उपपद शास्त्र'], trch:['वेदितृ','r','वेदित्री'], tavyat:['वेदितव्य','a','वेदितव्या'], aniyar:['वेदनीय','a','वेदनीया'], nyat:['वेद्य','a','वेद्या'], ghan:['वेद','a'], ktva:['विदित्वा','avy'], tumun:['वेत्तुम्','avy'], kta:['विदित','a','विदिता'], lyut:['वेदन','a'] } },
-    { id: 'char', root: 'चर्',  aup: 'चरँ गतिभक्षणयोः',    en: 'to move/practise', gana: 1, pada: 'P',
+    { id: 'char', code: '01.0640', root: 'चर्',  aup: 'चरँ गतिभक्षणयोः',    en: 'to move/practise', gana: 1, pada: 'P',
       f: { nini:['धर्मचारिन्','in','धर्मचारिणी','उपपद धर्म'], ta_krt:['वनचर','a','वनचरी','उपपद वन'], ach:['चर','a','चरा'], shatr:['चरत्','at','चरन्ती'], tavyat:['चरितव्य','a','चरितव्या'], aniyar:['चरणीय','a','चरणीया'], ghan:['चार','a'], ktva:['चरित्वा','avy'], tumun:['चरितुम्','avy'], kta:['चरित','a','चरिता'], lyut:['चरण','a'] } },
-    { id: 'jan',  root: 'जन्',  aup: 'जनीँ प्रादुर्भावे',   en: 'to be born',  gana: 4, pada: 'A',
+    { id: 'jan',  code: '04.0044', root: 'जन्',  aup: 'जनीँ प्रादुर्भावे',   en: 'to be born',  gana: 4, pada: 'A',
       f: { da_krt:['जलज','a','जलजा','उपपद जल'], shanach:['जायमान','a','जायमाना'], nvul:['जनक','a','जनिका'], ktin:['जाति','i'], kta:['जात','a','जाता'], lyut:['जनन','a'] } },
-    { id: 'vad',  root: 'वद्',  aup: 'वदँ व्यक्तायां वाचि', en: 'to speak',    gana: 1, pada: 'P',
+    { id: 'vad',  code: '01.1164', root: 'वद्',  aup: 'वदँ व्यक्तायां वाचि', en: 'to speak',    gana: 1, pada: 'P',
       f: { khach:['प्रियंवद','a','प्रियंवदा','उपपद प्रिय'], nini:['सत्यवादिन्','in','सत्यवादिनी','उपपद सत्य'], nvul:['वादक','a','वादिका'], shatr:['वदत्','at','वदन्ती'], tavyat:['वदितव्य','a','वदितव्या'], aniyar:['वदनीय','a','वदनीया'], nyat:['वाद्य','a','वाद्या'], ghan:['वाद','a'], ktva:['उदित्वा','avy'], tumun:['वदितुम्','avy'], kta:['उदित','a','उदिता'], lyut:['वदन','a'] } },
-    { id: 'da',   root: 'दा',   aup: 'डुदाञ् दाने',        en: 'to give',     gana: 3, pada: 'U',
+    { id: 'da',   code: '03.0010', root: 'दा',   aup: 'डुदाञ् दाने',        en: 'to give',     gana: 3, pada: 'U',
       f: { trch:['दातृ','r','दात्री'], nvul:['दायक','a','दायिका'], ka:['गोद','a','गोदा','उपपद गो'], ktavatu:['दत्तवत्','vat','दत्तवती'], shatr:['ददत्','at_ab','ददती'], shanach:['ददान','a','ददाना'], tavyat:['दातव्य','a','दातव्या'], aniyar:['दानीय','a','दानीया'], yat:['देय','a','देया'], ang:['प्रदा','aa','उपसर्ग प्र'], ktin:['दत्ति','i'], ktva:['दत्त्वा','avy'], lyap:['प्रदाय','avy','उपसर्ग प्र'], tumun:['दातुम्','avy'], kta:['दत्त','a','दत्ता'], lyut:['दान','a'] } },
-    { id: 'tyaj', root: 'त्यज्', aup: 'त्यजँ हानौ',         en: 'to abandon',  gana: 1, pada: 'P',
+    { id: 'tyaj', code: '01.1141', root: 'त्यज्', aup: 'त्यजँ हानौ',         en: 'to abandon',  gana: 1, pada: 'P',
       f: { trch:['त्यक्तृ','r','त्यक्त्री'], nini:['त्यागिन्','in','त्यागिनी'], shatr:['त्यजत्','at','त्यजन्ती'], tavyat:['त्यक्तव्य','a','त्यक्तव्या'], aniyar:['त्यजनीय','a','त्यजनीया'], nyat:['त्याज्य','a','त्याज्या'], ghan:['त्याग','a'], ktva:['त्यक्त्वा','avy'], lyap:['परित्यज्य','avy','उपसर्ग परि'], tumun:['त्यक्तुम्','avy'], kta:['त्यक्त','a','त्यक्ता'], lyut:['त्यजन','a'] } },
-    { id: 'drsh', root: 'दृश्', aup: 'दृशिँर् प्रेक्षणे',    en: 'to see',      gana: 1, pada: 'P',
+    { id: 'drsh', code: '01.1143', root: 'दृश्', aup: 'दृशिँर् प्रेक्षणे',    en: 'to see',      gana: 1, pada: 'P',
       f: { trch:['द्रष्टृ','r','द्रष्ट्री'], nvul:['दर्शक','a','दर्शिका'], ktavatu:['दृष्टवत्','vat','दृष्टवती'], shatr:['पश्यत्','at','पश्यन्ती'], shanach:['दृश्यमान','a','दृश्यमाना','कर्मणि (यक्)'], tavyat:['द्रष्टव्य','a','द्रष्टव्या'], aniyar:['दर्शनीय','a','दर्शनीया'], kyap:['दृश्य','a','दृश्या'], ktin:['दृष्टि','i'], ktva:['दृष्ट्वा','avy'], lyap:['सन्दृश्य','avy','उपसर्ग सम्'], tumun:['द्रष्टुम्','avy'], kta:['दृष्ट','a','दृष्टा'], lyut:['दर्शन','a'] } },
-    { id: 'shru', root: 'श्रु', aup: 'श्रु श्रवणे',         en: 'to hear/listen', gana: 5, pada: 'P',
+    { id: 'shru', code: '01.1092', root: 'श्रु', aup: 'श्रु श्रवणे',         en: 'to hear/listen', gana: 5, pada: 'P',
       f: { trch:['श्रोतृ','r','श्रोत्री'], nvul:['श्रावक','a','श्राविका'], ktavatu:['श्रुतवत्','vat','श्रुतवती'], shatr:['शृण्वत्','at','शृण्वती'], shanach:['श्रूयमाण','a','श्रूयमाणा','कर्मणि (यक्)'], tavyat:['श्रोतव्य','a','श्रोतव्या'], aniyar:['श्रवणीय','a','श्रवणीया'], yat:['श्रव्य','a','श्रव्या'], ktin:['श्रुति','i'], ktva:['श्रुत्वा','avy'], lyap:['उपश्रुत्य','avy','उपसर्ग उप'], tumun:['श्रोतुम्','avy'], kta:['श्रुत','a','श्रुता'], lyut:['श्रवण','a'] } },
-    { id: 'ni',   root: 'नी',   aup: 'णीञ् प्रापणे',        en: 'to lead/carry', gana: 1, pada: 'U',
+    { id: 'ni',   code: '01.1049', root: 'नी',   aup: 'णीञ् प्रापणे',        en: 'to lead/carry', gana: 1, pada: 'U',
       f: { trch:['नेतृ','r','नेत्री'], nvul:['नायक','a','नायिका'], ktavatu:['नीतवत्','vat','नीतवती'], shatr:['नयत्','at','नयन्ती'], shanach:['नयमान','a','नयमाना'], tavyat:['नेतव्य','a','नेतव्या'], aniyar:['नयनीय','a','नयनीया'], yat:['नेय','a','नेया'], ktin:['नीति','i'], ktva:['नीत्वा','avy'], lyap:['आनीय','avy','उपसर्ग आङ्'], tumun:['नेतुम्','avy'], kta:['नीत','a','नीता'], lyut:['नयन','a'] } },
-    { id: 'vach', root: 'वच्',  aup: 'वचँ परिभाषणे',       en: 'to speak',    gana: 2, pada: 'P',
+    { id: 'vach', code: '02.0058', root: 'वच्',  aup: 'वचँ परिभाषणे',       en: 'to speak',    gana: 2, pada: 'P',
       f: { trch:['वक्तृ','r','वक्त्री'], nvul:['वाचक','a','वाचिका'], ktavatu:['उक्तवत्','vat','उक्तवती'], tavyat:['वक्तव्य','a','वक्तव्या'], aniyar:['वचनीय','a','वचनीया'], nyat:['वाक्य','a','वाच्या'], ktin:['उक्ति','i'], a_san:['विवक्षा','aa','सन् → विवक्ष'], ktva:['उक्त्वा','avy'], lyap:['प्रोच्य','avy','उपसर्ग प्र'], tumun:['वक्तुम्','avy'], kta:['उक्त','a','उक्ता'], lyut:['वचन','a'] } },
-    { id: 'yuj',  root: 'युज्', aup: 'युजिँर् योगे',        en: 'to join/plan', gana: 7, pada: 'U',
+    { id: 'yuj',  code: '07.0007', root: 'युज्', aup: 'युजिँर् योगे',        en: 'to join/plan', gana: 7, pada: 'U',
       f: { trch:['योक्तृ','r','योक्त्री'], nvul:['योजक','a','योजिका'], shatr:['युञ्जत्','at','युञ्जती'], shanach:['युञ्जान','a','युञ्जाना'], tavyat:['योक्तव्य','a','योक्तव्या'], aniyar:['योजनीय','a','योजनीया'], nyat:['योग्य','a','योग्या'], ghan:['योग','a'], ktin:['युक्ति','i'], yuch:['योजना','aa','णिच् → योजि'], ktva:['युक्त्वा','avy'], lyap:['प्रयुज्य','avy','उपसर्ग प्र'], tumun:['योक्तुम्','avy'], kta:['युक्त','a','युक्ता'], lyut:['योजन','a'] } },
-    { id: 'chint', root: 'चिन्त्', aup: 'चितिँ स्मृत्याम्',  en: 'to think',    gana: 10, pada: 'U',
+    { id: 'chint', code: '10.0002', root: 'चिन्त्', aup: 'चितिँ स्मृत्याम्',  en: 'to think',    gana: 10, pada: 'U',
       f: { trch:['चिन्तयितृ','r','चिन्तयित्री'], nvul:['चिन्तक','a','चिन्तिका'], ktavatu:['चिन्तितवत्','vat','चिन्तितवती'], shatr:['चिन्तयत्','at','चिन्तयन्ती'], shanach:['चिन्तयमान','a','चिन्तयमाना'], tavyat:['चिन्तयितव्य','a','चिन्तयितव्या'], aniyar:['चिन्तनीय','a','चिन्तनीया'], kyap:['चिन्त्य','a','चिन्त्या'], ang:['चिन्ता','aa'], ktva:['चिन्तयित्वा','avy'], lyap:['विचिन्त्य','avy','उपसर्ग वि'], tumun:['चिन्तयितुम्','avy'], kta:['चिन्तित','a','चिन्तिता'], lyut:['चिन्तन','a'] } },
-    { id: 'stu',  root: 'स्तु', aup: 'ष्टु स्तुतौ',         en: 'to praise',   gana: 2, pada: 'U',
+    { id: 'stu',  code: '02.0038', root: 'स्तु', aup: 'ष्टु स्तुतौ',         en: 'to praise',   gana: 2, pada: 'U',
       f: { trch:['स्तोतृ','r','स्तोत्री'], tavyat:['स्तोतव्य','a','स्तोतव्या'], aniyar:['स्तवनीय','a','स्तवनीया'], kyap:['स्तुत्य','a','स्तुत्या'], ap:['स्तव','a'], ktin:['स्तुति','i'], ktva:['स्तुत्वा','avy'], tumun:['स्तोतुम्','avy'], kta:['स्तुत','a','स्तुता'], lyut:['स्तवन','a'] } },
-    { id: 'jna',  root: 'ज्ञा', aup: 'ज्ञा अवबोधने',        en: 'to know',     gana: 9, pada: 'U',
+    { id: 'jna',  code: '09.0043', root: 'ज्ञा', aup: 'ज्ञा अवबोधने',        en: 'to know',     gana: 9, pada: 'U',
       f: { trch:['ज्ञातृ','r','ज्ञात्री'], ka:['सर्वज्ञ','a','सर्वज्ञा','उपपद सर्व'], ktavatu:['ज्ञातवत्','vat','ज्ञातवती'], shatr:['जानत्','at','जानती'], shanach:['जानान','a','जानाना'], tavyat:['ज्ञातव्य','a','ज्ञातव्या'], aniyar:['ज्ञानीय','a','ज्ञानीया'], yat:['ज्ञेय','a','ज्ञेया'], a_san:['जिज्ञासा','aa','सन् → जिज्ञास'], ktva:['ज्ञात्वा','avy'], lyap:['विज्ञाय','avy','उपसर्ग वि'], tumun:['ज्ञातुम्','avy'], kta:['ज्ञात','a','ज्ञाता'], lyut:['ज्ञान','a'] } },
-    { id: 'bhi',  root: 'भी',   aup: 'ञिभी भये',           en: 'to fear',     gana: 3, pada: 'P',
+    { id: 'bhi',  code: '03.0002', root: 'भी',   aup: 'ञिभी भये',           en: 'to fear',     gana: 3, pada: 'P',
       f: { kta:['भीत','a','भीता'], ktavatu:['भीतवत्','vat','भीतवती'], ktin:['भीति','i'], ktva:['भीत्वा','avy'], tumun:['भेतुम्','avy'] } },
-    { id: 'as_sit', root: 'आस्', aup: 'आसँ उपवेशने',        en: 'to sit',      gana: 2, pada: 'A',
+    { id: 'as_sit', code: '02.0011', root: 'आस्', aup: 'आसँ उपवेशने',        en: 'to sit',      gana: 2, pada: 'A',
       f: { shanach:['आसीन','a','आसीना'], kta:['आसित','a','आसिता'], lyut:['आसन','a'], ktva:['आसित्वा','avy'], tumun:['आसितुम्','avy'] } },
-    { id: 'man',  root: 'मन्',  aup: 'मनुँ अवबोधने',       en: 'to think/know', gana: 8, pada: 'A',
+    { id: 'man',  code: '08.0009', root: 'मन्',  aup: 'मनुँ अवबोधने',       en: 'to think/know', gana: 8, pada: 'A',
       f: { shanach:['मन्वान','a','मन्वाना'], kta:['मत','a','मता'], ktin:['मति','i'], tavyat:['मन्तव्य','a','मन्तव्या'], aniyar:['मननीय','a','मननीया'], ktva:['मत्वा','avy'], tumun:['मन्तुम्','avy'], lyut:['मनन','a'] } },
-    { id: 'puj',  root: 'पूज्', aup: 'पूजँ पूजायाम्',       en: 'to worship',  gana: 10, pada: 'U',
+    { id: 'puj',  code: '10.0155', root: 'पूज्', aup: 'पूजँ पूजायाम्',       en: 'to worship',  gana: 10, pada: 'U',
       f: { shatr:['पूजयत्','at','पूजयन्ती'], shanach:['पूजयमान','a','पूजयमाना'], tavyat:['पूजयितव्य','a','पूजयितव्या'], aniyar:['पूजनीय','a','पूजनीया'], nyat:['पूज्य','a','पूज्या'], ang:['पूजा','aa'], kta:['पूजित','a','पूजिता'], ktva:['पूजयित्वा','avy'], tumun:['पूजयितुम्','avy'], lyut:['पूजन','a'] } },
-    { id: 'hr',   root: 'हृ',   aup: 'हृञ् हरणे',           en: 'to carry/strike', gana: 1, pada: 'U',
+    { id: 'hr',   code: '01.1046', root: 'हृ',   aup: 'हृञ् हरणे',           en: 'to carry/strike', gana: 1, pada: 'U',
       f: { trch:['हर्तृ','r','हर्त्री'], nvul:['हारक','a','हारिका'], shatr:['हरत्','at','हरन्ती'], shanach:['हरमाण','a','हरमाणा'], tavyat:['हर्तव्य','a','हर्तव्या'], aniyar:['हरणीय','a','हरणीया'], nyat:['हार्य','a','हार्या'], ghan:['हार','a'], ktin:['हृति','i'], ktva:['हृत्वा','avy'], lyap:['प्रहृत्य','avy','उपसर्ग प्र'], tumun:['हर्तुम्','avy'], kta:['हृत','a','हृता'], lyut:['प्रहरण','a','प्रहरणा','उपसर्ग प्र'] } },
-    { id: 'shi',  root: 'शी',   aup: 'शीङ् स्वप्ने',        en: 'to sleep',    gana: 2, pada: 'A',
+    { id: 'shi',  code: '02.0026', root: 'शी',   aup: 'शीङ् स्वप्ने',        en: 'to sleep',    gana: 2, pada: 'A',
       f: { shanach:['शयान','a','शयाना'], tavyat:['शयितव्य','a','शयितव्या'], aniyar:['शयनीय','a','शयनीया'], kta:['शयित','a','शयिता'], ktva:['शयित्वा','avy'], tumun:['शयितुम्','avy'], lyut:['शयन','a'] } }
   ];
 
@@ -1733,16 +2013,70 @@ details.ref-acc[open] summary::after { content: '▾'; }
   }
 
   // =========================================================================
-  // 3. STATE & RENDERERS
+  // 3. STATE, VIDYUT WASM ENGINE BRIDGE & RENDERERS
   // =========================================================================
+  const LYAP_PREFIXES = [
+    ['pra', 'प्र'], ['AN', 'आङ्'], ['vi', 'वि'], ['sam', 'सम्'],
+    ['upa', 'उप'], ['anu', 'अनु'], ['aBi', 'अभि'], ['pari', 'परि'], ['ni', 'नि']
+  ];
+
   const state = {
     karaka: 'all',
     search: '',
     selectedPrId: 'trch',
     selectedDhatuId: 'gam',
+    selectedPaniniCode: '01.1137', // canonical Paninian code (supports all 2,229 roots)
     selectedGender: 'm',
-    modalQuery: ''
+    lyapPrefix: 'pra',
+    modalQuery: '',
+    modalScope: 'all', // 'all' | 'common'
+    modalGana: 0,
+    openAllKrdantas: false,
+    koshReady: false,
+    wasmReady: false,
+    revReady: false,
   };
+
+  function getCuratedByCode(code) {
+    return DHATUS.find(d => d.code === code) || null;
+  }
+
+  function getActiveDhatu() {
+    // Prefer full Paninian kosh entry when loaded
+    if (state.koshReady && state.selectedPaniniCode) {
+      const pd = PaniniEngine.getDhatuByCode(state.selectedPaniniCode);
+      if (pd) {
+        const cur = getCuratedByCode(pd.c);
+        return {
+          code: pd.c,
+          root: pd.r,
+          aup: pd.ad + (pd.ar ? ' ' + pd.ar : ''),
+          aupSlp: pd.a,
+          en: pd.en || (cur ? cur.en : ''),
+          gana: pd.g,
+          pada: pd.p || (cur ? cur.pada : ''),
+          it: pd.it || '',
+          karma: pd.k || '',
+          panini: pd,
+          curated: cur,
+        };
+      }
+    }
+    const cur = DHATUS.find(d => d.id === state.selectedDhatuId) || DHATUS[0];
+    return {
+      code: cur.code,
+      root: cur.root,
+      aup: cur.aup,
+      aupSlp: '',
+      en: cur.en,
+      gana: cur.gana,
+      pada: cur.pada,
+      it: '',
+      karma: '',
+      panini: null,
+      curated: cur,
+    };
+  }
 
   function renderAnatomy(parts, sizeCls) {
     return '<span class="an-wrap ' + (sizeCls || 'an-sm') + '">' +
@@ -1758,8 +2092,8 @@ details.ref-acc[open] summary::after { content: '▾'; }
     return p.id === 'ktva' || p.id === 'lyap' || p.id === 'tumun';
   }
 
-  function allowedGendersForPr(pr, formEntry) {
-    if (!formEntry || formEntry[1] === 'avy') return [];
+  function allowedGendersForPr(pr, hasForm, isAvy) {
+    if (!hasForm || isAvy) return [];
     if (pr.id === 'ghan' || pr.id === 'ap') return ['m'];
     if (pr.id === 'ktin' || pr.id === 'ang' || pr.id === 'yuch' || pr.id === 'a_san') return ['f'];
     if (pr.id === 'lyut' && state.karaka === 'bhava') return ['n'];
@@ -1786,10 +2120,19 @@ details.ref-acc[open] summary::after { content: '▾'; }
   }
 
   function pickDefaultDhatuForPr(prId) {
-    const cur = DHATUS.find(d => d.id === state.selectedDhatuId);
-    if (cur && cur.f[prId]) return cur.id;
-    const first = DHATUS.find(d => d.f[prId]);
-    return first ? first.id : 'gam';
+    // If user currently picked a custom Paninian root (not in curated 33), KEEP it when WASM is ready!
+    if (state.wasmReady && state.selectedPaniniCode && !getCuratedByCode(state.selectedPaniniCode)) {
+      return;
+    }
+    const cur = getCuratedByCode(state.selectedPaniniCode) || DHATUS.find(d => d.id === state.selectedDhatuId);
+    if (cur && cur.f[prId]) {
+      state.selectedDhatuId = cur.id;
+      state.selectedPaniniCode = cur.code;
+      return;
+    }
+    const first = DHATUS.find(d => d.f[prId]) || DHATUS[0];
+    state.selectedDhatuId = first.id;
+    state.selectedPaniniCode = first.code;
   }
 
   function renderList() {
@@ -1805,7 +2148,7 @@ details.ref-acc[open] summary::after { content: '▾'; }
 
     if (!list.some(p => p.id === state.selectedPrId)) {
       state.selectedPrId = list[0].id;
-      state.selectedDhatuId = pickDefaultDhatuForPr(state.selectedPrId);
+      pickDefaultDhatuForPr(state.selectedPrId);
     }
 
     list.forEach(p => {
@@ -1818,7 +2161,7 @@ details.ref-acc[open] summary::after { content: '▾'; }
         '<div class="p-item-sub">' + kLabels + (isAvyayaPr(p) ? ' • अव्यय' : '') + '</div>';
       btn.addEventListener('click', () => {
         state.selectedPrId = p.id;
-        state.selectedDhatuId = pickDefaultDhatuForPr(p.id);
+        pickDefaultDhatuForPr(p.id);
         renderList();
         renderDetail();
       });
@@ -1827,7 +2170,6 @@ details.ref-acc[open] summary::after { content: '▾'; }
   }
 
   function renderOneHotCases(pr) {
-    // If a specific karaka filter is active, show matching case(s) first and highlight them
     const ordered = [...pr.cases].sort((a, b) => {
       const am = a.karaka === state.karaka ? 0 : 1;
       const bm = b.karaka === state.karaka ? 0 : 1;
@@ -1853,6 +2195,50 @@ details.ref-acc[open] summary::after { content: '▾'; }
     }).join('') + '</div>';
   }
 
+  function renderAllKrdantasOfDhatu(activeDhatu, curPrId) {
+    const chips = [];
+    if (state.wasmReady && activeDhatu.panini) {
+      for (const p of PRATYAYAS) {
+        const opts = p.id === 'lyap' ? { prefixes: [state.lyapPrefix] } : {};
+        let res = null;
+        try {
+          res = PaniniEngine.deriveKrdanta(activeDhatu.panini, p.id, opts);
+        } catch (_) { res = null; }
+        let formText = (res && res.forms.length) ? res.forms[0].deva : '';
+        if (!formText && activeDhatu.curated && activeDhatu.curated.f[p.id]) {
+          formText = activeDhatu.curated.f[p.id][0];
+        }
+        if (formText) {
+          chips.push(
+            '<button type="button" class="krt-pill' + (p.id === curPrId ? ' active' : '') + '" data-jump-pr="' + p.id + '">' +
+              '<span class="dev" style="font-size:15px; font-weight:700; color:var(--green);">' + formText + '</span>' +
+              '<span style="font-size:11px; opacity:0.85;">(' + p.name + ')</span>' +
+            '</button>'
+          );
+        }
+      }
+    } else if (activeDhatu.curated) {
+      for (const p of PRATYAYAS) {
+        const fe = activeDhatu.curated.f[p.id];
+        if (fe) {
+          chips.push(
+            '<button type="button" class="krt-pill' + (p.id === curPrId ? ' active' : '') + '" data-jump-pr="' + p.id + '">' +
+              '<span class="dev" style="font-size:15px; font-weight:700; color:var(--green);">' + fe[0] + '</span>' +
+              '<span style="font-size:11px; opacity:0.85;">(' + p.name + ')</span>' +
+            '</button>'
+          );
+        }
+      }
+    }
+    if (!chips.length) return '';
+    return (
+      '<details class="sub-acc"' + (state.openAllKrdantas ? ' open' : '') + ' id="acc-all-krd">' +
+        '<summary>All Kṛdantas of <span class="dev" style="font-size:16px; margin:0 3px;">' + activeDhatu.root + '</span> (' + chips.length + ' / 30 course pratyayas — click any to switch)</summary>' +
+        '<div class="all-krt-grid">' + chips.join('') + '</div>' +
+      '</details>'
+    );
+  }
+
   function renderDetail() {
     const pr = PRATYAYAS.find(p => p.id === state.selectedPrId) || PRATYAYAS[0];
     const el = document.getElementById('detail-card');
@@ -1873,30 +2259,60 @@ details.ref-acc[open] summary::after { content: '▾'; }
       '</tr>'
     ).join('');
 
-    // Inline Dhatu + Inflection Playground
+    // Inline Vidyut + Full 2,229-Dhātu Inflection Playground
     const compatDhatus = DHATUS.filter(d => d.f[pr.id]);
-    const dhatu = DHATUS.find(d => d.id === state.selectedDhatuId) || compatDhatus[0] || DHATUS[0];
-    const formEntry = dhatu.f[pr.id];
-    const allowedG = allowedGendersForPr(pr, formEntry);
+    const activeDhatu = getActiveDhatu();
+
+    const quickChips = compatDhatus.slice(0, 7).map(d =>
+      '<button type="button" class="q-root' + (d.code === activeDhatu.code ? ' active' : '') + '" data-qcode="' + d.code + '" data-qd="' + d.id + '">' + d.root + '</button>'
+    ).join('');
+
+    // Try live Vidyut WASM first, fall back to curated table if upapada-only or WASM still loading
+    let wasmRes = null;
+    if (state.wasmReady && activeDhatu.panini) {
+      try {
+        const opts = pr.id === 'lyap' ? { prefixes: [state.lyapPrefix] } : {};
+        wasmRes = PaniniEngine.deriveKrdanta(activeDhatu.panini, pr.id, opts);
+      } catch (_) {
+        wasmRes = null;
+      }
+    }
+
+    const curatedEntry = activeDhatu.curated ? activeDhatu.curated.f[pr.id] : null;
+    const useWasm = !!(wasmRes && wasmRes.forms.length > 0);
+    const hasAnyForm = useWasm || !!curatedEntry;
+    const isAvy = isAvyayaPr(pr) || (curatedEntry && curatedEntry[1] === 'avy');
+    const allowedG = allowedGendersForPr(pr, hasAnyForm, isAvy);
     if (allowedG.length && !allowedG.includes(state.selectedGender)) {
       state.selectedGender = allowedG[0];
     }
 
-    const quickChips = compatDhatus.slice(0, 7).map(d =>
-      '<button type="button" class="q-root' + (d.id === dhatu.id ? ' active' : '') + '" data-qd="' + d.id + '">' + d.root + '</button>'
-    ).join('');
+    // Optional Upasarga selector for lyap
+    const upasargaRow = (pr.id === 'lyap' && state.wasmReady)
+      ? '<div class="upasarga-strip"><span style="color:var(--ink-muted); font-weight:700;">उपसर्गः (for ल्यप्):</span>' +
+          LYAP_PREFIXES.map(([slp, deva]) =>
+            '<button type="button" class="g-chip' + (state.lyapPrefix === slp ? ' active' : '') + '" data-up="' + slp + '">' + deva + '</button>'
+          ).join('') +
+        '</div>'
+      : '';
 
     let inflectBody = '';
-    if (!formEntry) {
-      const altId = (pr.id === 'shatr' && dhatu.pada === 'A') ? 'shanach' : ((pr.id === 'yat' && dhatu.f.nyat) ? 'nyat' : ((pr.id === 'nyat' && dhatu.f.yat) ? 'yat' : null));
+    if (!hasAnyForm) {
+      const altId = (pr.id === 'shatr' && activeDhatu.pada === 'A') ? 'shanach' : ((pr.id === 'yat' || pr.id === 'nyat') ? (pr.id === 'yat' ? 'nyat' : 'yat') : null);
       const altPr = altId ? PRATYAYAS.find(x => x.id === altId) : null;
       inflectBody =
         '<div class="warn-box">' +
-          '<span><strong>' + dhatu.aup + '</strong> does not take <strong>' + pr.name + '</strong> (domain: ' + pr.domain + '). Pick a compatible root above or click Search Dhātu.</span>' +
+          '<span><strong>' + activeDhatu.aup + '</strong> (' + activeDhatu.code + ') does not take bare <strong>' + pr.name + '</strong> (domain: ' + pr.domain + '). Pick another root or see all Kṛdantas of ' + activeDhatu.root + ' below.</span>' +
           (altPr ? '<button class="btn-sm" id="btn-alt-pr" type="button">Switch to ' + altPr.name + ' →</button>' : '') +
         '</div>';
     } else {
-      const [stem, paradigm, femStem, extraNote] = formEntry;
+      const stemDisplay = useWasm
+        ? wasmRes.forms.map(f => f.deva).slice(0, 3).join(' / ')
+        : curatedEntry[0];
+      const extraNote = useWasm
+        ? (wasmRes.note || '')
+        : (curatedEntry[3] || '');
+
       const gTabs = allowedG.length > 0
         ? '<div class="gen-tabs">' +
             [['m','पुं.'], ['f','स्त्री.'], ['n','नपुं.']].map(([g, lbl]) => {
@@ -1906,27 +2322,84 @@ details.ref-acc[open] summary::after { content: '▾'; }
           '</div>'
         : '<span class="tag amber">नित्य-अव्ययम् — No Subanta Inflection</span>';
 
-      const rows = declineSubanta(stem, paradigm, state.selectedGender, femStem);
+      // Subanta 7x3 table: prefer Vidyut WASM, fall back cleanly to local engine
+      let rows = null;
+      let subSource = '';
+      if (!isAvy) {
+        if (useWasm) {
+          // For lyut in karana/adhikarana (m/f), Vidyut krdantaSubanta enforces 3.3.115 neuter,
+          // so derive as basic pratipadika (feminine in ङीप् ी if टित्, e.g. दोहनी)
+          if (pr.id === 'lyut' && state.selectedGender !== 'n') {
+            const baseStem = wasmRes.forms[0].deva;
+            const stemForG = state.selectedGender === 'f' ? (baseStem + 'ी') : baseStem;
+            rows = PaniniEngine.deriveBasicSubantaTable(stemForG, state.selectedGender);
+            subSource = 'Vidyut WASM (विशेष्यनिघ्न)';
+          } else {
+            rows = PaniniEngine.deriveSubantaTable(wasmRes.krdantaArgs, state.selectedGender);
+            subSource = 'Vidyut WASM';
+          }
+        }
+        if (!rows && curatedEntry) {
+          const [stem, paradigm, femStem] = curatedEntry;
+          rows = declineSubanta(stem, paradigm, state.selectedGender, femStem);
+          subSource = 'Built-in Subanta';
+        }
+      }
+
       const tableHTML = rows
         ? '<div class="tbl-scroll"><table class="sub-table">' +
-            '<thead><tr><th>विभक्तिः</th><th>एकवचनम्</th><th>द्विवचनम्</th><th>बहुवचनम्</th></tr></thead>' +
+            '<thead><tr><th>विभक्तिः <span style="font-weight:400; font-size:10px; opacity:0.75;">(' + subSource + ')</span></th><th>एकवचनम्</th><th>द्विवचनम्</th><th>बहुवचनम्</th></tr></thead>' +
             '<tbody>' + rows.map((r, i) =>
               '<tr><td class="vib-col">' + VIB_LABELS[i] + '</td><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'
             ).join('') + '</tbody></table></div>'
         : '<div style="padding:10px 12px; background:var(--amber-bg); border:1px solid var(--amber-bdr); border-radius:9px; font-size:14px;">' +
-            '<span class="dev" style="font-size:24px; font-weight:700; color:var(--amber);">' + stem + '</span> &nbsp;— Indeclinable (अव्यय-प्रातिपदिक): stays identical across all genders, numbers, and cases.' +
+            '<span class="dev" style="font-size:24px; font-weight:700; color:var(--amber);">' + stemDisplay + '</span> &nbsp;— Indeclinable (अव्यय-प्रातिपदिक): stays identical across all genders, numbers, and cases.' +
           '</div>';
 
+      // Paninian Sutra-by-Sutra Prakriya Steps (from Vidyut WASM!)
+      let prakriyaHTML = '';
+      if (useWasm && wasmRes.forms[0] && wasmRes.forms[0].steps.length > 0) {
+        const steps = wasmRes.forms[0].steps;
+        prakriyaHTML =
+          '<details class="sub-acc">' +
+            '<summary>पाणिनीय-प्रक्रिया — Step-by-Step Aṣṭādhyāyī Sūtras (' + steps.length + ' steps • Vidyut)</summary>' +
+            '<div class="prakriya-steps">' +
+              steps.map(st =>
+                '<div class="p-step">' +
+                  '<span class="p-step-code">' + (st.code || '—') + '</span>' +
+                  '<span class="p-step-sutra">' + (st.sutraDeva || st.source) + '</span>' +
+                  '<span class="p-step-res">' + st.resultDeva + '</span>' +
+                '</div>'
+              ).join('') +
+            '</div>' +
+          '</details>';
+      }
+
+      const padaStr = activeDhatu.pada === 'P' ? 'परस्मै.' : (activeDhatu.pada === 'A' ? 'आत्मने.' : (activeDhatu.pada === 'U' ? 'उभय.' : ''));
+      const itStr = activeDhatu.it === 'S' ? 'सेट्' : (activeDhatu.it === 'A' ? 'अनिट्' : (activeDhatu.it === 'V' ? 'वेट्' : ''));
+      const metaBits = [
+        activeDhatu.aup,
+        activeDhatu.en ? '(' + activeDhatu.en + ')' : '',
+        'गण ' + activeDhatu.gana,
+        padaStr,
+        itStr,
+        activeDhatu.code
+      ].filter(Boolean).join(' • ');
+
       inflectBody =
+        upasargaRow +
         '<div class="deriv-bar">' +
           '<div>' +
-            '<div class="deriv-eq">' + dhatu.root + ' + ' + pr.added.split(' ')[0] + ' ⇒ <span style="color:var(--green);">' + stem + '</span></div>' +
-            '<div style="font-size:12px; color:var(--ink-muted);">' + dhatu.aup + ' (' + dhatu.en + ' • गण ' + dhatu.gana + ')' + (extraNote ? ' • <strong>' + extraNote + '</strong>' : '') + '</div>' +
+            '<div class="deriv-eq">' + (pr.id === 'lyap' && state.wasmReady ? (LYAP_PREFIXES.find(x => x[0] === state.lyapPrefix)?.[1] + ' + ') : '') + activeDhatu.root + ' + ' + pr.added.split(' ')[0] + ' ⇒ <span style="color:var(--green);">' + stemDisplay + '</span></div>' +
+            '<div style="font-size:12px; color:var(--ink-muted);">' + metaBits + (extraNote ? ' • <strong>' + extraNote + '</strong>' : '') + '</div>' +
           '</div>' +
           gTabs +
         '</div>' +
-        tableHTML;
+        tableHTML +
+        prakriyaHTML;
     }
+
+    const allKrdHTML = renderAllKrdantasOfDhatu(activeDhatu, pr.id);
 
     el.innerHTML =
       '<div class="det-head">' +
@@ -1963,19 +2436,22 @@ details.ref-acc[open] summary::after { content: '▾'; }
       '<div class="inflect-box">' +
         '<div class="inflect-top">' +
           '<div>' +
-            '<div class="sec-lbl" style="margin-bottom:2px;">Try Any Dhātu &amp; Explore Subanta Inflections</div>' +
+            '<div class="sec-lbl" style="margin-bottom:2px;">Live Vidyut-Prakriya &amp; Subanta Playground (All ' + (state.koshReady ? PaniniEngine.dhatus.length.toLocaleString() : '33') + ' Dhātus)</div>' +
             '<div class="quick-roots"><span style="font-size:11px; color:var(--ink-muted);">Quick:</span>' + quickChips + '</div>' +
           '</div>' +
-          '<button class="dhatu-picker-btn" id="btn-open-modal" type="button">🔍 Select Dhātu: <span class="dev" style="font-size:18px;">' + dhatu.root + '</span> ▾</button>' +
+          '<button class="dhatu-picker-btn" id="btn-open-modal" type="button">🔍 Search All Dhātus: <span class="dev" style="font-size:18px;">' + activeDhatu.root + '</span> ▾</button>' +
         '</div>' +
         inflectBody +
+        allKrdHTML +
       '</div>';
 
     // Bind inline controls
     document.getElementById('btn-open-modal').addEventListener('click', openDhatuModal);
-    el.querySelectorAll('[data-qd]').forEach(b => {
+    el.querySelectorAll('[data-qcode]').forEach(b => {
       b.addEventListener('click', () => {
+        state.selectedPaniniCode = b.getAttribute('data-qcode');
         state.selectedDhatuId = b.getAttribute('data-qd');
+        state.openAllKrdantas = false;
         renderDetail();
       });
     });
@@ -1985,10 +2461,29 @@ details.ref-acc[open] summary::after { content: '▾'; }
         renderDetail();
       });
     });
+    el.querySelectorAll('[data-up]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.lyapPrefix = b.getAttribute('data-up');
+        renderDetail();
+      });
+    });
+    el.querySelectorAll('[data-jump-pr]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.selectedPrId = b.getAttribute('data-jump-pr');
+        state.karaka = 'all';
+        syncKarakaPills();
+        renderList();
+        renderDetail();
+      });
+    });
+    const accAll = document.getElementById('acc-all-krd');
+    if (accAll) {
+      accAll.addEventListener('toggle', () => { state.openAllKrdantas = accAll.open; });
+    }
     const altBtn = document.getElementById('btn-alt-pr');
     if (altBtn) {
       altBtn.addEventListener('click', () => {
-        const nextId = (pr.id === 'shatr' && dhatu.pada === 'A') ? 'shanach' : ((pr.id === 'yat' && dhatu.f.nyat) ? 'nyat' : 'yat');
+        const nextId = (pr.id === 'shatr' && activeDhatu.pada === 'A') ? 'shanach' : (pr.id === 'yat' ? 'nyat' : 'yat');
         state.selectedPrId = nextId;
         state.karaka = 'all';
         syncKarakaPills();
@@ -1999,11 +2494,12 @@ details.ref-acc[open] summary::after { content: '▾'; }
   }
 
   // =========================================================================
-  // 4. SEARCHABLE DHATU POPUP MODAL
+  // 4. SEARCHABLE FULL 2,229-DHATU POPUP MODAL
   // =========================================================================
   const modal = document.getElementById('dhatu-modal');
   const modalSearch = document.getElementById('modal-search');
   const modalList = document.getElementById('modal-list');
+  const modalCount = document.getElementById('modal-count');
 
   function openDhatuModal() {
     state.modalQuery = '';
@@ -2018,29 +2514,73 @@ details.ref-acc[open] summary::after { content: '▾'; }
   }
 
   function renderDhatuModalList() {
-    const q = state.modalQuery.trim().toLowerCase();
+    const q = state.modalQuery.trim();
+    modalList.innerHTML = '';
+
+    if (state.koshReady) {
+      const items = PaniniEngine.searchDhatus(q, {
+        gana: state.modalGana,
+        onlyCommon: state.modalScope === 'common',
+        limit: 90,
+      });
+      modalCount.textContent = items.length + (items.length === 90 ? '+ shown' : ' matches');
+
+      if (!items.length) {
+        modalList.innerHTML = '<div style="grid-column:1/-1; padding:18px; text-align:center; color:var(--ink-muted); font-size:13px;">No matching Dhātus in Pāṇinian Dhātupāṭha. Try Devanagari (नम्), Roman (nam), English (bow / salute), or code (01.1136).</div>';
+        return;
+      }
+
+      items.forEach(d => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'm-dhatu' + (d.c === state.selectedPaniniCode ? ' active' : '');
+        const padaStr = d.p === 'P' ? 'परस्मै.' : (d.p === 'A' ? 'आत्मने.' : (d.p === 'U' ? 'उभय.' : ''));
+        const itStr = d.it === 'S' ? 'सेट्' : (d.it === 'A' ? 'अनिट्' : (d.it === 'V' ? 'वेट्' : ''));
+        btn.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">' +
+            '<span class="dev" style="font-size:19px; font-weight:700;">' + d.r + ' <span style="font-size:13px; color:var(--ink-muted); font-weight:400;">(' + d.ad + ')</span></span>' +
+            '<span style="font-size:11px; font-family:monospace; font-weight:700; color:var(--blue);">' + d.c + '</span>' +
+          '</div>' +
+          '<div class="dev" style="font-size:13.5px; color:#4A433A;">' + (d.ar || '') + '</div>' +
+          '<div style="font-size:11.5px; color:var(--ink-muted);">' +
+            (d.en ? d.en + ' • ' : '') + 'गण ' + d.g + (padaStr ? ' • ' + padaStr : '') + (itStr ? ' • ' + itStr : '') +
+          '</div>';
+        btn.addEventListener('click', () => {
+          state.selectedPaniniCode = d.c;
+          const cur = getCuratedByCode(d.c);
+          if (cur) state.selectedDhatuId = cur.id;
+          closeDhatuModal();
+          renderDetail();
+        });
+        modalList.appendChild(btn);
+      });
+      return;
+    }
+
+    // Fallback before kosh JSON finishes loading
+    const ql = q.toLowerCase();
     const pr = PRATYAYAS.find(p => p.id === state.selectedPrId) || PRATYAYAS[0];
     const items = DHATUS.filter(d => {
-      if (!q) return true;
-      const hay = (d.id + ' ' + d.root + ' ' + d.aup + ' ' + d.en + ' gana ' + d.gana).toLowerCase();
-      return hay.includes(q);
+      if (state.modalGana && d.gana !== state.modalGana) return false;
+      if (!ql) return true;
+      return (d.id + ' ' + d.code + ' ' + d.root + ' ' + d.aup + ' ' + d.en + ' gana ' + d.gana).toLowerCase().includes(ql);
     }).sort((a, b) => (b.f[pr.id] ? 1 : 0) - (a.f[pr.id] ? 1 : 0));
 
-    modalList.innerHTML = '';
+    modalCount.textContent = items.length + ' roots';
     items.forEach(d => {
       const hasForm = !!d.f[pr.id];
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'm-dhatu' + (d.id === state.selectedDhatuId ? ' active' : '') + (hasForm ? '' : ' dim');
-      const preview = hasForm ? d.f[pr.id][0] : 'N/A for ' + pr.name;
+      btn.className = 'm-dhatu' + (d.code === state.selectedPaniniCode ? ' active' : '') + (hasForm ? '' : ' dim');
       btn.innerHTML =
         '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">' +
           '<span class="dev" style="font-size:19px; font-weight:700;">' + d.root + ' <span style="font-size:13px; color:var(--ink-muted); font-weight:400;">(' + d.aup + ')</span></span>' +
-          '<span style="font-size:11px; font-weight:700; color:' + (hasForm ? 'var(--green)' : 'var(--ink-muted)') + ';">' + preview + '</span>' +
+          '<span style="font-size:11px; font-weight:700; color:' + (hasForm ? 'var(--green)' : 'var(--ink-muted)') + ';">' + (hasForm ? d.f[pr.id][0] : 'N/A') + '</span>' +
         '</div>' +
-        '<div style="font-size:12px; color:var(--ink-muted);">' + d.en + ' • गण ' + d.gana + ' • ' + (d.pada === 'P' ? 'परस्मै.' : (d.pada === 'A' ? 'आत्मने.' : 'उभय.')) + '</div>';
+        '<div style="font-size:12px; color:var(--ink-muted);">' + d.en + ' • गण ' + d.gana + ' • ' + d.code + '</div>';
       btn.addEventListener('click', () => {
         state.selectedDhatuId = d.id;
+        state.selectedPaniniCode = d.code;
         closeDhatuModal();
         renderDetail();
       });
@@ -2053,8 +2593,138 @@ details.ref-acc[open] summary::after { content: '▾'; }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDhatuModal(); });
   modalSearch.addEventListener('input', e => { state.modalQuery = e.target.value; renderDhatuModalList(); });
 
+  document.querySelectorAll('#modal-filters [data-scope]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.modalScope = btn.getAttribute('data-scope');
+      document.querySelectorAll('#modal-filters [data-scope]').forEach(b => b.classList.toggle('active', b === btn));
+      renderDhatuModalList();
+    });
+  });
+
+  document.querySelectorAll('#modal-filters [data-gana]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.modalGana = Number(btn.getAttribute('data-gana'));
+      document.querySelectorAll('#modal-filters [data-gana]').forEach(b => b.classList.toggle('active', b === btn));
+      renderDhatuModalList();
+    });
+  });
+
   // =========================================================================
-  // 5. TOP FILTER BINDINGS & INIT
+  // 5. REVERSE KRDANTA TRACER (40,913 FORMS x 2,229 DHATUS)
+  // =========================================================================
+  const revInput = document.getElementById('reverse-input');
+  const revResults = document.getElementById('trace-results');
+
+  function matchBadge(t) {
+    if (t === 'exact') return ['exact', 'Exact'];
+    if (t === 'subanta') return ['subanta', 'Subanta'];
+    if (t === 'upasarga-lyap') return ['upasarga', 'Upasarga + ल्यप्'];
+    if (t === 'upasarga' || t === 'upasarga-subanta') return ['upasarga', 'Upasarga'];
+    if (t === 'compound-tail' || t === 'compound-head') return ['compound', 'Compound / Upapada'];
+    return ['prefix', 'Prefix'];
+  }
+
+  function renderReverseTrace() {
+    const q = revInput.value.trim();
+    if (!q) {
+      revResults.classList.add('hidden');
+      revResults.innerHTML = '';
+      return;
+    }
+    revResults.classList.remove('hidden');
+
+    if (!state.revReady || !state.koshReady) {
+      revResults.innerHTML = '<div style="font-size:13px; color:var(--ink-muted);">⏳ Loading 40,913-form Reverse Kṛdanta Index…</div>';
+      return;
+    }
+
+    const hits = PaniniEngine.reverseTraceKrdanta(q, { limit: 18 });
+    if (!hits.length) {
+      revResults.innerHTML =
+        '<div class="trace-head"><span>No Kṛdanta trace found for "<strong>' + q.replace(/</g, '&lt;') + '</strong>". Try Devanagari (नत, प्रणम्य, नमस्कार) or Roman (namaskara, nata, kartavya).</span>' +
+        '<button type="button" class="kpill" id="btn-clear-trace">✕ Clear</button></div>';
+      document.getElementById('btn-clear-trace').addEventListener('click', () => { revInput.value = ''; renderReverseTrace(); });
+      return;
+    }
+
+    revResults.innerHTML =
+      '<div class="trace-head">' +
+        '<span>Found <strong>' + hits.length + '</strong> Pāṇinian Kṛdanta trace' + (hits.length > 1 ? 's' : '') + ' — click any card to inspect its Pratyaya, Prakriyā &amp; Subanta table</span>' +
+        '<button type="button" class="kpill" id="btn-clear-trace">✕ Clear</button>' +
+      '</div>' +
+      '<div class="trace-grid">' +
+        hits.map((h, idx) => {
+          const [bCls, bLbl] = matchBadge(h.matchType);
+          const pre = h.prefixDeva
+            ? '<span style="color:var(--purple);">' + h.prefixDeva + ' +</span>'
+            : (h.upapadaDeva && h.matchType === 'compound-tail' ? '<span style="color:var(--amber);">' + h.upapadaDeva + ' +</span>' : '');
+          return (
+            '<button type="button" class="trace-card" data-trace-idx="' + idx + '">' +
+              '<div class="trace-eq">' +
+                pre +
+                '<span>' + h.dhatu.r + '</span>' +
+                '<span style="color:var(--ink-muted); font-size:13px;">+</span>' +
+                '<span style="color:var(--accent-dark);">' + h.pratyayaDeva + '</span>' +
+                '<span style="color:var(--ink-muted); font-size:13px;">⇒</span>' +
+                '<span style="color:var(--green);">' + h.formDeva + '</span>' +
+              '</div>' +
+              '<div class="trace-meta">' +
+                '<span class="m-badge ' + bCls + '">' + bLbl + '</span>' +
+                '<span class="dev" style="font-size:13px; color:#4A433A;">' + h.dhatu.ad + ' (' + h.dhatu.c + ', गण ' + h.dhatu.g + ')</span>' +
+                (h.isCourse ? '' : '<span style="color:var(--blue); font-weight:700;">• Extra Pāṇinian</span>') +
+              '</div>' +
+              (h.upapadaNote ? '<div style="font-size:11.5px; color:var(--amber); font-weight:600;">' + h.upapadaNote + '</div>' : '') +
+              (h.dhatu.en ? '<div style="font-size:11.5px; color:var(--ink-muted);">' + h.dhatu.en + '</div>' : '') +
+            '</button>'
+          );
+        }).join('') +
+      '</div>';
+
+    document.getElementById('btn-clear-trace').addEventListener('click', () => {
+      revInput.value = '';
+      renderReverseTrace();
+    });
+
+    revResults.querySelectorAll('[data-trace-idx]').forEach(card => {
+      card.addEventListener('click', () => {
+        const h = hits[Number(card.getAttribute('data-trace-idx'))];
+        if (!h) return;
+        state.selectedPaniniCode = h.dhatu.c;
+        const cur = getCuratedByCode(h.dhatu.c);
+        if (cur) state.selectedDhatuId = cur.id;
+        if (h.prefix && h.pratyayaId === 'lyap') {
+          state.lyapPrefix = h.prefix;
+        }
+        const inCourse = PRATYAYAS.some(p => p.id === h.pratyayaId);
+        if (inCourse) {
+          state.selectedPrId = h.pratyayaId;
+          state.openAllKrdantas = false;
+        } else {
+          // For extra Paninian/Unadi pratyayas (like नमस् = नम् + असुन्), open All Krdantas of that root!
+          state.selectedPrId = 'kta';
+          state.openAllKrdantas = true;
+        }
+        state.karaka = 'all';
+        state.search = '';
+        document.getElementById('pr-search').value = '';
+        syncKarakaPills();
+        renderList();
+        renderDetail();
+        document.getElementById('detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
+  revInput.addEventListener('input', renderReverseTrace);
+  document.querySelectorAll('#trace-samples [data-sample]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      revInput.value = btn.getAttribute('data-sample');
+      renderReverseTrace();
+    });
+  });
+
+  // =========================================================================
+  // 6. TOP FILTER BINDINGS, ASYNC ENGINE BOOT & INIT
   // =========================================================================
   function syncKarakaPills() {
     document.querySelectorAll('#karaka-row .kpill').forEach(b => {
@@ -2077,8 +2747,28 @@ details.ref-acc[open] summary::after { content: '▾'; }
     renderDetail();
   });
 
+  // Render immediately with instant curated data (0ms first paint!)
   renderList();
   renderDetail();
+
+  // Boot full Paninian Kosh (2,229 roots) + Reverse Index (40,913 forms) + Sutrapatha + Vidyut WASM
+  const badge = document.getElementById('engine-badge');
+  Promise.all([
+    PaniniEngine.loadDhatuKosh().then(() => { state.koshReady = true; }),
+    PaniniEngine.loadReverseIndex().then(() => { state.revReady = true; }),
+    PaniniEngine.loadSutrapatha().catch(() => {}),
+    PaniniEngine.loadWasm().then(() => { state.wasmReady = true; }),
+  ]).then(() => {
+    badge.classList.remove('loading');
+    badge.textContent = '✓ Vidyut WASM • ' + PaniniEngine.dhatus.length.toLocaleString() + ' धातवः • 40,913 Reverse Forms';
+    renderDetail();
+    if (revInput.value.trim()) renderReverseTrace();
+    if (modal.classList.contains('open')) renderDhatuModalList();
+  }).catch(err => {
+    console.warn('Panini WASM/Kosh unavailable (offline/file:// fallback active):', err);
+    badge.classList.remove('loading');
+    badge.textContent = 'Built-in 33 Course Dhātus (serve over HTTP/GitHub Pages for full 2,229 WASM)';
+  });
 })();
 </script>
 </body>

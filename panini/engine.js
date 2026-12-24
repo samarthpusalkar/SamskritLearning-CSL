@@ -1,0 +1,823 @@
+/**
+ * Reusable Pāṇinian Reference Engine & Upadeśa Database Client
+ * ============================================================
+ * Built on Ambuda's Vidyut-Prakriya (WASM) + canonical Pāṇinian Upadeśa datasets
+ * (Dhātupāṭha, Sūtrapāṭha, Gaṇapāṭha, Uṇādipāṭha, Liṅgānuśāsanam, Phiṭ-sūtras,
+ * Vārttikas, Śabdapāṭha, Śivasūtras) + 40,906-form Reverse Kṛdanta Index.
+ *
+ * Usage in any page in SamskritLearning:
+ *   import { PaniniEngine, slp1ToDeva, devaToSlp1 } from '../panini/engine.js';
+ *   await PaniniEngine.loadDhatuKosh();
+ *   await PaniniEngine.loadWasm();
+ *   const dhatus = PaniniEngine.searchDhatus('nam');
+ *   const res = PaniniEngine.deriveKrdanta(dhatus[0], 'kta');
+ */
+
+import {
+  initWasm,
+  Vidyut,
+  Gana,
+  Krt,
+  Sanadi,
+  Linga,
+  Vibhakti,
+  Vacana,
+  Lakara,
+  Prayoga,
+  Unadi,
+} from './vidyut-prakriya.js';
+
+// Resolve relative to this module so it works from /kridanta/, /transliterate/, or root /
+const BASE_URL = new URL('./', import.meta.url);
+const DATA_URL = new URL('./data/', BASE_URL);
+const WASM_URL = new URL('./wasm/vidyut_prakriya_bg.wasm', BASE_URL);
+
+// ============================================================================
+// 1. SLP1 <-> DEVANAGARI <-> LOOSE ROMAN TRANSLITERATION
+// ============================================================================
+const SLP_VOWELS = {
+  a: ['अ', ''], A: ['आ', 'ा'], i: ['इ', 'ि'], I: ['ई', 'ी'],
+  u: ['उ', 'ु'], U: ['ऊ', 'ू'], f: ['ऋ', 'ृ'], F: ['ॠ', 'ॄ'],
+  x: ['ऌ', 'ॢ'], X: ['ॡ', 'ॣ'], e: ['ए', 'े'], E: ['ऐ', 'ै'],
+  o: ['ओ', 'ो'], O: ['औ', 'ौ'],
+};
+
+const SLP_CONS = {
+  k: 'क', K: 'ख', g: 'ग', G: 'घ', N: 'ङ',
+  c: 'च', C: 'छ', j: 'ज', J: 'झ', Y: 'ञ',
+  w: 'ट', W: 'ठ', q: 'ड', Q: 'ढ', R: 'ण',
+  t: 'त', T: 'थ', d: 'द', D: 'ध', n: 'न',
+  p: 'प', P: 'फ', b: 'ब', B: 'भ', m: 'म',
+  y: 'य', r: 'र', l: 'ल', v: 'व',
+  S: 'श', z: 'ष', s: 'स', h: 'ह', L: 'ळ',
+};
+
+const DEVA_VOWELS = {
+  'अ': 'a', 'आ': 'A', 'इ': 'i', 'ई': 'I', 'उ': 'u', 'ऊ': 'U',
+  'ऋ': 'f', 'ॠ': 'F', 'ऌ': 'x', 'ॡ': 'X', 'ए': 'e', 'ऐ': 'E', 'ओ': 'o', 'औ': 'O',
+};
+
+const DEVA_MATRAS = {
+  'ा': 'A', 'ि': 'i', 'ी': 'I', 'ु': 'u', 'ू': 'U', 'ृ': 'f', 'ॄ': 'F',
+  'ॢ': 'x', 'ॣ': 'X', 'े': 'e', 'ै': 'E', 'ो': 'o', 'ौ': 'O',
+};
+
+const DEVA_CONS = {};
+for (const [k, v] of Object.entries(SLP_CONS)) DEVA_CONS[v] = k;
+
+export function slp1ToDeva(str) {
+  if (!str) return '';
+  let out = '';
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (ch === '\\' || ch === '^' || ch === "'") continue; // strip Vedic svara marks for clean display
+    if (SLP_CONS[ch]) {
+      const nxt = str[i + 1];
+      if (nxt && SLP_VOWELS[nxt]) {
+        out += SLP_CONS[ch] + SLP_VOWELS[nxt][1];
+        i++;
+      } else {
+        out += SLP_CONS[ch] + '्';
+      }
+    } else if (SLP_VOWELS[ch]) {
+      out += SLP_VOWELS[ch][0];
+    } else if (ch === 'M') {
+      out += 'ं';
+    } else if (ch === 'H') {
+      out += 'ः';
+    } else if (ch === '~') {
+      out += 'ँ';
+    } else if (ch === "'") {
+      out += 'ऽ';
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+export function devaToSlp1(str) {
+  if (!str) return '';
+  let out = '';
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (DEVA_CONS[ch]) {
+      out += DEVA_CONS[ch];
+      const nxt = str[i + 1];
+      if (nxt === '्') {
+        i++;
+      } else if (nxt && DEVA_MATRAS[nxt]) {
+        out += DEVA_MATRAS[nxt];
+        i++;
+      } else {
+        out += 'a';
+      }
+    } else if (DEVA_VOWELS[ch]) {
+      out += DEVA_VOWELS[ch];
+    } else if (ch === 'ं') {
+      out += 'M';
+    } else if (ch === 'ः') {
+      out += 'H';
+    } else if (ch === 'ँ') {
+      out += '~';
+    } else if (ch === 'ऽ') {
+      out += "'";
+    } else if (ch !== '\u200C' && ch !== '\u200D') {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+export function isDevanagari(str) {
+  return /[\u0900-\u097F]/.test(str || '');
+}
+
+/**
+ * Convert loose ASCII / IAST / HK / ITRANS Roman input into candidate SLP1 strings.
+ */
+export function romanToSlp1Candidates(raw) {
+  const s = (raw || '').trim();
+  if (!s) return [];
+  const out = new Set();
+
+  // Direct SLP1 (if user typed exact SLP1 like "kAraka" or "praRamya")
+  if (/^[a-zA-Z~\\^']+$/.test(s)) out.add(s);
+
+  // IAST -> SLP1
+  const iast = s
+    .replace(/ā/g, 'A').replace(/ī/g, 'I').replace(/ū/g, 'U')
+    .replace(/ṛ/g, 'f').replace(/ṝ/g, 'F').replace(/ḷ/g, 'x')
+    .replace(/ṅ/g, 'N').replace(/ñ/g, 'Y').replace(/ṭ/g, 'w').replace(/ḍ/g, 'q').replace(/ṇ/g, 'R')
+    .replace(/ś/g, 'S').replace(/ṣ/g, 'z').replace(/ṃ/g, 'M').replace(/ḥ/g, 'H')
+    .replace(/kh/g, 'K').replace(/gh/g, 'G').replace(/chh/g, 'C').replace(/ch/g, 'c')
+    .replace(/jh/g, 'J').replace(/th/g, 'T').replace(/dh/g, 'D').replace(/ph/g, 'P').replace(/bh/g, 'B')
+    .replace(/ai/g, 'E').replace(/au/g, 'O');
+  out.add(iast);
+
+  // Loose lowercase Roman (e.g. "namaskara", "kartavya", "pranamya", "gachhat", "shrutah", "jijnasa")
+  const lo = s.toLowerCase()
+    .replace(/aa/g, 'A').replace(/ii/g, 'I').replace(/ee/g, 'I').replace(/uu/g, 'U').replace(/oo/g, 'U')
+    .replace(/ri(?=[bcdfghjklmnpqrstvwxyz]|$)/g, 'f')
+    .replace(/ai/g, 'E').replace(/au/g, 'O')
+    .replace(/ksh/g, 'kz').replace(/sh/g, 'S').replace(/chh/g, 'C').replace(/ch/g, 'c')
+    .replace(/kh/g, 'K').replace(/gh/g, 'G').replace(/jh/g, 'J')
+    .replace(/th/g, 'T').replace(/dh/g, 'D').replace(/ph/g, 'P').replace(/bh/g, 'B')
+    .replace(/jn/g, 'jY').replace(/gy/g, 'jY');
+  out.add(lo);
+
+  // Also try common vowel-length & retroflex variants (e.g. namaskara -> namaskAra, pranama -> praRAma)
+  const variants = new Set();
+  const addHigh = [];
+  for (const cand of [...out]) {
+    if (cand.includes('kara')) addHigh.push(cand.replace(/kara/g, 'kAra'));
+    if (cand.includes('pra') && cand.includes('nam')) {
+      addHigh.push(cand.replace(/pranam/g, 'praRam'));
+      addHigh.push(cand.replace(/pranama/g, 'praRAma'));
+    }
+  }
+  addHigh.forEach(v => variants.add(v));
+  out.forEach(v => variants.add(v));
+  for (const cand of [...out]) {
+    if (cand.includes('nama')) variants.add(cand.replace(/nama/g, 'nAma'));
+    if (cand.endsWith('a')) variants.add(cand.slice(0, -1) + 'A');
+    if (cand.endsWith('h')) variants.add(cand.slice(0, -1) + 'H');
+    if (cand.endsWith('m')) variants.add(cand.slice(0, -1) + 'M');
+    if (cand.includes('S')) variants.add(cand.replace(/S/g, 'z'));
+    if (cand.includes('t')) variants.add(cand.replace(/t/g, 'w'));
+    if (cand.includes('n')) variants.add(cand.replace(/n/g, 'R'));
+  }
+  return [...variants].filter(Boolean);
+}
+
+// ============================================================================
+// 2. VIDYUT MAPPINGS (Gana, Krt, Linga, Vibhakti, Vacana)
+// ============================================================================
+const GANA_ENUM = {
+  1: Gana.Bhvadi,
+  2: Gana.Adadi,
+  3: Gana.Juhotyadi,
+  4: Gana.Divadi,
+  5: Gana.Svadi,
+  6: Gana.Tudadi,
+  7: Gana.Rudhadi,
+  8: Gana.Tanadi,
+  9: Gana.Kryadi,
+  10: Gana.Curadi,
+};
+
+// Maps course + extra pratyaya IDs to Vidyut Krt / Sanadi / Prefix specs
+export const PRATYAYA_VIDYUT_MAP = {
+  trch:    { krt: 'tfc',     deva: 'तृच्',     course: true },
+  ach:     { krt: 'ac',      deva: 'अच्',      course: true },
+  nini:    { krt: 'Rini',    deva: 'णिनिँ',    course: true },
+  lyu:     { krt: 'lyu',     deva: 'ल्यु',     course: true },
+  nvul:    { krt: 'Rvul',    deva: 'ण्वुल्',    course: true },
+  ktavatu: { krt: 'ktavatu', deva: 'क्तवतुँ',  course: true },
+  shatr:   { krt: 'Satf',    deva: 'शतृँ',     course: true, sat: true },
+  shanach: { krt: 'SAnac',   deva: 'शानच्',    course: true, sat: true },
+  an:      { krt: 'aR',      deva: 'अण्',      course: true },
+  ka:      { krt: 'ka',      deva: 'क',        course: true },
+  kvip:    { krt: 'kvip',    deva: 'क्विप्',    course: true },
+  ta_krt:  { krt: 'wa',      deva: 'ट',        course: true },
+  da_krt:  { krt: 'qa',      deva: 'ड',        course: true },
+  khach:   { krt: 'Kac',     deva: 'खच्',      course: true },
+  tavyat:  { krt: 'tavyat',  deva: 'तव्यत्',    course: true },
+  aniyar:  { krt: 'anIyar',  deva: 'अनीयर्',   course: true },
+  yat:     { krt: 'yat',     deva: 'यत्',      course: true },
+  nyat:    { krt: 'Ryat',    deva: 'ण्यत्',     course: true },
+  kyap:    { krt: 'kyap',    deva: 'क्यप्',     course: true },
+  ghan:    { krt: 'GaY',     deva: 'घञ्',      course: true },
+  ktin:    { krt: 'ktin',    deva: 'क्तिन्',    course: true },
+  ap:      { krt: 'ap',      deva: 'अप्',      course: true },
+  ang:     { krt: 'aN',      deva: 'अङ्',      course: true },
+  yuch:    { krt: 'yuc',     deva: 'युच् (णिच्)', course: true, sanadi: ['Ric'] },
+  a_san:   { krt: 'a',       deva: 'अ (सन्)',   course: true, sanadi: ['san'] },
+  ktva:    { krt: 'ktvA',    deva: 'क्त्वा',    course: true, avyaya: true },
+  lyap:    { krt: 'ktvA',    deva: 'ल्यप्',     course: true, avyaya: true, defaultPrefix: 'pra' },
+  tumun:   { krt: 'tumun',   deva: 'तुमुँन्',  course: true, avyaya: true },
+  kta:     { krt: 'kta',     deva: 'क्त',      course: true },
+  lyut:    { krt: 'lyuw',    deva: 'ल्युट्',    course: true },
+  // Extra Paninian Krt pratyayas (for reverse tracing)
+  kvasu:   { krt: 'kvasu',   deva: 'क्वसुँ',   course: false },
+  kanach:  { krt: 'kAnac',   deva: 'कानच्',    course: false },
+  namul:   { krt: 'Ramul',   deva: 'णमुल्',    course: false, avyaya: true },
+  nvi:     { krt: 'Rvi',     deva: 'ण्वि',     course: false },
+  ktic:    { krt: 'ktic',    deva: 'क्तिच्',    course: false },
+  uka:     { krt: 'Uka',     deva: 'ऊक',       course: false },
+  varac:   { krt: 'varac',   deva: 'वरच्',     course: false },
+  na_krt:  { krt: 'Ra',      deva: 'ण',        course: false },
+  sha_krt: { krt: 'Sa',      deva: 'श',        course: false },
+  athuc:   { krt: 'aTuc',    deva: 'अथुच्',    course: false },
+  nan:     { krt: 'naN',     deva: 'नङ्',      course: false },
+  manin:   { krt: 'manin',   deva: 'मनिन्',    course: false },
+  vanip:   { krt: 'vanip',   deva: 'वनिप्',    course: false },
+  kvanip:  { krt: 'kvanip',  deva: 'क्वनिप्',   course: false },
+  ghinun:  { krt: 'GinuR',   deva: 'घिनुण्',    course: false },
+  unadi_asun: { unadi: 'asun', deva: 'असुन् (उणादि)', course: false },
+};
+
+const VIBHAKTIS = [
+  Vibhakti.Prathama,
+  Vibhakti.Dvitiya,
+  Vibhakti.Trtiya,
+  Vibhakti.Caturthi,
+  Vibhakti.Panchami,
+  Vibhakti.Sasthi,
+  Vibhakti.Saptami,
+];
+
+const VACANAS = [Vacana.Eka, Vacana.Dvi, Vacana.Bahu];
+
+const LINGA_MAP = {
+  m: Linga.Pum,
+  f: Linga.Stri,
+  n: Linga.Napumsaka,
+};
+
+// 22 Paninian Upasargas (SLP1 -> Devanagari) + common sandhi prefixes
+const UPASARGAS = [
+  ['prati', 'प्रति'], ['pari', 'परि'], ['parA', 'परा'], ['aBi', 'अभि'],
+  ['aDi', 'अधि'], ['anu', 'अनु'], ['ava', 'अव'], ['apa', 'अप'],
+  ['api', 'अपि'], ['ati', 'अति'], ['upa', 'उप'], ['pra', 'प्र'],
+  ['sam', 'सम्'], ['saM', 'सम्'], ['saN', 'सम्'], ['nis', 'निस्'],
+  ['nir', 'निर्'], ['niH', 'निः'], ['dus', 'दुस्'], ['dur', 'दुर्'],
+  ['ud', 'उद्'], ['ut', 'उत्'], ['un', 'उद्'], ['ul', 'उद्'],
+  ['vi', 'वि'], ['ni', 'नि'], ['su', 'सु'], ['A', 'आङ्'],
+];
+
+// Common Subanta endings (SLP1) -> possible stem endings to test during reverse lookup
+const SUBANTA_STRIPS = [
+  ['AnAm', ['a', 'A']], ['ARAm', ['a', 'A']], ['InAm', ['I', 'i', 'in']], ['IRAm', ['I', 'i', 'in']],
+  ['ena', ['a']], ['eRa', ['a']], ['Aya', ['a']], ['At', ['a']], ['sya', ['a']],
+  ['ezu', ['a']], ['Asu', ['A']], ['izu', ['i']], ['Izu', ['I']], ['eByaH', ['a']], ['AByAm', ['a', 'A']],
+  ['Ani', ['a']], ['ARi', ['a']], ['AH', ['a', 'A']], ['An', ['a']], ['O', ['a']],
+  ['AyE', ['A']], ['AyAH', ['A']], ['AyAm', ['A']], ['ayA', ['A']], ['Am', ['A']],
+  ['vAn', ['vat']], ['vantO', ['vat']], ['vantaH', ['vat']], ['vantam', ['vat']], ['vatI', ['vat']], ['vatIm', ['vat']],
+  ['ntO', ['t']], ['ntaH', ['t']], ['ntam', ['t']], ['ntI', ['t']], ['nti', ['t']], ['n', ['t']],
+  ['tA', ['tf']], ['tArO', ['tf']], ['tAraH', ['tf']], ['tAram', ['tf']], ['trI', ['tf']], ['trA', ['tf']], ['tre', ['tf']],
+  ['inAm', ['in']], ['iRAm', ['in']], ['inam', ['in']], ['iRam', ['in']], ['inA', ['in']], ['iRA', ['in']],
+  ['inaH', ['in']], ['iRaH', ['in']], ['inI', ['in']], ['iRI', ['in']], ['I', ['in', 'a', 'f']],
+  ['am', ['a', '']], ['im', ['i']], ['Im', ['I']], ['iH', ['i']], ['aH', ['a', 'as', '']],
+  ['H', ['']], ['m', ['']], ['M', ['']], ['e', ['a', 'A']], ['A', ['a']], ['a', ['']],
+];
+
+// ============================================================================
+// 3. SINGLETON ENGINE
+// ============================================================================
+class PaniniEngineImpl {
+  constructor() {
+    this.dhatus = null;
+    this.dhatuByCode = new Map();
+    this.reverse = null;
+    this.sutras = null;
+    this.vidyut = null;
+    this._wasmPromise = null;
+    this._koshPromise = null;
+    this._revPromise = null;
+    this._sutraPromise = null;
+  }
+
+  async loadDhatuKosh() {
+    if (this.dhatus) return this.dhatus;
+    if (!this._koshPromise) {
+      this._koshPromise = fetch(new URL('dhatu_kosh.json', DATA_URL))
+        .then(r => {
+          if (!r.ok) throw new Error(`Failed to load dhatu_kosh.json (${r.status})`);
+          return r.json();
+        })
+        .then(data => {
+          this.dhatus = data.dhatus;
+          this.dhatuByCode.clear();
+          this.dhatus.forEach((d, idx) => {
+            d._idx = idx;
+            d._arLow = (d.ar || '').toLowerCase();
+            d._enLow = (d.en || '').toLowerCase();
+            d._aClean = (d.a || '').replace(/[~\\^]/g, '').toLowerCase();
+            this.dhatuByCode.set(d.c, d);
+          });
+          return this.dhatus;
+        });
+    }
+    return this._koshPromise;
+  }
+
+  async loadReverseIndex() {
+    if (this.reverse) return this.reverse;
+    if (!this._revPromise) {
+      this._revPromise = fetch(new URL('krdanta_reverse.json', DATA_URL))
+        .then(r => {
+          if (!r.ok) throw new Error(`Failed to load krdanta_reverse.json (${r.status})`);
+          return r.json();
+        })
+        .then(data => {
+          this.reverse = data;
+          return data;
+        });
+    }
+    return this._revPromise;
+  }
+
+  async loadSutrapatha() {
+    if (this.sutras) return this.sutras;
+    if (!this._sutraPromise) {
+      this._sutraPromise = Promise.all([
+        fetch(new URL('sutrapatha.tsv', DATA_URL)).then(r => r.ok ? r.text() : ''),
+        fetch(new URL('varttikas.tsv', DATA_URL)).then(r => r.ok ? r.text() : ''),
+        fetch(new URL('unadipatha.tsv', DATA_URL)).then(r => r.ok ? r.text() : ''),
+      ]).then(([sutraTsv, vartTsv, unadiTsv]) => {
+        const map = new Map();
+        const parseTsv = (txt, prefix = '') => {
+          const lines = txt.split(/\r?\n/);
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split('\t');
+            if (cols.length >= 2 && cols[0]) {
+              map.set(prefix + cols[0].trim(), slp1ToDeva(cols[1].trim()));
+            }
+          }
+        };
+        parseTsv(sutraTsv, '');
+        parseTsv(vartTsv, 'v:');
+        parseTsv(unadiTsv, 'u:');
+        this.sutras = map;
+        return map;
+      });
+    }
+    return this._sutraPromise;
+  }
+
+  async loadWasm() {
+    if (this.vidyut) return this.vidyut;
+    if (!this._wasmPromise) {
+      this._wasmPromise = (async () => {
+        await initWasm({ module_or_path: WASM_URL });
+        const v = new Vidyut();
+        try {
+          const tsv = await fetch(new URL('dhatupatha.tsv', DATA_URL)).then(r => r.text());
+          v.loadDhatupatha(tsv);
+        } catch (_) {
+          // Non-fatal; direct derive* APIs still work
+        }
+        this.vidyut = v;
+        return v;
+      })();
+    }
+    return this._wasmPromise;
+  }
+
+  /** Fetch any canonical Upadesha file in /panini/data/ for future projects. */
+  async loadUpadesha(filename) {
+    const res = await fetch(new URL(filename, DATA_URL));
+    if (!res.ok) throw new Error(`Upadesha file not found: ${filename}`);
+    return filename.endsWith('.json') ? res.json() : res.text();
+  }
+
+  getSutraText(code, source = 'ashtadhyayi') {
+    if (!this.sutras || !code) return '';
+    if (source === 'varttika') return this.sutras.get('v:' + code) || this.sutras.get(code) || '';
+    if (source === 'unadi') return this.sutras.get('u:' + code) || '';
+    return this.sutras.get(code) || '';
+  }
+
+  getDhatuByCode(code) {
+    return this.dhatuByCode.get(code) || null;
+  }
+
+  /**
+   * Search across all 2,259 Pāṇinian Dhātus by Devanagari root/aupadeśika, Roman/SLP1,
+   * English meaning, Sanskrit artha, or Dhātupāṭha code (e.g. "01.1136").
+   */
+  searchDhatus(query, { gana = 0, onlyCommon = false, limit = 80 } = {}) {
+    if (!this.dhatus) return [];
+    const qRaw = (query || '').trim();
+    const qLow = qRaw.toLowerCase();
+    const qDeva = isDevanagari(qRaw) ? qRaw : '';
+    const qSlp = qDeva ? devaToSlp1(qDeva).toLowerCase() : qLow;
+
+    const scored = [];
+    for (const d of this.dhatus) {
+      if (gana && d.g !== gana) continue;
+      if (onlyCommon && !d.cm) continue;
+
+      if (!qRaw) {
+        scored.push([d.cm ? 100 : 10, d]);
+        continue;
+      }
+
+      let score = 0;
+      const rNoHal = d.r.replace(/्$/, '');
+      if (d.c === qRaw) score = 1000;
+      else if (d.r === qRaw || rNoHal === qRaw || d.rm === qLow || d.ad === qRaw) score = 900;
+      else if (d.rm.startsWith(qLow) || d.r.startsWith(qRaw) || d.ad.startsWith(qRaw)) score = 700;
+      else if (qSlp && d._aClean.startsWith(qSlp)) score = 600;
+      else if (d.c.includes(qRaw) || d.rm.includes(qLow) || d.r.includes(qRaw) || d.ad.includes(qRaw)) score = 450;
+      else if (d._arLow.includes(qLow)) score = 300;
+      else if (d._enLow.includes(qLow)) {
+        // Word boundary boost in English meaning (e.g. "bow", "salute", "go")
+        const re = new RegExp(`\\b${qLow.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
+        score = re.test(d.en) ? 350 : 200;
+      }
+
+      if (score > 0) {
+        if (d.cm) score += 80;
+        scored.push([score, d]);
+      }
+    }
+
+    scored.sort((a, b) => b[0] - a[0] || a[1]._idx - b[1]._idx);
+    return scored.slice(0, limit).map(x => x[1]);
+  }
+
+  /**
+   * Build Vidyut KrdantaArgs for a dhatu object + pratyaya ID.
+   */
+  buildKrdantaArgs(dhatuObj, pratyayaId, opts = {}) {
+    const spec = PRATYAYA_VIDYUT_MAP[pratyayaId];
+    if (!spec || !dhatuObj) return null;
+    const gana = GANA_ENUM[dhatuObj.g];
+    if (gana === undefined) return null;
+
+    const sanadi = (opts.sanadi || spec.sanadi || []).map(s => Sanadi[s]).filter(x => x !== undefined);
+    const prefixes = opts.prefixes !== undefined
+      ? opts.prefixes
+      : (spec.defaultPrefix ? [spec.defaultPrefix] : []);
+
+    const dhatu = {
+      aupadeshika: dhatuObj.a,
+      gana,
+      sanadi,
+      prefixes,
+    };
+
+    const args = { dhatu };
+    if (spec.unadi && Unadi[spec.unadi] !== undefined) {
+      args.unadi = Unadi[spec.unadi];
+    } else if (spec.krt && Krt[spec.krt] !== undefined) {
+      args.krt = Krt[spec.krt];
+    } else {
+      return null;
+    }
+
+    if (opts.lakara !== undefined) args.lakara = opts.lakara;
+    if (opts.prayoga !== undefined) args.prayoga = opts.prayoga;
+    if (opts.upapada) args.upapada = opts.upapada;
+    return args;
+  }
+
+  /**
+   * Derive Krdantas + full Paninian Prakriya steps using Vidyut WASM.
+   */
+  deriveKrdanta(dhatuObj, pratyayaId, opts = {}) {
+    if (!this.vidyut) throw new Error('Call PaniniEngine.loadWasm() first');
+    const spec = PRATYAYA_VIDYUT_MAP[pratyayaId];
+    if (!spec) return { forms: [], lingas: [], krdantaArgs: null, note: '' };
+
+    let args = this.buildKrdantaArgs(dhatuObj, pratyayaId, opts);
+    if (!args) return { forms: [], lingas: [], krdantaArgs: null, note: '' };
+
+    let note = '';
+    let raw = [];
+
+    if (pratyayaId === 'shanach' && !opts.prayoga) {
+      // Try Kartari Lat first; if Parasmaipadi gives empty, try Karmani Lat (यक् + शानच्!)
+      const kartariArgs = { ...args, lakara: Lakara.Lat, prayoga: Prayoga.Kartari };
+      raw = this.vidyut.deriveKrdantas(kartariArgs);
+      if (raw.length > 0) {
+        args = kartariArgs;
+      } else {
+        const karmaniArgs = { ...args, lakara: Lakara.Lat, prayoga: Prayoga.Karmani };
+        raw = this.vidyut.deriveKrdantas(karmaniArgs);
+        if (raw.length > 0) {
+          args = karmaniArgs;
+          note = 'कर्मणि/भावे (यक् + शानच्)';
+        }
+      }
+    } else if (pratyayaId === 'shatr' && !opts.prayoga) {
+      const kartariArgs = { ...args, lakara: Lakara.Lat, prayoga: Prayoga.Kartari };
+      raw = this.vidyut.deriveKrdantas(kartariArgs);
+      args = kartariArgs;
+    } else {
+      raw = this.vidyut.deriveKrdantas(args);
+    }
+
+    // Also try without prefix or note if lyap used default pra-
+    if (pratyayaId === 'lyap' && raw.length > 0) {
+      const pfx = (args.dhatu.prefixes || [])[0] || 'pra';
+      const pfxDeva = UPASARGAS.find(u => u[0] === pfx)?.[1] || slp1ToDeva(pfx);
+      note = `उपसर्गः ${pfxDeva} + ${dhatuObj.r} + ल्यप्`;
+    } else if (pratyayaId === 'yuch' && raw.length > 0) {
+      note = 'आतिदेशिक णिच् + युच्';
+    } else if (pratyayaId === 'a_san' && raw.length > 0) {
+      note = 'आतिदेशिक सन् + अ';
+    }
+
+    const forms = raw.map(p => ({
+      slp1: p.text,
+      deva: slp1ToDeva(p.text),
+      steps: (p.history || []).map(st => ({
+        code: st.rule?.code || '',
+        source: st.rule?.source || 'ashtadhyayi',
+        sutraDeva: this.getSutraText(st.rule?.code || '', st.rule?.source || 'ashtadhyayi'),
+        resultDeva: (st.result || []).map(t => slp1ToDeva(t.text)).filter(Boolean).join(' + '),
+      })),
+    }));
+
+    let lingas = [];
+    if (forms.length > 0 && !spec.avyaya && !spec.unadi) {
+      try {
+        const rawLingas = this.vidyut.krdantaLingas(args) || [];
+        lingas = rawLingas.map(l => (l === 'puM' ? 'm' : l === 'strI' ? 'f' : 'n'));
+        // Note: Course teaches lyut in karana/adhikarana as visesyanighna (m/f/n) too,
+        // and Vidyut krdantaLingas returns ['napuMsaka'] for lyut (3.3.115).
+      } catch (_) {
+        lingas = ['m', 'f', 'n'];
+      }
+    }
+
+    return { forms, lingas, krdantaArgs: args, note, isAvyaya: !!spec.avyaya };
+  }
+
+  /**
+   * Derive a full 7x3 Subanta declension table via Vidyut WASM.
+   * Returns 7 rows of 3 Devanagari strings (or null if empty).
+   */
+  deriveSubantaTable(krdantaArgs, genderKey = 'm') {
+    if (!this.vidyut || !krdantaArgs) return null;
+    const linga = LINGA_MAP[genderKey];
+    if (linga === undefined) return null;
+
+    const table = [];
+    let anyFound = false;
+    for (const vibhakti of VIBHAKTIS) {
+      const row = [];
+      for (const vacana of VACANAS) {
+        let forms = [];
+        try {
+          const res = this.vidyut.deriveSubantas({
+            pratipadika: { krdanta: krdantaArgs },
+            linga,
+            vibhakti,
+            vacana,
+          });
+          forms = [...new Set(res.map(p => slp1ToDeva(p.text)))];
+        } catch (_) {
+          forms = [];
+        }
+        if (forms.length > 0) anyFound = true;
+        row.push(forms.slice(0, 2).join(' / ') || '—');
+      }
+      table.push(row);
+    }
+    return anyFound ? table : null;
+  }
+
+  /**
+   * Derive Subanta table for any basic pratipadika string (Devanagari or SLP1).
+   */
+  deriveBasicSubantaTable(stem, genderKey = 'm') {
+    if (!this.vidyut || !stem) return null;
+    const slp = isDevanagari(stem) ? devaToSlp1(stem) : stem;
+    const linga = LINGA_MAP[genderKey];
+    const table = [];
+    let anyFound = false;
+    for (const vibhakti of VIBHAKTIS) {
+      const row = [];
+      for (const vacana of VACANAS) {
+        try {
+          const res = this.vidyut.deriveSubantas({
+            pratipadika: { basic: slp },
+            linga,
+            vibhakti,
+            vacana,
+          });
+          const forms = [...new Set(res.map(p => slp1ToDeva(p.text)))];
+          if (forms.length) anyFound = true;
+          row.push(forms.slice(0, 2).join(' / ') || '—');
+        } catch (_) {
+          row.push('—');
+        }
+      }
+      table.push(row);
+    }
+    return anyFound ? table : null;
+  }
+
+  /**
+   * REVERSE KRDANTA TRACER
+   * Given any Devanagari or Roman Sanskrit word (prātipadika, inflected subanta,
+   * prefixed form like प्रणम्य/प्रणाम/आगम्य, or upapada compound like नमस्कार/कुम्भकार),
+   * traces all matching (prefix/upapada + dhatu + krt-pratyaya -> form) combinations
+   * across the entire 2,259-root Paninian Dhatupatha!
+   */
+  reverseTraceKrdanta(rawQuery, { limit = 30 } = {}) {
+    if (!this.reverse || !this.dhatus) return [];
+    const q = (rawQuery || '').trim();
+    if (!q) return [];
+
+    const { forms, lyapStems, pratyayas } = this.reverse;
+    const candidates = isDevanagari(q) ? [devaToSlp1(q)] : romanToSlp1Candidates(q);
+
+    const results = [];
+    const seen = new Set();
+
+    const pushHit = (dIdx, pId, formSlp, matchType, score, extra = {}) => {
+      const d = this.dhatus[dIdx];
+      if (!d) return;
+      const key = `${dIdx}|${pId}|${extra.prefix || ''}|${extra.upapada || ''}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const spec = PRATYAYA_VIDYUT_MAP[pId] || { deva: pId, course: false };
+      results.push({
+        dhatu: d,
+        pratyayaId: pId,
+        pratyayaDeva: spec.deva,
+        isCourse: !!spec.course,
+        formSlp,
+        formDeva: slp1ToDeva(formSlp),
+        matchType,
+        prefix: extra.prefix || '',
+        prefixDeva: extra.prefixDeva || '',
+        upapada: extra.upapada || '',
+        upapadaDeva: extra.upapadaDeva || '',
+        upapadaNote: extra.upapadaNote || '',
+        score: score + (d.cm ? 40 : 0) + (spec.course ? 25 : 0),
+      });
+    };
+
+    const lookupExact = (slp, matchType, baseScore, extra = {}) => {
+      const arr = forms[slp];
+      if (!arr) return 0;
+      let count = 0;
+      for (const [dIdx, pIdx] of arr) {
+        pushHit(dIdx, pratyayas[pIdx], slp, matchType, baseScore, extra);
+        count++;
+        if (count >= 12) break;
+      }
+      return count;
+    };
+
+    const VALID_COMPOUND_HEAD_END = /[aAiIuUfFeEoOsrntdmM]$/;
+    let directHits = 0;
+
+    for (const cand of candidates) {
+      // 1. Exact pratipadika hit
+      directHits += lookupExact(cand, 'exact', 1050);
+
+      // 2. Subanta de-inflection (strip vibhakti endings)
+      for (const [suf, replacements] of SUBANTA_STRIPS) {
+        if (cand.length > suf.length + 1 && cand.endsWith(suf)) {
+          const base = cand.slice(0, -suf.length);
+          for (const rep of replacements) {
+            const stem = base + rep;
+            directHits += lookupExact(stem, 'subanta', 960);
+          }
+        }
+      }
+
+      // 3. Upasarga + Krdanta / Lyap decomposition (e.g., प्रणम्य, प्रणाम, आगम्य, विज्ञाय, प्रहरण)
+      for (const [upSlp, upDeva] of UPASARGAS) {
+        if (cand.length > upSlp.length + 2 && cand.startsWith(upSlp)) {
+          const rest = cand.slice(upSlp.length);
+          const restVariants = [rest];
+          if (rest.startsWith('R')) restVariants.push('n' + rest.slice(1)); // प्र + णाम -> नाम, प्र + णम्य -> नम्य
+          for (const rv of restVariants) {
+            // Check lyap stems
+            if (lyapStems && lyapStems[rv]) {
+              for (const dIdx of lyapStems[rv].slice(0, 6)) {
+                pushHit(dIdx, 'lyap', cand, 'upasarga-lyap', 950, {
+                  prefix: upSlp === 'saM' || upSlp === 'saN' ? 'sam' : (upSlp === 'A' ? 'AN' : upSlp),
+                  prefixDeva: upDeva,
+                });
+                directHits++;
+              }
+            }
+            // Check general krdanta with upasarga (including inflected)
+            directHits += lookupExact(rv, 'upasarga', 890, {
+              prefix: upSlp === 'saM' || upSlp === 'saN' ? 'sam' : (upSlp === 'A' ? 'AN' : upSlp),
+              prefixDeva: upDeva,
+            });
+            for (const [suf, reps] of SUBANTA_STRIPS.slice(0, 22)) {
+              if (rv.length > suf.length + 1 && rv.endsWith(suf)) {
+                const b = rv.slice(0, -suf.length);
+                for (const rep of reps) {
+                  directHits += lookupExact(b + rep, 'upasarga-subanta', 840, {
+                    prefix: upSlp === 'saM' || upSlp === 'saN' ? 'sam' : (upSlp === 'A' ? 'AN' : upSlp),
+                    prefixDeva: upDeva,
+                  });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // 4. Upapada / Compound decomposition (e.g., नमस्कार = नमस् + कार, कुम्भकार = कुम्भ + कार, जलज = जल + ज)
+      const compoundForms = [cand];
+      if (cand.endsWith('H') || cand.endsWith('m') || cand.endsWith('M')) {
+        compoundForms.push(cand.slice(0, -1));
+      } else if (cand.endsWith('am')) {
+        compoundForms.push(cand.slice(0, -1));
+      }
+      for (const cf of compoundForms) {
+        if (cf.length < 5) continue;
+        for (let split = 2; split <= cf.length - 2; split++) {
+          const head = cf.slice(0, split);
+          const tail = cf.slice(split);
+          if (tail.length < 2) continue;
+          // Require valid Sanskrit purvapada boundary (avoid spurious cluster breaks like नमस्क्+आर, प्रण्+आम)
+          if (!VALID_COMPOUND_HEAD_END.test(head)) continue;
+          const tailHits = forms[tail];
+          if (!tailHits) continue;
+          const headHits = forms[head];
+          // If direct hits already exist and head is NOT a known stem, skip noisy splits
+          if (directHits > 0 && !headHits) continue;
+          if (headHits || (head.length >= 3 && tail.length >= 3)) {
+            let headNote = '';
+            if (headHits && headHits.length > 0) {
+              const [hdIdx, hpIdx] = headHits[0];
+              const hd = this.dhatus[hdIdx];
+              const hp = PRATYAYA_VIDYUT_MAP[pratyayas[hpIdx]]?.deva || pratyayas[hpIdx];
+              headNote = `${slp1ToDeva(head)} = ${hd.r} (${hd.ad}) + ${hp}`;
+              pushHit(hdIdx, pratyayas[hpIdx], head, 'compound-head', 820, {
+                upapada: tail,
+                upapadaDeva: `${slp1ToDeva(head)} (+ ${slp1ToDeva(tail)})`,
+                upapadaNote: `पूर्वपदम् in ${slp1ToDeva(cf)}`,
+              });
+            }
+            const score = headHits ? 860 : 680;
+            for (const [dIdx, pIdx] of tailHits.slice(0, 4)) {
+              pushHit(dIdx, pratyayas[pIdx], tail, 'compound-tail', score, {
+                upapada: head,
+                upapadaDeva: slp1ToDeva(head),
+                upapadaNote: headNote || `उपपदम् ${slp1ToDeva(head)} + ${slp1ToDeva(tail)}`,
+              });
+            }
+          }
+        }
+      }
+    }
+
+    // 5. Prefix / partial match fallback when user types a short root or partial word (e.g. "nam" / "नम्")
+    if (results.length < 10) {
+      const prefixCand = candidates[0] || '';
+      if (prefixCand.length >= 2) {
+        let added = 0;
+        for (const [formSlp, arr] of Object.entries(forms)) {
+          if (formSlp.startsWith(prefixCand)) {
+            for (const [dIdx, pIdx] of arr.slice(0, 2)) {
+              pushHit(dIdx, pratyayas[pIdx], formSlp, 'prefix', 400 - Math.min(80, formSlp.length * 4));
+              added++;
+            }
+            if (added >= 24) break;
+          }
+        }
+      }
+    }
+
+    results.sort((a, b) => b.score - a.score);
+    return results.slice(0, limit);
+  }
+}
+
+export const PaniniEngine = new PaniniEngineImpl();
+export { Gana, Krt, Sanadi, Linga, Vibhakti, Vacana, Lakara, Prayoga, Unadi };
