@@ -879,14 +879,77 @@ class PaniniEngineImpl {
     if (!this.tinantaIndex || !this.dhatus || !word) return [];
     const slp = isDevanagari(word) ? devaToSlp1(word) : word;
     const norm = slp.replace(/M$/, 'm');
-    const hits = this.tinantaIndex.forms[norm] || this.tinantaIndex.forms[slp] || [];
-    return hits.map(([di, li, pri, pui, vi]) => ({
+
+    const mapHits = (rawHits, extra = {}) => (rawHits || []).map(([di, li, pri, pui, vi]) => ({
       dhatu: this.dhatus[di],
       lakara: this.tinantaIndex.lakaras[li],
       prayoga: this.tinantaIndex.prayogas[pri],
       purusha: pui,
       vacana: vi,
+      prefix: extra.prefix || '',
+      prefixDeva: extra.prefixDeva || '',
     })).filter(h => h.dhatu);
+
+    // 1. Direct unprefixed lookup
+    const direct = this.tinantaIndex.forms[norm] || this.tinantaIndex.forms[slp];
+    if (direct && direct.length) return mapHits(direct);
+
+    // 2. Prefixed (Upasarga + Tiṅanta) lookup with Pāṇinian sandhi / णत्व / षत्व / लङ्-अट् handling!
+    const canonPrefix = (u) => {
+      if (u === 'saM' || u === 'saN') return 'sam';
+      if (u === 'A') return 'AN';
+      if (u === 'ut' || u === 'un' || u === 'ul') return 'ud';
+      if (u === 'nir' || u === 'niH') return 'nis';
+      if (u === 'dur') return 'dus';
+      return u;
+    };
+
+    const results = [];
+    const seen = new Set();
+    const pushAll = (arr) => {
+      for (const h of arr) {
+        const key = `${h.dhatu.c}|${h.lakara}|${h.prayoga}|${h.purusha}|${h.vacana}|${h.prefix}`;
+        if (!seen.has(key)) { seen.add(key); results.push(h); }
+      }
+    };
+
+    const tryRest = (rest, prefix, prefixDeva) => {
+      if (!rest || rest.length < 2) return;
+      const cands = new Set([rest]);
+      // Reverse णत्व (8.4.14: प्रणमति -> नमति, परिणयति -> नयति, आणीयते -> नीयते)
+      if (rest.startsWith('R')) cands.add('n' + rest.slice(1));
+      if (rest.includes('R')) cands.add(rest.replace(/R/g, 'n'));
+      // Reverse षत्व (8.3.65: अभिषिञ्चति -> सिञ्चति, अनुतिष्ठति -> तिष्ठति / स्था)
+      if (rest.startsWith('z')) cands.add('s' + rest.slice(1));
+      if (rest.startsWith('zW')) cands.add('sT' + rest.slice(2));
+      // Savarṇa-dīrgha / लङ् augment after vowel-ending upasarga (e.g. प्रागच्छत् -> अगच्छत्, आगच्छत् -> अगच्छत्)
+      if (prefix === 'AN' && !rest.startsWith('a')) cands.add('a' + rest);
+      if (rest.startsWith('A')) cands.add('a' + rest.slice(1));
+      for (const rv of cands) {
+        const h = this.tinantaIndex.forms[rv];
+        if (h && h.length) pushAll(mapHits(h, { prefix, prefixDeva }));
+      }
+    };
+
+    for (const [upSlp, upDeva] of UPASARGAS) {
+      const pfx = canonPrefix(upSlp);
+      if (norm.length > upSlp.length + 2 && norm.startsWith(upSlp)) {
+        tryRest(norm.slice(upSlp.length), pfx, upDeva);
+      }
+      // Vowel-coalescence at upasarga boundary: प्र+अ->प्रा, उप+अ->उपा, अव+अ->अवा, परा+अ->परा
+      if (upSlp.endsWith('a') && norm.startsWith(upSlp.slice(0, -1) + 'A') && norm.length > upSlp.length + 2) {
+        tryRest('a' + norm.slice(upSlp.length), pfx, upDeva);
+      }
+      // Yaṇ sandhi for i/u-ending upasargas (प्रति+अ->प्रत्य, अभि+अ->अभ्य, वि+अ->व्य, अनु+अ->अन्व)
+      if (upSlp.endsWith('i') && norm.startsWith(upSlp.slice(0, -1) + 'y') && norm.length > upSlp.length + 2) {
+        tryRest(norm.slice(upSlp.length), pfx, upDeva);
+      }
+      if (upSlp.endsWith('u') && norm.startsWith(upSlp.slice(0, -1) + 'v') && norm.length > upSlp.length + 2) {
+        tryRest(norm.slice(upSlp.length), pfx, upDeva);
+      }
+    }
+
+    return results;
   }
 
   getSutraByCode(code) {

@@ -550,9 +550,11 @@ export function parseVakyaToGraph(rawText) {
           userOverriddenMorph: false,
         };
       }
-      const kc = (c.tinHits && c.tinHits.length)
+      const hasTin = !!(c.tinHits && c.tinHits.length);
+      const isPassiveSurface = /यते$|येते$|यन्ते$|यसे$|येथे$|यध्वे$|ये$|यावहे$|यामहे$/.test(c.norm);
+      const kc = hasTin
         ? c.tinHits
-        : [{ dhatu: PaniniEngine.getDhatuByCode('01.0001') || PaniniEngine.dhatus[0], lakara: 'Lat', prayoga: 'Kartari', purusha: 0, vacana: 0 }];
+        : [{ dhatu: null, lakara: 'Lat', prayoga: isPassiveSurface ? 'Karmani' : 'Kartari', purusha: 0, vacana: 0, prefix: '' }];
       const k0 = kc[0];
       const mKey = k0.prayoga === 'Karmani' ? 'tin_karmani' : (k0.prayoga === 'Bhave' ? 'tin_bhave' : 'tin_kartari');
       const isParasmaiSurface = /(ति|तः|न्ति|सि|थः|थ|मि|वः|मः|तु|ताम्|न्तु|त्|न्)$/.test(c.norm);
@@ -561,11 +563,11 @@ export function parseVakyaToGraph(rawText) {
         manifestMode: mKey,
         dhatu: k0.dhatu,
         lakara: k0.lakara || 'Lat',
-        prefix: '',
+        prefix: k0.prefix || '',
         padaFilter: (k0.prayoga === 'Kartari' && k0.dhatu?.p === 'U' && isParasmaiSurface) ? 'Parasmaipada' : '',
         purusha: k0.purusha || 0,
         vacana: k0.vacana || 0,
-        kriyaCandidates: kc,
+        kriyaCandidates: hasTin ? kc : [],
         selectedKriyaIdx: 0,
         candidates: [], selectedCandidateIdx: 0,
         userOverriddenMorph: false,
@@ -632,19 +634,31 @@ export function parseVakyaToGraph(rawText) {
     n.candidates.some(c => c.vibhakti === 0 && c.vacana === verbVac) &&
     !n.candidates.some(c => c.vibhakti === 1 || c.vibhakti === 6)
   );
-  for (const n of nodes) {
+  for (let ni = 0; ni < nodes.length; ni++) {
+    const n = nodes[ni];
     if (n.role !== 'entity' || n.candidates.length < 2) continue;
     const idxNomAgree = n.candidates.findIndex(c => c.vibhakti === 0 && c.vacana === verbVac);
     const idxAcc = n.candidates.findIndex(c => c.vibhakti === 1);
     const idxDat = n.candidates.findIndex(c => c.vibhakti === 3);
     const idxLoc = n.candidates.findIndex(c => c.vibhakti === 6);
+
+    // Check if this entity sits inside a sub-kriyā / viśeṣaṇa clause (followed by sub/visheshana kriyā before primary)
+    let nextKriya = null;
+    for (let j = ni + 1; j < nodes.length; j++) {
+      if (nodes[j].role === 'kriya') { nextKriya = nodes[j]; break; }
+    }
+    const beforeSubKriya = nextKriya && (nextKriya.kriyaRole === 'sub' || nextKriya.kriyaRole === 'visheshana');
+
     if (n.norm.endsWith('े') && idxLoc !== -1 && (hasClearPrathama || verbVac !== 1)) {
       n.selectedCandidateIdx = idxLoc;
+    } else if (beforeSubKriya && idxAcc !== -1) {
+      // e.g. रावणम् before हत्वा, भोजनम् before कृत्वा, पुस्तकम् before पठितुम् → द्वितीया कर्म of the sub-kriyā!
+      n.selectedCandidateIdx = idxAcc;
     } else if (primaryMM.abhi === 'karta' && hasClearPrathama && idxAcc !== -1 && n.candidates.some(c => c.vibhakti === 0)) {
       n.selectedCandidateIdx = idxAcc;
     } else if (primaryMM.abhi === 'karta' && idxNomAgree === -1 && idxAcc !== -1 && n.candidates[0].vibhakti === 0) {
       n.selectedCandidateIdx = idxAcc;
-    } else if (primaryMM.abhi === 'karma' && idxNomAgree !== -1) {
+    } else if (primaryMM.abhi === 'karma' && !hasClearPrathama && idxNomAgree !== -1) {
       n.selectedCandidateIdx = idxNomAgree;
     } else if (primaryKriya.dhatu && primaryKriya.dhatu.r === 'दा' && idxDat !== -1) {
       n.selectedCandidateIdx = idxDat;
@@ -712,7 +726,10 @@ export function parseVakyaToGraph(rawText) {
 
     let localKriya = primaryKriya;
     let isSasthiKarmaOfKrt = false;
-    if (cand && (cand.vibhakti === 1 || cand.vibhakti === 2 || cand.vibhakti === 5 || cand.vibhakti === 6)) {
+    // In passive/impersonal sentences (कर्मणि/भावे/क्त/तव्यत्), the first तृतीया (e.g. रामेण in रामेण रावणं हत्वा सीता आनीयते)
+    // is the Primary Kriyā's अनुक्त कर्ता (which is ALSO shared with sub-kriyās like हत्वा via ३.४.२१) — don't steal it into sub-kriyā!
+    const isPrimaryPassiveKarta = (cand && cand.vibhakti === 2 && primaryMM.abhi !== 'karta' && !primaryKartaNode);
+    if (!isPrimaryPassiveKarta && cand && (cand.vibhakti === 1 || cand.vibhakti === 2 || cand.vibhakti === 5 || cand.vibhakti === 6)) {
       for (let j = i + 1; j < nodes.length; j++) {
         if (nodes[j].role === 'kriya') {
           if (nodes[j].kriyaRole === 'sub' || nodes[j].kriyaRole === 'visheshana') {
