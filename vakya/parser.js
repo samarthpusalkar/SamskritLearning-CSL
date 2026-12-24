@@ -915,6 +915,18 @@ export function parseVakyaToGraph(rawText) {
           break;
         }
       }
+      // Also handle poetic/inverted word order where षष्ठी comes immediately AFTER तृच्/ण्वुल्/ल्युट् (e.g. दातारं सम्पदां श्रीरामं नमामि)!
+      if (cand.vibhakti === 5 && !isSasthiKarmaOfKrt) {
+        for (let j = i - 1; j >= 0; j--) {
+          if (nodes[j].role === 'kriya') {
+            if (SHASTHI_KRT_MODES.has(nodes[j].manifestMode)) {
+              localKriya = nodes[j];
+              isSasthiKarmaOfKrt = true;
+            }
+            break;
+          }
+        }
+      }
     }
 
     if (isSasthiKarmaOfKrt) {
@@ -1257,8 +1269,10 @@ export function recompileGraphToVakya(graph) {
     const vac = hostInfo?.vac ?? 0;
 
     let word = node.surface;
+    let krdStem = '';
     if (PaniniEngine.vidyut && node.dhatu) {
       const kRes = PaniniEngine.deriveKrdanta(node.dhatu, pid, node.prefix ? { prefixes: [node.prefix] } : {});
+      if (kRes.forms.length) krdStem = kRes.forms[0].deva;
       if (kRes.krdantaArgs) {
         const subTbl = PaniniEngine.deriveSubantaTableWithSteps({ krdanta: kRes.krdantaArgs }, lg, { includeSambodhana: false });
         if (subTbl && subTbl[vib] && subTbl[vib][vac]?.length) word = subTbl[vib][vac][0].deva;
@@ -1266,7 +1280,9 @@ export function recompileGraphToVakya(graph) {
     }
     const sutraCode = pid === 'trch' ? '३.१.१३३ + समानाधिकरणम्' : (pid === 'nvul' ? '३.१.१३३ + समानाधिकरणम्' : '३.२.१२४ + समानाधिकरणम्');
     realizedByNodeId.set(node.id, {
-      word, stem: (node.prefix ? slp1ToDeva(node.prefix) + '+' : '') + (node.dhatu?.r || '') + '+' + vMM.sa.split(' ').pop(),
+      word,
+      stem: (node.prefix ? slp1ToDeva(node.prefix) + '+' : '') + (node.dhatu?.r || '') + '+' + vMM.sa.split(' ').pop(),
+      krdStem,
       linga: lg, vib, vac,
       roleLabel: vMM.sa + ' ★',
       sutra: sutraCode,
@@ -1285,8 +1301,10 @@ export function recompileGraphToVakya(graph) {
       const hostInfo = satiAbhiEdge ? realizedByNodeId.get(satiAbhiEdge.targetId) : null;
       const lg = hostInfo?.linga || node.krdLinga || 'm';
       const vac = hostInfo?.vac ?? node.krdVac ?? 0;
+      let krdStem = '';
       if (PaniniEngine.vidyut && node.dhatu && mm.pratyayaId) {
         const kRes = PaniniEngine.deriveKrdanta(node.dhatu, mm.pratyayaId, node.prefix ? { prefixes: [node.prefix] } : {});
+        if (kRes.forms.length) krdStem = kRes.forms[0].deva;
         if (kRes.krdantaArgs) {
           const subTbl = PaniniEngine.deriveSubantaTableWithSteps({ krdanta: kRes.krdantaArgs }, lg, { includeSambodhana: false });
           if (subTbl && subTbl[6] && subTbl[6][vac]?.length) word = subTbl[6][vac][0].deva;
@@ -1297,6 +1315,7 @@ export function recompileGraphToVakya(graph) {
       realizedByNodeId.set(node.id, {
         word,
         stem: (node.prefix ? slp1ToDeva(node.prefix) + '+' : '') + (node.dhatu?.r || '') + '+क्त',
+        krdStem,
         linga: lg, vib: 6, vac,
         roleLabel: mm.sa,
         sutra,
@@ -1369,6 +1388,8 @@ export function recompileGraphToVakya(graph) {
     primaryRule = `${pMM.sa} — ${isBhaveKrd ? 'नित्य-नपुं. एकवचनम् (भावे ★ — ३.४.७०)' : `समानाधिकरण with अभिहित ${abhiInfo?.word || ''} (${lg === 'm' ? 'पुं.' : lg === 'f' ? 'स्त्री.' : 'नपुं.'} प्रथमा ${VAC_SHORT[vac]})`}`;
     realizedByNodeId.set(primary.id, {
       word: primaryWord,
+      krdStem: kRes.forms.length ? kRes.forms[0].deva : '',
+      isBhaveKrd,
       linga: lg, vib: 0, vac,
       roleLabel: 'मुख्य-क्रिया (' + pMM.sa + (isBhaveKrd && pMM.abhi !== 'bhava' ? ' • भावे' : '') + ')',
       sutra: primarySutra,
@@ -1522,6 +1543,13 @@ export function recompileGraphToVakya(graph) {
       original: n.surface,
       manifested: w,
       matchesInput,
+      stem: info.stem || (n.candidates?.[n.selectedCandidateIdx]?.stem || ''),
+      krdStem: info.krdStem || '',
+      isBhaveKrd: !!info.isBhaveKrd,
+      linga: info.linga || null,
+      vib: info.vib ?? null,
+      vac: info.vac ?? null,
+      pur: info.pur ?? null,
       roleLabel: info.roleLabel,
       vibLabel: info.vib !== undefined && info.vib !== null ? `${VIB_SHORT[info.vib]} ${VAC_SHORT[info.vac]}` : 'अव्यय / तिङन्त',
       sutra: info.sutra,

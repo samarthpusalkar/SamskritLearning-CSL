@@ -2258,6 +2258,39 @@ import {
       document.getElementById('cnt-sutra').textContent = PaniniEngine.sutrasKosh.length.toLocaleString();
       document.getElementById('cnt-gana').textContent = PaniniEngine.ganas.length.toLocaleString();
       badge.textContent = '⏳ Kosh Loaded • Starting Vidyut WASM…';
+
+      // Deep-link support from /vakya/ & /kridanta/ (?dhatu=CODE&tab=krdanta&krt=trch&lakara=Lat&prefix=... | ?q=WORD&stem=...&linga=f | ?sutra=2.3.65)
+      const urlParams = new URLSearchParams(window.location.search);
+      const qParam = (urlParams.get('q') || '').trim();
+      const dhatuParam = (urlParams.get('dhatu') || '').trim();
+      const stemParam = (urlParams.get('stem') || '').trim();
+      const lingaParam = (urlParams.get('linga') || '').trim();
+      const sutraParam = (urlParams.get('sutra') || '').trim();
+      if (qParam) {
+        omniInput.value = qParam;
+        state.query = qParam;
+        state.tab = 'cross';
+        document.querySelectorAll('#pillar-tabs .ptab').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === 'cross'));
+      }
+      if (dhatuParam && PaniniEngine.getDhatuByCode(dhatuParam)) {
+        const dTab = urlParams.get('tab') || '';
+        const krtParam = urlParams.get('krt') || '';
+        const lakParam = urlParams.get('lakara') || '';
+        const prayParam = urlParams.get('prayoga') || '';
+        const prefParam = urlParams.get('prefix') || '';
+        selectDhatu(dhatuParam, {
+          dhatuTab: dTab || (krtParam ? 'krdanta' : 'tinanta'),
+          krtId: krtParam || undefined,
+          lakara: lakParam || undefined,
+          prayoga: prayParam || undefined,
+          prefix: prefParam,
+        });
+      } else if (stemParam) {
+        selectWord(stemParam, lingaParam || 'm');
+      } else if (sutraParam) {
+        selectSutra(sutraParam);
+      }
+
       renderBrowser();
       renderWorkbench();
       await PaniniEngine.loadWasm();
