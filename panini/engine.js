@@ -1010,9 +1010,29 @@ class PaniniEngineImpl {
       // Savarṇa-dīrgha / लङ् augment after vowel-ending upasarga (e.g. प्रागच्छत् -> अगच्छत्, आगच्छत् -> अगच्छत्)
       if (prefix === 'AN' && !rest.startsWith('a')) cands.add('a' + rest);
       if (rest.startsWith('A')) cands.add('a' + rest.slice(1));
+      const foldRn = (s) => (s || '').replace(/R/g, 'n');
       for (const rv of cands) {
         const h = this.tinantaIndex.forms[rv];
-        if (h && h.length) pushAll(mapHits(h, { prefix, prefixDeva }));
+        if (!h || !h.length) continue;
+        const mapped = mapHits(h, { prefix, prefixDeva });
+        // For short prefixed stems (e.g. उदिते -> उद् + इते), verify with Vidyut WASM that prefix + root actually derives this surface!
+        if (this.vidyut && rest.length <= 4) {
+          const verified = mapped.filter(m => {
+            try {
+              const tbl = this.deriveTinantaTable(m.dhatu, {
+                lakara: m.lakara,
+                prayoga: m.prayoga,
+                prefixes: [m.prefix],
+                pada: m.prayoga !== 'Kartari' ? 'Atmanepada' : null,
+              });
+              const cell = tbl?.[m.purusha]?.[m.vacana] || [];
+              return cell.some(c => c.slp1 === norm || foldRn(c.slp1) === foldRn(norm));
+            } catch (_) { return false; }
+          });
+          if (verified.length) pushAll(verified);
+        } else {
+          pushAll(mapped);
+        }
       }
     };
 
@@ -1035,6 +1055,76 @@ class PaniniEngineImpl {
     }
 
     return results;
+  }
+
+  /**
+   * Live Vidyut fallback for finite verbs outside tinanta_common.json (e.g. विकसन्ति, भ्रमन्ति, खेलति)
+   * across all 2,229 Pāṇinian Dhātus + 22 Upasargas!
+   */
+  reverseTraceTinantaLive(word) {
+    if (!this.vidyut || !this.dhatus || !word) return [];
+    const slp = isDevanagari(word) ? devaToSlp1(word) : word;
+    const norm = slp.replace(/M$/, 'm');
+
+    const ENDINGS = [
+      ['anti', 'Lat', 'Kartari', 0, 2], ['ati', 'Lat', 'Kartari', 0, 0], ['ataH', 'Lat', 'Kartari', 0, 1],
+      ['asi', 'Lat', 'Kartari', 1, 0], ['aTaH', 'Lat', 'Kartari', 1, 1], ['aTa', 'Lat', 'Kartari', 1, 2],
+      ['Ami', 'Lat', 'Kartari', 2, 0], ['AvaH', 'Lat', 'Kartari', 2, 1], ['AmaH', 'Lat', 'Kartari', 2, 2],
+      ['ante', 'Lat', 'Kartari', 0, 2], ['ate', 'Lat', 'Kartari', 0, 0], ['yate', 'Lat', 'Karmani', 0, 0], ['yante', 'Lat', 'Karmani', 0, 2],
+      ['atu', 'Lot', 'Kartari', 0, 0], ['antu', 'Lot', 'Kartari', 0, 2],
+      ['syati', 'Lrt', 'Kartari', 0, 0], ['zyati', 'Lrt', 'Kartari', 0, 0], ['isyati', 'Lrt', 'Kartari', 0, 0], ['izyati', 'Lrt', 'Kartari', 0, 0],
+      ['ti', 'Lat', 'Kartari', 0, 0], ['nti', 'Lat', 'Kartari', 0, 2], ['te', 'Lat', 'Kartari', 0, 0], ['nte', 'Lat', 'Kartari', 0, 2],
+    ];
+
+    const canonPrefix = (u) => {
+      if (u === 'saM' || u === 'saN') return 'sam';
+      if (u === 'A') return 'AN';
+      if (u === 'ut' || u === 'un' || u === 'ul') return 'ud';
+      if (u === 'nir' || u === 'niH') return 'nis';
+      if (u === 'dur') return 'dus';
+      return u;
+    };
+
+    const splits = [{ prefix: '', prefixDeva: '', rest: norm }];
+    for (const [upSlp, upDeva] of UPASARGAS) {
+      if (norm.length > upSlp.length + 3 && norm.startsWith(upSlp)) {
+        splits.push({ prefix: canonPrefix(upSlp), prefixDeva: upDeva, rest: norm.slice(upSlp.length) });
+      }
+    }
+
+    const out = [];
+    const seen = new Set();
+    for (const sp of splits) {
+      for (const [end, lakara, prayoga, purusha, vacana] of ENDINGS) {
+        if (sp.rest.length <= end.length + 1 || !sp.rest.endsWith(end)) continue;
+        const rawStem = sp.rest.slice(0, -end.length).replace(/R/g, 'n');
+        const stemDeva = slp1ToDeva(rawStem);
+        const candDhatus = this.dhatus.filter(d => {
+          const rClean = d.r.replace(/्$/, '');
+          const sClean = stemDeva.replace(/्$/, '');
+          return d.r === stemDeva || rClean === sClean || d._aClean.startsWith(rawStem.toLowerCase());
+        }).slice(0, 6);
+        for (const d of candDhatus) {
+          const key = `${d.c}|${lakara}|${prayoga}|${purusha}|${vacana}|${sp.prefix}`;
+          if (seen.has(key)) continue;
+          try {
+            const tbl = this.deriveTinantaTable(d, {
+              lakara,
+              prayoga,
+              prefixes: sp.prefix ? [sp.prefix] : [],
+              pada: prayoga !== 'Kartari' ? 'Atmanepada' : null,
+            });
+            const cell = tbl?.[purusha]?.[vacana] || [];
+            if (cell.some(c => c.slp1 === norm || c.deva === word)) {
+              seen.add(key);
+              out.push({ dhatu: d, lakara, prayoga, purusha, vacana, prefix: sp.prefix, prefixDeva: sp.prefixDeva });
+            }
+          } catch (_) {}
+        }
+        if (out.length) return out;
+      }
+    }
+    return out;
   }
 
   getSutraByCode(code) {
