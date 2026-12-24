@@ -904,7 +904,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261224e';
+} from '../panini/engine.js?v=20261224g';
 import {
   SAMPLE_VAKYAS,
   RELATIONS,
@@ -918,7 +918,7 @@ import {
   parseVakyaToGraph,
   refreshInferredEdges,
   recompileGraphToVakya,
-} from './parser.js?v=20261224e';
+} from './parser.js?v=20261224g';
 
 (function () {
   'use strict';
@@ -2988,6 +2988,7 @@ import {
       ]);
       await Promise.all([
         PaniniEngine.loadShabdaKosh(),
+        PaniniEngine.loadSubantaReverse().catch(() => {}),
         PaniniEngine.loadEnglishGloss().catch(() => {}),
       ]);
       state.ready = true;

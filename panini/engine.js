@@ -38,7 +38,7 @@ const WASM_URL = new URL('./wasm/vidyut_prakriya_bg.wasm', BASE_URL);
 // 0. PERSISTENT BROWSER CACHE STORAGE (WASM + KOŚA — 0 RE-FETCH ACROSS RELOADS!)
 // ============================================================================
 const CACHE_PREFIX = 'panini-kosh-';
-const CACHE_NAME = 'panini-kosh-v4';
+const CACHE_NAME = 'panini-kosh-v5';
 let _cacheOpenPromise = null;
 let _cacheCleaned = false;
 export const CACHE_STATS = { hits: 0, misses: 0, persistent: false };
@@ -510,6 +510,7 @@ class PaniniEngineImpl {
     this.shivasutras = null;
     this.pratyaharas = null;
     this.tinantaIndex = null;
+    this.subantaReverse = null;
     this.vidyut = null;
     this._wasmPromise = null;
     this._koshPromise = null;
@@ -522,6 +523,7 @@ class PaniniEngineImpl {
     this._ganaPromise = null;
     this._shivaPromise = null;
     this._tinPromise = null;
+    this._subRevPromise = null;
   }
 
   get cacheStats() {
@@ -1014,6 +1016,213 @@ class PaniniEngineImpl {
     return this._shivaPromise;
   }
 
+  async loadSubantaReverse() {
+    if (this.subantaReverse) return this.subantaReverse;
+    if (!this._subRevPromise) {
+      this._subRevPromise = cachedFetch(new URL('subanta_reverse.json', DATA_URL))
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => {
+          this.subantaReverse = data;
+          return data;
+        })
+        .catch(() => null);
+    }
+    return this._subRevPromise;
+  }
+
+  /**
+   * O(1) lookup in the 9,200+ precomputed Vidyut Subanta reverse index (irregulars like गो->गाम्, राजन्->राज्ञा, अप्->अपाम्, pronouns, Śabdapāṭha).
+   */
+  lookupSubantaReverse(wordDeva) {
+    if (!this.subantaReverse || !wordDeva) return [];
+    const norm = wordDeva.trim().endsWith('ं') ? wordDeva.trim().slice(0, -1) + 'म्' : wordDeva.trim();
+    const slp = isDevanagari(norm) ? devaToSlp1(norm) : norm;
+    const raw = this.subantaReverse.forms[slp] || this.subantaReverse.forms[slp.replace(/M$/, 'm')] || [];
+    const { stems, lingas } = this.subantaReverse;
+    return raw.map(([si, li, vib, vac]) => {
+      const stem = stems[si];
+      const linga = lingas[li] || 'm';
+      const meta = this.getKoshaEntry(stem);
+      return {
+        stem,
+        linga,
+        vibhakti: vib,
+        vacana: vac,
+        en: meta?.en || this.getWordEnglish(stem) || '',
+        vyut: meta?.vyut || '',
+        verified: true,
+        source: 'subanta-index',
+      };
+    });
+  }
+
+  /**
+   * Live Vidyut Reverse Subanta analyzer across all 54,643 Kośa stems (for any inflected noun not in subanta_reverse.json, e.g. अध्यापकेन, विद्यालयेषु).
+   */
+  analyzeSubantaFull(word) {
+    if (!word) return [];
+    const rawW = word.trim().replace(/[।॥,;.!?]+/g, '');
+    if (!rawW) return [];
+    let norm = rawW;
+    if (!isDevanagari(norm)) {
+      const cands = romanToSlp1Candidates(norm);
+      norm = slp1ToDeva(cands[0] || norm);
+    }
+    if (norm.endsWith('ं')) norm = norm.slice(0, -1) + 'म्';
+
+    const results = [];
+    const seen = new Set();
+    const push = (item) => {
+      const k = `${item.stem}|${item.linga}|${item.vibhakti}|${item.vacana}`;
+      if (seen.has(k)) return;
+      seen.add(k);
+      results.push(item);
+    };
+
+    // 1. Precomputed Vidyut reverse index (instant O(1), covers all irregulars like गो->गाम्, राजन्->राज्ञा, pronouns!)
+    for (const h of this.lookupSubantaReverse(norm)) push(h);
+
+    // 2. Live Vidyut stem-strip & verify against full 54k Kośa for any regular/derived stem
+    if (this.vidyut) {
+      const slp = devaToSlp1(norm);
+      const STRIPS = [
+        ['AByAm', [['a','m'],['a','n'],['A','f']]],
+        ['AnAm',  [['a','m'],['a','n'],['A','f']]], ['ARAm', [['a','m'],['a','n'],['A','f']]],
+        ['eByaH', [['a','m'],['a','n']]], ['AByaH', [['A','f']]],
+        ['AyAm',  [['A','f']]], ['AyAH', [['A','f']]], ['AyE', [['A','f']]], ['ayA', [['A','f']]],
+        ['Asu',   [['A','f']]], ['ABiH', [['A','f']]],
+        ['ena',   [['a','m'],['a','n']]], ['eRa', [['a','m'],['a','n']]],
+        ['Aya',   [['a','m'],['a','n']]], ['At',  [['a','m'],['a','n']]],
+        ['asya',  [['a','m'],['a','n']]], ['ezu', [['a','m'],['a','n']]],
+        ['Ani',   [['a','n']]], ['ARi', [['a','n']]],
+        ['AH',    [['a','m'],['A','f']]], ['An', [['a','m']]], ['EH', [['a','m'],['a','n']]],
+        ['ayoH',  [['a','m'],['a','n'],['A','f']]],
+        ['am',    [['a','m'],['a','n']]], ['Am', [['A','f']]], ['aH', [['a','m']]],
+        ['O',     [['a','m']]], ['e', [['a','m'],['a','n'],['A','f']]], ['A', [['A','f'],['an','m']]],
+        ['iByAm', [['i','m'],['i','f']]], ['uByAm', [['u','m'],['u','f']]],
+        ['InAm',  [['i','m'],['i','f'],['I','f']]], ['UnAm', [['u','m'],['u','f']]],
+        ['inA',   [['i','m'],['in','m']]], ['iRA', [['i','m'],['in','m']]],
+        ['unA',   [['u','m']]], ['uRA', [['u','m']]],
+        ['aye',   [['i','m'],['i','f']]], ['ave', [['u','m'],['u','f']]],
+        ['eH',    [['i','m'],['i','f']]], ['oH', [['u','m'],['u','f']]],
+        ['im',    [['i','m'],['i','f']]], ['um', [['u','m'],['u','f']]],
+        ['iH',    [['i','m'],['i','f']]], ['uH', [['u','m'],['u','f'],['f','m'],['f','f']]],
+        ['Im',    [['I','f']]], ['IH', [['I','f']]],
+        ['yAH',   [['I','f'],['i','f']]], ['yAm', [['I','f'],['i','f']]], ['yE', [['I','f'],['i','f']]], ['yA', [['I','f'],['i','f']]],
+        ['tAram', [['tf','m']]], ['tAraH', [['tf','m']]], ['tA', [['tf','m']]],
+        ['vantam', [['vat','m']]], ['vantaH', [['vat','m']]], ['vAn', [['vat','m']]], ['vatI', [['vat','f']]],
+        ['ntam',  [['t','m']]], ['ntaH', [['t','m']]], ['ntI', [['t','f']]],
+      ];
+
+      const hyps = [];
+      const hSeen = new Set();
+      const addH = (stemDeva, lg) => {
+        if (!stemDeva || stemDeva.length < 2) return;
+        const k = stemDeva + '|' + lg;
+        if (hSeen.has(k)) return;
+        hSeen.add(k);
+        const meta = this.getKoshaEntry(stemDeva);
+        if (!meta) return; // Require real Kośa stem to avoid bogus stems like सीतन्!
+        const lgMatch = (meta.l === lg || meta.l === 't' || !meta.l) ? 100 : 10;
+        hyps.push({ stem: stemDeva, linga: lg, meta, score: lgMatch + (meta.src === 'sp' ? 50 : 0) });
+      };
+
+      for (const [suf, targets] of STRIPS) {
+        if (slp.length > suf.length + 1 && slp.endsWith(suf)) {
+          const base = slp.slice(0, -suf.length);
+          for (const [rep, lg] of targets) addH(slp1ToDeva(base + rep), lg);
+        }
+      }
+      // Also test bare stem itself (e.g. माला, नदी, मधु, वारि, आपद्)
+      if (this.getKoshaEntry(norm)) {
+        const m = this.getKoshaEntry(norm);
+        const lgs = m.l === 't' ? ['m', 'f', 'n'] : [m.l || 'm'];
+        for (const lg of lgs) addH(norm, lg);
+      }
+
+      hyps.sort((a, b) => b.score - a.score);
+      let checked = 0;
+      for (const h of hyps) {
+        if (checked >= 8) break;
+        if (results.some(r => r.stem === h.stem && r.linga === h.linga)) continue;
+        checked++;
+        try {
+          const tbl = this.deriveSubantaTableWithSteps({ basic: h.stem }, h.linga, { includeSambodhana: true });
+          if (!tbl) continue;
+          for (let vi = 0; vi < tbl.length; vi++) {
+            for (let ci = 0; ci < 3; ci++) {
+              if ((tbl[vi][ci] || []).some(c => c.deva === norm || c.deva === rawW)) {
+                push({
+                  stem: h.stem,
+                  linga: h.linga,
+                  vibhakti: vi,
+                  vacana: ci,
+                  en: h.meta?.en || '',
+                  vyut: h.meta?.vyut || '',
+                  verified: true,
+                  source: 'vidyut-live',
+                });
+              }
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    // Put non-sambodhana readings before sambodhana
+    results.sort((a, b) => (a.vibhakti === 7 ? 1 : 0) - (b.vibhakti === 7 ? 1 : 0));
+    return results;
+  }
+
+  /**
+   * Unified Pada Analyzer ("What is this word?") — cleanly separates ALL verified grammatical readings:
+   *   1. subantas  (Declined Nouns / Pronouns / Irregulars like गो -> गाम्, अध्यापकेन -> अध्यापक)
+   *   2. tinantas  (Conjugated Verbs — index + live 2,229-root Vidyut fallback!)
+   *   3. krdantas  (STRICT verified Kṛdanta derivations ONLY — NO noisy prefix padding!)
+   *   4. avyayas   (Indeclinables)
+   */
+  analyzePada(query) {
+    const qRaw = (query || '').trim();
+    if (!qRaw || /\s/.test(qRaw)) {
+      return { word: qRaw, subantas: [], tinantas: [], krdantas: [], avyayas: [], prefixKrdantas: [] };
+    }
+    const wordDeva = isDevanagari(qRaw) ? qRaw : slp1ToDeva(romanToSlp1Candidates(qRaw)[0] || qRaw);
+    const normDeva = wordDeva.endsWith('ं') ? wordDeva.slice(0, -1) + 'म्' : wordDeva;
+
+    // 1. Subantas (ALL verified inflected noun/pronoun parses!)
+    const subantas = this.analyzeSubantaFull(normDeva);
+
+    // 2. Tiṅantas (precomputed index + live Vidyut fallback across all 2,229 roots!)
+    let tinantas = this.lookupTinanta(normDeva);
+    const FINITE_HINT = /(ति|तः|न्ति|सि|थः|थ|मि|वः|मः|ते|न्ते|तु|ताम्|न्तु)$/;
+    if (!tinantas.length && FINITE_HINT.test(normDeva)) {
+      tinantas = this.reverseTraceTinantaLive(normDeva);
+    }
+
+    // 3. Kṛdantas (fetch up to 60 so ALL matching dhātus are returned; separate strict vs prefix!)
+    const allKrd = (this.reverse && this.dhatus)
+      ? this.reverseTraceKrdanta(qRaw, { limit: 60 })
+      : [];
+    const krdantas = allKrd.filter(h => h.matchType !== 'prefix');
+    const prefixKrdantas = allKrd.filter(h => h.matchType === 'prefix');
+
+    // 4. Avyayas (dictionary indeclinables or avyaya kṛdantas like क्त्वा/ल्यप्/तुमुँन्)
+    const avyayas = [];
+    const kEntry = this.getKoshaEntry(normDeva);
+    if (kEntry && kEntry.l === 'a') {
+      avyayas.push({ word: normDeva, en: kEntry.en || 'Indeclinable (अव्ययम्)' });
+    }
+
+    return {
+      word: normDeva,
+      subantas,
+      tinantas,
+      krdantas,
+      avyayas,
+      prefixKrdantas,
+    };
+  }
+
   async loadTinantaIndex() {
     if (this.tinantaIndex) return this.tinantaIndex;
     if (!this._tinPromise) {
@@ -1383,16 +1592,27 @@ class PaniniEngineImpl {
    */
   crossSearch(query, { limitPerPillar = 8 } = {}) {
     const q = (query || '').trim();
-    const tinantas = (this.tinantaIndex && this.dhatus && q)
-      ? this.lookupTinanta(q).slice(0, limitPerPillar)
+    let tinantas = (this.tinantaIndex && this.dhatus && q)
+      ? this.lookupTinanta(q)
       : [];
+    if (!tinantas.length && q && !/\s/.test(q) && this.vidyut) {
+      const qDeva = isDevanagari(q) ? q : slp1ToDeva(romanToSlp1Candidates(q)[0] || q);
+      if (/(ति|तः|न्ति|सि|थः|थ|मि|वः|मः|ते|न्ते|तु|ताम्|न्तु)$/.test(qDeva)) {
+        tinantas = this.reverseTraceTinantaLive(qDeva);
+      }
+    }
+    const allKrd = (this.reverse && this.dhatus && q) ? this.reverseTraceKrdanta(q, { limit: 60 }) : [];
+    const strictKrd = allKrd.filter(h => h.matchType !== 'prefix');
+    const pada = q && !/\s/.test(q) ? this.analyzePada(q) : null;
     return {
-      shabdas: this.shabdas ? this.searchShabdas(q, { limit: limitPerPillar }) : [],
-      dhatus: this.dhatus ? this.searchDhatus(q, { limit: limitPerPillar }) : [],
+      pada,
+      shabdas: (this.shabdas || this.koshaFull) ? this.searchShabdas(q, { limit: Math.max(limitPerPillar, 40) }) : [],
+      dhatus: this.dhatus ? this.searchDhatus(q, { limit: Math.max(limitPerPillar, 40) }) : [],
       tinantas,
-      sutras: this.sutrasKosh ? this.searchSutras(q, { limit: limitPerPillar }) : [],
-      ganas: this.ganas ? this.searchGanas(q, { limit: limitPerPillar }) : [],
-      krdantas: (this.reverse && this.dhatus && q) ? this.reverseTraceKrdanta(q, { limit: limitPerPillar }) : [],
+      sutras: this.sutrasKosh ? this.searchSutras(q, { limit: Math.max(limitPerPillar, 40) }) : [],
+      ganas: this.ganas ? this.searchGanas(q, { limit: Math.max(limitPerPillar, 40) }) : [],
+      krdantas: strictKrd,
+      prefixKrdantas: allKrd.filter(h => h.matchType === 'prefix'),
     };
   }
 

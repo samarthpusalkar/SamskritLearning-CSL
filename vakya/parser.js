@@ -19,7 +19,7 @@ import {
   devaToSlp1,
   isDevanagari,
   romanToSlp1Candidates,
-} from '../panini/engine.js?v=20261224e';
+} from '../panini/engine.js?v=20261224g';
 
 export const VIB_SHORT = ['प्रथमा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'षष्ठी', 'सप्तमी', 'सम्बोधनम्'];
 export const VAC_SHORT = ['एक.', 'द्वि.', 'बहु.'];
@@ -313,6 +313,14 @@ export function analyzeSubanta(surfaceDeva) {
   if (PRONOUN_REVERSE[norm]) {
     for (const p of PRONOUN_REVERSE[norm]) pushCand(p.stem, p.linga, p.vib, p.vac, true, 'pronoun');
     return candidates;
+  }
+
+  // Check precomputed Vidyut reverse Subanta index first (handles irregulars like गो->गाम्, राजन्->राज्ञा, अप्->अपाम्!)
+  if (PaniniEngine.subantaReverse) {
+    const revHits = PaniniEngine.lookupSubantaReverse(norm);
+    if (revHits.length) {
+      for (const r of revHits) pushCand(r.stem, r.linga, r.vibhakti, r.vacana, true, 'subanta-index');
+    }
   }
 
   const hyps = [];
