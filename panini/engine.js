@@ -504,6 +504,7 @@ class PaniniEngineImpl {
     this.enGloss = null;
     this.koshaFull = null;
     this.koshaFullCount = 0;
+    this._koshaFolded = null;
     this.ganas = null;
     this.wordToGanas = new Map();
     this.shivasutras = null;
@@ -577,6 +578,19 @@ class PaniniEngineImpl {
         });
     }
     return this._koshaFullPromise;
+  }
+
+  _ensureKoshaFolded() {
+    if (this._koshaFolded || !this.koshaFull) return this._koshaFolded;
+    const map = new Map();
+    for (const w of Object.keys(this.koshaFull)) {
+      const fk = foldSlp1(devaToSlp1(w));
+      let arr = map.get(fk);
+      if (!arr) { arr = []; map.set(fk, arr); }
+      if (arr.length < 6) arr.push(w);
+    }
+    this._koshaFolded = map;
+    return map;
   }
 
   /**
@@ -1291,6 +1305,25 @@ class PaniniEngineImpl {
               if (!linga || item.l === linga) {
                 out.push([990, item]);
                 seenW.add(dc);
+              }
+            }
+          }
+          // O(1) loose Roman folded lookup (e.g. "adhyapaka" -> अध्यापक, "acharya" -> आचार्य, "panini" -> पाणिनि!)
+          if (!isDevaQ && isPacked) {
+            const kfMap = this._ensureKoshaFolded();
+            if (kfMap) {
+              for (const rc of romanToSlp1Candidates(qRaw)) {
+                const hits = kfMap.get(foldSlp1(rc));
+                if (hits) {
+                  for (const hw of hits) {
+                    if (seenW.has(hw)) continue;
+                    const item = makeItem(hw, dict[hw], 10500);
+                    if (!linga || item.l === linga) {
+                      out.push([975, item]);
+                      seenW.add(hw);
+                    }
+                  }
+                }
               }
             }
           }
