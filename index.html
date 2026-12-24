@@ -935,10 +935,180 @@ table.live-matrix td { padding: 0; }
   cursor: pointer;
 }
 .pratya-chip:hover { border-color: var(--accent); background: #FFF7ED; color: var(--accent); }
+
+/* Prominent Top Navigation Hub (moves Phonetics / Summary cleanly below!) */
+.hub-hero {
+  background: linear-gradient(180deg, #FFFDF8 0%, #FAF2E4 100%);
+  border: 2px solid #D4C1A0;
+  border-radius: 18px;
+  padding: 20px 20px 18px 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 6px 20px rgba(45, 29, 10, 0.06);
+}
+.hub-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+}
+.hub-title {
+  font-size: clamp(22px, 3.2vw, 30px);
+  font-weight: 700;
+  color: var(--accent);
+}
+.hub-sub {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 12px;
+}
+.hub-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border-strong);
+  border-top: 4px solid var(--hb-col, var(--accent));
+  background: #FFFFFF;
+  text-decoration: none;
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(40, 26, 10, 0.04);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+.hub-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--hb-col, var(--accent));
+  box-shadow: 0 8px 20px rgba(40, 26, 10, 0.11);
+  background: #FFFDF9;
+}
+.hub-btn-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hub-btn-sa {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.hub-btn-en {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--hb-col, var(--accent));
+}
+.hub-btn-desc {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+.hub-btn-go {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #FFFFFF;
+  background: var(--hb-col, var(--accent));
+  padding: 3px 10px;
+  border-radius: 999px;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+.studio-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 16px 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+.studio-divider::before, .studio-divider::after {
+  content: '';
+  flex: 1;
+  height: 1.5px;
+  background: var(--border);
+}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <!-- TOP NAVIGATION HUB: Big labelled buttons for all pages -->
+  <section class="hub-hero" aria-label="All Samskrit Learning Tools">
+    <div class="hub-head">
+      <div>
+        <div class="hub-title">संस्कृत-अध्ययन-केन्द्रम् • Choose a Tool</div>
+        <div class="hub-sub">Jump directly to any Sanskrit learning page below, or scroll down for the Phonetics &amp; Swara Studio.</div>
+      </div>
+      <a href="./navigation/" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12.5px; font-weight:700; color:var(--accent); text-decoration:none; padding:5px 12px; border-radius:999px; border:1.5px solid var(--border-strong); background:#FFF;">🧭 Dedicated Menu (/navigation/) →</a>
+    </div>
+    <div class="hub-grid">
+      <a class="hub-btn" href="./transliterate/" style="--hb-col:#0F766E;">
+        <div>
+          <div class="hub-btn-top"><span class="hub-btn-sa">लिप्यन्तरणम्</span><span style="font-size:20px;">⌨️</span></div>
+          <div class="hub-btn-en">English ⇄ Devanagari Transliterate</div>
+          <div class="hub-btn-desc">Two-way typing, clickable Devanagari keypad &amp; instant copy-paste.</div>
+        </div>
+        <span class="hub-btn-go">Open Transliterate →</span>
+      </a>
+      <a class="hub-btn" href="./vakya/" style="--hb-col:#8C4A22;">
+        <div>
+          <div class="hub-btn-top"><span class="hub-btn-sa">वाक्य-विश्लेषणम्</span><span style="font-size:20px;">🕸️</span></div>
+          <div class="hub-btn-en">Vākya Graph &amp; Pada Builder</div>
+          <div class="hub-btn-desc">Multi-kriyā Kāraka graph, Pada Builder popup &amp; live sentence recompiler.</div>
+        </div>
+        <span class="hub-btn-go">Open Vākya Lab →</span>
+      </a>
+      <a class="hub-btn" href="./ashtadhyayi/" style="--hb-col:#1D4ED8;">
+        <div>
+          <div class="hub-btn-top"><span class="hub-btn-sa">अष्टाध्यायी-प्रवेशः</span><span style="font-size:20px;">📜</span></div>
+          <div class="hub-btn-en">Beginner's Aṣṭādhyāyī &amp; Kośa</div>
+          <div class="hub-btn-desc">Cross-search 2,229 Dhātus, 4,004 words, 3,983 Sūtras &amp; live Vidyut lab.</div>
+        </div>
+        <span class="hub-btn-go">Open Aṣṭādhyāyī →</span>
+      </a>
+      <a class="hub-btn" href="./kridanta/" style="--hb-col:#6D28D9;">
+        <div>
+          <div class="hub-btn-top"><span class="hub-btn-sa">कृदन्तम्</span><span style="font-size:20px;">🧩</span></div>
+          <div class="hub-btn-en">Kṛdanta Lab &amp; Reverse Tracer</div>
+          <div class="hub-btn-desc">Course Kṛdanta pratyayas, इत्-markers, Kāraka filters &amp; reverse lookup.</div>
+        </div>
+        <span class="hub-btn-go">Open Kṛdanta →</span>
+      </a>
+      <a class="hub-btn" href="./pratyahar/" style="--hb-col:#166534;">
+        <div>
+          <div class="hub-btn-top"><span class="hub-btn-sa">प्रत्याहारः</span><span style="font-size:20px;">🔤</span></div>
+          <div class="hub-btn-en">Śivasūtras &amp; Pratyāhāra</div>
+          <div class="hub-btn-desc">Interactive 14 Māheśvara Śivasūtras &amp; Pratyāhāra group builder.</div>
+        </div>
+        <span class="hub-btn-go">Open Pratyāhāra →</span>
+      </a>
+      <a class="hub-btn" href="#phonetics-studio" style="--hb-col:#B45309;">
+        <div>
+          <div class="hub-btn-top"><span class="hub-btn-sa">वर्णध्वनि-पटलम्</span><span style="font-size:20px;">🔊</span></div>
+          <div class="hub-btn-en">Swara Audio, 48 Letters &amp; Charts</div>
+          <div class="hub-btn-desc">Jump below to Swara Builder, 48-Varṇa board, 11 Sthānas &amp; 19 charts.</div>
+        </div>
+        <span class="hub-btn-go">Scroll to Phonetics ↓</span>
+      </a>
+    </div>
+  </section>
+
+  <div class="studio-divider" id="phonetics-studio">Phonetics, Swara Builder &amp; Study Charts</div>
+
   <header>
     <div class="brand">
       <h1>संस्कृत-वर्णध्वनि-पटलम्</h1>
@@ -951,10 +1121,6 @@ table.live-matrix td { padding: 0; }
       <button class="tab-btn" id="tab-pratyay" type="button">प्रत्ययाः</button>
       <button class="tab-btn" id="tab-sthana" type="button">उच्चारणस्थानानि (११)</button>
       <button class="tab-btn" id="tab-charts" type="button">अभ्यासपटलानि (१९)</button>
-      <a class="tab-btn" href="./ashtadhyayi/" style="text-decoration:none; display:inline-flex; align-items:center;">अष्टाध्यायी-प्रवेशः (Vidyut Lab)</a>
-      <a class="tab-btn" href="./vakya/" style="text-decoration:none; display:inline-flex; align-items:center;">वाक्य-विश्लेषणम् (Vākya Graph)</a>
-      <a class="tab-btn" href="./kridanta/" style="text-decoration:none; display:inline-flex; align-items:center;">कृदन्ताः (Kṛdanta)</a>
-      <a class="tab-btn" href="./transliterate/" style="text-decoration:none; display:inline-flex; align-items:center;">लिप्यन्तरणम् (English ⇄ देवनागरी)</a>
     </nav>
   </header>
 
