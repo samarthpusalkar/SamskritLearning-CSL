@@ -35,6 +35,61 @@ const DATA_URL = new URL('./data/', BASE_URL);
 const WASM_URL = new URL('./wasm/vidyut_prakriya_bg.wasm', BASE_URL);
 
 // ============================================================================
+// 0. PERSISTENT BROWSER CACHE STORAGE (WASM + KOŚA — 0 RE-FETCH ACROSS RELOADS!)
+// ============================================================================
+const CACHE_PREFIX = 'panini-kosh-';
+const CACHE_NAME = 'panini-kosh-v2';
+let _cacheOpenPromise = null;
+let _cacheCleaned = false;
+export const CACHE_STATS = { hits: 0, misses: 0, persistent: false };
+
+async function getPersistentCache() {
+  if (typeof caches === 'undefined') return null;
+  if (!_cacheOpenPromise) {
+    _cacheOpenPromise = caches.open(CACHE_NAME).then(cache => {
+      CACHE_STATS.persistent = true;
+      if (!_cacheCleaned) {
+        _cacheCleaned = true;
+        caches.keys().then(keys => {
+          for (const k of keys) {
+            if (k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME) caches.delete(k).catch(() => {});
+          }
+        }).catch(() => {});
+      }
+      return cache;
+    }).catch(() => null);
+  }
+  return _cacheOpenPromise;
+}
+
+/**
+ * Fetch an asset (WASM, JSON, or TSV) using persistent browser Cache Storage.
+ * On first visit, downloads once and stores locally on disk; subsequent reloads
+ * and visits across /vakya/, /ashtadhyayi/, /kridanta/ serve straight from cache!
+ */
+async function cachedFetch(urlObj) {
+  const urlStr = urlObj instanceof URL ? urlObj.href : String(urlObj);
+  const cache = await getPersistentCache();
+  if (cache) {
+    try {
+      const hit = await cache.match(urlStr);
+      if (hit && hit.ok) {
+        CACHE_STATS.hits++;
+        return hit;
+      }
+    } catch (_) {}
+  }
+  CACHE_STATS.misses++;
+  const resp = await fetch(urlObj);
+  if (cache && resp && resp.ok) {
+    try {
+      await cache.put(urlStr, resp.clone());
+    } catch (_) {}
+  }
+  return resp;
+}
+
+// ============================================================================
 // 1. SLP1 <-> DEVANAGARI <-> LOOSE ROMAN TRANSLITERATION
 // ============================================================================
 const SLP_VOWELS = {
@@ -460,10 +515,26 @@ class PaniniEngineImpl {
     this._tinPromise = null;
   }
 
+  get cacheStats() {
+    return CACHE_STATS;
+  }
+
+  async clearLocalCache() {
+    if (typeof caches === 'undefined') return false;
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k => k.startsWith(CACHE_PREFIX)).map(k => caches.delete(k)));
+      _cacheOpenPromise = null;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   async loadEnglishGloss() {
     if (this.enGloss) return this.enGloss;
     if (!this._enGlossPromise) {
-      this._enGlossPromise = fetch(new URL('en_gloss.json', DATA_URL))
+      this._enGlossPromise = cachedFetch(new URL('en_gloss.json', DATA_URL))
         .then(r => (r.ok ? r.json() : {}))
         .then(data => {
           this.enGloss = data || {};
@@ -659,7 +730,7 @@ class PaniniEngineImpl {
   async loadDhatuKosh() {
     if (this.dhatus) return this.dhatus;
     if (!this._koshPromise) {
-      this._koshPromise = fetch(new URL('dhatu_kosh.json', DATA_URL))
+      this._koshPromise = cachedFetch(new URL('dhatu_kosh.json', DATA_URL))
         .then(r => {
           if (!r.ok) throw new Error(`Failed to load dhatu_kosh.json (${r.status})`);
           return r.json();
@@ -683,7 +754,7 @@ class PaniniEngineImpl {
   async loadReverseIndex() {
     if (this.reverse) return this.reverse;
     if (!this._revPromise) {
-      this._revPromise = fetch(new URL('krdanta_reverse.json', DATA_URL))
+      this._revPromise = cachedFetch(new URL('krdanta_reverse.json', DATA_URL))
         .then(r => {
           if (!r.ok) throw new Error(`Failed to load krdanta_reverse.json (${r.status})`);
           return r.json();
@@ -709,9 +780,9 @@ class PaniniEngineImpl {
     if (this.sutras) return this.sutras;
     if (!this._sutraPromise) {
       this._sutraPromise = Promise.all([
-        fetch(new URL('sutrapatha.tsv', DATA_URL)).then(r => r.ok ? r.text() : ''),
-        fetch(new URL('varttikas.tsv', DATA_URL)).then(r => r.ok ? r.text() : ''),
-        fetch(new URL('unadipatha.tsv', DATA_URL)).then(r => r.ok ? r.text() : ''),
+        cachedFetch(new URL('sutrapatha.tsv', DATA_URL)).then(r => r.ok ? r.text() : ''),
+        cachedFetch(new URL('varttikas.tsv', DATA_URL)).then(r => r.ok ? r.text() : ''),
+        cachedFetch(new URL('unadipatha.tsv', DATA_URL)).then(r => r.ok ? r.text() : ''),
       ]).then(([sutraTsv, vartTsv, unadiTsv]) => {
         const map = new Map();
         const parseTsv = (txt, prefix = '') => {
@@ -737,10 +808,17 @@ class PaniniEngineImpl {
     if (this.vidyut) return this.vidyut;
     if (!this._wasmPromise) {
       this._wasmPromise = (async () => {
-        await initWasm({ module_or_path: WASM_URL });
+        const wasmResp = await cachedFetch(WASM_URL);
+        const ct = (wasmResp.headers && wasmResp.headers.get('content-type')) || '';
+        if (ct.includes('wasm')) {
+          await initWasm({ module_or_path: wasmResp });
+        } else {
+          const buf = await wasmResp.arrayBuffer();
+          await initWasm({ module_or_path: buf });
+        }
         const v = new Vidyut();
         try {
-          const tsv = await fetch(new URL('dhatupatha.tsv', DATA_URL)).then(r => r.text());
+          const tsv = await cachedFetch(new URL('dhatupatha.tsv', DATA_URL)).then(r => r.text());
           v.loadDhatupatha(tsv);
         } catch (_) {
           // Non-fatal; direct derive* APIs still work
@@ -754,7 +832,7 @@ class PaniniEngineImpl {
 
   /** Fetch any canonical Upadesha file in /panini/data/ for future projects. */
   async loadUpadesha(filename) {
-    const res = await fetch(new URL(filename, DATA_URL));
+    const res = await cachedFetch(new URL(filename, DATA_URL));
     if (!res.ok) throw new Error(`Upadesha file not found: ${filename}`);
     return filename.endsWith('.json') ? res.json() : res.text();
   }
@@ -762,7 +840,7 @@ class PaniniEngineImpl {
   async loadSutrasKosh() {
     if (this.sutrasKosh) return this.sutrasKosh;
     if (!this._sutraKoshPromise) {
-      this._sutraKoshPromise = fetch(new URL('sutras_kosh.json', DATA_URL))
+      this._sutraKoshPromise = cachedFetch(new URL('sutras_kosh.json', DATA_URL))
         .then(r => {
           if (!r.ok) throw new Error(`Failed to load sutras_kosh.json (${r.status})`);
           return r.json();
@@ -787,7 +865,7 @@ class PaniniEngineImpl {
   async loadShabdaKosh() {
     if (this.shabdas) return this.shabdas;
     if (!this._shabdaPromise) {
-      this._shabdaPromise = fetch(new URL('shabda_kosh.json', DATA_URL))
+      this._shabdaPromise = cachedFetch(new URL('shabda_kosh.json', DATA_URL))
         .then(r => {
           if (!r.ok) throw new Error(`Failed to load shabda_kosh.json (${r.status})`);
           return r.json();
@@ -807,7 +885,7 @@ class PaniniEngineImpl {
   async loadGanapatha() {
     if (this.ganas) return this.ganas;
     if (!this._ganaPromise) {
-      this._ganaPromise = fetch(new URL('ganapatha.json', DATA_URL))
+      this._ganaPromise = cachedFetch(new URL('ganapatha.json', DATA_URL))
         .then(r => {
           if (!r.ok) throw new Error(`Failed to load ganapatha.json (${r.status})`);
           return r.json();
@@ -848,8 +926,8 @@ class PaniniEngineImpl {
     if (this.shivasutras && this.pratyaharas) return { shivasutras: this.shivasutras, pratyaharas: this.pratyaharas };
     if (!this._shivaPromise) {
       this._shivaPromise = Promise.all([
-        fetch(new URL('shivasutra.json', DATA_URL)).then(r => r.json()),
-        fetch(new URL('pratyahara.json', DATA_URL)).then(r => r.json()),
+        cachedFetch(new URL('shivasutra.json', DATA_URL)).then(r => r.json()),
+        cachedFetch(new URL('pratyahara.json', DATA_URL)).then(r => r.json()),
       ]).then(([ss, pr]) => {
         this.shivasutras = ss.data || [];
         this.pratyaharas = pr.data || [];
@@ -862,7 +940,7 @@ class PaniniEngineImpl {
   async loadTinantaIndex() {
     if (this.tinantaIndex) return this.tinantaIndex;
     if (!this._tinPromise) {
-      this._tinPromise = fetch(new URL('tinanta_common.json', DATA_URL))
+      this._tinPromise = cachedFetch(new URL('tinanta_common.json', DATA_URL))
         .then(r => {
           if (!r.ok) throw new Error(`Failed to load tinanta_common.json (${r.status})`);
           return r.json();

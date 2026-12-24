@@ -816,7 +816,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js';
+} from '../panini/engine.js?v=20261224b';
 
 (function () {
   'use strict';
@@ -1989,7 +1989,9 @@ import {
   }).then(() => {
     state.wasmReady = true;
     badge.classList.remove('loading');
-    badge.textContent = '✓ Vidyut WASM • ' + PaniniEngine.dhatus.length.toLocaleString() + ' धातवः • ' + PaniniEngine.sutrasKosh.length.toLocaleString() + ' सूत्राणि • ' + PaniniEngine.shabdas.length.toLocaleString() + ' कोशाः';
+    const cs = PaniniEngine.cacheStats;
+    const cacheTag = cs.hits > 0 ? ' • ⚡ Local Cache' : (cs.persistent ? ' • 💾 Cached' : '');
+    badge.textContent = '✓ Vidyut WASM • ' + PaniniEngine.dhatus.length.toLocaleString() + ' धातवः • ' + PaniniEngine.sutrasKosh.length.toLocaleString() + ' सूत्राणि' + cacheTag;
     renderWorkbench();
   }).catch(err => {
     console.error('Failed to boot Ashtadhyayi explorer:', err);

@@ -877,7 +877,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js';
+} from '../panini/engine.js?v=20261224b';
 import {
   SAMPLE_VAKYAS,
   RELATIONS,
@@ -891,7 +891,7 @@ import {
   parseVakyaToGraph,
   refreshInferredEdges,
   recompileGraphToVakya,
-} from './parser.js';
+} from './parser.js?v=20261224b';
 
 (function () {
   'use strict';
@@ -2893,15 +2893,20 @@ import {
     PaniniEngine.loadShabdaKosh(),
     PaniniEngine.loadEnglishGloss().catch(() => {}),
     PaniniEngine.loadReverseIndex(),
-    PaniniEngine.loadSutrapatha().catch(() => {}),
-    PaniniEngine.loadSutrasKosh().catch(() => {}),
     PaniniEngine.loadTinantaIndex(),
     PaniniEngine.loadWasm(),
   ]).then(() => {
     state.ready = true;
     badge.classList.remove('loading');
-    badge.textContent = '✓ Vidyut WASM • Multi-Kriyā + Recompiler Ready';
+    const cs = PaniniEngine.cacheStats;
+    const cacheTag = cs.hits > 0 ? ' • ⚡ Local Cache' : (cs.persistent ? ' • 💾 Cached Locally' : '');
+    badge.textContent = '✓ Vidyut WASM Ready' + cacheTag;
     runParse(inputEl.value);
+    // Warm Sūtrapāṭha & Sūtra Kośa in background (non-blocking for fast startup on slower devices!)
+    Promise.all([
+      PaniniEngine.loadSutrapatha().catch(() => {}),
+      PaniniEngine.loadSutrasKosh().catch(() => {}),
+    ]);
   }).catch(err => {
     console.error('Failed to boot Vākya-Decomposer v2:', err);
     badge.classList.remove('loading');
