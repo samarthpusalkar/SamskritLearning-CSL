@@ -38,7 +38,7 @@ const WASM_URL = new URL('./wasm/vidyut_prakriya_bg.wasm', BASE_URL);
 // 0. PERSISTENT BROWSER CACHE STORAGE (WASM + KOŚA — 0 RE-FETCH ACROSS RELOADS!)
 // ============================================================================
 const CACHE_PREFIX = 'panini-kosh-';
-const CACHE_NAME = 'panini-kosh-v2';
+const CACHE_NAME = 'panini-kosh-v3';
 let _cacheOpenPromise = null;
 let _cacheCleaned = false;
 export const CACHE_STATS = { hits: 0, misses: 0, persistent: false };

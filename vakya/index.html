@@ -277,6 +277,33 @@ svg#karaka-svg {
   justify-content: space-between;
   gap: 10px;
 }
+.recompiled-bar.warn {
+  background: linear-gradient(90deg, #FFFBEB 0%, #FFFDF8 70%);
+  border-top-color: #FCD34D;
+}
+.recompiled-bar.modified {
+  background: linear-gradient(90deg, #EFF6FF 0%, #FFFDF8 70%);
+  border-top-color: #93C5FD;
+}
+.verify-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+}
+.diff-chip {
+  font-family: var(--dev);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--amber-bdr);
+  background: #FFFDF5;
+  color: var(--amber);
+  cursor: pointer;
+}
+.diff-chip:hover { background: var(--amber); color: #FFF; border-color: var(--amber); }
 
 .recompiled-text {
   font-family: var(--dev);
@@ -877,7 +904,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261224c';
+} from '../panini/engine.js?v=20261224d';
 import {
   SAMPLE_VAKYAS,
   RELATIONS,
@@ -891,24 +918,26 @@ import {
   parseVakyaToGraph,
   refreshInferredEdges,
   recompileGraphToVakya,
-} from './parser.js?v=20261224c';
+} from './parser.js?v=20261224d';
 
 (function () {
   'use strict';
 
   const SVG_W = 1160;
   const SVG_H = 500;
-  const PRIMARY_MANIFEST_KEYS = ['tin_kartari', 'tin_karmani', 'tin_bhave', 'krt_ktavatu', 'krt_kta', 'krt_tavyat', 'krt_aniyar', 'krt_lyut'];
+  const PRIMARY_MANIFEST_KEYS = ['tin_kartari', 'tin_karmani', 'tin_bhave', 'krt_ktavatu', 'krt_kta', 'krt_kta_kartr', 'krt_tavyat', 'krt_aniyar', 'krt_lyut'];
+  const QUICK_LAKARA_KEYS = new Set(['Lat', 'Lit', 'Lrt', 'Lot', 'Lan', 'VidhiLin', 'Lun']);
   const ROLE_ORDER = {
     karta: 1, karma: 2, karana: 3, sampradana: 4, apadana: 5, adhikarana: 6,
-    purvakala: 7, prayojana: 8, samanadhikarana: 9, kriyavisheshana: 10, hetu: 11, avyaya: 12, sambodhana: 13, sambandha: 14, visheshana: 15,
+    purvakala: 7, prayojana: 8, bhavalakshana: 9, samanadhikarana: 10, kriyavisheshana: 11, hetu: 12, avyaya: 13, sambodhana: 14, sambandha: 15, visheshana: 16,
   };
 
   const state = {
     ready: false,
     activeSampleId: SAMPLE_VAKYAS[0].id,
     graph: null,
-    recompiled: { sentence: '', trace: [] },
+    recompiled: { sentence: '', trace: [], validation: { total: 0, matched: 0, isExact: true, diffs: [] } },
+    userModified: false,
     selectedType: 'node',
     selectedId: null,
     addMode: '', // '' | 'entity' | 'subkriya'
@@ -1092,6 +1121,7 @@ import {
         if (e.sourceId === newP.id && e.relation === 'karta') e.isAbhihita = true;
         if (e.sourceId === oldP?.id && e.relation === 'karta') e.isAbhihita = false;
       }
+      state.userModified = true;
       computeCanonicalLayout(g);
       renderAll();
     }));
@@ -1107,11 +1137,13 @@ import {
           e.isAbhihita = (mm.abhi === 'karta' && e.relation === 'karta') || (mm.abhi === 'karma' && e.relation === 'karma');
         }
       }
+      state.userModified = true;
       renderAll();
     }));
 
     bar.querySelectorAll('[data-kvib]').forEach(b => b.addEventListener('click', () => {
       g.krtyaKartaVib = Number(b.getAttribute('data-kvib'));
+      state.userModified = true;
       renderAll();
     }));
 
@@ -1171,6 +1203,7 @@ import {
           reason: 'User-added entity (' + getRelationMeta(rel).sa + ')',
         });
         state.addMode = '';
+        state.userModified = true;
         computeCanonicalLayout(g);
         renderAddDrawer();
         renderAll();
@@ -1207,6 +1240,7 @@ import {
           g.edges.push({ id: 'e_k_' + nid, sourceId: nid, targetId: pkEdge.targetId, relation: 'karta', isAbhihita: false, source: 'inferred', reason: 'समानकर्तृकः (Shared कर्ता)' });
         }
         state.addMode = '';
+        state.userModified = true;
         computeCanonicalLayout(g);
         renderAddDrawer();
         renderAll();
@@ -1219,10 +1253,38 @@ import {
   function renderRecompiledBar() {
     const el = document.getElementById('recompiled-bar');
     const rec = state.recompiled;
-    if (!rec || !rec.sentence) { el.innerHTML = ''; return; }
+    if (!rec || !rec.sentence) { el.innerHTML = ''; el.className = 'recompiled-bar'; return; }
 
     const primary = state.graph?.nodes.find(n => n.id === state.graph.primaryKriyaId);
     const pMM = primary ? getManifestMeta(primary.manifestMode) : null;
+    const val = rec.validation || { total: rec.trace.length, matched: rec.trace.length, isExact: true, diffs: [] };
+    const isMismatch = !state.userModified && !val.isExact;
+
+    el.className = 'recompiled-bar' + (isMismatch ? ' warn' : (state.userModified ? ' modified' : ''));
+
+    let verifyHTML = '';
+    if (isMismatch) {
+      verifyHTML =
+        '<div class="verify-strip">' +
+          '<span class="pill amber">⚠ Cross-Verification Mismatch: ' + val.matched + '/' + val.total + ' matched — click a differing word to inspect/override:</span>' +
+          val.diffs.map(d =>
+            '<button type="button" class="diff-chip" data-diff-node="' + esc(d.nodeId) + '" title="Input was ' + esc(d.original) + ', parser manifested ' + esc(d.manifested) + ' (' + esc(d.vibLabel) + ')">' +
+              esc(d.original) + ' → ' + esc(d.manifested) +
+            '</button>'
+          ).join('') +
+        '</div>';
+    } else if (state.userModified) {
+      verifyHTML =
+        '<div class="verify-strip">' +
+          '<span class="pill blue">⚡ User-Modified Recompilation • ' + val.diffs.length + '/' + val.total + ' word(s) transformed by Pāṇinian rules</span>' +
+        '</div>';
+    } else {
+      verifyHTML =
+        '<div class="verify-strip">' +
+          '<span class="pill green">✓ Cross-Verified: ' + val.matched + '/' + val.total + ' manifested words match input vākya</span>' +
+        '</div>';
+    }
+
     const glossStrip = (rec.trace || [])
       .filter(t => t.meaning && t.meaning.finalEn)
       .map(t => '<span style="white-space:nowrap;"><strong class="dev" style="color:var(--accent-dark);">' + esc(t.manifested) + '</strong>: ' + esc(t.meaning.finalEn) + '</span>')
@@ -1230,15 +1292,28 @@ import {
 
     el.innerHTML =
       '<div style="flex:1 1 520px;">' +
-        '<div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--green);">⚡ Manifested Vākya (Recompiled Live via Vidyut WASM • ' + esc(pMM?.sa || '') + ')</div>' +
-        '<div class="recompiled-text">' + esc(rec.sentence) + '</div>' +
-        (glossStrip ? '<div style="font-size:12px; color:#4A433A; margin-top:3px; line-height:1.45;">' + glossStrip + '</div>' : '') +
+        '<div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:' + (isMismatch ? 'var(--amber)' : (state.userModified ? 'var(--blue)' : 'var(--green)')) + ';">⚡ Manifested Vākya (Recompiled Live via Vidyut WASM • ' + esc(pMM?.sa || '') + ')</div>' +
+        '<div class="recompiled-text" style="color:' + (isMismatch ? '#92400E' : (state.userModified ? 'var(--blue)' : 'var(--green)')) + ';">' + esc(rec.sentence) + '</div>' +
+        verifyHTML +
+        (glossStrip ? '<div style="font-size:12px; color:#4A433A; margin-top:4px; line-height:1.45;">' + glossStrip + '</div>' : '') +
       '</div>' +
-      '<div style="display:flex; gap:7px; align-items:center;">' +
+      '<div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">' +
+        (state.userModified ? '<button type="button" class="btn sm" id="btn-reset-orig" title="Discard graph modifications and re-parse original input">↺ Reset to Input</button>' : '') +
         '<button type="button" class="btn sm" id="btn-copy-rec">📋 Copy</button>' +
         '<button type="button" class="btn primary sm" id="btn-adopt-rec" title="Load this newly manifested sentence back into the input box">↑ Use as Input</button>' +
       '</div>';
 
+    el.querySelectorAll('[data-diff-node]').forEach(b => b.addEventListener('click', () => {
+      state.selectedType = 'node';
+      state.selectedId = b.getAttribute('data-diff-node');
+      state.inspectedSteps = null;
+      renderGraph();
+      renderTraceTable();
+      renderInspector();
+    }));
+    el.querySelector('#btn-reset-orig')?.addEventListener('click', () => {
+      runParse(inputEl.value);
+    });
     el.querySelector('#btn-copy-rec')?.addEventListener('click', () => {
       navigator.clipboard?.writeText(rec.sentence);
       const btn = el.querySelector('#btn-copy-rec');
@@ -1330,23 +1405,25 @@ import {
       const isSel = state.selectedType === 'node' && state.selectedId === n.id;
       const mInfo = manifestedMap.get(n.id);
       const dispWord = mInfo ? mInfo.manifested : n.surface;
-      const changed = mInfo && mInfo.manifested !== n.surface;
+      const changed = !!(mInfo && !mInfo.matchesInput);
+      const isUnexpectedDiff = changed && !state.userModified;
 
       if (n.role === 'kriya') {
         const isPrimary = n.id === g.primaryKriyaId;
         const isVish = n.kriyaRole === 'visheshana';
         const mm = getManifestMeta(n.manifestMode);
-        const col = isPrimary ? '#8C4A22' : (isVish ? '#047857' : '#6D28D9');
-        const fill = isPrimary ? (isSel ? '#F7ECE3' : '#FFF8EE') : (isVish ? '#ECFDF5' : '#F5F3FF');
-        const badgeLbl = isPrimary ? 'मुख्य-क्रिया (PRIMARY)' : (isVish ? 'विशेषण-कृदन्त' : 'उप-क्रिया (SUB)');
+        const isSati = mm.kind === 'sati_saptami';
+        const col = isPrimary ? '#8C4A22' : (isSati ? '#0F766E' : (isVish ? '#047857' : '#6D28D9'));
+        const fill = isPrimary ? (isSel ? '#F7ECE3' : '#FFF8EE') : (isSati ? '#F0FDFA' : (isVish ? '#ECFDF5' : '#F5F3FF'));
+        const badgeLbl = isPrimary ? 'मुख्य-क्रिया (PRIMARY)' : (isSati ? 'सति-सप्तमी (२.३.३७)' : (isVish ? 'विशेषण-कृदन्त' : 'उप-क्रिया (SUB)'));
         const sub = (n.dhatu ? n.dhatu.r + ' • ' : '') + mm.sa + (mm.kind === 'tinanta' ? ' • ' + (LAKARA_LIST.find(l => l.key === n.lakara)?.sa || n.lakara) : '');
-        const w = isPrimary ? 248 : 210, h = 76;
+        const w = isPrimary ? 248 : 216, h = 76;
 
         return (
           '<g class="svg-node" data-node-id="' + n.id + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
             '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="16" ' +
               'fill="' + fill + '" stroke="' + col + '" stroke-width="' + (isSel ? 3.5 : (isPrimary ? 2.6 : 2)) + '"/>' +
-            '<rect x="-74" y="' + (-h / 2 - 11) + '" width="148" height="20" rx="10" fill="' + col + '"/>' +
+            '<rect x="-78" y="' + (-h / 2 - 11) + '" width="156" height="20" rx="10" fill="' + col + '"/>' +
             '<text x="0" y="' + (-h / 2 + 2.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF" letter-spacing="0.4">' + badgeLbl + '</text>' +
             '<text x="0" y="6" text-anchor="middle" font-family="Shobhika, serif" font-size="25" font-weight="700" fill="#1D1B18">' + esc(dispWord) + '</text>' +
             '<text x="0" y="26" text-anchor="middle" font-family="Shobhika, serif" font-size="12.5" font-weight="700" fill="' + col + '">' + esc(sub) + '</text>' +
@@ -1368,13 +1445,13 @@ import {
       return (
         '<g class="svg-node" data-node-id="' + n.id + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
           '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="13" ' +
-            'fill="' + (isSel ? rel.bg : (changed ? '#F0FDF4' : '#FFFFFF')) + '" stroke="' + (isSel ? rel.color : (changed ? '#166534' : '#CBBCA6')) + '" stroke-width="' + (isSel ? 3 : 1.9) + '"/>' +
+            'fill="' + (isSel ? rel.bg : (isUnexpectedDiff ? '#FFFBEB' : (changed ? '#F0FDF4' : '#FFFFFF'))) + '" stroke="' + (isSel ? rel.color : (isUnexpectedDiff ? '#D97706' : (changed ? '#166534' : '#CBBCA6'))) + '" stroke-width="' + (isSel ? 3 : 1.9) + '"/>' +
           '<text x="0" y="2" text-anchor="middle" font-family="Shobhika, serif" font-size="22" font-weight="700" fill="#1D1B18">' + esc(dispWord) + '</text>' +
           '<text x="0" y="22" text-anchor="middle" font-family="Shobhika, serif" font-size="12.5" font-weight="700" fill="#6C6459">' + esc(sub) + '</text>' +
           (changed
-            ? '<g transform="translate(' + (-w / 2 + 26) + ',' + (-h / 2) + ')">' +
-                '<rect x="-26" y="-9" width="52" height="18" rx="9" fill="#166534"/>' +
-                '<text x="0" y="3.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">NEW</text>' +
+            ? '<g transform="translate(' + (-w / 2 + 28) + ',' + (-h / 2) + ')">' +
+                '<rect x="-28" y="-9" width="56" height="18" rx="9" fill="' + (isUnexpectedDiff ? '#D97706' : '#166534') + '"/>' +
+                '<text x="0" y="3.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">' + (isUnexpectedDiff ? '⚠ DIFF' : 'NEW') + '</text>' +
               '</g>'
             : '') +
           (ambigCount > 1
@@ -1448,13 +1525,14 @@ import {
         '<thead><tr><th>Manifested Pada</th><th>English Meaning</th><th>Semantic Role</th><th>Vibhakti</th><th>Pāṇinian Rule (Sūtra)</th></tr></thead>' +
         '<tbody>' + trace.map(t => {
           const isSel = state.selectedType === 'node' && state.selectedId === t.nodeId;
-          const changed = t.original !== t.manifested;
+          const changed = !t.matchesInput;
+          const isWarnDiff = changed && !state.userModified;
           const mEn = t.meaning?.finalEn || '';
           const mBase = t.meaning?.baseEn && t.meaning.baseEn !== mEn ? t.meaning.baseEn : '';
           return (
             '<tr class="' + (isSel ? 'row-sel' : '') + '" data-tr-node="' + t.nodeId + '">' +
-              '<td class="dev" style="font-size:19px; font-weight:700; color:' + (changed ? 'var(--green)' : 'var(--ink)') + '; white-space:nowrap;">' +
-                esc(t.manifested) + (changed ? ' <span style="font-size:12px; color:var(--ink-muted); font-weight:400;">(was ' + esc(t.original) + ')</span>' : '') +
+              '<td class="dev" style="font-size:19px; font-weight:700; color:' + (isWarnDiff ? 'var(--amber)' : (changed ? 'var(--green)' : 'var(--ink)')) + '; white-space:nowrap;">' +
+                esc(t.manifested) + (changed ? ' <span style="font-size:12px; color:' + (isWarnDiff ? 'var(--amber)' : 'var(--ink-muted)') + '; font-weight:400;">(' + (isWarnDiff ? '⚠ input: ' : 'was ') + esc(t.original) + ')</span>' : '') +
               '</td>' +
               '<td style="font-size:12px; color:#332D26; min-width:140px;">' +
                 '<div style="font-weight:700; color:#1D1B18;">' + esc(mEn || '—') + '</div>' +
@@ -1538,6 +1616,7 @@ import {
       edge.relation = b.getAttribute('data-set-rel');
       edge.source = 'override';
       edge.reason = 'User semantic override: ' + getRelationMeta(edge.relation).sa;
+      state.userModified = true;
       renderAll();
     }));
     bodyEl.querySelector('#btn-confirm-edge')?.addEventListener('click', () => { edge.source = 'override'; renderAll(); });
@@ -1550,12 +1629,14 @@ import {
     bodyEl.querySelector('#sel-edge-parent')?.addEventListener('change', e => {
       edge.sourceId = e.target.value;
       edge.source = 'override';
+      state.userModified = true;
       computeCanonicalLayout(g);
       renderAll();
     });
     bodyEl.querySelector('#chk-abhihita')?.addEventListener('change', e => {
       edge.isAbhihita = e.target.checked;
       edge.source = 'override';
+      state.userModified = true;
       renderAll();
     });
   }
@@ -1674,7 +1755,7 @@ import {
           '</div>' +
           (mm.kind === 'tinanta'
             ? '<div class="f-row">' +
-                LAKARA_LIST.slice(0, 6).map(l => '<button type="button" class="f-pill' + (node.lakara === l.key ? ' active' : '') + '" data-klak="' + l.key + '">' + l.sa + '</button>').join('') +
+                LAKARA_LIST.filter(l => QUICK_LAKARA_KEYS.has(l.key)).map(l => '<button type="button" class="f-pill' + (node.lakara === l.key ? ' active' : '') + '" data-klak="' + l.key + '">' + l.sa + '</button>').join('') +
                 '<span style="color:var(--border-strong);">|</span>' +
                 [['', 'Auto'], ['Parasmaipada', 'परस्मै.'], ['Atmanepada', 'आत्मने.']].map(([pk, pl]) =>
                   '<button type="button" class="f-pill' + (node.padaFilter === pk ? ' active' : '') + '" data-kpada="' + pk + '">' + pl + '</button>'
@@ -1696,10 +1777,11 @@ import {
             }
           }
         }
+        state.userModified = true;
         renderAll();
       }));
-      bodyEl.querySelectorAll('[data-klak]').forEach(b => b.addEventListener('click', () => { node.lakara = b.getAttribute('data-klak'); renderAll(); }));
-      bodyEl.querySelectorAll('[data-kpada]').forEach(b => b.addEventListener('click', () => { node.padaFilter = b.getAttribute('data-kpada'); renderAll(); }));
+      bodyEl.querySelectorAll('[data-klak]').forEach(b => b.addEventListener('click', () => { node.lakara = b.getAttribute('data-klak'); state.userModified = true; renderAll(); }));
+      bodyEl.querySelectorAll('[data-kpada]').forEach(b => b.addEventListener('click', () => { node.padaFilter = b.getAttribute('data-kpada'); state.userModified = true; renderAll(); }));
       bodyEl.querySelectorAll('[data-tcell]').forEach(b => b.addEventListener('click', () => {
         const it = cellLookup[Number(b.getAttribute('data-tcell'))];
         if (it) { state.inspectedSteps = { label: it.label, deva: it.cell.deva, steps: it.cell.steps }; renderInspector(); }
@@ -1804,6 +1886,7 @@ import {
     bodyEl.querySelectorAll('[data-cand-idx]').forEach(b => b.addEventListener('click', () => {
       node.selectedCandidateIdx = Number(b.getAttribute('data-cand-idx'));
       node.userOverriddenMorph = true;
+      state.userModified = true;
       refreshInferredEdges(g);
       computeCanonicalLayout(g);
       renderAll();
@@ -1812,12 +1895,14 @@ import {
       if (!cand) return;
       cand.linga = b.getAttribute('data-ov-lg');
       node.userOverriddenMorph = true;
+      state.userModified = true;
       renderAll();
     }));
     bodyEl.querySelectorAll('[data-ov-vac]').forEach(b => b.addEventListener('click', () => {
       if (!cand) return;
       cand.vacana = Number(b.getAttribute('data-ov-vac'));
       node.userOverriddenMorph = true;
+      state.userModified = true;
       renderAll();
     }));
     bodyEl.querySelector('#btn-apply-stem')?.addEventListener('click', () => {
@@ -1825,6 +1910,7 @@ import {
       if (!val || !cand) return;
       cand.stem = isDevanagari(val) ? val : slp1ToDeva(val);
       node.userOverriddenMorph = true;
+      state.userModified = true;
       renderAll();
     });
     bodyEl.querySelectorAll('[data-scell]').forEach(b => b.addEventListener('click', () => {
@@ -2747,6 +2833,7 @@ import {
       node.userOverriddenMorph = true;
     }
 
+    state.userModified = true;
     closePadaBuilder();
     renderAll();
   }
@@ -2807,6 +2894,7 @@ import {
 
     state.selectedType = 'node';
     state.selectedId = nid;
+    state.userModified = true;
     computeCanonicalLayout(g);
     closePadaBuilder();
     renderAll();
@@ -2853,6 +2941,7 @@ import {
     const g = parseVakyaToGraph(text);
     computeCanonicalLayout(g);
     state.graph = g;
+    state.userModified = false;
     state.selectedType = 'node';
     state.selectedId = g.primaryKriyaId;
     state.addMode = '';
