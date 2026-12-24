@@ -63,9 +63,10 @@ async function getPersistentCache() {
 }
 
 /**
- * Fetch an asset (WASM, JSON, or TSV) using persistent browser Cache Storage.
- * On first visit, downloads once and stores locally on disk; subsequent reloads
- * and visits across /vakya/, /ashtadhyayi/, /kridanta/ serve straight from cache!
+ * Safari/WebKit-safe persistent Cache Storage fetch:
+ * - Never calls resp.clone() (avoids WebKit stream-teeing crashes on large payloads during hard reload)
+ * - Reads ArrayBuffer once and stores a clean cloned Response into Cache Storage asynchronously
+ * - Serves subsequent reloads & cross-page navigations straight from local disk cache (0 network wait!)
  */
 async function cachedFetch(urlObj) {
   const urlStr = urlObj instanceof URL ? urlObj.href : String(urlObj);
@@ -81,12 +82,16 @@ async function cachedFetch(urlObj) {
   }
   CACHE_STATS.misses++;
   const resp = await fetch(urlObj);
-  if (cache && resp && resp.ok) {
-    try {
-      await cache.put(urlStr, resp.clone());
-    } catch (_) {}
+  if (!resp || !resp.ok) return resp;
+  const ct = resp.headers?.get('content-type') || (urlStr.endsWith('.wasm') ? 'application/wasm' : (urlStr.endsWith('.json') ? 'application/json' : 'text/plain'));
+  const buf = await resp.arrayBuffer();
+  if (cache) {
+    // Store asynchronously using an independent ArrayBuffer copy so Safari never tees a live Response stream
+    Promise.resolve().then(() =>
+      cache.put(urlStr, new Response(buf.slice(0), { status: 200, headers: { 'Content-Type': ct } }))
+    ).catch(() => {});
   }
-  return resp;
+  return new Response(buf, { status: 200, headers: { 'Content-Type': ct } });
 }
 
 // ============================================================================
@@ -761,19 +766,25 @@ class PaniniEngineImpl {
         })
         .then(data => {
           this.reverse = data;
-          // Build O(1) folded lookup map for loose Roman/vowel-length/retroflex search
-          const folded = new Map();
-          for (const [formSlp, arr] of Object.entries(data.forms || {})) {
-            const fk = foldSlp1(formSlp);
-            let list = folded.get(fk);
-            if (!list) { list = []; folded.set(fk, list); }
-            if (list.length < 10) list.push([formSlp, arr]);
-          }
-          this.reverseFolded = folded;
+          // Build reverseFolded lazily on first folded lookup to avoid a 40k-entry memory spike on boot!
+          this.reverseFolded = null;
           return data;
         });
     }
     return this._revPromise;
+  }
+
+  _ensureReverseFolded() {
+    if (this.reverseFolded || !this.reverse) return this.reverseFolded;
+    const folded = new Map();
+    for (const [formSlp, arr] of Object.entries(this.reverse.forms || {})) {
+      const fk = foldSlp1(formSlp);
+      let list = folded.get(fk);
+      if (!list) { list = []; folded.set(fk, list); }
+      if (list.length < 10) list.push([formSlp, arr]);
+    }
+    this.reverseFolded = folded;
+    return folded;
   }
 
   async loadSutrapatha() {
@@ -808,14 +819,10 @@ class PaniniEngineImpl {
     if (this.vidyut) return this.vidyut;
     if (!this._wasmPromise) {
       this._wasmPromise = (async () => {
+        // Always instantiate from ArrayBuffer (avoids WebKit/Safari WebAssembly.instantiateStreaming crashes on CacheStorage Responses!)
         const wasmResp = await cachedFetch(WASM_URL);
-        const ct = (wasmResp.headers && wasmResp.headers.get('content-type')) || '';
-        if (ct.includes('wasm')) {
-          await initWasm({ module_or_path: wasmResp });
-        } else {
-          const buf = await wasmResp.arrayBuffer();
-          await initWasm({ module_or_path: buf });
-        }
+        const buf = await wasmResp.arrayBuffer();
+        await initWasm({ module_or_path: buf });
         const v = new Vidyut();
         try {
           const tsv = await cachedFetch(new URL('dhatupatha.tsv', DATA_URL)).then(r => r.text());
@@ -1540,8 +1547,9 @@ class PaniniEngineImpl {
     };
 
     const lookupFolded = (slp, matchType, baseScore, extra = {}) => {
-      if (!this.reverseFolded) return 0;
-      const entries = this.reverseFolded.get(foldSlp1(slp));
+      const rf = this._ensureReverseFolded();
+      if (!rf) return 0;
+      const entries = rf.get(foldSlp1(slp));
       if (!entries) return 0;
       let count = 0;
       for (const [origSlp, arr] of entries) {

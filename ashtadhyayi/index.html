@@ -816,7 +816,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261224b';
+} from '../panini/engine.js?v=20261224c';
 
 (function () {
   'use strict';
@@ -1966,40 +1966,47 @@ import {
   renderWorkbench();
 
   const badge = document.getElementById('engine-badge');
-  Promise.all([
-    PaniniEngine.loadDhatuKosh(),
-    PaniniEngine.loadSutrasKosh(),
-    PaniniEngine.loadSutrapatha().catch(() => {}),
-    PaniniEngine.loadShabdaKosh(),
-    PaniniEngine.loadEnglishGloss().catch(() => {}),
-    PaniniEngine.loadGanapatha(),
-    PaniniEngine.loadShivasutras(),
-    PaniniEngine.loadReverseIndex(),
-    PaniniEngine.loadTinantaIndex().catch(() => {}),
-  ]).then(() => {
-    state.ready = true;
-    document.getElementById('cnt-kosha').textContent = PaniniEngine.shabdas.length.toLocaleString();
-    document.getElementById('cnt-dhatu').textContent = PaniniEngine.dhatus.length.toLocaleString();
-    document.getElementById('cnt-sutra').textContent = PaniniEngine.sutrasKosh.length.toLocaleString();
-    document.getElementById('cnt-gana').textContent = PaniniEngine.ganas.length.toLocaleString();
-    badge.textContent = '⏳ Kosh Loaded • Starting Vidyut WASM…';
-    renderBrowser();
-    renderWorkbench();
-    return PaniniEngine.loadWasm();
-  }).then(() => {
-    state.wasmReady = true;
-    badge.classList.remove('loading');
-    const cs = PaniniEngine.cacheStats;
-    const cacheTag = cs.hits > 0 ? ' • ⚡ Local Cache' : (cs.persistent ? ' • 💾 Cached' : '');
-    badge.textContent = '✓ Vidyut WASM • ' + PaniniEngine.dhatus.length.toLocaleString() + ' धातवः • ' + PaniniEngine.sutrasKosh.length.toLocaleString() + ' सूत्राणि' + cacheTag;
-    renderWorkbench();
-  }).catch(err => {
-    console.error('Failed to boot Ashtadhyayi explorer:', err);
-    badge.classList.remove('loading');
-    badge.textContent = '⚠ Load over HTTP / GitHub Pages for WASM & JSON';
-    document.getElementById('browser-body').innerHTML =
-      '<div class="warn-box">Could not load local JSON/WASM over <code>file://</code>. Open this page on GitHub Pages (<a href="https://samarthpusalkar.github.io/SamskritLearning-CSL/ashtadhyayi/">live site</a>) or over HTTP.</div>';
-  });
+  // Staged Safari-safe boot so WebKit never spikes memory on hard reload
+  (async () => {
+    try {
+      await Promise.all([
+        PaniniEngine.loadDhatuKosh(),
+        PaniniEngine.loadShabdaKosh(),
+        PaniniEngine.loadEnglishGloss().catch(() => {}),
+      ]);
+      await Promise.all([
+        PaniniEngine.loadSutrasKosh(),
+        PaniniEngine.loadGanapatha(),
+        PaniniEngine.loadShivasutras(),
+      ]);
+      await Promise.all([
+        PaniniEngine.loadReverseIndex(),
+        PaniniEngine.loadTinantaIndex().catch(() => {}),
+        PaniniEngine.loadSutrapatha().catch(() => {}),
+      ]);
+      state.ready = true;
+      document.getElementById('cnt-kosha').textContent = PaniniEngine.shabdas.length.toLocaleString();
+      document.getElementById('cnt-dhatu').textContent = PaniniEngine.dhatus.length.toLocaleString();
+      document.getElementById('cnt-sutra').textContent = PaniniEngine.sutrasKosh.length.toLocaleString();
+      document.getElementById('cnt-gana').textContent = PaniniEngine.ganas.length.toLocaleString();
+      badge.textContent = '⏳ Kosh Loaded • Starting Vidyut WASM…';
+      renderBrowser();
+      renderWorkbench();
+      await PaniniEngine.loadWasm();
+      state.wasmReady = true;
+      badge.classList.remove('loading');
+      const cs = PaniniEngine.cacheStats;
+      const cacheTag = cs.hits > 0 ? ' • ⚡ Local Cache' : (cs.persistent ? ' • 💾 Cached' : '');
+      badge.textContent = '✓ Vidyut WASM • ' + PaniniEngine.dhatus.length.toLocaleString() + ' धातवः • ' + PaniniEngine.sutrasKosh.length.toLocaleString() + ' सूत्राणि' + cacheTag;
+      renderWorkbench();
+    } catch (err) {
+      console.error('Failed to boot Ashtadhyayi explorer:', err);
+      badge.classList.remove('loading');
+      badge.textContent = '⚠ Load over HTTP / GitHub Pages for WASM & JSON';
+      document.getElementById('browser-body').innerHTML =
+        '<div class="warn-box">Could not load local JSON/WASM over <code>file://</code>. Open this page on GitHub Pages (<a href="https://samarthpusalkar.github.io/SamskritLearning-CSL/ashtadhyayi/">live site</a>) or over HTTP.</div>';
+    }
+  })();
 })();
 </script>
 </body>
