@@ -1054,6 +1054,277 @@ details.ref-acc[open] summary::after { content: '▾'; }
 }
 
 .hidden { display: none !important; }
+
+/* =========================================================================
+   VIEW MODE SWITCHER & MASTER KRIDANTA CHEATSHEET SECTION
+   ========================================================================= */
+.mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+.mode-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.mode-btn {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: #4D453B;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.12s ease;
+}
+.mode-btn:hover { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
+.mode-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(140, 74, 34, 0.22);
+}
+
+.cs-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cs-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(40, 26, 10, 0.04);
+}
+.cs-panel-head {
+  background: linear-gradient(180deg, #FDF8EE 0%, #F5EBDA 100%);
+  border-bottom: 1.5px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cs-panel-title {
+  font-family: var(--dev);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--accent-dark);
+}
+.cs-panel-body {
+  padding: 14px 16px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 2D Matrix: Tense (Rows) x Abhihita Karaka/Bhava (Cols) */
+table.cs-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+table.cs-matrix th {
+  background: #F3ECDF;
+  border: 1px solid #DFD4C2;
+  padding: 9px 10px;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #5A3117;
+}
+table.cs-matrix td {
+  border: 1px solid #EAE2D5;
+  padding: 9px 10px;
+  vertical-align: top;
+}
+table.cs-matrix td.tense-col {
+  background: #FCF8F0;
+  width: 165px;
+  font-weight: 700;
+}
+.mx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.mx-chip {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-warm);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  transition: all 0.1s ease;
+}
+.mx-chip:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+.mx-chip.is-avy { background: var(--purple-bg); border-color: var(--purple-bdr); color: var(--purple); }
+.mx-chip.is-fixed { background: var(--amber-bg); border-color: var(--amber-bdr); color: #7C3108; }
+.mx-chip.is-3lg { background: var(--green-bg); border-color: var(--green-bdr); color: var(--green); }
+.mx-chip .dev { font-size: 15px; }
+.mx-chip .mx-end { font-family: var(--dev); font-size: 11.5px; opacity: 0.85; font-weight: 600; }
+
+/* Master Cheatsheet Table */
+.cs-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #FAF6EE;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.cs-frow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.cs-flbl {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6E3B1B;
+  min-width: 82px;
+}
+
+table.cs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 1040px;
+}
+table.cs-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #F3EBDC;
+  border-bottom: 2px solid #D5C5AA;
+  padding: 9px 9px;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #5A3117;
+}
+table.cs-table td {
+  border-bottom: 1px solid #ECE5D8;
+  padding: 9px 9px;
+  vertical-align: top;
+  line-height: 1.42;
+}
+table.cs-table tbody tr:nth-child(even) { background: #FDFBF7; }
+table.cs-table tbody tr:hover { background: #FAF1E3; }
+table.cs-table tbody tr.cs-hl { background: #ECFDF5 !important; outline: 2px solid var(--green); }
+
+.cs-tense {
+  display: inline-block;
+  font-family: var(--dev);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.cs-tense.present  { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bdr); }
+.cs-tense.past     { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bdr); }
+.cs-tense.future   { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-bdr); }
+.cs-tense.samanya  { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bdr); }
+
+.cs-cue {
+  display: inline-block;
+  font-family: var(--dev);
+  font-size: 14.5px;
+  font-weight: 700;
+  background: #FEF3C7;
+  color: #78350F;
+  border: 1px solid #F59E0B;
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-bottom: 3px;
+}
+.cs-mnem {
+  font-size: 12px;
+  color: #3E362E;
+}
+.cs-lg-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  margin-bottom: 3px;
+}
+.cs-lg-badge.v3    { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bdr); }
+.cs-lg-badge.fixed { background: var(--amber-bg); color: #7C3108; border: 1px solid var(--amber-bdr); }
+.cs-lg-badge.avy   { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-bdr); }
+
+.cs-try-btn {
+  margin-top: 5px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent-dark);
+  cursor: pointer;
+}
+.cs-try-btn:hover { background: var(--accent); color: #FFF; }
+
+/* Golden Mnemonics Cards Grid */
+.mnem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 11px;
+}
+.mnem-card {
+  background: #FFFDF8;
+  border: 1.5px solid #DFCCA8;
+  border-top: 4px solid var(--mc-col, var(--accent));
+  border-radius: 12px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mnem-card h3 {
+  font-family: var(--dev);
+  font-size: 17px;
+  color: var(--mc-col, var(--accent-dark));
+  line-height: 1.25;
+}
+.mnem-card p, .mnem-card li {
+  font-size: 12.5px;
+  color: #3F372F;
+  line-height: 1.48;
+}
+.mnem-card ul { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
 </style>
 </head>
 <body>
@@ -1072,6 +1343,16 @@ details.ref-acc[open] summary::after { content: '▾'; }
     </nav>
   </header>
 
+  <!-- Top Mode Switcher: Explorer vs Full Master Cheatsheet -->
+  <div class="mode-bar" role="tablist" aria-label="Kṛdanta page mode">
+    <div class="mode-tabs">
+      <button type="button" class="mode-btn active" id="mode-explorer" role="tab" aria-selected="true">🔍 Pratyaya Explorer &amp; Vidyut Lab</button>
+      <button type="button" class="mode-btn" id="mode-cheatsheet" role="tab" aria-selected="false">📋 Master Cheatsheet (Tense × Kāraka + Liṅga &amp; Mnemonics)</button>
+    </div>
+    <span style="font-size:12px; color:var(--ink-muted);" id="mode-hint">Switch to Cheatsheet for quick revision, Tense × Kāraka matrix &amp; reverse-recall mnemonics</span>
+  </div>
+
+  <div id="view-explorer">
   <!-- Clean 3-Level Conceptual Filter Hierarchy -->
   <section class="hier-bar" aria-label="Pratyaya hierarchy and filters">
     <div class="hier-row">
@@ -1173,6 +1454,144 @@ details.ref-acc[open] summary::after { content: '▾'; }
       </div>
     </details>
   </section>
+  </div><!-- /#view-explorer -->
+
+  <!-- =====================================================================
+       MASTER KRIDANTA CHEATSHEET SECTION (Tense × Kāraka + Liṅga + Mnemonics)
+       ===================================================================== -->
+  <section id="view-cheatsheet" class="cs-shell hidden" aria-label="Master Kṛdanta Cheatsheet">
+    <!-- Part A: 2D Matrix (Rows = Tense / कालः, Columns = Abhihita Kāraka / Bhāva) -->
+    <div class="cs-panel">
+      <div class="cs-panel-head">
+        <div>
+          <div class="cs-panel-title">🗺️ कालः (Tense) × अभिहित-कारक / भाव Matrix</div>
+          <div style="font-size:12px; color:var(--ink-muted);">Click any pratyaya pill below to jump straight to its detailed row • Green = 3-Liṅga (विशेष्यनिघ्न) • Amber = Fixed Liṅga (नित्यलिङ्ग) • Purple = अव्यय (Indeclinable)</div>
+        </div>
+        <button type="button" class="btn-sm" id="btn-cs-print" title="Print or save cheatsheet as PDF">🖨️ Print / PDF</button>
+      </div>
+      <div class="cs-panel-body">
+        <div class="tbl-scroll" id="cs-matrix-wrap"></div>
+      </div>
+    </div>
+
+    <!-- Part B: 5 Practical Golden Mnemonics -->
+    <div class="cs-panel">
+      <div class="cs-panel-head">
+        <div class="cs-panel-title">🧠 5 Golden Mnemonics (Liṅga, इत्-Effects, Vibhakti &amp; Reverse-Recall)</div>
+        <span class="tag accent">Practical rules you actually need while reading</span>
+      </div>
+      <div class="cs-panel-body">
+        <div class="mnem-grid">
+          <div class="mnem-card" style="--mc-col:#0E5C4E;">
+            <h3>1. लिङ्ग-प्रभावः (Gender Cheat Rule)</h3>
+            <ul>
+              <li><strong>अव्यय (0 Genders, NEVER declines):</strong> <span class="dev" style="font-weight:700;">क्त्वा, ल्यप्, तुमुँन्</span> — <em>"TVĀ-YAP-TUM stay frozen!"</em></li>
+              <li><strong>नित्यलिङ्ग (Fixed 1 Gender — Bhāva nouns):</strong>
+                <br>• <span class="dev" style="font-weight:700;">घञ्, अप्</span> → always <strong>पुं.</strong> (<em>GHAÑ = Guy/Masculine</em>)
+                <br>• <span class="dev" style="font-weight:700;">क्तिन्, अङ्, युच्, अ(सन्)</span> → always <strong>स्त्री.</strong> (<em>TI/Ā = Feminine</em>)
+                <br>• <span class="dev" style="font-weight:700;">ल्युट् (भाव) &amp; भावे क्त/कृत्य</span> → always <strong>नपुं. एक.</strong> (<em>-ANAM = Neuter sg.</em>)
+              </li>
+              <li><strong>विशेष्यनिघ्न (All 3 Genders):</strong> Agents &amp; participles (<span class="dev" style="font-weight:700;">तृच्, ण्वुल्, शतृँ, शानच्, क्त, क्तवतुँ, तव्यत्, अनीयर्, यत्/ण्यत्/क्यप्</span>) copy the noun's <strong>लिङ्ग + वचन + विभक्ति</strong> (समानाधिकरणम्)!</li>
+            </ul>
+          </div>
+
+          <div class="mnem-card" style="--mc-col:#9F1C14;">
+            <h3>2. इत्-Marker Sound-Change Code</h3>
+            <ul>
+              <li><strong>क् / ङ् इत् = "K-Kills Guṇa!" (१.१.५ क्ङिति च):</strong> Blocks guṇa/vṛddhi on the root! (<span class="dev">क्त, क्तवतुँ, क्त्वा, क्तिन्, क्यप्</span>: <span class="dev">भू→भूतः/भूतिः</span>, <span class="dev">स्तु→स्तुत्यः</span>).</li>
+              <li><strong>ञ् / ण् इत् = "Ñ/Ṇ = Boost to Vṛddhi!" (७.२.११५):</strong> Stretches vowel to वृद्धि! (<span class="dev">ण्वुल्, ण्यत्, घञ्, अण्, णिनिँ</span>: <span class="dev">कृ→कारकः / कार्यम्</span>, <span class="dev">पठ्→पाठः</span>).</li>
+              <li><strong>यु / वु Secret Swap (७.१.१ युवोरनाकौ):</strong> <span class="dev">यु → अन</span> (<span class="dev">ल्युट्→पठनम्</span>, <span class="dev">युच्→भावना</span>) &amp; <span class="dev">वु → अक</span> (<span class="dev">ण्वुल्→पाठकः</span>)!</li>
+              <li><strong>च् / घ् in घञ् (७.३.५२ कुत्व):</strong> <span class="dev">च → क</span>, <span class="dev">ज → ग</span> (<span class="dev">पच्→पाकः, त्यज्→त्यागः, युज्→योगः</span>).</li>
+            </ul>
+          </div>
+
+          <div class="mnem-card" style="--mc-col:#1B428A;">
+            <h3>3. Object (कर्म) Vibhakti: द्वितीया vs षष्ठी</h3>
+            <ul>
+              <li><strong>Keeps द्वितीया (२.३.६९ न लोकाव्ययनिष्ठा...):</strong> Participles &amp; Avyayas — <span class="dev" style="font-weight:700;">शतृँ, शानच्, क्त, क्तवतुँ, क्त्वा, ल्यप्, तुमुँन्</span> (<span class="dev">पाठं पठन्, भोजनं कृत्वा, पुस्तकं पठितवान्</span>).</li>
+              <li><strong>Pulls into षष्ठी (२.३.६५ कर्तृकर्मणोः कृति):</strong> Action &amp; agent nouns — <span class="dev" style="font-weight:700;">ल्युट्, घञ्, क्तिन्, तृच्, ण्वुल्</span> (<span class="dev">आपदाम् अपहर्तारम्, ग्रन्थस्य पठनम्, रामस्य लेखकः</span>).</li>
+              <li><strong>कृत्याः (२.३.७१ — तव्यत्/अनीयर्/यत्):</strong> अनुक्त कर्ता can take <strong>तृतीया OR षष्ठी</strong> (<span class="dev">मया / मम कर्तव्यम्</span>)!</li>
+            </ul>
+          </div>
+
+          <div class="mnem-card" style="--mc-col:#513182;">
+            <h3>4. क्त्वा vs ल्यप् &amp; नञ् Trap</h3>
+            <ul>
+              <li><strong>No Upasarga → <span class="dev">क्त्वा (-त्वा)</span>:</strong> <span class="dev">गत्वा, कृत्वा, पठित्वा, नत्वा</span> (<em>"having gone/done"</em>).</li>
+              <li><strong>With Upasarga → <span class="dev">ल्यप् (-य / -त्य)</span> (७.१.३७):</strong> <span class="dev">आगम्य, प्रणम्य, प्रदाय, विज्ञाय, प्रकृत्य</span>. Short vowel root adds <span class="dev">तुक् (त्)</span> → <span class="dev">-त्य</span> (<span class="dev">आगत्य, विजित्य, प्रकृत्य</span>)!</li>
+              <li><strong>Famous Trap (<span class="dev">नञ्</span> exception):</strong> Negative prefix <span class="dev">अ-</span> does NOT trigger ल्यप् — it stays <span class="dev" style="font-weight:700;">अकृत्वा, अगत्वा</span> (NOT <s>अकृत्य</s>)!</li>
+            </ul>
+          </div>
+
+          <div class="mnem-card" style="--mc-col:#9A410E;">
+            <h3>5. Quick Reverse-Spotter (Read Ending → Pratyaya!)</h3>
+            <ul>
+              <li><span class="dev" style="font-weight:700;">-अन् / -न्ती</span> → <strong>शतृँ</strong> &nbsp;|&nbsp; <span class="dev" style="font-weight:700;">-मानः / -आनः</span> → <strong>शानच्</strong></li>
+              <li><span class="dev" style="font-weight:700;">-तः / -नः</span> → <strong>क्त</strong> &nbsp;|&nbsp; <span class="dev" style="font-weight:700;">-तवान् / -तवती</span> → <strong>क्तवतुँ</strong></li>
+              <li><span class="dev" style="font-weight:700;">-ता / -त्री</span> → <strong>तृच्</strong> &nbsp;|&nbsp; <span class="dev" style="font-weight:700;">-अकः / -इका</span> → <strong>ण्वुल्</strong></li>
+              <li><span class="dev" style="font-weight:700;">-तव्य / -अनीय / -य</span> → <strong>कृत्याः</strong> &nbsp;|&nbsp; <span class="dev" style="font-weight:700;">-त्वा / -य / -तुम्</span> → <strong>अव्ययाः</strong></li>
+              <li><span class="dev" style="font-weight:700;">-अनम्</span> → <strong>ल्युट्</strong> &nbsp;|&nbsp; <span class="dev" style="font-weight:700;">-तिः</span> → <strong>क्तिन्</strong> &nbsp;|&nbsp; <span class="dev" style="font-weight:700;">-अना</span> → <strong>युच्</strong> &nbsp;|&nbsp; <span class="dev" style="font-weight:700;">-सा/-षा</span> → <strong>सन्+अ</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Part C: Full Row-per-Pratyaya Master Cheatsheet Table -->
+    <div class="cs-panel">
+      <div class="cs-panel-head">
+        <div>
+          <div class="cs-panel-title">📋 Complete Kṛdanta Pratyaya Master Table (All 30 Course Pratyayas)</div>
+          <div style="font-size:12px; color:var(--ink-muted);">Filter by Tense, Abhihita Kāraka, Liṅga/Avyaya type, or search any ending cue (`-मान`, `-तव्य`, `-अक`, `-तिः`, `वृद्धि`)</div>
+        </div>
+        <span class="tag green" id="cs-row-count">30 / 30 pratyayas</span>
+      </div>
+      <div class="cs-panel-body">
+        <div class="cs-filters">
+          <div class="cs-frow" id="cs-f-tense">
+            <span class="cs-flbl">कालः (Tense)</span>
+            <button type="button" class="kpill active" data-cst="all">All</button>
+            <button type="button" class="kpill" data-cst="present">वर्तमान (Present)</button>
+            <button type="button" class="kpill" data-cst="past">भूत (Past)</button>
+            <button type="button" class="kpill" data-cst="future">भविष्यत् / विधि (Future / Should)</button>
+            <button type="button" class="kpill" data-cst="samanya">सामान्य (General / Timeless)</button>
+          </div>
+          <div class="cs-frow" id="cs-f-karaka">
+            <span class="cs-flbl">अभिहित</span>
+            <button type="button" class="kpill active" data-csk="all">All</button>
+            <button type="button" class="kpill" data-csk="karta">कर्तृ</button>
+            <button type="button" class="kpill" data-csk="karma">कर्म</button>
+            <button type="button" class="kpill" data-csk="bhava">भाव</button>
+            <button type="button" class="kpill" data-csk="other">करण / अधिकरण</button>
+            <span style="color:var(--border-strong); margin:0 3px;">|</span>
+            <span class="cs-flbl" style="min-width:auto;">लिङ्ग / अव्यय</span>
+            <button type="button" class="kpill active" data-csl="all">All</button>
+            <button type="button" class="kpill" data-csl="3lg">विशेष्यनिघ्न (3-Liṅga)</button>
+            <button type="button" class="kpill" data-csl="fixed">नित्यलिङ्ग (Fixed)</button>
+            <button type="button" class="kpill" data-csl="avy">अव्यय (Indeclinable)</button>
+            <input type="search" id="cs-search" class="search-box" placeholder="Search ending, meaning, mnemonic..." autocomplete="off" style="min-width:190px;">
+          </div>
+        </div>
+        <div class="tbl-scroll" style="max-height:760px; overflow-y:auto;">
+          <table class="cs-table">
+            <thead>
+              <tr>
+                <th style="width:128px;">प्रत्यय • अवशिष्टम्</th>
+                <th style="width:105px;">कालः (Tense)</th>
+                <th style="width:105px;">अभिहित (Kāraka)</th>
+                <th style="width:155px;">अर्थ (Meaning)</th>
+                <th style="width:195px;">प्रयोग-नियम • अव्यय &amp; विभक्ति</th>
+                <th style="width:185px;">लिङ्ग-प्रभावः (Gender &amp; Declension)</th>
+                <th style="width:160px;">उदाहरणम् (Examples)</th>
+                <th style="width:215px;">Reverse-Recall Cue &amp; Mnemonic</th>
+              </tr>
+            </thead>
+            <tbody id="cs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- Searchable Dhatu Picker Popup Modal (Full 2,229 Paninian Dhatupatha) -->
@@ -1210,7 +1629,7 @@ details.ref-acc[open] summary::after { content: '▾'; }
 </div>
 
 <script type="module">
-import { PaniniEngine, slp1ToDeva } from '../panini/engine.js';
+import { PaniniEngine, slp1ToDeva } from '../panini/engine.js?v=20261224c';
 
 (function () {
   'use strict';
@@ -2726,6 +3145,402 @@ import { PaniniEngine, slp1ToDeva } from '../panini/engine.js';
   });
 
   // =========================================================================
+  // 5B. MASTER CHEATSHEET DATA (TENSE x KARAKA, LINGA, CONDITIONS, MNEMONICS)
+  // =========================================================================
+  const TENSE_META = {
+    present: { sa: 'वर्तमान', en: 'Present / Ongoing', cls: 'present', sub: 'Simultaneous action ("...-ing")' },
+    past:    { sa: 'भूत',     en: 'Past / Completed / Prior', cls: 'past', sub: 'Finished or prior action ("...ed / having...")' },
+    future:  { sa: 'भविष्यत् / विधि', en: 'Future / Obligation / Purpose', cls: 'future', sub: 'Should / worthy / in order to' },
+    samanya: { sa: 'सामान्य',  en: 'Timeless / General / Habitual', cls: 'samanya', sub: 'Agent nouns, action nouns & instruments' },
+  };
+
+  const CHEATSHEET_META = {
+    shatr:   { tense: 'present',  cols: ['karta'], lgType: '3lg', isAvy: false, endShort: '-अन्/-न्ती',
+               meaning: 'Ongoing active action ("while ...-ing")',
+               cond: '<strong>परस्मैपदी</strong> roots only (सार्वधातुक — <strong>Gaṇa vikarana applies!</strong>). Not avyaya. Karma stays <strong>द्वितीया</strong> (२.३.६९).',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong>: पुं. <code>-अन्</code> (भवत्वत्), स्त्री. <code>-अन्ती/-अती</code> (नदीवत्), नपुं. <code>-अत्</code> (जगत्वत्). Matches qualified noun!',
+               ex: 'पठन् बालकः, गच्छन्ती बालिका, पतत् फलम्',
+               cue: '-अन् / -न्तम् / -न्ती / -अत्',
+               mnem: '<strong>Sh-ATṚ = Active -ING!</strong> Parasmaipada only. Think <em>paṭhan</em> (reading), <em>gacchan</em> (going), <em>kurvan</em> (doing). Always keeps its Gaṇa stem!' },
+    shanach: { tense: 'present',  cols: ['karta', 'karma', 'bhava'], lgType: '3lg', isAvy: false, endShort: '-मानः/-आनः',
+               meaning: 'Ongoing middle ("...-ing") OR passive ("being ...-ed" with यक्)',
+               cond: '<strong>आत्मनेपदी</strong> in कर्तृ; <strong>ANY root + यक्</strong> in कर्म/भाव! Gaṇa matters: अ-ending stem adds <strong>मुक् (म्) → मान</strong>; others take <strong>आन</strong>. Karma in <strong>द्वितीया</strong> (कर्तृ).',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong> in कर्तृ/कर्म (<code>-मानः/-माना/-मानम्</code>, राम/रमा/फलवत्). In <strong>भाव</strong>: fixed <strong>नपुं. एक.</strong> (<code>भूयमानम्</code>).',
+               ex: 'वन्दमानः (saluting), पठ्यमानः ग्रन्थः (being read), कुर्वाणः',
+               cue: '-मानः / -माना / -मानम् / -आनः',
+               mnem: '<strong>Sh-ĀNAch = -MĀNA / -ĀNA!</strong> See <code>-्यमानः</code> (यक् + मान)? Instant passive <em>"being ...-ed"</em> (<code>क्रियमाणम्</code> = being done)!' },
+    ktavatu: { tense: 'past',     cols: ['karta'], lgType: '3lg', isAvy: false, endShort: '-तवान्/-वती',
+               meaning: 'Completed active past ("one who did / has ...-ed")',
+               cond: 'All roots (निष्ठा, आर्धधातुक — ignores Gaṇa). <strong>क्-इत् blocks guṇa</strong>! Not avyaya. Karma stays <strong>द्वितीया</strong> (२.३.६९). Acts like a complete past-tense verb!',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong>: पुं. <code>-तवान्</code> (भगवत्वत्), स्त्री. <code>-तवती</code> (नदीवत्), नपुं. <code>-तवत्</code>. Agrees with कर्ता!',
+               ex: 'रामः पाठं पठितवान्, सीता गृहात् गतवती',
+               cue: '-तवान् / -तवती / -तवत् (or -नवान्)',
+               mnem: '<strong>K-TA + VAT = "TAVĀN = He DID it!"</strong> Easiest Sanskrit past tense without memorizing लङ्/लिट् tables — just add <code>-वान्/-वती</code> to क्त!' },
+    kta:     { tense: 'past',     cols: ['karma', 'karta', 'bhava'], lgType: '3lg', isAvy: false, endShort: '-तः/-ता/-तम्',
+               meaning: 'Completed passive ("...ed"), OR active past on motion/intransitive roots',
+               cond: 'All roots (निष्ठा, <strong>क्-इत् blocks guṇa</strong>). <strong>सकर्मक → कर्म ★</strong> (कर्ता in तृतीया); <strong>गत्यर्थक / अकर्मक → कर्ता ★</strong> (३.४.७२: गतः, स्थितः); <strong>भावे → नपुं. एक.</strong> Karma stays द्वितीया in कर्तृ.',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong>: <code>-तः/-ता/-तम्</code> (राम/रमा/फलवत्). In <strong>भाव</strong>: fixed <strong>नपुं. एक.</strong> (<code>स्थितम्, हसितम्</code>).',
+               ex: 'रामेण ग्रन्थः पठितः, रामः वनं गतः, बालकेन हसितम्',
+               cue: '-तः / -ता / -तम् (also -नः, -ष्टः, -ढः, -द्धः)',
+               mnem: '<strong>K-TA = Completed!</strong> Remember the 2-way split: <em>Transitive = Passive</em> (<code>पठितः ग्रन्थः</code> = book read), <em>Motion/Intransitive = Active</em> (<code>गतः रामः</code> = Rāma went)!' },
+    ktva:    { tense: 'past',     cols: ['bhava'], lgType: 'avy', isAvy: true, endShort: '-त्वा (अव्यय)',
+               meaning: 'Prior completed action sharing the same कर्ता ("having ...-ed, after ...")',
+               cond: '<strong>NO Upasarga</strong> (except नञ् <code>अ-</code>: अकृत्वा!). <strong>अव्ययम् = YES</strong> (३.४.२१ समानकर्तृकयोः). <strong>क्-इत् blocks guṇa</strong>. Karma stays <strong>द्वितीया</strong> (२.३.६९).',
+               linga: '<strong>अव्ययम् (Indeclinable!)</strong> — ZERO gender, number, or vibhakti changes ever!',
+               ex: 'गत्वा (having gone), कृत्वा (having done), पठित्वा, अकृत्वा',
+               cue: '-त्वा / -इत्वा (also -ध्वा, -ष्ट्वा)',
+               mnem: '<strong>No prefix? Snap on -TVĀ!</strong> Freeze-dried Avyaya: whether boy, girl, or 100 people, it is ALWAYS <code>कृत्वा / गत्वा</code>. Trap: <code>अ-</code> (नञ्) keeps क्त्वा → <code>अकृत्वा</code>!' },
+    lyap:    { tense: 'past',     cols: ['bhava'], lgType: 'avy', isAvy: true, endShort: 'उप.+य (अव्यय)',
+               meaning: 'Prefixed prior completed action ("having ...-ed")',
+               cond: '<strong>MUST have an Upasarga</strong> (non-नञ्, ७.१.३७). Replaces क्त्वा! <strong>अव्ययम् = YES</strong>. Short-vowel root inserts <strong>त् (तुक्) → -त्य</strong> (प्रकृत्य, आगत्य). Karma stays <strong>द्वितीया</strong>.',
+               linga: '<strong>अव्ययम् (Indeclinable!)</strong> — ZERO gender, number, or vibhakti changes ever!',
+               ex: 'प्रणम्य (having bowed), आगम्य/आगत्य, प्रदाय, विज्ञाय, प्रकृत्य',
+               cue: 'उपसर्ग + ... + य / त्य (invariant!)',
+               mnem: '<strong>Prefix + ... + YA = LYAP!</strong> Think <em>"L-YAP = Prefix Yaps at the end with -YA"</em>. Short vowel root (जि/कृ/स्तु)? Gets extra <code>त्</code> → <code>विजित्य, प्रकृत्य</code>!' },
+    tumun:   { tense: 'future',   cols: ['bhava'], lgType: 'avy', isAvy: true, endShort: '-तुम् (अव्यय)',
+               meaning: 'Purpose / infinitive ("in order to ..., for the sake of ...")',
+               cond: 'All roots (३.३.१० क्रियार्थायाम्). <strong>अव्ययम् = YES</strong>. Usually triggers root <strong>गुण</strong> (कृ→कर्तुम्, नी→नेतुम्, भू→भवितुम्). Karma stays <strong>द्वितीया</strong> (२.३.६९).',
+               linga: '<strong>अव्ययम् (Indeclinable!)</strong> — ZERO gender, number, or vibhakti changes ever!',
+               ex: 'पठितुम् (to read), गन्तुम् (to go), कर्तुम् (to do), द्रष्टुम्',
+               cue: '-तुम् / -इतुम् (also -ष्टुम्, -ढुम्, -द्धुम्)',
+               mnem: '<strong>TUM = "TO ..."!</strong> Literally matches English <em>"to"</em> (<code>पठितुम्</code> = to read, <code>गन्तुम्</code> = to go). Never declines!' },
+    tavyat:  { tense: 'future',   cols: ['karma', 'bhava'], lgType: '3lg', isAvy: false, endShort: '-तव्यः/-तव्या',
+               meaning: 'Obligation / necessity ("should / ought to / must be ...-ed")',
+               cond: 'All roots (कृत्य, ३.१.९६). Triggers root <strong>गुण</strong> (कृ→कर्तव्य). <strong>सकर्मक → कर्म ★</strong>; <strong>अकर्मक → भाव ★</strong>. अनुक्त कर्ता takes <strong>तृतीया OR षष्ठी</strong> (२.३.७१)!',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong> in कर्म (<code>-तव्यः/-तव्या/-तव्यम्</code>, राम/रमा/फलवत्). In <strong>भाव</strong>: fixed <strong>नपुं. एक.</strong> (<code>भवितव्यम्</code>).',
+               ex: 'कर्तव्यम् (duty / to be done), पठितव्यः ग्रन्थः, गन्तव्या नगरी',
+               cue: '-तव्यः / -तव्या / -तव्यम्',
+               mnem: '<strong>TAVYA = "Have-to / Duty"!</strong> Everyone knows <code>कर्तव्यम्</code> (duty = what ought to be done). Same stem as <code>तुमुँन्</code> — just swap <code>-तुम्</code> → <code>-तव्यम्</code> (<code>कर्तुम्→कर्तव्यम्</code>)!' },
+    aniyar:  { tense: 'future',   cols: ['karma', 'bhava'], lgType: '3lg', isAvy: false, endShort: '-अनीयः/-अनीया',
+               meaning: 'Worthiness / suitability / obligation ("worthy of being ..., -able")',
+               cond: 'All roots (कृत्य, ३.१.९६). Triggers root <strong>गुण</strong> (कृ→करणीय, दृश्→दर्शनीय). <strong>र्</strong> triggers णत्व (<code>करणीय</code>!). कर्ता takes <strong>तृतीया OR षष्ठी</strong> (२.३.७१).',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong> in कर्म (<code>-अनीयः/-अनीया/-अनीयम्</code>, राम/रमा/फलवत्). In <strong>भाव</strong>: fixed <strong>नपुं. एक.</strong> (<code>चलनीयम्</code>).',
+               ex: 'करणीयम्, दर्शनीयः देशः, वन्दनीया माता, पठनीयः ग्रन्थः',
+               cue: '-अनीयः / -अणीया / -अनीयम्',
+               mnem: '<strong>ANĪYA = "-ABLE / Worthy of"!</strong> <code>दर्शनीय</code> = see-able/sightworthy, <code>वन्दनीय</code> = adorable/venerable. Never needs इट्-आगम!' },
+    yat:     { tense: 'future',   cols: ['karma', 'bhava'], lgType: '3lg', isAvy: false, endShort: '-यः (अजन्त)',
+               meaning: 'Fitness / capability / obligation ("fit / ought to be ...-ed")',
+               cond: '<strong>Vowel-ending (अजन्त)</strong> roots (३.१.९७ अचो यत्) &amp; <strong>प-वर्ग</strong> roots with short अ (लभ्→लभ्य, शक्→शक्य). Final आ→ए (दा→देय, पा→पेय). कर्ता: <strong>तृतीया/षष्ठी</strong>.',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong> in कर्म (<code>-यः/-या/-यम्</code>, राम/रमा/फलवत्). In <strong>भाव</strong>: fixed <strong>नपुं. एक.</strong> (<code>रम्यम्</code>).',
+               ex: 'देयम् (to be given), पेयम् (drinkable), ज्ञेयम्, शक्यम्, लभ्यम्',
+               cue: '-एयः / -एया / -एयम् (from आ-roots) or -यः (guṇa)',
+               mnem: '<strong>YAT = Vowel-root -YA!</strong> Spot <code>-एय</code> (<code>देय, पेय, ज्ञेय, गेय</code> = आ-roots!) + <code>शक्य / लभ्य</code> (p-varga). Remember: <em>YAT = Vowel, ṆYAT = Consonant/Ṛ, KYAP = Special</em>!' },
+    nyat:    { tense: 'future',   cols: ['karma', 'bhava'], lgType: '3lg', isAvy: false, endShort: '-यः (वृद्धि)',
+               meaning: 'Obligation / suitability ("ought / fit to be ...-ed")',
+               cond: '<strong>ऋ/ॠ-ending &amp; Consonant-ending (हलन्त)</strong> roots (३.१.१२४ ऋहलोर्ण्यत्). <strong>ण्-इत् forces वृद्धि</strong> (कृ→कार्य, पठ्→पाठ्य, वच्→वाक्य)! कर्ता: <strong>तृतीया/षष्ठी</strong>.',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong> in कर्म (<code>-यः/-या/-यम्</code>, राम/रमा/फलवत्). In <strong>भाव</strong>: fixed <strong>नपुं. एक.</strong>.',
+               ex: 'कार्यम् (work/to be done), पाठ्यः ग्रन्थः, वाच्यम्, भोज्यम्, त्याज्यम्',
+               cue: 'Strong Vṛddhi + -यः/-या/-यम् (कार्य, पाठ्य, वाक्य)',
+               mnem: '<strong>Ṇ-YAT = Vṛddhi + YA!</strong> Notice the <code>ण्</code>-इत् stretches the vowel: <code>कृ→कार्यम्</code>, <code>पठ्→पाठ्यम्</code>, <code>वच्→वाच्यम्/वाक्यम्</code>!' },
+    kyap:    { tense: 'future',   cols: ['karma', 'bhava'], lgType: '3lg', isAvy: false, endShort: '-यः (no गुण)',
+               meaning: 'Obligation / worthiness ("to be ...-ed") on specific Pāṇinian roots',
+               cond: 'Specific roots: <strong>एति-स्तु-शास्-वृ-दृ-जुषः (३.१.१०९)</strong> + <code>भृ, कृ</code> etc. <strong>क्-इत् BLOCKS guṇa</strong>; short-vowel root adds <strong>त् (तुक्) → -त्य</strong> (स्तु→स्तुत्य, कृ→कृत्य)!',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong> in कर्म (<code>-यः/-या/-यम्</code>, राम/रमा/फलवत्). In <strong>भाव</strong>: fixed <strong>नपुं. एक.</strong>.',
+               ex: 'शिष्यः (student, from शास्), स्तुत्यः (praiseworthy), कृत्यम्, भृत्यः',
+               cue: 'Weak/Unchanged root + -त्यः/-यः (शिष्य, स्तुत्य, कृत्य)',
+               mnem: '<strong>K-YAP = "K-Kills Guṇa" + -TYA!</strong> Remember <code>शिष्यः</code> (one to be instructed = student, from <code>शास्</code>) and <code>कृत्यम् / स्तुत्यः / भृत्यः</code>!' },
+    trch:    { tense: 'samanya',  cols: ['karta'], lgType: '3lg', isAvy: false, endShort: '-ता/-त्री/-तृ',
+               meaning: 'Habitual / general doer or agent ("one who ..., -er / -or")',
+               cond: 'All roots (३.१.१३३ ण्वुल्तृचौ). Triggers root <strong>गुण</strong> (कृ→कर्तृ, हृ→हर्तृ, दा→दातृ). Karma takes <strong>षष्ठी</strong> (२.३.६५: आपदाम् अपहर्ता)!',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong>: पुं. <code>-ता/-तारम्</code> (दातृवत्), स्त्री. <code>-त्री</code> (नदीवत्), नपुं. <code>-तृ</code> (कर्तृवत्).',
+               ex: 'कर्ता/कर्त्री, दाता (giver), अपहर्ता (remover), नेता, श्रोता, वक्ता',
+               cue: '-ता / -तारम् / -तारः / -त्री / -तृ',
+               mnem: '<strong>TṚch = "TA-TRĪ-TṚ = Actor/Creator"!</strong> Same stem as <code>तुमुँन्</code> (<code>कर्तुम्→कर्ता, दातुम्→दाता, नेतुम्→नेता, हर्तुम्→हर्ता</code>)!' },
+    nvul:    { tense: 'samanya',  cols: ['karta'], lgType: '3lg', isAvy: false, endShort: '-अकः/-इका',
+               meaning: 'Agent / doer / practitioner ("one who ..., -er / -ist")',
+               cond: 'All roots (३.१.१३३). <strong>वु → अक</strong> (७.१.१ युवोरनाकौ) + <strong>ण्-इत् forces वृद्धि</strong> (कृ→कारक, पठ्→पाठक, लिख्→लेखक, दा→दायक). Karma takes <strong>षष्ठी</strong> (२.३.६५).',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong>: पुं. <code>-अकः</code> (रामवत्), स्त्री. <code>-इका</code> (रमावत् — अक→इका 7.3.44!), नपुं. <code>-अकम्</code> (फलवत्).',
+               ex: 'कारकः/कारिका, पाठकः, लेखकः, गायकः/गायिका, नायकः/नायिका',
+               cue: 'Vṛddhi + -अकः / -इका / -अकम्',
+               mnem: '<strong>Ṇ-VU-l = Vṛddhi + AKA/IKĀ!</strong> <code>वु→अक</code> (7.1.1). Every Hindi/Sanskrit profession word (<code>लेखक, गायक, नायक, चालक, शिक्षक, पाठक</code>) is ण्वुल्!' },
+    lyut:    { tense: 'samanya',  cols: ['bhava', 'other'], lgType: 'fixed', isAvy: false, endShort: '-अनम् (नपुं.)',
+               meaning: 'Action noun ("the act of ...-ing") OR Instrument/Locus ("means/place of ...")',
+               cond: 'All roots. <strong>यु → अन</strong> (७.१.१) + root गुण. In <strong>भाव</strong> (३.३.११५): Karma/Karta takes <strong>षष्ठी</strong> (२.३.६५: ग्रन्थस्य पठनम्; both → २.३.६६ तृतीया+षष्ठी). In <strong>करण/अधिकरण</strong> (३.३.११७): tool/place!',
+               linga: '<strong>नित्य-नपुं. एक.</strong> in भाव (<code>पठनम्, गमनम्, नमनम्</code>, फलवत्). In करण/अधिकरण: usually <strong>नपुं.</strong> (<code>नयनम्, आसनम्, वाहनम्</code>) or 3-Liṅga when adjectival.',
+               ex: 'पठनम् (reading), गमनम् (going), नमनम्, आसनम् (seat = अधि.), वाहनम् (vehicle = करण)',
+               cue: '-अनम् / -अणम् (neuter!)',
+               mnem: '<strong>L-YU-ṭ = "YU→ANA = -ANAM (The -ing / Tool / Place)"!</strong> Spot neuter <code>-अनम्/-अणम्</code>: <code>पठनम्</code> (act), <code>नयनम्</code> (eye = tool), <code>आसनम्</code> (seat = place)!' },
+    ghan:    { tense: 'samanya',  cols: ['bhava', 'other'], lgType: 'fixed', isAvy: false, endShort: '-अः (नित्य-पुं.)',
+               meaning: 'Masculine verbal action noun ("act/state of ...") OR non-kartṛ kāraka',
+               cond: 'Very common in भाव (३.३.१८) &amp; कर्म/करण/अधिकरण (३.३.१९). <strong>ञ् forces वृद्धि</strong> (पठ्→पाठः, त्यज्→त्यागः) &amp; <strong>घ् forces च/ज→क/ग</strong> (पच्→पाकः, युज्→योगः). Karma in <strong>षष्ठी</strong>.',
+               linga: '<strong>नित्य-पुंल्लिङ्ग (ALWAYS Masculine!)</strong> — declines like <code>रामवत्</code> (<code>पाठः, पाकः, योगः, त्यागः, भावः, प्रणामः</code>).',
+               ex: 'पाठः (lesson), पाकः (cooking), योगः, त्यागः, भावः, रोगः, प्रणामः',
+               cue: 'Masculine -अः with Vṛddhi / क-ग shift (पाकः, योगः, पाठः)',
+               mnem: '<strong>GHAÑ = "Strong Guy (Masculine) Noun!"</strong> Always पुं. + Vowel boosted to वृद्धि + च/ज flips to क/ग (<code>पच्→पाकः, भज्→भागः, युज्→योगः, शुच्→शोकः</code>)!' },
+    ktin:    { tense: 'samanya',  cols: ['bhava'], lgType: 'fixed', isAvy: false, endShort: '-तिः (नित्य-स्त्री.)',
+               meaning: 'Feminine abstract action/state noun ("the act/state of ..., -tion / -ty")',
+               cond: 'All roots in भाव (३.३.९४ स्त्रियां क्तिन्). <strong>क्-इत् BLOCKS guṇa</strong> (भू→भूतिः, नम्→नतिः, गम्→गतिः, मन्→मतिः, शम्→शान्तिः). Karma in <strong>षष्ठी</strong>.',
+               linga: '<strong>नित्य-स्त्रीलिङ्ग (ALWAYS Feminine!)</strong> — declines like <code>मतिवत्</code> (<code>भक्तिः, मुक्तिः, गतिः, स्थितिः, कृतिः</code>).',
+               ex: 'भक्तिः (devotion), मुक्तिः (liberation), गतिः (motion), मतिः, शान्तिः, कृतिः',
+               cue: 'Feminine -तिः / -धिः / -ष्टिः (no guṇa!)',
+               mnem: '<strong>K-TI-n = "Feminine -TI Abstract Noun!"</strong> Almost every famous Sanskrit <code>-तिः</code> word (<code>भक्तिः, शक्तिः, मुक्तिः, सृष्टिः, दृष्टिः, गतिः, मतिः</code>) is क्तिन् — ALWAYS स्त्री.!' },
+    ap:      { tense: 'samanya',  cols: ['bhava', 'other'], lgType: 'fixed', isAvy: false, endShort: '-अः (पुं. गुण)',
+               meaning: 'Masculine action/kāraka noun (with गुण, NOT वृद्धि!)',
+               cond: 'Specific roots (३.३.५७–५८: <code>इ/ऋ/उ-roots</code> like जि, नी, भू, ग्रह्, स्तु). Takes <strong>गुण</strong> (not वृद्धि): जि→जयः, भू→भवः, क्रुध्→क्रोधः, हर्षः.',
+               linga: '<strong>नित्य-पुंल्लिङ्ग (ALWAYS Masculine!)</strong> — declines like <code>रामवत्</code>.',
+               ex: 'जयः (victory), भवः (existence), क्षयः (decay), करः, ग्रहः',
+               cue: 'Masculine -अः with Guṇa only (जयः, भवः, क्षयः)',
+               mnem: '<strong>AP vs GHAÑ:</strong> Both are <strong>नित्य-पुं. -अः</strong>, but <code>घञ्</code> has Vṛddhi (<code>भावः, पाकः</code>) while <code>अप्</code> stays at Guṇa (<code>भवः, जयः, क्षयः</code>)!' },
+    ang:     { tense: 'samanya',  cols: ['bhava'], lgType: 'fixed', isAvy: false, endShort: '-आ (नित्य-स्त्री.)',
+               meaning: 'Feminine abstract action noun (with टाप् → -आ)',
+               cond: 'Specific roots like <strong>भिदादि / गुरुमत् हलन्त</strong> (३.३.१०४: भिद्→भिदा, छिद्→छिदा, जर्→जरा, चिन्त्→चिन्ता, पूज्→पूजा, क्षिप्→क्षिपा). <strong>ङ्-इत् blocks guṇa</strong>!',
+               linga: '<strong>नित्य-स्त्रीलिङ्ग (ALWAYS Feminine!)</strong> — takes <code>टाप् (-आ)</code>, declines like <code>रमावत्</code>.',
+               ex: 'पूजा (worship), चिन्ता (worry), कथा (story), जरा (old age), भिदा',
+               cue: 'Feminine -आ directly on root (पूजा, चिन्ता, कथा, जरा)',
+               mnem: '<strong>AṄ + ṬĀP = Short Feminine -Ā!</strong> Remember <code>पूजा, चिन्ता, कथा, कृपा, दया, जरा</code> — simple <code>-आ</code> feminine nouns (ALWAYS स्त्री.)!' },
+    yuch:    { tense: 'samanya',  cols: ['bhava'], lgType: 'fixed', isAvy: false, endShort: '-अना (स्त्री.)',
+               meaning: 'Feminine action noun from णिच् / चुरादि / आतिदेशिक roots',
+               cond: 'Applies to <strong>णिजन्त / चुरादि / न्यास-श्रन्थ-etc.</strong> (३.३.१०७ ण्यासश्रन्थो युच्). <strong>यु → अन</strong> (७.१.१) + <strong>टाप् (-आ) → -अना</strong>!',
+               linga: '<strong>नित्य-स्त्रीलिङ्ग (ALWAYS Feminine!)</strong> — ends in <code>-अना/-अणा</code>, declines like <code>रमावत्</code>.',
+               ex: 'भावना (feeling), रचना (creation), वेदना (pain), प्रार्थना (prayer), कल्पना',
+               cue: 'Feminine -अना / -अणा (भावना, प्रार्थना, रचना)',
+               mnem: '<strong>YUc + ṬĀP = "Feminine -ANĀ!"</strong> Compare <code>ल्युट्</code> (neuter <code>-अनम्</code>: भावनम्) vs <code>युच्+टाप्</code> (feminine <code>-अना</code>: भावना, प्रार्थना, कल्पना, रचना)!' },
+    a_san:   { tense: 'samanya',  cols: ['bhava'], lgType: 'fixed', isAvy: false, endShort: '-सा/-षा (सन्)',
+               meaning: 'Feminine noun of DESIRE to do the action ("desire to ...")',
+               cond: 'Applies to <strong>सन्नन्त (desiderative) roots</strong> (३.३.१०२ अ प्रत्ययात्) + <strong>टाप् (-आ)</strong>! Always shows root reduplication (द्वित्व) + <code>स/ष + आ</code>.',
+               linga: '<strong>नित्य-स्त्रीलिङ्ग (ALWAYS Feminine!)</strong> — declines like <code>रमावत्</code>.',
+               ex: 'जिज्ञासा (desire to know), पिपासा (thirst), बुभुक्षा (hunger), चिकित्सा, मुमुक्षा',
+               cue: 'Reduplicated root + -सा / -षा / -क्षा (जिज्ञासा, पिपासा)',
+               mnem: '<strong>SAN + A + ṬĀP = "Double-syllable + -SĀ = Desire!"</strong> <code>जि-ज्ञा-सा</code> (want to know), <code>पि-पा-सा</code> (want to drink), <code>मु-मु-क्षा</code> (want mokṣa) — ALWAYS स्त्री.!' },
+    ach:     { tense: 'samanya',  cols: ['karta'], lgType: '3lg', isAvy: false, endShort: '-अः/-आ/-अम्',
+               meaning: 'Simple agentive adjective/noun ("one who ...")',
+               cond: '<strong>पचादि-गण</strong> roots only (३.१.१३४ नन्दिग्रहिपचादिभ्यो...). Light stem (no वृद्धि).',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong>: <code>-अः/-आ/-अम्</code> (राम/रमा/फलवत्).',
+               ex: 'पचः (cook), चलः (moving), वदः (speaking), चोरः, देवः',
+               cue: 'Simple -अः/-आ/-अम् on पचादि roots (चलः, पचः)',
+               mnem: '<strong>AC = Simple Agent "-a"!</strong> Remember <em>Pachādi</em>: <code>पचति इति पचः, चलति इति चलः</code>!' },
+    nini:    { tense: 'samanya',  cols: ['karta'], lgType: '3lg', isAvy: false, endShort: '-ई/-इनी/-इ',
+               meaning: 'Habitual / regular agent ("one accustomed/inclined to ...")',
+               cond: 'General / habitual / future / with उपपद (३.१.१३४ / ३.२.७८). <strong>ण्-इत् triggers वृद्धि</strong> (ग्रह्→ग्राहिन्, भाष्→भाषिन्, कृ→कारिन्, मन्त्→मन्त्रिन्).',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong>: पुं. <code>-ई</code> (करिन्वत्), स्त्री. <code>-इनी</code> (नदीवत्), नपुं. <code>-इ</code>.',
+               ex: 'मन्त्री/मन्त्रिणी (minister), सत्यवादी (truth-speaker), उपकारी, ग्राही',
+               cue: '-ई (nom. sg.) / -इनम् / -इनी (वादी, कारी, मन्त्री)',
+               mnem: '<strong>Ṇ-IN-i = "-Ī / -INĪ = Habitual Doer!"</strong> Think <code>सत्यवादी</code> (truth-speaker), <code>उपकारी</code> (helper), <code>मन्त्री</code> (counselor) — declines like <code>करिन्</code>!' },
+    lyu:     { tense: 'samanya',  cols: ['karta'], lgType: '3lg', isAvy: false, endShort: '-अनः/-अना',
+               meaning: 'Agentive adjective ("one who delights / causes ...")',
+               cond: '<strong>नन्द्यादि-गण</strong> roots (३.१.१३४). <strong>यु → अन</strong> (७.१.१). Usually with णिच्/causative sense.',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong>: <code>-अनः/-अना/-अनम्</code> (राम/रमा/फलवत्).',
+               ex: 'नन्दनः (delighter/son), जनार्दनः, मधुसूदनः, रमणः, रोचनः',
+               cue: 'Agentive -अनः / -अना (नन्दनः, सूदनः, अर्दनः)',
+               mnem: '<strong>LYU (Kartṛ) vs LYUṬ (Bhāva):</strong> Same <code>यु→अन</code>, but <code>ल्यु</code> is a <strong>3-gender PERSON</strong> (<code>नन्दनः</code> = one who gladdens), whereas <code>ल्युट्</code> is a neuter action (<code>नन्दनम्</code>)!' },
+    an:      { tense: 'samanya',  cols: ['karta'], lgType: '3lg', isAvy: false, endShort: 'उपपद+अः (वृद्धि)',
+               meaning: 'Upapada agent ("maker / doer of [object]")',
+               cond: '<strong>Requires कर्म-उपपद</strong> in front (३.२.१ कर्मण्यण्)! <strong>ण्-इत् forces वृद्धि</strong> (कृ→कारः, धृ→धारः, दा→दायः). Forms an उपपद-तत्पुरुष compound!',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong>: पुं. <code>-अः</code>, स्त्री. <code>-ई</code> (ङीप्! कुम्भकारी), नपुं. <code>-अम्</code>.',
+               ex: 'कुम्भकारः (potter), स्वर्णकारः, भारहारः, सूत्रधारः, शास्त्रकारः',
+               cue: '[Noun] + -कारः / -हारः / -धारः (Vṛddhi!)',
+               mnem: '<strong>AṆ = "Kumbha-KĀRA!"</strong> Classic first sūtra of 3.2 (<code>कर्मण्यण्</code>): Object + Vṛddhi root + <code>अ</code> → <code>कुम्भकारः, स्वर्णकारः, सूत्रधारः</code>!' },
+    ka:      { tense: 'samanya',  cols: ['karta'], lgType: '3lg', isAvy: false, endShort: 'उपपद+अः (no गुण)',
+               meaning: 'Upapada agent on आ-ending roots ("knower / giver / protector of ...")',
+               cond: '<strong>आ-ending roots + उपपद</strong> (३.२.३ आतोऽनुपसर्गे कः). <strong>क्-इत् drops final आ</strong> (ज्ञा→ज्ञः, दा→दः, पा→पः, स्था→स्थः)!',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong>: <code>-अः/-आ/-अम्</code> (राम/रमा/फलवत्).',
+               ex: 'सर्वज्ञः (all-knowing), जलदः (cloud = water-giver), धनदः, नृपः, गृहस्थः',
+               cue: '[Noun] + -ज्ञः / -दः / -पः / -स्थः',
+               mnem: '<strong>KA drops final Ā!</strong> Super high-frequency endings: <code>-ज्ञः</code> (knower: सर्वज्ञ), <code>-दः</code> (giver: जलद), <code>-पः</code> (protector: नृप), <code>-स्थः</code> (dweller: गृहस्थ)!' },
+    kvip:    { tense: 'samanya',  cols: ['karta'], lgType: '3lg', isAvy: false, endShort: '∅ (Zero suffix!)',
+               meaning: 'Bare root-noun agent ("one who ...")',
+               cond: '<strong>Complete disappearance (सर्वापहारी लोपः 6.1.67)!</strong> Root itself becomes the noun (often with उपपद/उपसर्ग; short vowel adds <strong>त्</strong>: जि→जित्, कृ→कृत्, श्रु→श्रुत्).',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong> — Consonant-ending stem (<code>विद्, जित्, कृत्, भुज्, भूः</code>).',
+               ex: 'वेदवित् (Veda-knower), इन्द्रजित्, पुण्यकृत्, स्वयंभूः, धर्मभृत्',
+               cue: 'Bare consonant root at compound end (-वित्, -जित्, -कृत्, -भृत्)',
+               mnem: '<strong>KVIP = "Invisible Ninja Suffix (∅)!"</strong> Everything drops! If a compound ends in a bare root like <code>-वित्, -जित्, -कृत्, -भृत्, -भूः</code>, it is KVIP!' },
+    ta_krt:  { tense: 'samanya',  cols: ['karta'], lgType: '3lg', isAvy: false, endShort: '-करः/-चरः/-सरः',
+               meaning: 'Habitual / special upapada agent ("maker / mover / goer of ...")',
+               cond: 'Specific roots (<strong>कृ, चर्, सृ</strong>) with special उपपदाः (३.२.१६–२१: दिवाकरः, प्रभाकरः, निशाचरः, अग्रेसरः). <strong>ट्-इत् triggers feminine ङीप् (-ई)</strong>!',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong>: पुं. <code>-अः</code>, स्त्री. <code>-ई</code> (टित् → ङीप्: प्रभाकरी, निशाचरी!), नपुं. <code>-अम्</code>.',
+               ex: 'दिवाकरः (sun), प्रभाकरः, निशाचरः (night-wanderer), जलचरः, अग्रेसरः',
+               cue: '[Noun] + -करः / -चरः / -सरः (short अ, NOT कारः!)',
+               mnem: '<strong>ṬA = Short "-KARA / -CARA" (vs AṆ "-KĀRA")!</strong> <code>कुम्भकारः</code> (AṆ, long आ) vs <code>दिवाकरः / भास्करः / जलचरः</code> (ṬA, short अ, feminine <code>-ई</code>)!' },
+    da_krt:  { tense: 'samanya',  cols: ['karta'], lgType: '3lg', isAvy: false, endShort: '-जः/-गः (टेलोप)',
+               meaning: 'Upapada agent from जन् / गम् ("born in ... / going in ...")',
+               cond: '<strong>जन् (born) &amp; गम् (go)</strong> with उपपद (३.२.४८ / ३.२.९७). <strong>ड्-इत् deletes final vowel+consonant (टेलोपः)</strong>: जन्→ज, गम्→ग!',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong>: <code>-जः/-जा/-जम्</code>, <code>-गः/-गा/-गम्</code> (राम/रमा/फलवत्).',
+               ex: 'जलजम् (lotus = water-born), पङ्कजम्, अग्रजः, खगः (bird = sky-goer), उरगः',
+               cue: '[Noun] + -जः/-जम् (born) or -गः (goer)',
+               mnem: '<strong>ḌA = "Ḍ-Deletes tail (टेलोप)!"</strong> <code>जन्→ज</code> (<code>पङ्कजम्, जलजम्, अनुजः</code>) &amp; <code>गम्→ग</code> (<code>खगः, तुरगः, भुजगः</code>)!' },
+    khach:   { tense: 'samanya',  cols: ['karta'], lgType: '3lg', isAvy: false, endShort: '-ं-करः/-ं-वदः',
+               meaning: 'Upapada agent where the first word keeps an anusvāra (-म् / -ं)!',
+               cond: 'Specific upapada compounds (३.२.३८ प्रियवशे वदः खच्, ३.२.४२ क्षेमप्रिय...). <strong>ख्-इत् inserts मुम् (म्/ं)</strong> between the two words!',
+               linga: '<strong>विशेष्यनिघ्न (3-Liṅga)</strong>: <code>-अः/-आ/-अम्</code> (राम/रमा/फलवत्).',
+               ex: 'प्रियंवदः (sweet-speaker), वशंवदः, भयंकरः (fearsome), क्षेमंकरः',
+               cue: 'Anusvāra/म् INSIDE the compound (-ंवदः, -ंकरः)',
+               mnem: '<strong>KHAc = "Anusvāra Bridge (-ं-)!"</strong> Whenever you see an unexpected <code>ं / म्</code> glued INSIDE a compound (<code>प्रियंवदः, भयंकरः, शुभंकरः</code>), it is खच् (मुम्-आगम 6.3.67)!' },
+  };
+
+  const csState = {
+    mode: location.hash === '#cheatsheet' ? 'cheatsheet' : 'explorer',
+    tense: 'all',
+    karaka: 'all',
+    lgType: 'all',
+    search: '',
+    highlightId: '',
+  };
+
+  function setPageMode(mode) {
+    csState.mode = mode;
+    const isCs = mode === 'cheatsheet';
+    document.getElementById('view-explorer').classList.toggle('hidden', isCs);
+    document.getElementById('view-cheatsheet').classList.toggle('hidden', !isCs);
+    document.getElementById('mode-explorer').classList.toggle('active', !isCs);
+    document.getElementById('mode-cheatsheet').classList.toggle('active', isCs);
+    document.getElementById('mode-explorer').setAttribute('aria-selected', String(!isCs));
+    document.getElementById('mode-cheatsheet').setAttribute('aria-selected', String(isCs));
+    if (isCs) {
+      renderCheatsheetMatrix();
+      renderCheatsheetTable();
+    }
+  }
+
+  function renderCheatsheetMatrix() {
+    const wrap = document.getElementById('cs-matrix-wrap');
+    if (!wrap) return;
+    const rows = ['present', 'past', 'future', 'samanya'];
+    const cols = [
+      { key: 'karta', sa: 'कर्तृ (Agent / Doer)' },
+      { key: 'karma', sa: 'कर्म (Object / Patient)' },
+      { key: 'bhava', sa: 'भाव (Action / State & अव्यय)' },
+      { key: 'other', sa: 'करण / अधिकरण (Tool / Locus)' },
+    ];
+
+    const html =
+      '<table class="cs-matrix">' +
+        '<thead><tr><th>कालः (Tense)</th>' + cols.map(c => '<th>' + c.sa + '</th>').join('') + '</tr></thead>' +
+        '<tbody>' +
+          rows.map(rk => {
+            const tm = TENSE_META[rk];
+            return '<tr>' +
+              '<td class="tense-col">' +
+                '<span class="cs-tense ' + tm.cls + '">' + tm.sa + '</span>' +
+                '<div style="font-size:11.5px; color:#3E362E; margin-top:4px;">' + tm.en + '</div>' +
+                '<div style="font-size:10.5px; color:var(--ink-muted); font-weight:500;">' + tm.sub + '</div>' +
+              '</td>' +
+              cols.map(col => {
+                const matching = PRATYAYAS.filter(p => {
+                  const cm = CHEATSHEET_META[p.id];
+                  return cm && cm.tense === rk && cm.cols.includes(col.key);
+                });
+                if (!matching.length) return '<td style="color:#B5AC9E; font-size:12px;">—</td>';
+                return '<td><div class="mx-chips">' + matching.map(p => {
+                  const cm = CHEATSHEET_META[p.id];
+                  const cls = cm.lgType === 'avy' ? 'is-avy' : (cm.lgType === 'fixed' ? 'is-fixed' : 'is-3lg');
+                  return '<button type="button" class="mx-chip ' + cls + '" data-mx-pr="' + p.id + '" title="' + cm.meaning + '">' +
+                    '<span class="dev">' + p.name + '</span>' +
+                    '<span class="mx-end">' + cm.endShort + '</span>' +
+                  '</button>';
+                }).join('') + '</div></td>';
+              }).join('') +
+            '</tr>';
+          }).join('') +
+        '</tbody></table>';
+
+    wrap.innerHTML = html;
+    wrap.querySelectorAll('[data-mx-pr]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pid = btn.getAttribute('data-mx-pr');
+        csState.tense = 'all';
+        csState.karaka = 'all';
+        csState.lgType = 'all';
+        csState.search = '';
+        csState.highlightId = pid;
+        document.getElementById('cs-search').value = '';
+        syncCsFilterButtons();
+        renderCheatsheetTable();
+        const row = document.getElementById('cs-row-' + pid);
+        if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  }
+
+  function syncCsFilterButtons() {
+    document.querySelectorAll('[data-cst]').forEach(b => b.classList.toggle('active', b.getAttribute('data-cst') === csState.tense));
+    document.querySelectorAll('[data-csk]').forEach(b => b.classList.toggle('active', b.getAttribute('data-csk') === csState.karaka));
+    document.querySelectorAll('[data-csl]').forEach(b => b.classList.toggle('active', b.getAttribute('data-csl') === csState.lgType));
+  }
+
+  function renderCheatsheetTable() {
+    const tbody = document.getElementById('cs-tbody');
+    const cntEl = document.getElementById('cs-row-count');
+    if (!tbody) return;
+
+    const q = csState.search.trim().toLowerCase();
+    const order = ['present', 'past', 'future', 'samanya'];
+
+    const rows = PRATYAYAS.filter(p => {
+      const cm = CHEATSHEET_META[p.id];
+      if (!cm) return false;
+      if (csState.tense !== 'all' && cm.tense !== csState.tense) return false;
+      if (csState.karaka !== 'all' && !cm.cols.includes(csState.karaka)) return false;
+      if (csState.lgType !== 'all' && cm.lgType !== csState.lgType) return false;
+      if (q) {
+        const hay = (p.name + ' ' + p.rom + ' ' + p.added + ' ' + cm.meaning + ' ' + cm.cond + ' ' + cm.linga + ' ' + cm.ex + ' ' + cm.cue + ' ' + cm.mnem).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => order.indexOf(CHEATSHEET_META[a.id].tense) - order.indexOf(CHEATSHEET_META[b.id].tense));
+
+    cntEl.textContent = rows.length + ' / ' + PRATYAYAS.length + ' pratyayas';
+
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:18px; color:var(--ink-muted);">No pratyayas match these filters. Clear a filter or search term above.</td></tr>';
+      return;
+    }
+
+    const colLabel = { karta: 'कर्तृ', karma: 'कर्म', bhava: 'भाव', other: 'करण/अधि.' };
+
+    tbody.innerHTML = rows.map(p => {
+      const cm = CHEATSHEET_META[p.id];
+      const tm = TENSE_META[cm.tense];
+      const lgBadge = cm.lgType === 'avy'
+        ? '<span class="cs-lg-badge avy">अव्यय (Indeclinable)</span>'
+        : (cm.lgType === 'fixed'
+            ? '<span class="cs-lg-badge fixed">नित्यलिङ्ग (Fixed)</span>'
+            : '<span class="cs-lg-badge v3">विशेष्यनिघ्न (3-Liṅga)</span>');
+      return (
+        '<tr id="cs-row-' + p.id + '" class="' + (csState.highlightId === p.id ? 'cs-hl' : '') + '">' +
+          '<td>' +
+            '<div>' + renderAnnotated(p.parts, 'sm') + '</div>' +
+            '<div style="font-size:11.5px; color:var(--green); font-weight:700; margin-top:2px;">Adds: <span class="dev" style="font-size:14px;">' + p.added + '</span></div>' +
+            '<button type="button" class="cs-try-btn" data-cs-open="' + p.id + '">⚡ Try in Vidyut →</button>' +
+          '</td>' +
+          '<td><span class="cs-tense ' + tm.cls + '">' + tm.sa + '</span><div style="font-size:11px; color:var(--ink-muted); margin-top:3px;">' + tm.en.split('/')[0].trim() + '</div></td>' +
+          '<td><div style="display:flex; flex-wrap:wrap; gap:4px;">' +
+            cm.cols.map(ck => '<span class="tag ' + (ck === 'bhava' ? 'purple' : (ck === 'karma' ? 'blue' : (ck === 'other' ? 'amber' : 'green'))) + '" style="font-size:11px; padding:2px 7px;">' + colLabel[ck] + '</span>').join('') +
+            (cm.isAvy ? '<span class="tag purple" style="font-size:10.5px; padding:1px 6px;">अव्यय</span>' : '') +
+          '</div></td>' +
+          '<td><strong style="color:var(--ink);">' + cm.meaning + '</strong><div class="dev" style="font-size:13px; color:var(--accent-dark); margin-top:2px;">' + (p.vrtti || '') + '</div></td>' +
+          '<td>' + cm.cond + '</td>' +
+          '<td>' + lgBadge + '<div style="font-size:12px; color:#3E362E;">' + cm.linga + '</div></td>' +
+          '<td class="dev" style="font-size:15.5px; color:#231F1A; line-height:1.45;">' + cm.ex + '</td>' +
+          '<td><div class="cs-cue">' + cm.cue + '</div><div class="cs-mnem">' + cm.mnem + '</div></td>' +
+        '</tr>'
+      );
+    }).join('');
+
+    tbody.querySelectorAll('[data-cs-open]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pid = btn.getAttribute('data-cs-open');
+        state.selectedPrId = pid;
+        state.karaka = 'all';
+        state.search = '';
+        document.getElementById('pr-search').value = '';
+        syncKarakaPills();
+        setPageMode('explorer');
+        renderList();
+        renderDetail();
+        document.getElementById('detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
+  document.getElementById('mode-explorer').addEventListener('click', () => setPageMode('explorer'));
+  document.getElementById('mode-cheatsheet').addEventListener('click', () => setPageMode('cheatsheet'));
+  document.getElementById('btn-cs-print')?.addEventListener('click', () => window.print());
+  document.querySelectorAll('[data-cst]').forEach(b => b.addEventListener('click', () => { csState.tense = b.getAttribute('data-cst'); csState.highlightId = ''; syncCsFilterButtons(); renderCheatsheetTable(); }));
+  document.querySelectorAll('[data-csk]').forEach(b => b.addEventListener('click', () => { csState.karaka = b.getAttribute('data-csk'); csState.highlightId = ''; syncCsFilterButtons(); renderCheatsheetTable(); }));
+  document.querySelectorAll('[data-csl]').forEach(b => b.addEventListener('click', () => { csState.lgType = b.getAttribute('data-csl'); csState.highlightId = ''; syncCsFilterButtons(); renderCheatsheetTable(); }));
+  document.getElementById('cs-search').addEventListener('input', e => { csState.search = e.target.value; csState.highlightId = ''; renderCheatsheetTable(); });
+
+  // =========================================================================
   // 6. TOP FILTER BINDINGS, ASYNC ENGINE BOOT & INIT
   // =========================================================================
   function syncKarakaPills() {
@@ -2752,25 +3567,32 @@ import { PaniniEngine, slp1ToDeva } from '../panini/engine.js';
   // Render immediately with instant curated data (0ms first paint!)
   renderList();
   renderDetail();
+  if (csState.mode === 'cheatsheet') setPageMode('cheatsheet');
 
-  // Boot full Paninian Kosh (2,229 roots) + Reverse Index (40,913 forms) + Sutrapatha + Vidyut WASM
+  // Staged Safari-safe boot (uses persistent Cache Storage from panini/engine.js!)
   const badge = document.getElementById('engine-badge');
-  Promise.all([
-    PaniniEngine.loadDhatuKosh().then(() => { state.koshReady = true; }),
-    PaniniEngine.loadReverseIndex().then(() => { state.revReady = true; }),
-    PaniniEngine.loadSutrapatha().catch(() => {}),
-    PaniniEngine.loadWasm().then(() => { state.wasmReady = true; }),
-  ]).then(() => {
-    badge.classList.remove('loading');
-    badge.textContent = '✓ Vidyut WASM • ' + PaniniEngine.dhatus.length.toLocaleString() + ' धातवः • 40,913 Reverse Forms';
-    renderDetail();
-    if (revInput.value.trim()) renderReverseTrace();
-    if (modal.classList.contains('open')) renderDhatuModalList();
-  }).catch(err => {
-    console.warn('Panini WASM/Kosh unavailable (offline/file:// fallback active):', err);
-    badge.classList.remove('loading');
-    badge.textContent = 'Built-in 33 Course Dhātus (serve over HTTP/GitHub Pages for full 2,229 WASM)';
-  });
+  (async () => {
+    try {
+      await PaniniEngine.loadWasm();
+      state.wasmReady = true;
+      await Promise.all([
+        PaniniEngine.loadDhatuKosh().then(() => { state.koshReady = true; }),
+        PaniniEngine.loadReverseIndex().then(() => { state.revReady = true; }),
+      ]);
+      badge.classList.remove('loading');
+      const cs = PaniniEngine.cacheStats;
+      const cacheTag = cs.hits > 0 ? ' • ⚡ Local Cache' : (cs.persistent ? ' • 💾 Cached' : '');
+      badge.textContent = '✓ Vidyut WASM • ' + PaniniEngine.dhatus.length.toLocaleString() + ' धातवः • 40,913 Forms' + cacheTag;
+      renderDetail();
+      if (revInput.value.trim()) renderReverseTrace();
+      if (modal.classList.contains('open')) renderDhatuModalList();
+      setTimeout(() => { PaniniEngine.loadSutrapatha().catch(() => {}); }, 300);
+    } catch (err) {
+      console.warn('Panini WASM/Kosh unavailable (offline/file:// fallback active):', err);
+      badge.classList.remove('loading');
+      badge.textContent = 'Built-in 33 Course Dhātus (serve over HTTP/GitHub Pages for full 2,229 WASM)';
+    }
+  })();
 })();
 </script>
 </body>
