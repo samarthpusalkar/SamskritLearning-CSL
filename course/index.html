@@ -1,0 +1,2472 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>संस्कृत-वर्णध्वनि-पटलम् • स्वरनिर्माणम्</title>
+<style>
+@font-face {
+  font-family: 'Shobhika';
+  src: url('../portal/fonts/Shobhika-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Shobhika';
+  src: url('../portal/fonts/Shobhika-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #FAF8F4;
+  --surface: #FFFFFF;
+  --surface-warm: #FFFDF9;
+  --border: #E2DBD0;
+  --border-strong: #CFC6B6;
+  --ink: #1D1B18;
+  --ink-muted: #665F55;
+  --accent: #8C4A22;
+  --accent-soft: #F5EAE0;
+
+  --udatta: #9A410E;
+  --udatta-bg: #FFF7ED;
+  --udatta-bdr: #DF934D;
+
+  --anudatta: #1B428A;
+  --anudatta-bg: #EFF6FF;
+  --anudatta-bdr: #6E9BE8;
+
+  --svarita: #0E5C4E;
+  --svarita-bg: #ECFDF5;
+  --svarita-bdr: #61B894;
+
+  --anunasika: #513182;
+  --anunasika-bg: #F5F0FC;
+  --anunasika-bdr: #9A7AC7;
+
+  --karkasha: #9F1C14;
+  --karkasha-bg: #FEF2F2;
+  --karkasha-bdr: #DF7B74;
+
+  --mridu: #0E5C4E;
+  --mridu-bg: #ECFDF5;
+  --mridu-bdr: #61B894;
+
+  --slate: #2F3B47;
+  --slate-bg: #F6F8FA;
+  --slate-bdr: #C4CED8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Shobhika', 'Kohinoor Devanagari', 'Noto Serif Devanagari', serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 18px 18px 42px 18px;
+}
+
+/* Header */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 2px solid #DED7C9;
+  padding-bottom: 13px;
+  margin-bottom: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand h1 {
+  font-size: clamp(24px, 3.6vw, 32px);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.brand-sub {
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.tab-btn {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+.tab-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+/* Global Voice Baseline Bar */
+.voice-bar {
+  background: var(--surface-warm);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.voice-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.voice-lbl {
+  font-size: 15px;
+  font-weight: 700;
+  color: #6E3B1B;
+}
+
+.seg-btn {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.voice-slider {
+  width: 96px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.voice-badge {
+  font-size: 13px;
+  color: var(--ink-muted);
+  background: #F3EFE7;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 11px;
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* Builder Layout */
+.builder-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(305px, 0.9fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .builder-grid { grid-template-columns: 1fr; }
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.step-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 17px;
+}
+
+.step-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.step-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: #6E3B1B;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 1px solid #E2CDB8;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.step-hint {
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+/* Option Button Grids */
+.swar-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .swar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.swar-btn {
+  font-family: inherit;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 4px 5px 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.swar-btn:hover { border-color: var(--accent); background: var(--surface-warm); }
+.swar-btn:active { transform: scale(0.97); }
+.swar-btn.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+
+.swar-glyph {
+  font-size: 31px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.swar-btn.selected .swar-glyph { color: var(--accent); }
+.swar-count { font-size: 12px; color: var(--ink-muted); }
+
+.opt-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.opt-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+@media (max-width: 520px) {
+  .opt-row-3 { grid-template-columns: 1fr; }
+}
+
+.opt-btn {
+  font-family: inherit;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 12px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.opt-btn:hover:not(:disabled) { border-color: var(--accent); }
+.opt-btn:active:not(:disabled) { transform: scale(0.985); }
+.opt-btn:disabled { opacity: 0.45; cursor: not-allowed; background: #F2EFE9; border-style: dashed; }
+
+.opt-name { font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.opt-sub { font-size: 13px; color: var(--ink-muted); }
+.opt-preview { font-size: 27px; font-weight: 700; min-width: 44px; text-align: center; line-height: 1.5; }
+
+.opt-btn.sel-matra { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent); }
+.opt-btn.sel-matra .opt-name, .opt-btn.sel-matra .opt-preview { color: var(--accent); }
+.opt-btn.sel-udatta { background: var(--udatta-bg); border-color: var(--udatta-bdr); box-shadow: 0 0 0 1.5px var(--udatta-bdr); }
+.opt-btn.sel-udatta .opt-name, .opt-btn.sel-udatta .opt-preview { color: var(--udatta); }
+.opt-btn.sel-anudatta { background: var(--anudatta-bg); border-color: var(--anudatta-bdr); box-shadow: 0 0 0 1.5px var(--anudatta-bdr); }
+.opt-btn.sel-anudatta .opt-name, .opt-btn.sel-anudatta .opt-preview { color: var(--anudatta); }
+.opt-btn.sel-svarita { background: var(--svarita-bg); border-color: var(--svarita-bdr); box-shadow: 0 0 0 1.5px var(--svarita-bdr); }
+.opt-btn.sel-svarita .opt-name, .opt-btn.sel-svarita .opt-preview { color: var(--svarita); }
+.opt-btn.sel-anunasika { background: var(--anunasika-bg); border-color: var(--anunasika-bdr); box-shadow: 0 0 0 1.5px var(--anunasika-bdr); }
+.opt-btn.sel-anunasika .opt-name, .opt-btn.sel-anunasika .opt-preview { color: var(--anunasika); }
+.opt-btn.sel-ananunasika { background: var(--slate-bg); border-color: #7D8C9C; box-shadow: 0 0 0 1.5px #7D8C9C; }
+.opt-btn.sel-ananunasika .opt-name, .opt-btn.sel-ananunasika .opt-preview { color: var(--slate); }
+
+/* Result Panel */
+.result-panel {
+  position: sticky;
+  top: 16px;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.result-label { font-size: 16px; font-weight: 700; color: var(--ink-muted); }
+
+.result-stage {
+  width: 100%;
+  min-height: 168px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--surface-warm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 12px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.result-stage.speaking {
+  transform: scale(1.015);
+  box-shadow: 0 0 0 4px rgba(140, 74, 34, 0.2);
+}
+
+.result-glyph {
+  font-size: 104px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink);
+  user-select: all;
+}
+
+.speak-hint {
+  position: absolute;
+  bottom: 7px;
+  right: 11px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.formula-bar {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tag {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.result-actions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.8fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.act-btn {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.act-btn.speak {
+  background: #0E5C4E;
+  border-color: #0E5C4E;
+  color: #FFFFFF;
+}
+
+.act-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.act-btn:hover { opacity: 0.92; }
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.cmp-btn {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: #4D453B;
+  cursor: pointer;
+}
+
+.cmp-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.baseline-note {
+  font-size: 13px;
+  color: var(--ink-muted);
+  border-top: 1px solid #ECE7DC;
+  padding-top: 9px;
+  width: 100%;
+}
+
+/* Live 18/12 Matrix */
+.matrix-card {
+  margin-top: 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 15px 18px;
+}
+
+.matrix-scroll { overflow-x: auto; }
+
+table.live-matrix {
+  width: 100%;
+  min-width: 580px;
+  border-collapse: separate;
+  border-spacing: 6px;
+  table-layout: fixed;
+}
+
+table.live-matrix th { font-size: 14px; font-weight: 700; padding: 5px 4px; text-align: center; border-radius: 7px; }
+table.live-matrix th.rh { text-align: left; width: 100px; color: #4B443B; }
+table.live-matrix td { padding: 0; }
+
+.cell-btn {
+  width: 100%;
+  height: 60px;
+  font-family: inherit;
+  font-size: 29px;
+  font-weight: 700;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--slate-bg);
+  color: var(--slate);
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.cell-btn.nasal { background: var(--anunasika-bg); border-color: #C9B5E6; color: var(--anunasika); }
+.cell-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+.cell-btn.active {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2.5px var(--accent);
+  background: #FFF4E6 !important;
+  color: #7D360E !important;
+}
+
+/* VIEW 2: Full 48-Letter Soundboard */
+.board-banner {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 14px 20px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.board-active-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.board-big-char {
+  min-width: 82px;
+  height: 78px;
+  border-radius: 12px;
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 48px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.board-meta-title { font-size: 21px; font-weight: 700; color: var(--ink); }
+.board-meta-sub { font-size: 15px; color: var(--ink-muted); margin-top: 2px; }
+
+.board-section {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 15px 18px;
+  margin-bottom: 14px;
+}
+
+.board-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.board-sec-title { font-size: 19px; font-weight: 700; color: #6E3B1B; }
+
+.letter-row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.varga-grid {
+  display: grid;
+  grid-template-columns: 125px repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 660px) {
+  .varga-grid { grid-template-columns: 74px repeat(5, minmax(0, 1fr)); gap: 5px; }
+}
+
+.varga-hdr {
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink-muted);
+  padding-bottom: 2px;
+}
+
+.varga-row-lbl {
+  font-size: 15px;
+  font-weight: 700;
+  color: #4B443B;
+  line-height: 1.25;
+}
+
+.varga-row-lbl span {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: #7A4726;
+}
+
+.l-btn {
+  position: relative;
+  font-family: inherit;
+  min-width: 62px;
+  height: 62px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease, box-shadow 0.1s ease;
+}
+
+.l-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+.l-btn:active, .l-btn.playing { transform: scale(0.96); box-shadow: 0 0 0 3px rgba(14, 92, 78, 0.35); }
+
+.l-btn.karkasha { background: var(--karkasha-bg); border-color: var(--karkasha-bdr); color: var(--karkasha); }
+.l-btn.mridu { background: var(--mridu-bg); border-color: var(--mridu-bdr); color: var(--mridu); }
+.l-btn.anunasika-col { border-bottom: 3.5px solid #7C5AA8; }
+.l-btn.ayoga { background: var(--anunasika-bg); border-color: var(--anunasika-bdr); color: var(--anunasika); }
+.l-btn.swar-dirgha { background: #FFFDF7; border-color: #DFC8A6; }
+.l-btn.swar-samyukta { background: #FEF6EC; border-color: #E0BC92; }
+
+.l-tag {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 4px;
+  border-radius: 4px;
+  line-height: 1.3;
+}
+.l-tag.alpa { background: #DBEAFE; color: #1B428A; }
+.l-tag.maha { background: #FFEDD5; color: #9A410E; }
+
+/* Charts Gallery Tab */
+.gallery-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface-warm);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 18px;
+  margin-bottom: 18px;
+}
+
+.pdf-all-link {
+  display: inline-block;
+  text-decoration: none;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 999px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-thumb {
+  width: 100%;
+  aspect-ratio: 1180 / 830;
+  object-fit: cover;
+  display: block;
+  cursor: zoom-in;
+  border-bottom: 1px solid #ECE7DC;
+}
+
+.chart-foot {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chart-name { font-size: 17px; font-weight: 700; color: var(--ink); }
+.chart-links { display: flex; gap: 8px; }
+.mini-link {
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+  background: var(--surface-warm);
+}
+
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 18, 15, 0.88);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,0.45); }
+
+/* Pratyahara Builder Styles */
+.pratya-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(305px, 0.9fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .pratya-grid { grid-template-columns: 1fr; }
+}
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.preset-btn {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: #4B443B;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+.preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+.preset-btn.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+
+.sutra-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .sutra-list { grid-template-columns: 1fr; }
+}
+.sutra-row {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.sutra-row.swar-row { background: #FFFDF8; }
+.sutra-idx {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 22px;
+  text-align: center;
+}
+.ms-tile {
+  font-family: inherit;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.08s ease;
+}
+.ms-tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+.ms-tile.is-start {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 0 2px rgba(140, 74, 34, 0.25);
+}
+.ms-tile.is-in {
+  background: #ECFDF5 !important;
+  border-color: #61B894 !important;
+  color: #0E5C4E !important;
+}
+.ms-tile.it-tile {
+  background: #FEF2F2;
+  border-color: #E3A09B;
+  color: #9F1C14;
+}
+.ms-tile.it-tile.is-skipped {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.ms-tile.it-tile.is-end {
+  background: #9F1C14 !important;
+  border-color: #9F1C14 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 0 2px rgba(159, 28, 20, 0.28);
+}
+.pr-picker-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+@media (max-width: 720px) {
+  .pr-picker-grid { grid-template-columns: 1fr; }
+}
+.pr-picker-box {
+  background: var(--surface-warm);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.pr-picker-lbl {
+  font-size: 15px;
+  font-weight: 700;
+  color: #6E3B1B;
+  margin-bottom: 7px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pr-select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pr-it-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pr-it-btn {
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1.5px solid #E3A09B;
+  background: #FEF2F2;
+  color: #9F1C14;
+  cursor: pointer;
+}
+.pr-it-btn:hover { border-color: #9F1C14; }
+.pr-it-btn.active {
+  background: #9F1C14;
+  border-color: #9F1C14;
+  color: #FFFFFF;
+}
+.pr-it-btn.before {
+  opacity: 0.42;
+  background: #F4F1EA;
+  border-color: #DDD5C7;
+  color: #8A8175;
+}
+.pratya-out-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+.pratya-chip {
+  font-family: inherit;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1.5px solid #61B894;
+  background: #ECFDF5;
+  color: #0E5C4E;
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pratya-chip:hover { border-color: var(--accent); background: #FFF7ED; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>संस्कृत-वर्णध्वनि-पटलम्</h1>
+      <span class="brand-sub">स्वरनिर्माणम् • ४८-वर्ण-श्रवणम् • अभ्यासपटलानि</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <a class="tab-btn" href="../" style="text-decoration:none; display:inline-flex; align-items:center; background:#F5EAE0; color:#8C4A22; border-color:#C9A682;">← मुख्यपटलम्</a>
+      <button class="tab-btn active" id="tab-builder" type="button">स्वरनिर्माणम्</button>
+      <button class="tab-btn" id="tab-board" type="button">वर्णमाला-श्रवणम् (४८)</button>
+      <button class="tab-btn" id="tab-pratya" type="button">प्रत्याहारनिर्माणम्</button>
+      <button class="tab-btn" id="tab-pratyay" type="button">प्रत्ययाः</button>
+      <button class="tab-btn" id="tab-sthana" type="button">उच्चारणस्थानानि (११)</button>
+      <button class="tab-btn" id="tab-charts" type="button">अभ्यासपटलानि (१९)</button>
+      <a class="tab-btn" href="../ashtadhyayi/" style="text-decoration:none; display:inline-flex; align-items:center;">अष्टाध्यायी-प्रवेशः (Vidyut Lab)</a>
+      <a class="tab-btn" href="../vakya/" style="text-decoration:none; display:inline-flex; align-items:center;">वाक्य-विश्लेषणम् (Vākya Graph)</a>
+      <a class="tab-btn" href="../kridanta/" style="text-decoration:none; display:inline-flex; align-items:center;">कृदन्ताः (Kṛdanta)</a>
+      <a class="tab-btn" href="../transliterate/" style="text-decoration:none; display:inline-flex; align-items:center;">लिप्यन्तरणम् (English ⇄ देवनागरी)</a>
+    </nav>
+  </header>
+
+  <!-- Global Speaker Baseline Bar (applies to both Swara Builder & 48-letter Board) -->
+  <div class="voice-bar">
+    <div class="voice-group">
+      <span class="voice-lbl">वक्तृ-आधारस्वरः</span>
+      <button class="seg-btn" data-f0="128" type="button">मन्द्रः</button>
+      <button class="seg-btn active" data-f0="168" type="button">मध्यमः</button>
+      <button class="seg-btn" data-f0="225" type="button">तारः</button>
+      <input class="voice-slider" id="f0-slider" type="range" min="105" max="265" value="168" aria-label="आधारस्वरः">
+    </div>
+    <div class="voice-group">
+      <span class="voice-lbl">वेगः (१ मात्रा)</span>
+      <button class="seg-btn" data-ms="300" type="button">विलम्बितः</button>
+      <button class="seg-btn active" data-ms="220" type="button">मध्यः</button>
+      <button class="seg-btn" data-ms="150" type="button">द्रुतः</button>
+    </div>
+    <div class="voice-group">
+      <label style="font-size:14px; color:#4B443B; cursor:pointer; display:flex; align-items:center; gap:5px;">
+        <input id="chk-auto" type="checkbox" checked style="accent-color:#8C4A22;">
+        स्वतः-श्रवणम्
+      </label>
+      <span class="voice-badge" id="audio-mode-badge">मानवध्वनिः (सज्जम्)</span>
+    </div>
+  </div>
+
+  <!-- VIEW 1: Interactive 4-Layer Swara Builder -->
+  <section id="view-builder" class="view active">
+    <div class="builder-grid">
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-title"><span class="step-num">१</span> मूलस्वरः (अच्)</div>
+            <div class="step-hint">९ स्वराः • भेदसङ्ख्या १८ वा १२</div>
+          </div>
+          <div class="swar-grid" id="swar-grid"></div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-title"><span class="step-num">२</span> मात्राभेदः (कालकृतः)</div>
+            <div class="step-hint">सापेक्षकालः — १ : २ : ३</div>
+          </div>
+          <div class="opt-row-3" id="matra-row"></div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-title"><span class="step-num">३</span> स्वरभेदः (उच्चारणस्वरः)</div>
+            <div class="step-hint">वक्तुः आधारसापेक्षः स्वरः</div>
+          </div>
+          <div class="opt-row-3" id="pitch-row"></div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-title"><span class="step-num">४</span> नासिकाभेदः</div>
+            <div class="step-hint">मुखम् वा मुखम् + नासिका</div>
+          </div>
+          <div class="opt-row-2" id="nasal-row"></div>
+        </div>
+      </div>
+
+      <aside class="result-panel" aria-live="polite">
+        <div class="result-label">निर्मितं स्वररूपम्</div>
+        <div class="result-stage" id="res-stage" title="श्रवणाय स्पृशतु">
+          <div class="result-glyph" id="res-glyph">अ</div>
+          <span class="speak-hint">श्रवणाय स्पृशतु</span>
+        </div>
+        <div class="formula-bar" id="res-formula">अ → अ</div>
+        <div class="tags-wrap" id="res-tags"></div>
+        <div class="result-actions">
+          <button class="act-btn speak" id="btn-speak" type="button">श्रवणम्</button>
+          <button class="act-btn primary" id="btn-copy" type="button">प्रतिलिपिः</button>
+          <button class="act-btn" id="btn-reset" type="button">पुनः</button>
+        </div>
+        <div class="compare-row">
+          <button class="cmp-btn" id="btn-cmp-matra" type="button">तुलना — १ : २ : ३</button>
+          <button class="cmp-btn" id="btn-cmp-pitch" type="button">तुलना — उदा. अनु. स्व.</button>
+        </div>
+        <div class="baseline-note">
+          सापेक्षविभागः — मात्रा (१ : २ : ३) तथा स्वरः वक्तुः स्वाभाविक-आधारसापेक्षाः।
+        </div>
+      </aside>
+    </div>
+
+    <div class="matrix-card">
+      <div class="step-head" style="margin-bottom:10px;">
+        <div class="step-title" id="matrix-heading">अ-स्वरस्य सर्वाणि १८ रूपाणि</div>
+        <div class="step-hint">किमपि रूपं स्पृशतु — तत्क्षणं श्रूयते</div>
+      </div>
+      <div class="matrix-scroll">
+        <table class="live-matrix" id="live-matrix"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: Interactive 48-Letter Varnamala Sound Board -->
+  <section id="view-board" class="view">
+    <div class="board-banner">
+      <div class="board-active-left">
+        <div class="board-big-char" id="board-big" title="पुनः श्रवणम्">क</div>
+        <div>
+          <div class="board-meta-title" id="board-title">क (क् + अ) — स्पर्शव्यञ्जनम्</div>
+          <div class="board-meta-sub" id="board-sub">कवर्गः • स्थानम्: कण्ठः • कर्कश (अघोषः) • अल्पप्राणः • क्रमः १६</div>
+        </div>
+      </div>
+      <div style="font-size:14px; color:#5C554B; background:#F5F1E8; border:1px solid #E2DBD0; border-radius:999px; padding:5px 14px;">
+        किमपि अक्षरं स्पृशतु — वास्तविक-संस्कृत-मानवध्वनिः
+      </div>
+    </div>
+
+    <div class="board-section">
+      <div class="board-sec-head">
+        <div class="board-sec-title">१. स्वराः (१३) तथा अयोगवाहाः (२)</div>
+        <div class="step-hint">क्रमः १–१५ • स्पृशतु श्रवणाय</div>
+      </div>
+      <div class="letter-row-wrap" id="board-swars"></div>
+    </div>
+
+    <div class="board-section">
+      <div class="board-sec-head">
+        <div class="board-sec-title">२. वर्गीय-स्पर्शव्यञ्जनानि (२५)</div>
+        <div class="step-hint">रक्तः = कर्कश • हरितः = मृदु • अ = अल्पप्राणः • म = महाप्राणः • ५ = अनुनासिकः</div>
+      </div>
+      <div class="varga-grid" id="board-vargas"></div>
+    </div>
+
+    <div class="board-section">
+      <div class="board-sec-head">
+        <div class="board-sec-title">३. अवर्गीयव्यञ्जनानि (८ — अन्तःस्थाः ४ + ऊष्माणः ४)</div>
+        <div class="step-hint">क्रमः ४१–४८</div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:18px; align-items:center;">
+        <div>
+          <div style="font-size:14px; font-weight:700; color:#0E5C4E; margin-bottom:6px;">अन्तःस्थाः (४१–४४ • मृदु • अल्पप्राणाः)</div>
+          <div class="letter-row-wrap" id="board-antastha"></div>
+        </div>
+        <div>
+          <div style="font-size:14px; font-weight:700; color:#9A410E; margin-bottom:6px;">ऊष्माणः (४५–४८ • महाप्राणाः)</div>
+          <div class="letter-row-wrap" id="board-ushma"></div>
+        </div>
+        <div style="background:#FAF7FD; border:1.5px dashed #9A7AC7; border-radius:11px; padding:8px 14px;">
+          <div style="font-size:13px; font-weight:700; color:#513182; margin-bottom:5px;">विशेष-अनुनासिक-अन्तःस्थाः (३ • य्‌ँ ≠ यं • र् अननुनासिकः एव)</div>
+          <div class="letter-row-wrap" id="board-nasal-ant"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2.5: Interactive Pratyahara Builder (14 Maheshwara Sutras) -->
+  <section id="view-pratya" class="view">
+    <!-- Easy Direct Start & End Pickers -->
+    <div class="pr-picker-grid">
+      <div class="pr-picker-box">
+        <div class="pr-picker-lbl">
+          <span>१. आदिवर्णः चिनोतु (प्रारम्भः)</span>
+          <span class="step-hint" id="pr-start-hint">सूत्रम् १</span>
+        </div>
+        <select class="pr-select" id="pr-start-select" aria-label="आदिवर्णः"></select>
+      </div>
+      <div class="pr-picker-box">
+        <div class="pr-picker-lbl">
+          <span>२. अन्त्यः इत्-वर्णः चिनोतु (समाप्तिः)</span>
+          <span class="step-hint">१४ इत्-वर्णाः</span>
+        </div>
+        <div class="pr-it-bar" id="pr-it-bar"></div>
+      </div>
+    </div>
+
+    <div class="board-section" style="padding:10px 14px; margin-bottom:14px;">
+      <div class="board-sec-head" style="margin-bottom:7px;">
+        <div class="board-sec-title" style="font-size:17px;">प्रसिद्ध-प्रत्याहाराः <span class="step-hint" style="font-weight:400;">(एकस्पर्शेन चयनम्)</span></div>
+        <div class="step-hint">अथवा अधः सूत्रेभ्यः किमपि अक्षरं स्पृशतु</div>
+      </div>
+      <div class="preset-bar" id="pratya-presets" style="margin-bottom:0;"></div>
+    </div>
+
+    <div class="pratya-grid">
+      <div class="board-section" style="margin-bottom:0;">
+        <div class="board-sec-head" style="margin-bottom:10px;">
+          <div class="board-sec-title">चतुर्दश माहेश्वरसूत्राणि (१–१४)</div>
+          <div class="step-hint">बभ्रुः = आदिः • हरितः = ग्राह्याः • रक्तः = अन्त्यः इत्</div>
+        </div>
+        <div class="sutra-list" id="sutra-list"></div>
+      </div>
+
+      <aside class="result-panel" aria-live="polite">
+        <div class="result-label">निर्मितः प्रत्याहारः</div>
+        <div class="result-stage" id="pr-stage" style="min-height:124px; background:#FFFDF9; border-color:#DFC8A8;" title="श्रवणाय स्पृशतु">
+          <div class="result-glyph" id="pr-name" style="font-size:78px; color:#8C4A22;">अच्</div>
+        </div>
+        <div class="formula-bar" id="pr-formula">आदिः (अ) + अन्त्यः इत् (च्) = अच्</div>
+        <div class="tags-wrap" id="pr-tags"></div>
+        <div style="width:100%; text-align:left;">
+          <div style="font-size:14px; font-weight:700; color:#0E5C4E; margin-bottom:6px;" id="pr-count-lbl">ग्राह्यवर्णाः (९) — श्रवणाय स्पृशतु:</div>
+          <div class="pratya-out-chips" id="pr-chips"></div>
+        </div>
+        <div style="width:100%; font-size:14px; color:#776F64; background:#FAF8F4; border:1px solid #E5DFD3; border-radius:9px; padding:6px 10px;" id="pr-skipped">
+          त्यक्ताः इत्-वर्णाः — ण्, क्, ङ्, च्
+        </div>
+        <div class="result-actions" style="grid-template-columns:1.3fr 1fr;">
+          <button class="act-btn speak" id="pr-speak" type="button">क्रमशः श्रवणम्</button>
+          <button class="act-btn primary" id="pr-copy" type="button">प्रतिलिपिः</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIEW 2.6: Pratyaya Module -->
+  <section id="view-pratyay" class="view">
+    <div class="board-section" style="background:#FFFDF9; border-color:#DFD3BE; text-align:center; padding:34px 24px;">
+      <div style="font-size:32px; font-weight:700; color:#8C4A22; margin-bottom:8px;">प्रत्ययाः — कृदन्त-अभ्यासपटलम्</div>
+      <div style="font-size:18px; color:#5C554B; max-width:740px; margin:0 auto 18px auto;">
+        कृदन्त › कृत् (३० पाठ्यक्रम-प्रत्ययाः) • अभिहित-कारक (1-Hot) • इत्-अनुनासिक-चिह्ननम् • पूर्ण-पाणिनीय-धातुपाठः (२,२२९ धातवः • Vidyut WASM) • कृदन्त-विश्लेषणम् (Reverse Tracer)।
+      </div>
+      <a class="pdf-all-link" href="../kridanta/" style="font-size:19px; padding:10px 26px;">कृदन्त-अभ्यासपटलम् उद्घाटयतु (Open Kṛdanta Studio →)</a>
+    </div>
+  </section>
+
+  <!-- VIEW 3: Points of Articulation Documentation + Upadhmaniya/Jihvamuliya -->
+  <section id="view-sthana" class="view">
+    <div class="board-section" style="background:#FFFDF9; border-color:#DFD3BE;">
+      <div class="board-sec-head" style="margin-bottom:6px;">
+        <div class="board-sec-title">संक्षिप्त-वर्गसङ्केताः (उदितः) तथा चन्द्रबिन्दुः</div>
+        <div class="step-hint">पाणिनीय-उच्चारणस्थान-परिचयः</div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:17px;">
+        <span class="tag" style="background:#FFFFFF;"><strong>कु</strong> = क्, ख्, ग्, घ्, ङ्</span>
+        <span class="tag" style="background:#FFFFFF;"><strong>चु</strong> = च्, छ्, ज्, झ्, ञ्</span>
+        <span class="tag" style="background:#FFFFFF;"><strong>टु</strong> = ट्, ठ्, ड्, ढ्, ण्</span>
+        <span class="tag" style="background:#FFFFFF;"><strong>तु</strong> = त्, थ्, द्, ध्, न्</span>
+        <span class="tag" style="background:#FFFFFF;"><strong>पु</strong> = प्, फ्, ब्, भ्, म्</span>
+        <span class="tag" style="background:#F5F0FC; border-color:#9A7AC7; color:#513182;"><strong>ँ</strong> = चन्द्रबिन्दुः (मुखम् + नासिका)</span>
+      </div>
+    </div>
+
+    <div class="board-section">
+      <div class="board-sec-head">
+        <div class="board-sec-title">अर्धविसर्गः — उपध्मानीयः तथा जिह्वामूलीयः</div>
+        <div class="step-hint">श्रवणाय चिह्नं स्पृशतु</div>
+      </div>
+      <div class="opt-row-2">
+        <div style="background:#FAF7FD; border:1.5px solid #9A7AC7; border-radius:12px; padding:14px 16px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
+            <div>
+              <div style="font-size:22px; font-weight:700; color:#513182;">उपध्मानीयः (ओष्ठौ)</div>
+              <div style="font-size:14px; color:#5A4973;">उपूपध्मानीयानाम् ओष्ठौ • प्, फ् पूर्वम्</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="l-btn ayoga" type="button" data-ardha="upa_p" style="min-width:68px;">ᳶप</button>
+              <button class="l-btn ayoga" type="button" data-ardha="upa_ph" style="min-width:68px;">ᳶफ</button>
+            </div>
+          </div>
+          <div style="font-size:18px; color:#2B2520;">रामः + पठति → <strong>रामᳶपठति</strong> &nbsp;|&nbsp; वृक्षः + फलति → <strong>वृक्षᳶफलति</strong></div>
+        </div>
+
+        <div style="background:#FFFBF5; border:1.5px solid #DF934D; border-radius:12px; padding:14px 16px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
+            <div>
+              <div style="font-size:22px; font-weight:700; color:#9A410E;">जिह्वामूलीयः (जिह्वामूलम्)</div>
+              <div style="font-size:14px; color:#6E4E35;">जिह्वामूलीयस्य जिह्वामूलम् • क्, ख् पूर्वम्</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="l-btn" type="button" data-ardha="jih_k" style="min-width:68px; background:#FFF7ED; border-color:#DF934D; color:#9A410E;">ᳵक</button>
+              <button class="l-btn" type="button" data-ardha="jih_kh" style="min-width:68px; background:#FFF7ED; border-color:#DF934D; color:#9A410E;">ᳵख</button>
+            </div>
+          </div>
+          <div style="font-size:18px; color:#2B2520;">रामः + करोति → <strong>रामᳵकरोति</strong> &nbsp;|&nbsp; बालः + खादति → <strong>बालᳵखादति</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="board-section">
+      <div class="board-sec-head">
+        <div class="board-sec-title">एकादश उच्चारणस्थान-सूत्राणि</div>
+        <div class="step-hint">पाणिनीयशिक्षा • सिद्धान्तकौमुदी</div>
+      </div>
+      <div class="matrix-scroll">
+        <table style="width:100%; min-width:680px; border-collapse:collapse; font-size:18px;" id="sthana-table"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: All 19 Study Charts -->
+  <section id="view-charts" class="view">
+    <div class="gallery-top">
+      <div style="font-size:18px; font-weight:700; color:#4B443B;">संस्कृतवर्णमाला — १९ अभ्यासपटलानि</div>
+      <a class="pdf-all-link" href="../pdf/00_%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AA%E0%A5%82%E0%A4%B0%E0%A5%8D%E0%A4%A3_%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A5%8D%E0%A4%95%E0%A5%83%E0%A4%A4_%E0%A4%B5%E0%A4%B0%E0%A5%8D%E0%A4%A3%E0%A4%AE%E0%A4%BE%E0%A4%B2%E0%A4%BE.pdf" target="_blank" rel="noopener">सम्पूर्णं पीडीएफ् (१९ पृष्ठानि)</a>
+    </div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </section>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <img id="lightbox-img" alt="वर्णमालापटलम्">
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // =========================================================================
+  // 1. REAL HUMAN VOICE ENGINE (Public Domain Wikimedia Sanskrit MP3s + Web Audio Prosody)
+  // =========================================================================
+  const audioSettings = {
+    f0: 168,        // Relative speaker pitch baseline (168 = neutral 0 cents)
+    unitMs: 220,    // 1 matra duration in ms (used for 1:2:3 ratio & pluta sustain)
+    autoPlay: true,
+    cvVowel: 'a'
+  };
+
+  let audioCtx = null;
+  let noiseBuf = null;
+  let humanManifest = {};      // { "अ": "../portal/audio/...", ... }
+  const bufferCache = new Map(); // glyph -> Promise<AudioBuffer | null>
+  const activeNodes = new Set();
+
+  fetch('../portal/audio/manifest.json')
+    .then(r => r.ok ? r.json() : {})
+    .then(data => {
+      if (data && typeof data === 'object') {
+        humanManifest = data;
+        const cnt = Object.keys(humanManifest).length;
+        const badge = document.getElementById('audio-mode-badge');
+        if (cnt > 0 && badge) {
+          badge.textContent = 'मानवध्वनिः (' + toDevNum(cnt) + ' वर्णाः)';
+          badge.style.background = '#ECFDF5';
+          badge.style.borderColor = '#61B894';
+          badge.style.color = '#0E5C4E';
+        }
+      }
+    })
+    .catch(() => {});
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      const sr = audioCtx.sampleRate;
+      noiseBuf = audioCtx.createBuffer(1, Math.floor(sr * 0.5), sr);
+      const ch = noiseBuf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function stopAllAudio() {
+    activeNodes.forEach(n => {
+      try { n.stop(); } catch (e) {}
+    });
+    activeNodes.clear();
+  }
+
+  function loadHumanBuffer(glyph) {
+    const ctx = ensureAudio();
+    if (!ctx) return Promise.resolve(null);
+    const url = humanManifest[glyph] || ('../portal/audio/' + encodeURIComponent(glyph + '.mp3'));
+    if (bufferCache.has(glyph)) return bufferCache.get(glyph);
+    const p = fetch(url)
+      .then(r => r.ok ? r.arrayBuffer() : null)
+      .then(ab => ab ? ctx.decodeAudioData(ab) : null)
+      .catch(() => null);
+    bufferCache.set(glyph, p);
+    return p;
+  }
+
+  function baselineCents() {
+    // 168 Hz is neutral (0 cents); slider shifts gently in semitones relative to baseline
+    return Math.round(1200 * Math.log2(audioSettings.f0 / 168));
+  }
+
+  // Create a clean nasalization filter chain for real human voice (अनुनासिकः ँ)
+  function connectWithNasal(ctx, srcNode, destNode, isNasal, t0) {
+    if (!isNasal) {
+      srcNode.connect(destNode);
+      return;
+    }
+    // Acoustic nasal coupling: boost low nasal formant (~270 Hz), damp oral F1 notch (~950 Hz), warm rolloff
+    const lowPole = ctx.createBiquadFilter();
+    lowPole.type = 'peaking';
+    lowPole.frequency.setValueAtTime(270, t0);
+    lowPole.Q.setValueAtTime(2.0, t0);
+    lowPole.gain.setValueAtTime(7.5, t0);
+
+    const antiFormant = ctx.createBiquadFilter();
+    antiFormant.type = 'peaking';
+    antiFormant.frequency.setValueAtTime(980, t0);
+    antiFormant.Q.setValueAtTime(1.6, t0);
+    antiFormant.gain.setValueAtTime(-7.5, t0);
+
+    const nasalHi = ctx.createBiquadFilter();
+    nasalHi.type = 'lowpass';
+    nasalHi.frequency.setValueAtTime(2900, t0);
+
+    srcNode.connect(lowPole);
+    lowPole.connect(antiFormant);
+    antiFormant.connect(nasalHi);
+    nasalHi.connect(destNode);
+  }
+
+  // Build an extended human vowel AudioBuffer by smoothly crossfading the steady vowel nucleus
+  // so प्लुतः (3 matras) sounds like a continuous natural human sustain with zero clicks!
+  function extendHumanBuffer(ctx, buf, targetDurSec) {
+    const sr = buf.sampleRate;
+    const src = buf.getChannelData(0);
+    const srcDur = buf.duration;
+    if (targetDurSec <= srcDur * 1.08) return buf;
+
+    // Steady nucleus region: 28% .. 68% of the original human vowel
+    const sStart = Math.floor(src.length * 0.28);
+    const sEnd = Math.floor(src.length * 0.68);
+    const segLen = Math.max(256, sEnd - sStart);
+    const xfade = Math.min(Math.floor(segLen * 0.35), Math.floor(sr * 0.025));
+    const step = Math.max(128, segLen - xfade);
+
+    const headLen = sEnd;
+    const tailLen = src.length - sEnd;
+    const neededExtra = Math.max(0, Math.floor(targetDurSec * sr) - src.length);
+    const repeats = Math.max(1, Math.ceil(neededExtra / step));
+    const outLen = headLen + repeats * step + tailLen;
+
+    const outBuf = ctx.createBuffer(1, outLen, sr);
+    const out = outBuf.getChannelData(0);
+
+    // Copy head (onset + first nucleus)
+    for (let i = 0; i < headLen; i++) out[i] = src[i];
+
+    // Crossfade-splice nucleus grains for smooth human sustain
+    let writePos = headLen - xfade;
+    for (let r = 0; r < repeats; r++) {
+      for (let i = 0; i < segLen; i++) {
+        const idx = writePos + i;
+        if (idx >= outLen) break;
+        const sample = src[sStart + i];
+        if (i < xfade) {
+          const w = 0.5 - 0.5 * Math.cos(Math.PI * i / xfade);
+          out[idx] = out[idx] * (1 - w) + sample * w;
+        } else {
+          out[idx] = sample;
+        }
+      }
+      writePos += step;
+    }
+
+    // Crossfade-splice natural human release tail
+    for (let i = 0; i < tailLen; i++) {
+      const idx = writePos + i;
+      if (idx >= outLen) break;
+      const sample = src[sEnd + i];
+      if (i < xfade) {
+        const w = 0.5 - 0.5 * Math.cos(Math.PI * i / xfade);
+        out[idx] = out[idx] * (1 - w) + sample * w;
+      } else {
+        out[idx] = sample;
+      }
+    }
+    return outBuf;
+  }
+
+  function scheduleHumanBuffer(ctx, buf, t0, opts) {
+    const { targetDur, pitchId, isNasal, extraGain = 1.0 } = opts;
+    let playBuf = buf;
+    if (targetDur && targetDur > buf.duration * 1.08) {
+      playBuf = extendHumanBuffer(ctx, buf, targetDur);
+    }
+
+    const src = ctx.createBufferSource();
+    src.buffer = playBuf;
+
+    // Gentle speed trim if targetDur is shorter than clip
+    let dur = playBuf.duration;
+    if (targetDur && targetDur < playBuf.duration * 0.92) {
+      const rate = Math.min(1.35, playBuf.duration / targetDur);
+      src.playbackRate.setValueAtTime(rate, t0);
+      dur = playBuf.duration / rate;
+    }
+
+    // Relative speaker pitch baseline + Vedic pitch accent contour (उदात्त / अनुदात्त / स्वरित)
+    const baseC = baselineCents();
+    if (pitchId === 'udatta') {
+      src.detune.setValueAtTime(baseC + 200, t0);
+    } else if (pitchId === 'anudatta') {
+      src.detune.setValueAtTime(baseC - 260, t0);
+    } else if (pitchId === 'svarita') {
+      const holdT = t0 + Math.min(dur * 0.32, 0.13);
+      src.detune.setValueAtTime(baseC + 240, t0);
+      src.detune.linearRampToValueAtTime(baseC + 260, holdT);
+      src.detune.linearRampToValueAtTime(baseC - 170, t0 + dur * 0.95);
+    } else {
+      src.detune.setValueAtTime(baseC, t0);
+    }
+
+    const env = ctx.createGain();
+    const fadeOut = Math.min(0.035, dur * 0.2);
+    env.gain.setValueAtTime(0.001, t0);
+    env.gain.linearRampToValueAtTime(extraGain, t0 + 0.012);
+    env.gain.setValueAtTime(extraGain, t0 + Math.max(0.015, dur - fadeOut));
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+    connectWithNasal(ctx, src, env, isNasal, t0);
+    env.connect(ctx.destination);
+
+    activeNodes.add(src);
+    src.onended = () => activeNodes.delete(src);
+    src.start(t0);
+    src.stop(t0 + dur + 0.02);
+    return dur;
+  }
+
+  function playRawHumanGlyph(glyph, opts = {}) {
+    const ctx = ensureAudio();
+    if (!ctx) return Promise.resolve(0);
+    if (!opts.keepPlaying) stopAllAudio();
+    return loadHumanBuffer(glyph).then(buf => {
+      if (!buf) return 0;
+      const t0 = ctx.currentTime + 0.015 + (opts.delaySec || 0);
+      const dur = scheduleHumanBuffer(ctx, buf, t0, {
+        targetDur: opts.targetDur || null,
+        pitchId: opts.pitchId || 'neutral',
+        isNasal: Boolean(opts.isNasal),
+        extraGain: opts.extraGain || 1.0
+      });
+      // For अनुनासिकः vowels, softly blend the real human nasal hum tail from अं.mp3
+      if (opts.isNasal && opts.blendHum) {
+        loadHumanBuffer('अं').then(humBuf => {
+          if (!humBuf) return;
+          const hSrc = ctx.createBufferSource();
+          hSrc.buffer = extendHumanBuffer(ctx, humBuf, dur);
+          hSrc.detune.setValueAtTime(baselineCents() + (opts.pitchId === 'anudatta' ? -260 : opts.pitchId === 'udatta' ? 200 : 0), t0);
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'lowpass';
+          bp.frequency.setValueAtTime(480, t0);
+          const hg = ctx.createGain();
+          hg.gain.setValueAtTime(0.001, t0);
+          hg.gain.linearRampToValueAtTime(0.32, t0 + 0.03);
+          hg.gain.setValueAtTime(0.32, t0 + Math.max(0.04, dur - 0.04));
+          hg.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          hSrc.connect(bp); bp.connect(hg); hg.connect(ctx.destination);
+          hSrc.start(t0, Math.min(humBuf.duration * 0.45, 0.14));
+          hSrc.stop(t0 + dur + 0.02);
+        });
+      }
+      return dur;
+    });
+  }
+
+  function playSwaraForm(swara, matraId, pitchId, nasalId, delaySec = 0) {
+    const form = composeForm(swara, matraId, pitchId, nasalId);
+    if (!form) return 0;
+    const mult = matraId === 'hrasva' ? 1 : (matraId === 'dirgha' ? 2 : 3);
+    const targetDur = (audioSettings.unitMs * mult) / 1000;
+
+    // Pick best real human source vowel: long clip for dirgha & pluta (cleanest sustain), short clip for hrasva
+    const sourceGlyph = (matraId === 'hrasva')
+      ? swara.forms.hrasva
+      : (swara.forms.dirgha || swara.forms.hrasva);
+
+    playRawHumanGlyph(sourceGlyph, {
+      delaySec,
+      keepPlaying: delaySec > 0,
+      targetDur,
+      pitchId,
+      isNasal: nasalId === 'anunasika',
+      blendHum: nasalId === 'anunasika'
+    });
+    return targetDur;
+  }
+
+  function playAyogavaha(id) {
+    playRawHumanGlyph(id === 'am' ? 'अं' : 'अः');
+  }
+
+  function playConsonant(item) {
+    playRawHumanGlyph(item.full);
+  }
+
+  function scheduleSoftNoise(ctx, t0, durSec, freq, q, gainAmt) {
+    if (!noiseBuf) return;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(freq, t0);
+    bp.Q.setValueAtTime(q, t0);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(gainAmt, t0 + 0.01);
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + durSec);
+    src.connect(bp); bp.connect(env); env.connect(ctx.destination);
+    src.start(t0); src.stop(t0 + durSec + 0.02);
+  }
+
+  // =========================================================================
+  // 2. DATA MODELS
+  // =========================================================================
+  const SWARAS = [
+    { id: 'a',  label: 'अ', sthana: 'कण्ठः',     count: '१८', hrasvaAc: 'a',  dirghaAc: 'aa',  forms: { hrasva: 'अ', dirgha: 'आ', pluta: 'अ' } },
+    { id: 'i',  label: 'इ', sthana: 'तालु',      count: '१८', hrasvaAc: 'i',  dirghaAc: 'ii',  forms: { hrasva: 'इ', dirgha: 'ई', pluta: 'इ' } },
+    { id: 'u',  label: 'उ', sthana: 'ओष्ठौ',     count: '१८', hrasvaAc: 'u',  dirghaAc: 'uu',  forms: { hrasva: 'उ', dirgha: 'ऊ', pluta: 'उ' } },
+    { id: 'ri', label: 'ऋ', sthana: 'मूर्धा',    count: '१८', hrasvaAc: 'ri', dirghaAc: 'rii', forms: { hrasva: 'ऋ', dirgha: 'ॠ', pluta: 'ऋ' } },
+    { id: 'li', label: 'ऌ', sthana: 'दन्ताः',    count: '१२', hrasvaAc: 'li', dirghaAc: 'li',  forms: { hrasva: 'ऌ', dirgha: null, pluta: 'ऌ' }, missingNote: 'दीर्घाभावात्' },
+    { id: 'e',  label: 'ए', sthana: 'कण्ठतालु',  count: '१२', hrasvaAc: 'e',  dirghaAc: 'e',   forms: { hrasva: null, dirgha: 'ए', pluta: 'ए' }, missingNote: 'ह्रस्वाभावात्' },
+    { id: 'ai', label: 'ऐ', sthana: 'कण्ठतालु',  count: '१२', hrasvaAc: 'ai', dirghaAc: 'ai',  forms: { hrasva: null, dirgha: 'ऐ', pluta: 'ऐ' }, missingNote: 'ह्रस्वाभावात्' },
+    { id: 'o',  label: 'ओ', sthana: 'कण्ठोष्ठम्', count: '१२', hrasvaAc: 'o',  dirghaAc: 'o',   forms: { hrasva: null, dirgha: 'ओ', pluta: 'ओ' }, missingNote: 'ह्रस्वाभावात्' },
+    { id: 'au', label: 'औ', sthana: 'कण्ठोष्ठम्', count: '१२', hrasvaAc: 'au', dirghaAc: 'au',  forms: { hrasva: null, dirgha: 'औ', pluta: 'औ' }, missingNote: 'ह्रस्वाभावात्' }
+  ];
+
+  const MATRAS = [
+    { id: 'hrasva', name: 'ह्रस्वः', sub: '१ मात्रा',  suffix: ''  },
+    { id: 'dirgha', name: 'दीर्घः',  sub: '२ मात्रे',  suffix: ''  },
+    { id: 'pluta',  name: 'प्लुतः',  sub: '३ मात्राः', suffix: '३' }
+  ];
+
+  const PITCHES = [
+    { id: 'udatta',   name: 'उदात्तः',   sub: 'उच्चः • चिह्नरहितः', mark: '',       markName: '',          cls: 'sel-udatta',   bg: '#FFF7ED', bdr: '#DF934D', col: '#9A410E' },
+    { id: 'anudatta', name: 'अनुदात्तः', sub: 'नीचः • अधोरेखा',     mark: '\u0952', markName: 'अधोरेखा',   cls: 'sel-anudatta', bg: '#EFF6FF', bdr: '#6E9BE8', col: '#1B428A' },
+    { id: 'svarita',  name: 'स्वरितः',   sub: 'मध्यमः • ऊर्ध्वरेखा', mark: '\u0951', markName: 'ऊर्ध्वरेखा', cls: 'sel-svarita',  bg: '#ECFDF5', bdr: '#61B894', col: '#0E5C4E' }
+  ];
+
+  const NASALS = [
+    { id: 'ananunasika', name: 'अननुनासिकः', sub: 'निरनुनासिकः • केवलमुखम्', mark: '',       cls: 'sel-ananunasika' },
+    { id: 'anunasika',   name: 'अनुनासिकः',  sub: 'मुखम् + नासिका • ँ',       mark: '\u0901', cls: 'sel-anunasika' }
+  ];
+
+  const BOARD_SWARS = [
+    { ch: 'अ', num: '१',  ac: 'a',   matra: 'hrasva', type: 'ह्रस्वस्वरः',  sthana: 'कण्ठः',     cls: '' },
+    { ch: 'आ', num: '२',  ac: 'aa',  matra: 'dirgha', type: 'दीर्घस्वरः',   sthana: 'कण्ठः',     cls: 'swar-dirgha' },
+    { ch: 'इ', num: '३',  ac: 'i',   matra: 'hrasva', type: 'ह्रस्वस्वरः',  sthana: 'तालु',      cls: '' },
+    { ch: 'ई', num: '४',  ac: 'ii',  matra: 'dirgha', type: 'दीर्घस्वरः',   sthana: 'तालु',      cls: 'swar-dirgha' },
+    { ch: 'उ', num: '५',  ac: 'u',   matra: 'hrasva', type: 'ह्रस्वस्वरः',  sthana: 'ओष्ठौ',     cls: '' },
+    { ch: 'ऊ', num: '६',  ac: 'uu',  matra: 'dirgha', type: 'दीर्घस्वरः',   sthana: 'ओष्ठौ',     cls: 'swar-dirgha' },
+    { ch: 'ऋ', num: '७',  ac: 'ri',  matra: 'hrasva', type: 'ह्रस्वस्वरः',  sthana: 'मूर्धा',    cls: '' },
+    { ch: 'ॠ', num: '८',  ac: 'rii', matra: 'dirgha', type: 'दीर्घस्वरः',   sthana: 'मूर्धा',    cls: 'swar-dirgha' },
+    { ch: 'ऌ', num: '९',  ac: 'li',  matra: 'hrasva', type: 'ह्रस्वस्वरः',  sthana: 'दन्ताः',    cls: '' },
+    { ch: 'ए', num: '१०', ac: 'e',   matra: 'dirgha', type: 'संयुक्तस्वरः', sthana: 'कण्ठतालु',  cls: 'swar-samyukta' },
+    { ch: 'ऐ', num: '११', ac: 'ai',  matra: 'dirgha', type: 'संयुक्तस्वरः', sthana: 'कण्ठतालु',  cls: 'swar-samyukta' },
+    { ch: 'ओ', num: '१२', ac: 'o',   matra: 'dirgha', type: 'संयुक्तस्वरः', sthana: 'कण्ठोष्ठम्', cls: 'swar-samyukta' },
+    { ch: 'औ', num: '१३', ac: 'au',  matra: 'dirgha', type: 'संयुक्तस्वरः', sthana: 'कण्ठोष्ठम्', cls: 'swar-samyukta' },
+    { ch: 'अं', num: '१४', ayoga: 'am', type: 'अनुस्वारः (अयोगवाहः)', sthana: 'नासिका', cls: 'ayoga' },
+    { ch: 'अः', num: '१५', ayoga: 'ah', type: 'विसर्गः (अयोगवाहः)',   sthana: 'कण्ठः',  cls: 'ayoga' }
+  ];
+
+  const VARGA_META = [
+    { name: 'कवर्गः', sthana: 'कण्ठः', place: 'velar',     chars: ['क','ख','ग','घ','ङ'], ids: ['ka','kha','ga','gha','nga'], startNum: 16 },
+    { name: 'चवर्गः', sthana: 'तालु',  place: 'palatal',   chars: ['च','छ','ज','झ','ञ'], ids: ['ca','cha','ja','jha','nya'], startNum: 21 },
+    { name: 'टवर्गः', sthana: 'मूर्धा', place: 'retroflex', chars: ['ट','ठ','ड','ढ','ण'], ids: ['ta_r','tha_r','da_r','dha_r','na_r'], startNum: 26 },
+    { name: 'तवर्गः', sthana: 'दन्ताः', place: 'dental',   chars: ['त','थ','द','ध','न'], ids: ['ta','tha','da','dha','na'], startNum: 31 },
+    { name: 'पवर्गः', sthana: 'ओष्ठौ', place: 'labial',    chars: ['प','फ','ब','भ','म'], ids: ['pa','pha','ba','bha','ma'], startNum: 36 }
+  ];
+
+  const ANTASTHA_ITEMS = [
+    { id: 'ya', full: 'य', base: 'य्', kind: 'antastha', sthana: 'तालु',     num: '४१', voiced: true,  aspirated: false },
+    { id: 'ra', full: 'र', base: 'र्', kind: 'antastha', sthana: 'मूर्धा',   num: '४२', voiced: true,  aspirated: false },
+    { id: 'la', full: 'ल', base: 'ल्', kind: 'antastha', sthana: 'दन्ताः',   num: '४३', voiced: true,  aspirated: false },
+    { id: 'va', full: 'व', base: 'व्', kind: 'antastha', sthana: 'दन्तोष्ठम्', num: '४४', voiced: true,  aspirated: false }
+  ];
+
+  const USHMA_ITEMS = [
+    { id: 'sha',  full: 'श', base: 'श्', kind: 'ushma', sthana: 'तालु',   num: '४५', voiced: false, aspirated: true },
+    { id: 'ssha', full: 'ष', base: 'ष्', kind: 'ushma', sthana: 'मूर्धा', num: '४६', voiced: false, aspirated: true },
+    { id: 'sa',   full: 'स', base: 'स्', kind: 'ushma', sthana: 'दन्ताः', num: '४७', voiced: false, aspirated: true },
+    { id: 'ha',   full: 'ह', base: 'ह्', kind: 'ushma', sthana: 'कण्ठः',  num: '४८', voiced: true,  aspirated: true }
+  ];
+
+  const CHARTS = [
+    ['01_वर्णः', '०१. वर्णः'],
+    ['02_अक्षरम्', '०२. अक्षरम्'],
+    ['03_स्वराः_अयोगवाहाः', '०३. स्वराः तथा अयोगवाहाः'],
+    ['04_व्यञ्जनानि', '०४. व्यञ्जनानि'],
+    ['05_कर्कश_मृदु_व्यञ्जनानि', '०५. कर्कश-मृदु व्यञ्जनानि'],
+    ['06_स्पर्शव्यञ्जनानि', '०६. स्पर्शव्यञ्जनानि'],
+    ['07_अन्तःस्थव्यञ्जनानि', '०७. अन्तःस्थव्यञ्जनानि'],
+    ['08_ऊष्मव्यञ्जनानि', '०८. ऊष्मव्यञ्जनानि'],
+    ['09_अल्पप्राणव्यञ्जनानि', '०९. अल्पप्राणव्यञ्जनानि'],
+    ['10_महाप्राणव्यञ्जनानि', '१०. महाप्राणव्यञ्जनानि'],
+    ['11_अनुनासिक_अननुनासिक_व्यञ्जनानि', '११. अनुनासिक-अननुनासिक व्यञ्जनानि'],
+    ['12_स्वरभेदाः_त्रिस्तरीयविभागः', '१२. स्वरभेदाः — त्रिस्तरीयविभागः'],
+    ['13_अष्टादशस्वरभेदतालिका', '१३. अष्टादश-स्वरभेद-तालिका'],
+    ['14_स्वरभेद_लेखनचिह्नानि', '१४. स्वरभेद-लेखनचिह्नानि'],
+    ['15_अकार_अष्टादशभेद_वृक्षः', '१५. अकार-अष्टादशभेद-वृक्षः'],
+    ['16_उपध्मानीय_जिह्वामूलीयः', '१६. उपध्मानीयः तथा जिह्वामूलीयः'],
+    ['17_उच्चारणस्थान_सूत्राणि', '१७. उच्चारणस्थान-सूत्राणि'],
+    ['18_माहेश्वरसूत्राणि_प्रत्याहाराः', '१८. माहेश्वरसूत्राणि तथा प्रत्याहाराः'],
+    ['19_वर्णमाला_स्थानमानचित्रम्', '१९. वर्णमाला-स्थानमानचित्रम्']
+  ];
+
+  const STHANA_SUTRAS = [
+    ['१',  'अकुहविसर्जनीयानां कण्ठः।',      'कण्ठः',       'अ, कु, ह, ः',        'अ, आ, क् ख् ग् घ् ङ्, ह्, ः',           '#FEF2F2', '#DF7B74', '#9F1C14'],
+    ['२',  'इचुयशानां तालु।',               'तालु',        'इ, चु, य, श',        'इ, ई, च् छ् ज् झ् ञ्, य्, श्',           '#FFF7ED', '#DF934D', '#9A410E'],
+    ['३',  'ऋटुरषाणां मूर्धा।',             'मूर्धा',      'ऋ, टु, र, ष',        'ऋ, ॠ, ट् ठ् ड् ढ् ण्, र्, ष्',           '#FEFCE8', '#D4B342', '#7A5D0B'],
+    ['४',  'ऌतुलसानां दन्ताः।',             'दन्ताः',      'ऌ, तु, ल, स',        'ऌ, त् थ् द् ध् न्, ल्, स्',             '#ECFDF5', '#61B894', '#0E5C4E'],
+    ['५',  'उपूपध्मानीयानाम् ओष्ठौ।',       'ओष्ठौ',       'उ, पु, ᳶप ᳶफ',       'उ, ऊ, प् फ् ब् भ् म्, उपध्मानीयः',      '#EFF6FF', '#6E9BE8', '#1B428A'],
+    ['६',  'ञमङणनानां नासिका च।',          'नासिका च',    'ञ, म, ङ, ण, न',      'ङ्, ञ्, ण्, न्, म् (स्वस्थानम् + नासिका)', '#F5F0FC', '#9A7AC7', '#513182'],
+    ['७',  'एदैतोः कण्ठतालु।',              'कण्ठतालु',    'ए, ऐ',               'ए (अ+इ), ऐ (अ+ए)',                      '#FFFDF6', '#D9B789', '#7D4818'],
+    ['८',  'ओदौतोः कण्ठोष्ठम्।',            'कण्ठोष्ठम्',  'ओ, औ',               'ओ (अ+उ), औ (अ+ओ)',                      '#FFFDF6', '#D9B789', '#7D4818'],
+    ['९',  'वकारस्य दन्तोष्ठम्।',           'दन्तोष्ठम्',  'व्',                 'व् (अन्तःस्थः — दन्तोष्ठ्यः)',           '#F2FBF7', '#8ACBB0', '#0E5C4E'],
+    ['१०', 'जिह्वामूलीयस्य जिह्वामूलम्।',   'जिह्वामूलम्', 'ᳵक, ᳵख',             'ककारात् खकारात् वा प्राक् अर्धविसर्गः',   '#FFF7ED', '#DF934D', '#9A410E'],
+    ['११', 'नासिका अनुस्वारस्य।',           'नासिका',      'अं (ं) • अँ (ँ)',    'अनुस्वारः (ं — नासिका) • चन्द्रबिन्दुः (ँ — मुखनासिका)', '#F5F0FC', '#9A7AC7', '#513182']
+  ];
+
+  function toDevNum(n) {
+    const d = ['०','१','२','३','४','५','६','७','८','९'];
+    return String(n).replace(/\d/g, x => d[Number(x)]);
+  }
+
+  // =========================================================================
+  // 3. TAB 1 — SWARA BUILDER
+  // =========================================================================
+  const state = { swaraId: 'a', matraId: 'hrasva', pitchId: 'udatta', nasalId: 'ananunasika' };
+
+  function getSwara() { return SWARAS.find(s => s.id === state.swaraId); }
+  function getMatra() { return MATRAS.find(m => m.id === state.matraId); }
+  function getPitch() { return PITCHES.find(p => p.id === state.pitchId); }
+  function getNasal() { return NASALS.find(n => n.id === state.nasalId); }
+
+  function composeForm(swara, matraId, pitchId, nasalId) {
+    const base = swara.forms[matraId];
+    if (!base) return null;
+    const pitch = PITCHES.find(p => p.id === pitchId);
+    const nasal = NASALS.find(n => n.id === nasalId);
+    const matra = MATRAS.find(m => m.id === matraId);
+    return base + nasal.mark + pitch.mark + matra.suffix;
+  }
+
+  function pulseStage(durSec) {
+    const st = document.getElementById('res-stage');
+    st.classList.add('speaking');
+    setTimeout(() => st.classList.remove('speaking'), Math.max(220, durSec * 1000));
+  }
+
+  function speakCurrentSwara() {
+    const dur = playSwaraForm(getSwara(), state.matraId, state.pitchId, state.nasalId, 0);
+    pulseStage(dur || 0.3);
+  }
+
+  function render(shouldSpeak = false) {
+    const swara = getSwara();
+    if (!swara.forms[state.matraId]) {
+      state.matraId = swara.forms.hrasva ? 'hrasva' : 'dirgha';
+    }
+    const matra = getMatra();
+    const pitch = getPitch();
+    const nasal = getNasal();
+
+    const swarGrid = document.getElementById('swar-grid');
+    swarGrid.innerHTML = '';
+    for (const s of SWARAS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'swar-btn' + (s.id === state.swaraId ? ' selected' : '');
+      btn.innerHTML = '<span class="swar-glyph">' + s.label + '</span><span class="swar-count">' + s.count + '</span>';
+      btn.addEventListener('click', () => { state.swaraId = s.id; render(audioSettings.autoPlay); });
+      swarGrid.appendChild(btn);
+    }
+
+    const matraRow = document.getElementById('matra-row');
+    matraRow.innerHTML = '';
+    for (const m of MATRAS) {
+      const valid = Boolean(swara.forms[m.id]);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.disabled = !valid;
+      btn.className = 'opt-btn' + (valid && m.id === state.matraId ? ' sel-matra' : '');
+      const prev = valid ? (swara.forms[m.id] + m.suffix) : '×';
+      const subTxt = valid ? m.sub : (m.id === 'hrasva' ? 'ह्रस्वाभावात्' : 'दीर्घाभावात्');
+      btn.innerHTML = '<div><div class="opt-name">' + m.name + '</div><div class="opt-sub">' + subTxt + '</div></div><div class="opt-preview">' + prev + '</div>';
+      if (valid) btn.addEventListener('click', () => { state.matraId = m.id; render(audioSettings.autoPlay); });
+      matraRow.appendChild(btn);
+    }
+
+    const pitchRow = document.getElementById('pitch-row');
+    pitchRow.innerHTML = '';
+    for (const p of PITCHES) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn' + (p.id === state.pitchId ? ' ' + p.cls : '');
+      const prev = composeForm(swara, state.matraId, p.id, 'ananunasika');
+      btn.innerHTML = '<div><div class="opt-name">' + p.name + '</div><div class="opt-sub">' + p.sub + '</div></div><div class="opt-preview">' + prev + '</div>';
+      btn.addEventListener('click', () => { state.pitchId = p.id; render(audioSettings.autoPlay); });
+      pitchRow.appendChild(btn);
+    }
+
+    const nasalRow = document.getElementById('nasal-row');
+    nasalRow.innerHTML = '';
+    for (const n of NASALS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn' + (n.id === state.nasalId ? ' ' + n.cls : '');
+      const prev = composeForm(swara, state.matraId, state.pitchId, n.id);
+      btn.innerHTML = '<div><div class="opt-name">' + n.name + '</div><div class="opt-sub">' + n.sub + '</div></div><div class="opt-preview">' + prev + '</div>';
+      btn.addEventListener('click', () => { state.nasalId = n.id; render(audioSettings.autoPlay); });
+      nasalRow.appendChild(btn);
+    }
+
+    const form = composeForm(swara, state.matraId, state.pitchId, state.nasalId);
+    const glyphEl = document.getElementById('res-glyph');
+    const stageEl = document.getElementById('res-stage');
+    glyphEl.textContent = form;
+    glyphEl.style.color = state.nasalId === 'anunasika' ? '#513182' : pitch.col;
+    stageEl.style.background = state.nasalId === 'anunasika' ? '#F8F4FD' : pitch.bg;
+    stageEl.style.borderColor = state.nasalId === 'anunasika' ? '#9A7AC7' : pitch.bdr;
+
+    const parts = [swara.forms[state.matraId]];
+    if (nasal.mark) parts.push('चन्द्रबिन्दुः (ँ)');
+    if (pitch.mark) parts.push(pitch.markName);
+    if (matra.suffix) parts.push('प्लुतचिह्नम् (३)');
+    document.getElementById('res-formula').textContent =
+      parts.length === 1 ? (swara.label + ' → ' + form) : (parts.join(' + ') + ' = ' + form);
+
+    const sthanaFull = state.nasalId === 'anunasika' ? (swara.sthana + ' + नासिका') : swara.sthana;
+    document.getElementById('res-tags').innerHTML =
+      '<span class="tag" style="background:#FFFDF9;border-color:#DFC8A8;color:#8C4A22;">' + matra.name + ' (' + matra.sub + ')</span>' +
+      '<span class="tag" style="background:' + pitch.bg + ';border-color:' + pitch.bdr + ';color:' + pitch.col + ';">' + pitch.name + '</span>' +
+      '<span class="tag" style="background:' + (state.nasalId === 'anunasika' ? '#F5F0FC' : '#F6F8FA') + ';border-color:' + (state.nasalId === 'anunasika' ? '#9A7AC7' : '#C4CED8') + ';color:' + (state.nasalId === 'anunasika' ? '#513182' : '#2F3B47') + ';">' + nasal.name + '</span>' +
+      '<span class="tag">स्थानम् — ' + sthanaFull + '</span>';
+
+    const headingExtra = swara.missingNote ? (' (' + swara.missingNote + ')') : '';
+    document.getElementById('matrix-heading').textContent = swara.label + '-स्वरस्य सर्वाणि ' + swara.count + ' रूपाणि' + headingExtra;
+
+    const tbl = document.getElementById('live-matrix');
+    tbl.innerHTML =
+      '<thead>' +
+      '<tr>' +
+        '<th class="rh" rowspan="2">मात्रा</th>' +
+        '<th colspan="2" style="background:#FFF7ED;color:#9A410E;">उदात्तः</th>' +
+        '<th colspan="2" style="background:#EFF6FF;color:#1B428A;">अनुदात्तः (अधः)</th>' +
+        '<th colspan="2" style="background:#ECFDF5;color:#0E5C4E;">स्वरितः (उपरि)</th>' +
+      '</tr>' +
+      '<tr>' +
+        '<th style="color:#4B5A6B;">अन.</th><th style="color:#513182;">अनु. (ँ)</th>' +
+        '<th style="color:#4B5A6B;">अन.</th><th style="color:#513182;">अनु. (ँ)</th>' +
+        '<th style="color:#4B5A6B;">अन.</th><th style="color:#513182;">अनु. (ँ)</th>' +
+      '</tr>' +
+      '</thead>';
+
+    const tbody = document.createElement('tbody');
+    for (const m of MATRAS) {
+      if (!swara.forms[m.id]) continue;
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.className = 'rh';
+      th.innerHTML = m.name + '<br><span style="font-weight:400;font-size:12px;color:#7A6F62;">' + m.sub + '</span>';
+      tr.appendChild(th);
+      for (const p of PITCHES) {
+        for (const n of NASALS) {
+          const td = document.createElement('td');
+          const b = document.createElement('button');
+          b.type = 'button';
+          const isAct = (m.id === state.matraId && p.id === state.pitchId && n.id === state.nasalId);
+          b.className = 'cell-btn' + (n.id === 'anunasika' ? ' nasal' : '') + (isAct ? ' active' : '');
+          b.textContent = composeForm(swara, m.id, p.id, n.id);
+          b.addEventListener('click', () => {
+            state.matraId = m.id;
+            state.pitchId = p.id;
+            state.nasalId = n.id;
+            render(true);
+          });
+          td.appendChild(b);
+          tr.appendChild(td);
+        }
+      }
+      tbody.appendChild(tr);
+    }
+    tbl.appendChild(tbody);
+
+    if (shouldSpeak) speakCurrentSwara();
+  }
+
+  document.getElementById('res-stage').addEventListener('click', speakCurrentSwara);
+  document.getElementById('btn-speak').addEventListener('click', speakCurrentSwara);
+
+  // Compare 1:2:3 durations sequentially
+  document.getElementById('btn-cmp-matra').addEventListener('click', () => {
+    const swara = getSwara();
+    let offset = 0;
+    for (const m of MATRAS) {
+      if (!swara.forms[m.id]) continue;
+      const d = playSwaraForm(swara, m.id, state.pitchId, state.nasalId, offset);
+      offset += d + 0.16;
+    }
+    pulseStage(offset);
+  });
+
+  // Compare Udatta -> Anudatta -> Svarita sequentially
+  document.getElementById('btn-cmp-pitch').addEventListener('click', () => {
+    const swara = getSwara();
+    let offset = 0;
+    for (const p of PITCHES) {
+      const d = playSwaraForm(swara, state.matraId, p.id, state.nasalId, offset);
+      offset += d + 0.18;
+    }
+    pulseStage(offset);
+  });
+
+  document.getElementById('btn-copy').addEventListener('click', () => {
+    const txt = document.getElementById('res-glyph').textContent;
+    const btn = document.getElementById('btn-copy');
+    const done = () => { btn.textContent = 'प्रतिलिपितम् ✓'; setTimeout(() => { btn.textContent = 'प्रतिलिपिः'; }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(() => { fallbackCopy(txt); done(); });
+    } else { fallbackCopy(txt); done(); }
+  });
+
+  function fallbackCopy(txt) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    state.swaraId = 'a'; state.matraId = 'hrasva'; state.pitchId = 'udatta'; state.nasalId = 'ananunasika';
+    render(false);
+  });
+
+  // =========================================================================
+  // 4. TAB 2 — FULL 48-LETTER VARNAMALA SOUNDBOARD
+  // =========================================================================
+  let lastBoardAction = null;
+
+  function setBoardBanner(glyph, title, sub, replayFn) {
+    document.getElementById('board-big').textContent = glyph;
+    document.getElementById('board-title').textContent = title;
+    document.getElementById('board-sub').textContent = sub;
+    lastBoardAction = replayFn;
+  }
+
+  document.getElementById('board-big').addEventListener('click', () => {
+    if (lastBoardAction) lastBoardAction();
+  });
+
+  function flashBtn(el) {
+    el.classList.add('playing');
+    setTimeout(() => el.classList.remove('playing'), 240);
+  }
+
+  function cvSuffix() {
+    return audioSettings.cvVowel === 'a' ? '' : (audioSettings.cvVowel === 'aa' ? 'ा' : (audioSettings.cvVowel === 'i' ? 'ि' : 'ु'));
+  }
+
+  function buildSoundboard() {
+    // 1. Swars + Ayogavaha
+    const swWrap = document.getElementById('board-swars');
+    swWrap.innerHTML = '';
+    for (const s of BOARD_SWARS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'l-btn ' + s.cls;
+      b.textContent = s.ch;
+      b.addEventListener('click', () => {
+        flashBtn(b);
+        const fn = () => playRawHumanGlyph(s.ch);
+        fn();
+        setBoardBanner(s.ch, s.ch + ' — ' + s.type, 'स्थानम्: ' + s.sthana + ' • वर्णमालाक्रमः ' + s.num, fn);
+      });
+      swWrap.appendChild(b);
+    }
+
+    // 2. 5x5 Vargiya Sparsha
+    const vg = document.getElementById('board-vargas');
+    vg.innerHTML =
+      '<div class="varga-hdr" style="text-align:left;">वर्गः</div>' +
+      '<div class="varga-hdr" style="color:#9F1C14;">१ • कर्कश • अ</div>' +
+      '<div class="varga-hdr" style="color:#9F1C14;">२ • कर्कश • म</div>' +
+      '<div class="varga-hdr" style="color:#0E5C4E;">३ • मृदु • अ</div>' +
+      '<div class="varga-hdr" style="color:#0E5C4E;">४ • मृदु • म</div>' +
+      '<div class="varga-hdr" style="color:#513182;">५ • अनुनासिकः • अ</div>';
+
+    const suf = cvSuffix();
+    for (const row of VARGA_META) {
+      const lbl = document.createElement('div');
+      lbl.className = 'varga-row-lbl';
+      lbl.innerHTML = row.name + '<span>' + row.sthana + '</span>';
+      vg.appendChild(lbl);
+
+      row.chars.forEach((ch, idx) => {
+        const voiced = idx >= 2;
+        const aspirated = idx === 1 || idx === 3;
+        const nasal = idx === 4;
+        const item = {
+          id: row.ids[idx],
+          full: ch,
+          base: ch + '्',
+          kind: 'sparsha',
+          place: row.place,
+          voiced, aspirated, nasal,
+          sthana: nasal ? (row.sthana + ' + नासिका') : row.sthana,
+          varga: row.name,
+          num: toDevNum(row.startNum + idx)
+        };
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'l-btn ' + (voiced ? 'mridu' : 'karkasha') + (nasal ? ' anunasika-col' : '');
+        const tagCls = aspirated ? 'maha' : 'alpa';
+        const tagTxt = aspirated ? 'म' : 'अ';
+        b.innerHTML = '<span class="l-tag ' + tagCls + '">' + tagTxt + '</span>' + (ch + suf);
+        b.addEventListener('click', () => {
+          flashBtn(b);
+          const fn = () => playConsonant(item);
+          fn();
+          const km = voiced ? 'मृदु (सघोषः)' : 'कर्कश (अघोषः)';
+          const pr = aspirated ? 'महाप्राणः' : 'अल्पप्राणः';
+          const an = nasal ? ' • अनुनासिकः' : ' • अननुनासिकः';
+          setBoardBanner(
+            ch + suf,
+            (ch + suf) + ' (' + item.base + ') — स्पर्शव्यञ्जनम्',
+            item.varga + ' • स्थानम्: ' + item.sthana + ' • ' + km + ' • ' + pr + an + ' • क्रमः ' + item.num,
+            fn
+          );
+        });
+        vg.appendChild(b);
+      });
+    }
+
+    // 3. Antastha & Ushma
+    const antWrap = document.getElementById('board-antastha');
+    antWrap.innerHTML = '';
+    for (const item of ANTASTHA_ITEMS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'l-btn mridu';
+      b.innerHTML = '<span class="l-tag alpa">अ</span>' + (item.full + suf);
+      b.addEventListener('click', () => {
+        flashBtn(b);
+        const fn = () => playConsonant(item);
+        fn();
+        setBoardBanner(
+          item.full + suf,
+          (item.full + suf) + ' (' + item.base + ') — अन्तःस्थव्यञ्जनम्',
+          'अवर्गीयम् • स्थानम्: ' + item.sthana + ' • मृदु (सघोषः) • अल्पप्राणः • क्रमः ' + item.num,
+          fn
+        );
+      });
+      antWrap.appendChild(b);
+    }
+
+    const ushWrap = document.getElementById('board-ushma');
+    ushWrap.innerHTML = '';
+    for (const item of USHMA_ITEMS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'l-btn ' + (item.voiced ? 'mridu' : 'karkasha');
+      b.innerHTML = '<span class="l-tag maha">म</span>' + (item.full + suf);
+      b.addEventListener('click', () => {
+        flashBtn(b);
+        const fn = () => playConsonant(item);
+        fn();
+        const km = item.voiced ? 'मृदु (सघोषः)' : 'कर्कश (अघोषः)';
+        setBoardBanner(
+          item.full + suf,
+          (item.full + suf) + ' (' + item.base + ') — ऊष्मव्यञ्जनम्',
+          'अवर्गीयम् • स्थानम्: ' + item.sthana + ' • ' + km + ' • महाप्राणः • क्रमः ' + item.num,
+          fn
+        );
+      });
+      ushWrap.appendChild(b);
+    }
+
+    // 4. Exceptional 3 Nasalized Semivowels (य्‌ँ, व्‌ँ, ल्‌ँ — real human य/व/ल with nasal coupling!)
+    const nasalAntItems = [
+      { id: 'ya_n', base: 'य', disp: 'य्\u200cँ', sthana: 'तालु + नासिका', ex: 'संयोगः → सय्ँयोगः' },
+      { id: 'va_n', base: 'व', disp: 'व्\u200cँ', sthana: 'दन्तोष्ठम् + नासिका', ex: 'संवत्सरः → सव्ँवत्सरः' },
+      { id: 'la_n', base: 'ल', disp: 'ल्\u200cँ', sthana: 'दन्ताः + नासिका', ex: 'विद्वान् + लिखति → विद्वाल्ँलिखति' }
+    ];
+    const naWrap = document.getElementById('board-nasal-ant');
+    naWrap.innerHTML = '';
+    for (const ni of nasalAntItems) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'l-btn ayoga';
+      b.textContent = ni.disp;
+      b.addEventListener('click', () => {
+        flashBtn(b);
+        const fn = () => playRawHumanGlyph(ni.base, { isNasal: true, blendHum: true });
+        fn();
+        setBoardBanner(
+          ni.disp,
+          ni.disp + ' — विशेष-अनुनासिक-अन्तःस्थम् (य्‌ँ ≠ यं)',
+          'स्वररहितं सानुनासिक-व्यञ्जनम् • स्थानम्: ' + ni.sthana + ' • ' + ni.ex,
+          fn
+        );
+      });
+      naWrap.appendChild(b);
+    }
+  }
+
+  // Consonant vowel selector on Tab 2
+  document.querySelectorAll('[data-cv]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-cv]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      audioSettings.cvVowel = btn.getAttribute('data-cv');
+      buildSoundboard();
+    });
+  });
+
+  // =========================================================================
+  // 5. VOICE BASELINE CONTROLS & TABS
+  // =========================================================================
+  const f0Slider = document.getElementById('f0-slider');
+  document.querySelectorAll('[data-f0]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-f0]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      audioSettings.f0 = Number(btn.getAttribute('data-f0'));
+      f0Slider.value = String(audioSettings.f0);
+      if (document.getElementById('view-builder').classList.contains('active')) speakCurrentSwara();
+    });
+  });
+
+  f0Slider.addEventListener('input', () => {
+    audioSettings.f0 = Number(f0Slider.value);
+    document.querySelectorAll('[data-f0]').forEach(b => b.classList.remove('active'));
+  });
+
+  document.querySelectorAll('[data-ms]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-ms]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      audioSettings.unitMs = Number(btn.getAttribute('data-ms'));
+      if (document.getElementById('view-builder').classList.contains('active')) speakCurrentSwara();
+    });
+  });
+
+  document.getElementById('chk-auto').addEventListener('change', (e) => {
+    audioSettings.autoPlay = e.target.checked;
+  });
+
+  // Tab switching
+  const tabs = [
+    ['tab-builder', 'view-builder'],
+    ['tab-board', 'view-board'],
+    ['tab-pratya', 'view-pratya'],
+    ['tab-pratyay', 'view-pratyay'],
+    ['tab-sthana', 'view-sthana'],
+    ['tab-charts', 'view-charts']
+  ];
+  let boardBuilt = false;
+  let pratyaBuilt = false;
+  let sthanaBuilt = false;
+  let galleryBuilt = false;
+
+  tabs.forEach(([tId, vId]) => {
+    document.getElementById(tId).addEventListener('click', () => {
+      tabs.forEach(([t, v]) => {
+        document.getElementById(t).classList.toggle('active', t === tId);
+        document.getElementById(v).classList.toggle('active', v === vId);
+      });
+      if (vId === 'view-board' && !boardBuilt) { buildSoundboard(); boardBuilt = true; }
+      if (vId === 'view-pratya' && !pratyaBuilt) { buildPratyaharaTab(); pratyaBuilt = true; }
+      if (vId === 'view-sthana' && !sthanaBuilt) { buildSthanaTab(); sthanaBuilt = true; }
+      if (vId === 'view-charts' && !galleryBuilt) { buildGallery(); galleryBuilt = true; }
+    });
+  });
+
+  // =========================================================================
+  // 5.5 PRATYAHARA BUILDER (14 MAHESHWARA SUTRAS)
+  // =========================================================================
+  const MAHESHWARA = [
+    { num: '१',  swar: true,  chars: ['अ', 'इ', 'उ'], it: 'ण्' },
+    { num: '२',  swar: true,  chars: ['ऋ', 'ऌ'], it: 'क्' },
+    { num: '३',  swar: true,  chars: ['ए', 'ओ'], it: 'ङ्' },
+    { num: '४',  swar: true,  chars: ['ऐ', 'औ'], it: 'च्' },
+    { num: '५',  swar: false, chars: ['ह', 'य', 'व', 'र'], it: 'ट्' },
+    { num: '६',  swar: false, chars: ['ल'], it: 'ण्' },
+    { num: '७',  swar: false, chars: ['ञ', 'म', 'ङ', 'ण', 'न'], it: 'म्' },
+    { num: '८',  swar: false, chars: ['झ', 'भ'], it: 'ञ्' },
+    { num: '९',  swar: false, chars: ['घ', 'ढ', 'ध'], it: 'ष्' },
+    { num: '१०', swar: false, chars: ['ज', 'ब', 'ग', 'ड', 'द'], it: 'श्' },
+    { num: '११', swar: false, chars: ['ख', 'फ', 'छ', 'ठ', 'थ', 'च', 'ट', 'त'], it: 'व्' },
+    { num: '१२', swar: false, chars: ['क', 'प'], it: 'य्' },
+    { num: '१३', swar: false, chars: ['श', 'ष', 'स'], it: 'र्' },
+    { num: '१४', swar: false, chars: ['ह'], it: 'ल्' }
+  ];
+
+  // Flatten all tokens with exact position index so range slicing is O(1)
+  const MS_TOKENS = [];
+  MAHESHWARA.forEach((s, si) => {
+    s.chars.forEach((ch, ci) => {
+      MS_TOKENS.push({ si, ci, ch, isIt: false, swar: s.swar, idx: MS_TOKENS.length });
+    });
+    MS_TOKENS.push({ si, ci: s.chars.length, ch: s.it, isIt: true, swar: s.swar, idx: MS_TOKENS.length });
+  });
+
+  const PRATYA_PRESETS = [
+    { label: 'अच्',    sSi: 0, sCi: 0, eSi: 3,  desc: 'सर्वे स्वराः (९ मूलस्वराः)' },
+    { label: 'हल्',    sSi: 4, sCi: 0, eSi: 13, desc: 'सर्वे व्यञ्जनानि (३३)' },
+    { label: 'अल्',    sSi: 0, sCi: 0, eSi: 13, desc: 'सम्पूर्णवर्णमाला (स्वराः + व्यञ्जनानि)' },
+    { label: 'अक्',    sSi: 0, sCi: 0, eSi: 1,  desc: 'पञ्च मूलस्वराः (अ, इ, उ, ऋ, ऌ)' },
+    { label: 'इक्',    sSi: 0, sCi: 1, eSi: 1,  desc: 'यण्-सन्धेः स्वराः (इ, उ, ऋ, ऌ)' },
+    { label: 'एच्',    sSi: 2, sCi: 0, eSi: 3,  desc: 'चत्वारः संयुक्तस्वराः (ए, ओ, ऐ, औ)' },
+    { label: 'अण् (१)', sSi: 0, sCi: 0, eSi: 0,  desc: 'पूर्वः अण् — अ, इ, उ (सूत्रम् १)' },
+    { label: 'अण् (६)', sSi: 0, sCi: 0, eSi: 5,  desc: 'परः अण् — स्वराः + ह, य, व, र, ल (सूत्रम् ६)' },
+    { label: 'यण्',    sSi: 4, sCi: 1, eSi: 5,  desc: 'अन्तःस्थव्यञ्जनानि (य्, व्, र्, ल्)' },
+    { label: 'शल्',    sSi: 12, sCi: 0, eSi: 13, desc: 'ऊष्मव्यञ्जनानि (श्, ष्, स्, ह्)' },
+    { label: 'खर्',    sSi: 10, sCi: 0, eSi: 12, desc: 'कर्कशव्यञ्जनानि / अघोषाः (१३)' },
+    { label: 'हश्',    sSi: 4, sCi: 0, eSi: 9,  desc: 'मृदुव्यञ्जनानि / सघोषाः (२०)' },
+    { label: 'जश्',    sSi: 9, sCi: 0, eSi: 9,  desc: 'वर्गाणां तृतीयाः वर्णाः (ज्, ब्, ग्, ड्, द्)' },
+    { label: 'झल्',    sSi: 7, sCi: 0, eSi: 13, desc: 'वर्ग १–४ तथा ऊष्माणः (२४)' },
+    { label: 'चर्',    sSi: 10, sCi: 5, eSi: 12, desc: 'वर्गप्रथमाः + श्, ष्, स् (८)' }
+  ];
+
+  const prState = { startIdx: 0, endIdx: 12 }; // Default: अच् (अ -> च्)
+
+  function tokenIndexOf(si, ci) {
+    return MS_TOKENS.find(t => t.si === si && t.ci === ci).idx;
+  }
+  function itIndexOf(si) {
+    return MS_TOKENS.find(t => t.si === si && t.isIt).idx;
+  }
+
+  // Quick audio helper for any single Maheshwara letter
+  function speakMaheshwaraChar(ch, isSwar) {
+    playRawHumanGlyph(ch, { keepPlaying: true });
+  }
+
+  function renderPratyahara() {
+    const startTok = MS_TOKENS[prState.startIdx];
+    const endTok = MS_TOKENS[prState.endIdx];
+    const name = startTok.ch + endTok.ch;
+
+    // Sync Step 1 dropdown (आदिवर्णः)
+    const selEl = document.getElementById('pr-start-select');
+    if (selEl.options.length === 0) {
+      MS_TOKENS.filter(t => !t.isIt).forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = String(t.idx);
+        const s = MAHESHWARA[t.si];
+        opt.textContent = t.ch + '   —   सूत्रम् ' + s.num + ' (' + s.chars.join('') + s.it + ')';
+        selEl.appendChild(opt);
+      });
+    }
+    selEl.value = String(prState.startIdx);
+    document.getElementById('pr-start-hint').textContent = 'सूत्रम् ' + MAHESHWARA[startTok.si].num;
+
+    // Sync Step 2 easy इत् button bar (all 14 इत्s always clickable!)
+    const itBar = document.getElementById('pr-it-bar');
+    itBar.innerHTML = '';
+    MAHESHWARA.forEach((s, si) => {
+      const iti = itIndexOf(si);
+      const b = document.createElement('button');
+      b.type = 'button';
+      const isBefore = iti < prState.startIdx;
+      b.className = 'pr-it-btn' + (iti === prState.endIdx ? ' active' : (isBefore ? ' before' : ''));
+      b.textContent = s.it + ' (' + s.num + ')';
+      b.addEventListener('click', () => {
+        if (iti < prState.startIdx) {
+          prState.startIdx = tokenIndexOf(si, 0);
+        }
+        prState.endIdx = iti;
+        renderPratyahara();
+      });
+      itBar.appendChild(b);
+    });
+
+    // Presets highlight
+    const pBar = document.getElementById('pratya-presets');
+    pBar.innerHTML = '';
+    let matchedDesc = '';
+    for (const pr of PRATYA_PRESETS) {
+      const sI = tokenIndexOf(pr.sSi, pr.sCi);
+      const eI = itIndexOf(pr.eSi);
+      const isAct = (sI === prState.startIdx && eI === prState.endIdx);
+      if (isAct) matchedDesc = pr.desc;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'preset-btn' + (isAct ? ' active' : '');
+      b.textContent = pr.label;
+      b.addEventListener('click', () => {
+        prState.startIdx = sI;
+        prState.endIdx = eI;
+        renderPratyahara();
+      });
+      pBar.appendChild(b);
+    }
+
+    // 14 Sutras clickable board
+    const listEl = document.getElementById('sutra-list');
+    listEl.innerHTML = '';
+    MAHESHWARA.forEach((s, si) => {
+      const row = document.createElement('div');
+      row.className = 'sutra-row' + (s.swar ? ' swar-row' : '');
+      const idxSpan = document.createElement('span');
+      idxSpan.className = 'sutra-idx';
+      idxSpan.textContent = s.num;
+      row.appendChild(idxSpan);
+
+      s.chars.forEach((ch, ci) => {
+        const ti = tokenIndexOf(si, ci);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        let cls = 'ms-tile';
+        if (ti === prState.startIdx) cls += ' is-start';
+        else if (ti > prState.startIdx && ti < prState.endIdx) cls += ' is-in';
+        btn.className = cls;
+        btn.textContent = ch;
+        btn.title = 'आदिवर्णः — ' + ch;
+        btn.addEventListener('click', () => {
+          prState.startIdx = ti;
+          if (prState.endIdx < ti) prState.endIdx = itIndexOf(si);
+          renderPratyahara();
+          if (audioSettings.autoPlay) speakMaheshwaraChar(ch, s.swar);
+        });
+        row.appendChild(btn);
+      });
+
+      const iti = itIndexOf(si);
+      const itBtn = document.createElement('button');
+      itBtn.type = 'button';
+      let itCls = 'ms-tile it-tile';
+      if (iti === prState.endIdx) itCls += ' is-end';
+      else if (iti > prState.startIdx && iti < prState.endIdx) itCls += ' is-skipped';
+      itBtn.className = itCls;
+      itBtn.textContent = s.it;
+      itBtn.title = 'अन्त्यः इत्-वर्णः — ' + s.it;
+      itBtn.addEventListener('click', () => {
+        if (iti < prState.startIdx) prState.startIdx = tokenIndexOf(si, 0);
+        prState.endIdx = iti;
+        renderPratyahara();
+      });
+      row.appendChild(itBtn);
+      listEl.appendChild(row);
+    });
+
+    // Compute included letters & skipped Its
+    const included = [];
+    const skippedIts = [];
+    let hasDupHa = false;
+    const seen = new Set();
+    for (let i = prState.startIdx; i <= prState.endIdx; i++) {
+      const tok = MS_TOKENS[i];
+      if (tok.isIt) {
+        skippedIts.push(tok.ch);
+      } else {
+        if (tok.ch === 'ह' && seen.has('ह')) {
+          hasDupHa = true;
+          continue; // Avoid double-counting ह् in अल् / हल्
+        }
+        seen.add(tok.ch);
+        included.push(tok);
+      }
+    }
+
+    document.getElementById('pr-name').textContent = name;
+    document.getElementById('pr-formula').textContent =
+      'आदिः (' + startTok.ch + ') + अन्त्यः इत् (' + endTok.ch + ') = ' + name;
+
+    const sRange = startTok.si === endTok.si
+      ? ('सूत्रम् ' + MAHESHWARA[startTok.si].num)
+      : ('सूत्रम् ' + MAHESHWARA[startTok.si].num + ' → ' + MAHESHWARA[endTok.si].num);
+
+    let tagsHtml =
+      '<span class="tag" style="background:#FFFDF9;border-color:#DFC8A8;color:#8C4A22;">' + sRange + '</span>' +
+      '<span class="tag" style="background:#ECFDF5;border-color:#61B894;color:#0E5C4E;">वर्णाः — ' + toDevNum(included.length) + '</span>';
+    if (matchedDesc) {
+      tagsHtml += '<span class="tag" style="background:#F5F0FC;border-color:#9A7AC7;color:#513182;">' + matchedDesc + '</span>';
+    }
+    if (hasDupHa) {
+      tagsHtml += '<span class="tag">ह् द्विधा पठितः (गणना एकवारम्)</span>';
+    }
+    document.getElementById('pr-tags').innerHTML = tagsHtml;
+
+    document.getElementById('pr-count-lbl').textContent =
+      'ग्राह्यवर्णाः (' + toDevNum(included.length) + ') — श्रवणाय स्पृशतु:';
+
+    const chipsEl = document.getElementById('pr-chips');
+    chipsEl.innerHTML = '';
+    for (const tok of included) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pratya-chip';
+      b.textContent = tok.swar ? tok.ch : (tok.ch + '्');
+      b.addEventListener('click', () => {
+        flashBtn(b);
+        speakMaheshwaraChar(tok.ch, tok.swar);
+      });
+      chipsEl.appendChild(b);
+    }
+
+    document.getElementById('pr-skipped').textContent =
+      'त्यक्ताः इत्-वर्णाः (' + toDevNum(skippedIts.length) + ') — ' + skippedIts.join(', ');
+  }
+
+  let pratyaSeqTimers = [];
+  function speakPratyaharaSeq() {
+    pratyaSeqTimers.forEach(clearTimeout);
+    pratyaSeqTimers = [];
+    const seen = new Set();
+    const seq = [];
+    for (let i = prState.startIdx; i <= prState.endIdx; i++) {
+      const tok = MS_TOKENS[i];
+      if (!tok.isIt) {
+        if (tok.ch === 'ह' && seen.has('ह')) continue;
+        seen.add(tok.ch);
+        seq.push(tok);
+      }
+    }
+    const stepMs = Math.max(260, audioSettings.unitMs + 90);
+    seq.forEach((tok, idx) => {
+      const tid = setTimeout(() => {
+        speakMaheshwaraChar(tok.ch, tok.swar);
+      }, idx * stepMs);
+      pratyaSeqTimers.push(tid);
+    });
+  }
+
+  function buildPratyaharaTab() {
+    document.getElementById('pr-start-select').addEventListener('change', (e) => {
+      const ti = Number(e.target.value);
+      prState.startIdx = ti;
+      if (prState.endIdx < ti) prState.endIdx = itIndexOf(MS_TOKENS[ti].si);
+      renderPratyahara();
+      const t = MS_TOKENS[ti];
+      if (audioSettings.autoPlay) speakMaheshwaraChar(t.ch, t.swar);
+    });
+    document.getElementById('pr-speak').addEventListener('click', speakPratyaharaSeq);
+    document.getElementById('pr-stage').addEventListener('click', speakPratyaharaSeq);
+    document.getElementById('pr-copy').addEventListener('click', () => {
+      const name = document.getElementById('pr-name').textContent;
+      const letters = Array.from(document.querySelectorAll('#pr-chips .pratya-chip')).map(b => b.textContent).join(', ');
+      const txt = name + ' = ' + letters;
+      const btn = document.getElementById('pr-copy');
+      const done = () => { btn.textContent = 'प्रतिलिपितम् ✓'; setTimeout(() => { btn.textContent = 'प्रतिलिपिः'; }, 1200); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => { fallbackCopy(txt); done(); });
+      } else { fallbackCopy(txt); done(); }
+    });
+    renderPratyahara();
+  }
+
+  function playArdhavisarga(kind) {
+    const map = {
+      upa_p:  { glyph: 'प', freq: 950,  q: 1.5 },
+      upa_ph: { glyph: 'फ', freq: 950,  q: 1.5 },
+      jih_k:  { glyph: 'क', freq: 1650, q: 2.3 },
+      jih_kh: { glyph: 'ख', freq: 1650, q: 2.3 }
+    };
+    const cfg = map[kind];
+    if (!cfg) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    stopAllAudio();
+    // Play real human अ -> brief bilabial/velar ardhavisarga breath -> real human प/फ/क/ख
+    playRawHumanGlyph('अ', { keepPlaying: true, targetDur: 0.14 });
+    scheduleSoftNoise(ctx, ctx.currentTime + 0.15, 0.075, cfg.freq, cfg.q, 0.22);
+    playRawHumanGlyph(cfg.glyph, { keepPlaying: true, delaySec: 0.21 });
+  }
+
+  function buildSthanaTab() {
+    document.querySelectorAll('[data-ardha]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        flashBtn(btn);
+        playArdhavisarga(btn.getAttribute('data-ardha'));
+      });
+    });
+    const tbl = document.getElementById('sthana-table');
+    tbl.innerHTML =
+      '<thead><tr style="background:#F5F1E8; border-bottom:1.5px solid #DED7C9; text-align:left; font-size:14px; color:#4B443B;">' +
+        '<th style="padding:8px 6px; width:36px; text-align:center;">#</th>' +
+        '<th style="padding:8px 10px;">उच्चारणस्थान-सूत्रम्</th>' +
+        '<th style="padding:8px 8px; text-align:center;">स्थानम्</th>' +
+        '<th style="padding:8px 10px;">संक्षिप्तवर्णाः</th>' +
+        '<th style="padding:8px 10px;">विस्तारः</th>' +
+      '</tr></thead>' +
+      '<tbody>' +
+      STHANA_SUTRAS.map(([n, sut, st, sh, ex, bg, bdr, col]) =>
+        '<tr style="border-bottom:1px solid #EFEAE0;">' +
+          '<td style="padding:8px 6px; text-align:center; font-weight:700; color:#8C4A22; font-size:15px;">' + n + '</td>' +
+          '<td style="padding:8px 10px; font-weight:700; white-space:nowrap;">' + sut + '</td>' +
+          '<td style="padding:8px 8px; text-align:center;"><span class="tag" style="background:' + bg + '; border-color:' + bdr + '; color:' + col + ';">' + st + '</span></td>' +
+          '<td style="padding:8px 10px; font-weight:700; color:#4A4238; white-space:nowrap;">' + sh + '</td>' +
+          '<td style="padding:8px 10px; color:#4B443B;">' + ex + '</td>' +
+        '</tr>'
+      ).join('') +
+      '</tbody>';
+  }
+
+  function buildGallery() {
+    const grid = document.getElementById('gallery-grid');
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    for (const [slug, title] of CHARTS) {
+      const enc = encodeURIComponent(slug);
+      const imgUrl = '../images/' + enc + '.png';
+      const pdfUrl = '../pdf/' + enc + '.pdf';
+      const card = document.createElement('div');
+      card.className = 'chart-card';
+      const img = document.createElement('img');
+      img.className = 'chart-thumb'; img.loading = 'lazy'; img.src = imgUrl; img.alt = title;
+      img.addEventListener('click', () => { lbImg.src = imgUrl; lb.classList.add('open'); });
+      const foot = document.createElement('div');
+      foot.className = 'chart-foot';
+      foot.innerHTML =
+        '<div class="chart-name">' + title + '</div>' +
+        '<div class="chart-links">' +
+          '<a class="mini-link" href="' + imgUrl + '" target="_blank" rel="noopener">चित्रम्</a>' +
+          '<a class="mini-link" href="' + pdfUrl + '" target="_blank" rel="noopener">पीडीएफ्</a>' +
+        '</div>';
+      card.appendChild(img); card.appendChild(foot); grid.appendChild(card);
+    }
+    lb.addEventListener('click', () => lb.classList.remove('open'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+  }
+
+  render(false);
+})();
+</script>
+</body>
+</html>
