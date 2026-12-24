@@ -1064,7 +1064,8 @@ class PaniniEngineImpl {
     if (!q) return [];
 
     const { forms, lyapStems, pratyayas } = this.reverse;
-    const candidates = isDevanagari(q) ? [devaToSlp1(q)] : romanToSlp1Candidates(q);
+    const normQ = q.endsWith('ं') ? (q.slice(0, -1) + 'म्') : q;
+    const candidates = isDevanagari(normQ) ? [devaToSlp1(normQ)] : romanToSlp1Candidates(normQ);
 
     const results = [];
     const seen = new Set();
@@ -1183,7 +1184,7 @@ class PaniniEngineImpl {
               prefix: upSlp === 'saM' || upSlp === 'saN' ? 'sam' : (upSlp === 'A' ? 'AN' : upSlp),
               prefixDeva: upDeva,
             });
-            for (const [suf, reps] of SUBANTA_STRIPS.slice(0, 22)) {
+            for (const [suf, reps] of SUBANTA_STRIPS) {
               if (rv.length > suf.length + 1 && rv.endsWith(suf)) {
                 const b = rv.slice(0, -suf.length);
                 for (const rep of reps) {

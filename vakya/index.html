@@ -595,7 +595,7 @@ import {
     const vishKriyas = graph.nodes.filter(n => n.role === 'kriya' && n.id !== primary.id && n.kriyaRole === 'visheshana');
     const entities = graph.nodes.filter(n => n.role !== 'kriya');
 
-    // Tier 1 (Top): Primary Kriyā (right-center if sub-kriyās exist, else dead center!)
+    // Tier 1 (Top): Primary Kriyā (right-center if sub-kriyās OR viśeṣaṇa-kriyās exist, so both Kriyās converge clearly on shared entities!)
     if (subKriyas.length > 0) {
       primary.x = SVG_W * 0.67;
       primary.y = 76;
@@ -605,6 +605,9 @@ import {
         sk.x = 135 + t * Math.max(180, leftSpan - 120);
         sk.y = 92 + (idx % 2) * 28;
       });
+    } else if (vishKriyas.length > 0) {
+      primary.x = SVG_W * 0.69;
+      primary.y = 82;
     } else {
       primary.x = SVG_W / 2;
       primary.y = 78;
