@@ -346,6 +346,7 @@ class PaniniEngineImpl {
     this.wordToGanas = new Map();
     this.shivasutras = null;
     this.pratyaharas = null;
+    this.tinantaIndex = null;
     this.vidyut = null;
     this._wasmPromise = null;
     this._koshPromise = null;
@@ -355,6 +356,7 @@ class PaniniEngineImpl {
     this._shabdaPromise = null;
     this._ganaPromise = null;
     this._shivaPromise = null;
+    this._tinPromise = null;
   }
 
   async loadDhatuKosh() {
@@ -549,6 +551,36 @@ class PaniniEngineImpl {
       });
     }
     return this._shivaPromise;
+  }
+
+  async loadTinantaIndex() {
+    if (this.tinantaIndex) return this.tinantaIndex;
+    if (!this._tinPromise) {
+      this._tinPromise = fetch(new URL('tinanta_common.json', DATA_URL))
+        .then(r => {
+          if (!r.ok) throw new Error(`Failed to load tinanta_common.json (${r.status})`);
+          return r.json();
+        })
+        .then(data => {
+          this.tinantaIndex = data;
+          return data;
+        });
+    }
+    return this._tinPromise;
+  }
+
+  lookupTinanta(word) {
+    if (!this.tinantaIndex || !this.dhatus || !word) return [];
+    const slp = isDevanagari(word) ? devaToSlp1(word) : word;
+    const norm = slp.replace(/M$/, 'm');
+    const hits = this.tinantaIndex.forms[norm] || this.tinantaIndex.forms[slp] || [];
+    return hits.map(([di, li, pri, pui, vi]) => ({
+      dhatu: this.dhatus[di],
+      lakara: this.tinantaIndex.lakaras[li],
+      prayoga: this.tinantaIndex.prayogas[pri],
+      purusha: pui,
+      vacana: vi,
+    })).filter(h => h.dhatu);
   }
 
   getSutraByCode(code) {

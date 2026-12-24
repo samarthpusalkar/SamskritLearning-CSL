@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>वाक्य-विश्लेषणम् — Vākya-Decomposer &amp; Kāraka Graph</title>
+<style>
+@font-face {
+  font-family: 'Shobhika';
+  src: url('../portal/fonts/Shobhika-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Shobhika';
+  src: url('../portal/fonts/Shobhika-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #FAF8F4;
+  --surface: #FFFFFF;
+  --surface-warm: #FDF9F1;
+  --border: #E5DFD3;
+  --border-strong: #D4C8B4;
+  --ink: #1D1B18;
+  --ink-muted: #6C6459;
+  --accent: #8C4A22;
+  --accent-dark: #6B3616;
+  --accent-soft: #F7ECE3;
+  --green: #166534;
+  --green-bg: #ECFDF5;
+  --green-bdr: #86EFAC;
+  --blue: #1D4ED8;
+  --blue-bg: #EFF6FF;
+  --blue-bdr: #93C5FD;
+  --purple: #6D28D9;
+  --purple-bg: #F5F3FF;
+  --purple-bdr: #C4B5FD;
+  --amber: #B45309;
+  --amber-bg: #FFFBEB;
+  --amber-bdr: #FCD34D;
+  --red: #B91C1C;
+  --red-bg: #FEF2F2;
+  --red-bdr: #FCA5A5;
+  --dev: 'Shobhika', 'Devanagari Sangam MN', 'Noto Serif Devanagari', serif;
+  --ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--ui);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.dev { font-family: var(--dev); }
+.hidden { display: none !important; }
+
+.wrap {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 16px 56px 16px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 13px;
+  border-bottom: 1.5px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.brand h1 {
+  font-family: var(--dev);
+  font-size: 30px;
+  line-height: 1.15;
+  color: var(--accent);
+}
+.brand-sub { font-size: 13px; color: var(--ink-muted); margin-top: 2px; }
+
+.nav-links { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.nav-pill {
+  font-family: var(--dev);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  padding: 5px 12px;
+  border-radius: 999px;
+  text-decoration: none;
+}
+.nav-pill:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+/* Sentence Input Bar */
+.input-shell {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 15px;
+  padding: 13px 16px;
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 2px 10px rgba(40, 28, 12, 0.04);
+}
+
+.input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.vakya-input {
+  flex: 1 1 360px;
+  font-family: var(--dev);
+  font-size: 21px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 2px solid #C9AE8B;
+  background: #FFFDF8;
+  color: var(--ink);
+}
+.vakya-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(140, 74, 34, 0.13);
+}
+
+.btn {
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 9px 15px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--accent-dark);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #FFF; }
+.btn.primary:hover { background: var(--accent-dark); }
+
+.engine-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--green-bdr);
+  background: var(--green-bg);
+  color: var(--green);
+  white-space: nowrap;
+}
+.engine-badge.loading { border-color: var(--amber-bdr); background: var(--amber-bg); color: var(--amber); }
+
+.samples-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.s-chip {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-warm);
+  color: #4D453B;
+  cursor: pointer;
+}
+.s-chip:hover { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
+.s-chip.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+
+/* Main 2-Column Workspace: Left Graph + Semantic Frame | Right Vidyut Inspector */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(350px, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1020px) {
+  .workspace { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(40, 28, 12, 0.03);
+}
+
+.panel-head {
+  padding: 10px 15px;
+  background: var(--surface-warm);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel-title {
+  font-family: var(--dev);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--accent-dark);
+}
+
+/* Interactive SVG Graph Canvas */
+.graph-wrap {
+  position: relative;
+  background: radial-gradient(circle at 20px 20px, #EDE7DC 1px, transparent 1px) 0 0 / 24px 24px #FFFDF9;
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+}
+
+svg#karaka-svg {
+  width: 100%;
+  height: 450px;
+  display: block;
+  touch-action: none;
+}
+
+.graph-legend {
+  padding: 8px 14px;
+  background: #FAF6EE;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.leg-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* Word-Order Agnostic Semantic Frame */
+.sem-frame {
+  padding: 13px 15px 15px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sem-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.sem-card {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sem-card:hover { border-color: var(--accent); background: #FFFBF4; }
+.sem-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+
+/* Right Inspector */
+.inspector {
+  position: sticky;
+  top: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(40, 28, 12, 0.05);
+}
+
+.insp-body {
+  padding: 14px 15px 18px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 82vh;
+  overflow-y: auto;
+}
+
+.hero-card {
+  background: var(--surface-warm);
+  border: 1.5px solid #DFC8A8;
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hero-word {
+  font-family: var(--dev);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  line-height: 1.15;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.pill.accent { background: var(--accent-soft); color: var(--accent-dark); border-color: #DFBFA5; }
+.pill.green  { background: var(--green-bg); color: var(--green); border-color: var(--green-bdr); }
+.pill.amber  { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bdr); }
+.pill.blue   { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-bdr); }
+.pill.purple { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-bdr); }
+
+.sec-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  margin-bottom: 5px;
+}
+
+.f-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.f-pill {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: #4D453B;
+  cursor: pointer;
+}
+.f-pill:hover { border-color: var(--accent); color: var(--accent-dark); }
+.f-pill.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+.f-pill.ambig { background: var(--amber-bg); border-color: var(--amber-bdr); color: var(--amber); }
+.f-pill.ambig.active { background: var(--green); border-color: var(--green); color: #FFF; }
+
+.override-box {
+  background: #FAF6EE;
+  border: 1.5px solid #E2D3BC;
+  border-radius: 11px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.override-box select, .override-box input {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Highlighted Vibhakti / Tinanta Tables */
+.tbl-scroll { overflow-x: auto; }
+
+.v-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.v-table th, .v-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #EFEAE0;
+  text-align: left;
+  vertical-align: middle;
+}
+.v-table th {
+  background: #F4EFE6;
+  font-family: var(--dev);
+  font-size: 14px;
+  font-weight: 700;
+  color: #5E554B;
+}
+.v-table tr:last-child td { border-bottom: none; }
+.v-table .row-hdr {
+  font-family: var(--dev);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  background: #FBF7F0;
+  white-space: nowrap;
+  width: 105px;
+}
+
+.cell-btn {
+  width: 100%;
+  text-align: left;
+  font-family: var(--dev);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 7px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+.cell-btn:hover { background: var(--accent-soft); border-color: #D7B494; }
+.cell-btn.hl-selected {
+  background: var(--green-bg);
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 0 0 1px var(--green);
+}
+.cell-btn.hl-ambig {
+  background: var(--amber-bg);
+  border-color: var(--amber-bdr);
+  color: var(--amber);
+}
+
+/* Prakriya steps */
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 210px;
+  overflow-y: auto;
+  border-top: 1px solid #EFEAE0;
+  padding-top: 6px;
+  margin-top: 6px;
+}
+.step-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) minmax(0, 0.85fr);
+  gap: 6px;
+  font-size: 12px;
+  padding: 3px 5px;
+  border-radius: 5px;
+}
+.step-row:nth-child(even) { background: #F5F9F3; }
+
+.note-banner {
+  background: var(--blue-bg);
+  border: 1px solid var(--blue-bdr);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 12px;
+  color: #1E3A8A;
+}
+
+/* SVG interactive styles */
+.svg-node { cursor: grab; }
+.svg-node:active { cursor: grabbing; }
+.svg-edge-lbl { cursor: pointer; }
+.svg-edge-lbl:hover rect { filter: brightness(0.95); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>वाक्य-विश्लेषणम् • Vākya-Decomposer &amp; Kāraka Graph</h1>
+      <div class="brand-sub">Word-order-agnostic single-kriyā semantic dependency graph • Click any node for Vidyut tables &amp; ambiguity override • Click any arrow to override semantic Kāraka</div>
+    </div>
+    <nav class="nav-links">
+      <a class="nav-pill" href="../index.html">← मुख्यपटलम्</a>
+      <a class="nav-pill" href="../ashtadhyayi/">अष्टाध्यायी-प्रवेशः</a>
+      <a class="nav-pill" href="../kridanta/">कृदन्तम्</a>
+      <a class="nav-pill" href="../transliterate/">लिप्यन्तरणम्</a>
+    </nav>
+  </header>
+
+  <!-- Sentence Input & Sample Selector -->
+  <section class="input-shell" aria-label="Sanskrit sentence input">
+    <div class="input-row">
+      <input id="vakya-input" class="vakya-input" type="text" placeholder="Type any 1-kriyā Sanskrit sentence (Devanagari or Roman) e.g. रामः हस्तेन फलं खादति ।" autocomplete="off">
+      <button id="btn-parse" class="btn primary" type="button">⚡ Parse Graph</button>
+      <button id="btn-shuffle" class="btn" type="button" title="Permute word order to verify the semantic Kāraka graph stays identical!">🔀 Shuffle Words</button>
+      <span id="engine-badge" class="engine-badge loading">⏳ Loading Vidyut WASM…</span>
+    </div>
+
+    <div class="samples-row" id="samples-row">
+      <strong>Examples:</strong>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left: SVG Kāraka Graph + Word-Order-Agnostic Semantic Frame -->
+    <section class="panel" aria-label="Kāraka semantic dependency graph">
+      <div class="panel-head">
+        <span class="panel-title">कारक-आलेखः (Semantic Dependency Graph)</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span style="font-size:11.5px; color:var(--ink-muted);">Drag nodes • Click node or arrow label to inspect/override</span>
+          <button id="btn-reset-layout" class="f-pill" type="button">↺ Reset Layout</button>
+        </div>
+      </div>
+
+      <div class="graph-legend">
+        <span><span class="leg-dot" style="background:var(--accent);"></span><strong>Root Kriyā</strong> (क्रियापदम्)</span>
+        <span><span class="leg-dot" style="background:var(--green);"></span><strong>★ अभिहित</strong> (Directly encoded by verb)</span>
+        <span><strong>- - ~</strong> Deduced from Vibhakti (click arrow to verify/override)</span>
+        <span><strong>── ✓</strong> User-verified semantic relation</span>
+        <span><span class="leg-dot" style="background:var(--amber);"></span><strong>? Ambiguous</strong> (Multiple valid Vibhakti readings)</span>
+      </div>
+
+      <div class="graph-wrap">
+        <svg id="karaka-svg" viewBox="0 0 820 450" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <div class="sem-frame" id="sem-frame"></div>
+    </section>
+
+    <!-- Right: Live Vidyut Node & Edge Inspector -->
+    <aside class="inspector" aria-label="Node and Edge Inspector">
+      <div class="panel-head">
+        <span class="panel-title" id="insp-title">🔍 Node / Edge Inspector</span>
+        <span class="pill accent" id="insp-badge">Select a node</span>
+      </div>
+      <div class="insp-body" id="insp-body"></div>
+    </aside>
+  </main>
+</div>
+
+<script type="module">
+import { PaniniEngine, LAKARA_LIST, slp1ToDeva, isDevanagari } from '../panini/engine.js';
+import {
+  SAMPLE_VAKYAS,
+  RELATIONS,
+  VIB_SHORT,
+  VAC_SHORT,
+  PUR_SHORT,
+  getRelationMeta,
+  parseVakyaToGraph,
+  refreshInferredEdges,
+} from './parser.js';
+
+(function () {
+  'use strict';
+
+  const SVG_W = 820;
+  const SVG_H = 450;
+
+  const state = {
+    ready: false,
+    activeSampleId: SAMPLE_VAKYAS[0].id,
+    graph: null,
+    selectedType: 'node', // 'node' | 'edge'
+    selectedId: null,
+    customDhatuQuery: '',
+    customStemInput: '',
+    inspectedSteps: null, // { deva, label, steps }
+  };
+
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // =========================================================================
+  // 1. GRAPH LAYOUT ENGINE (Word-Order-Agnostic Canonical Positions!)
+  //    Entities are sorted canonically by Kāraka role (NOT sentence index!)
+  //    so shuffling words in the input yields the EXACT SAME visual graph!
+  // =========================================================================
+  const ROLE_ORDER = {
+    karta: 1, karma: 2, karana: 3, sampradana: 4, apadana: 5, adhikarana: 6,
+    kriyavisheshana: 7, hetu: 8, avyaya: 9, sambodhana: 10, sambandha: 11, visheshana: 12,
+  };
+
+  function computeCanonicalLayout(graph) {
+    if (!graph || !graph.nodes.length) return;
+    const root = graph.nodes.find(n => n.id === graph.rootId);
+    if (!root) return;
+
+    root.x = SVG_W / 2;
+    root.y = 74;
+
+    // Partition edges into direct children of root vs sub-attached children (like षष्ठी-सम्बन्ध or विशेषण)
+    const directEdges = graph.edges.filter(e => e.sourceId === root.id);
+    const subEdges = graph.edges.filter(e => e.sourceId !== root.id);
+
+    // Sort direct children canonically by semantic relation (word-order agnostic!)
+    directEdges.sort((a, b) => {
+      const ra = ROLE_ORDER[a.relation] || 99;
+      const rb = ROLE_ORDER[b.relation] || 99;
+      if (ra !== rb) return ra - rb;
+      const na = graph.nodes.find(n => n.id === a.targetId)?.surface || '';
+      const nb = graph.nodes.find(n => n.id === b.targetId)?.surface || '';
+      return na.localeCompare(nb);
+    });
+
+    const nDirect = directEdges.length;
+    const padX = 92;
+    const spanX = SVG_W - padX * 2;
+    const hasSub = subEdges.length > 0;
+    const baseY = hasSub ? 255 : 295;
+
+    directEdges.forEach((e, idx) => {
+      const node = graph.nodes.find(n => n.id === e.targetId);
+      if (!node) return;
+      const t = nDirect === 1 ? 0.5 : idx / (nDirect - 1);
+      node.x = padX + t * spanX;
+      // Gentle arch so labels never collide horizontally
+      const arch = nDirect >= 4 ? Math.sin(t * Math.PI) * 42 : (nDirect === 3 && idx === 1 ? 30 : 0);
+      node.y = baseY + arch;
+    });
+
+    // Place sub-attached nodes (e.g., दशरथस्य -> पुत्रः) neatly underneath their host entity
+    const childrenByHost = new Map();
+    for (const e of subEdges) {
+      const arr = childrenByHost.get(e.sourceId) || [];
+      arr.push(e);
+      childrenByHost.set(e.sourceId, arr);
+    }
+    for (const [hostId, list] of childrenByHost.entries()) {
+      const host = graph.nodes.find(n => n.id === hostId);
+      if (!host) continue;
+      list.forEach((e, i) => {
+        const child = graph.nodes.find(n => n.id === e.targetId);
+        if (!child) return;
+        const offset = (i - (list.length - 1) / 2) * 140;
+        child.x = Math.max(85, Math.min(SVG_W - 85, host.x + offset));
+        child.y = Math.min(SVG_H - 48, host.y + 128);
+      });
+    }
+  }
+
+  // =========================================================================
+  // 2. INTERACTIVE SVG GRAPH RENDERER + DRAG SUPPORT
+  // =========================================================================
+  const svg = document.getElementById('karaka-svg');
+  let dragNode = null;
+  let dragOffset = { x: 0, y: 0 };
+
+  function svgPoint(evt) {
+    const pt = svg.createSVGPoint();
+    pt.x = evt.clientX;
+    pt.y = evt.clientY;
+    const ctm = svg.getScreenCTM();
+    return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
+  }
+
+  function renderGraph() {
+    const g = state.graph;
+    if (!g || !g.nodes.length) {
+      svg.innerHTML = '<text x="410" y="220" text-anchor="middle" fill="#6C6459" font-size="16">Enter a Sanskrit sentence above to visualize its Kāraka graph.</text>';
+      renderSemanticFrame();
+      return;
+    }
+
+    // Build arrowhead markers per relation color
+    const defs =
+      '<defs>' +
+        RELATIONS.map(r =>
+          '<marker id="arr-' + r.key + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+            '<path d="M 0 1 L 10 5 L 0 9 z" fill="' + r.color + '"/>' +
+          '</marker>'
+        ).join('') +
+      '</defs>';
+
+    // Draw edges + clickable midpoint relationship pills
+    const edgeSvg = g.edges.map(e => {
+      const src = g.nodes.find(n => n.id === e.sourceId);
+      const tgt = g.nodes.find(n => n.id === e.targetId);
+      if (!src || !tgt) return '';
+      const rel = getRelationMeta(e.relation);
+      const isSel = state.selectedType === 'edge' && state.selectedId === e.id;
+
+      // Shorten line so arrow stops cleanly outside node boxes
+      const dx = tgt.x - src.x;
+      const dy = tgt.y - src.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist, uy = dy / dist;
+      const rSrc = src.id === g.rootId ? 44 : 34;
+      const rTgt = 38;
+      const x1 = src.x + ux * rSrc;
+      const y1 = src.y + uy * rSrc;
+      const x2 = tgt.x - ux * rTgt;
+      const y2 = tgt.y - uy * rTgt;
+
+      // Subtle curve for cleaner readability
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const statusMark = e.source === 'override' ? '✓ ' : '~ ';
+      const lblText = statusMark + rel.sa + (e.isAbhihita ? ' ★' : '');
+      const pillW = Math.max(82, lblText.length * 8.6 + 18);
+
+      const strokeW = isSel ? 3.5 : (e.isAbhihita ? 3 : 2);
+      const dash = e.source === 'override' ? '' : (e.isAbhihita ? 'stroke-dasharray="7,3"' : 'stroke-dasharray="5,4"');
+
+      return (
+        '<g class="svg-edge" data-edge-id="' + e.id + '">' +
+          '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" ' +
+            'stroke="' + rel.color + '" stroke-width="' + strokeW + '" ' + dash + ' marker-end="url(#arr-' + rel.key + ')"/>' +
+          '<g class="svg-edge-lbl" data-edge-id="' + e.id + '" transform="translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ')">' +
+            '<rect x="' + (-pillW / 2).toFixed(1) + '" y="-13" width="' + pillW.toFixed(1) + '" height="26" rx="13" ' +
+              'fill="' + (isSel ? rel.color : rel.bg) + '" stroke="' + rel.color + '" stroke-width="' + (isSel ? 2.5 : 1.5) + '"/>' +
+            '<text x="0" y="4.5" text-anchor="middle" font-family="Shobhika, serif" font-size="14" font-weight="700" ' +
+              'fill="' + (isSel ? '#FFFFFF' : rel.color) + '">' + esc(lblText) + '</text>' +
+          '</g>' +
+        '</g>'
+      );
+    }).join('');
+
+    // Draw nodes
+    const nodeSvg = g.nodes.map(n => {
+      const isRoot = n.id === g.rootId;
+      const isSel = state.selectedType === 'node' && state.selectedId === n.id;
+
+      if (isRoot) {
+        const kc = n.kriyaCandidates[n.selectedKriyaIdx] || n.kriyaCandidates[0];
+        const praySa = kc ? (kc.prayoga === 'Karmani' ? 'कर्मणि → कर्म ★' : (kc.prayoga === 'Bhave' ? 'भावे → भाव ★' : 'कर्तरि → कर्ता ★')) : 'क्रिया';
+        const sub = kc && kc.dhatu ? (kc.dhatu.r + ' • ' + (LAKARA_LIST.find(l => l.key === kc.lakara)?.sa || kc.lakara) + ' • ' + praySa) : 'क्रियापदम्';
+        const w = 228, h = 76;
+        return (
+          '<g class="svg-node" data-node-id="' + n.id + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
+            '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="16" ' +
+              'fill="' + (isSel ? '#F7ECE3' : '#FFF8EE') + '" stroke="' + (isSel ? '#6B3616' : '#8C4A22') + '" stroke-width="' + (isSel ? 3.5 : 2.5) + '"/>' +
+            '<rect x="-56" y="' + (-h / 2 - 11) + '" width="112" height="20" rx="10" fill="#8C4A22"/>' +
+            '<text x="0" y="' + (-h / 2 + 2.5) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF" letter-spacing="0.5">क्रियापदम् (ROOT)</text>' +
+            '<text x="0" y="6" text-anchor="middle" font-family="Shobhika, serif" font-size="25" font-weight="700" fill="#1D1B18">' + esc(n.surface) + '</text>' +
+            '<text x="0" y="26" text-anchor="middle" font-family="Shobhika, serif" font-size="13" font-weight="700" fill="#6B3616">' + esc(sub) + '</text>' +
+          '</g>'
+        );
+      }
+
+      // Entity or Avyaya node
+      const edge = g.edges.find(e => e.targetId === n.id);
+      const rel = edge ? getRelationMeta(edge.relation) : RELATIONS[0];
+      const cand = n.candidates[n.selectedCandidateIdx];
+      const sub = n.role === 'avyaya'
+        ? 'अव्ययम्'
+        : (cand ? (cand.stem + ' • ' + VIB_SHORT[cand.vibhakti] + ' ' + VAC_SHORT[cand.vacana]) : 'पदम्');
+      const ambigCount = n.candidates.length;
+      const w = Math.max(130, Math.max(n.surface.length * 14, sub.length * 7.2) + 28);
+      const h = 64;
+
+      return (
+        '<g class="svg-node" data-node-id="' + n.id + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
+          '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="13" ' +
+            'fill="' + (isSel ? rel.bg : '#FFFFFF') + '" stroke="' + (isSel ? rel.color : '#CBBCA6') + '" stroke-width="' + (isSel ? 3 : 1.8) + '"/>' +
+          '<text x="0" y="2" text-anchor="middle" font-family="Shobhika, serif" font-size="22" font-weight="700" fill="#1D1B18">' + esc(n.surface) + '</text>' +
+          '<text x="0" y="21" text-anchor="middle" font-family="Shobhika, serif" font-size="12.5" font-weight="700" fill="#6C6459">' + esc(sub) + '</text>' +
+          (ambigCount > 1
+            ? '<g transform="translate(' + (w / 2 - 8) + ',' + (-h / 2) + ')">' +
+                '<rect x="-32" y="-10" width="64" height="19" rx="9.5" fill="' + (n.userOverriddenMorph ? '#ECFDF5' : '#FFFBEB') + '" stroke="' + (n.userOverriddenMorph ? '#166534' : '#D97706') + '" stroke-width="1.2"/>' +
+                '<text x="0" y="3" text-anchor="middle" font-size="10" font-weight="800" fill="' + (n.userOverriddenMorph ? '#166534' : '#B45309') + '">' + (n.userOverriddenMorph ? '✓ ' + ambigCount + ' opt' : '? ' + ambigCount + ' opt') + '</text>' +
+              '</g>'
+            : '') +
+        '</g>'
+      );
+    }).join('');
+
+    svg.innerHTML = defs + edgeSvg + nodeSvg;
+
+    // Bind clicks & drag
+    svg.querySelectorAll('.svg-node').forEach(el => {
+      el.addEventListener('pointerdown', evt => {
+        const nid = el.getAttribute('data-node-id');
+        const node = g.nodes.find(x => x.id === nid);
+        if (!node) return;
+        const p = svgPoint(evt);
+        dragNode = node;
+        dragOffset = { x: node.x - p.x, y: node.y - p.y };
+        el.setPointerCapture?.(evt.pointerId);
+
+        state.selectedType = 'node';
+        state.selectedId = nid;
+        state.inspectedSteps = null;
+        renderGraph();
+        renderInspector();
+      });
+    });
+
+    svg.querySelectorAll('.svg-edge-lbl').forEach(el => {
+      el.addEventListener('click', evt => {
+        evt.stopPropagation();
+        state.selectedType = 'edge';
+        state.selectedId = el.getAttribute('data-edge-id');
+        state.inspectedSteps = null;
+        renderGraph();
+        renderInspector();
+      });
+    });
+
+    renderSemanticFrame();
+  }
+
+  svg.addEventListener('pointermove', evt => {
+    if (!dragNode) return;
+    const p = svgPoint(evt);
+    dragNode.x = Math.max(70, Math.min(SVG_W - 70, p.x + dragOffset.x));
+    dragNode.y = Math.max(45, Math.min(SVG_H - 40, p.y + dragOffset.y));
+    renderGraph();
+  });
+  window.addEventListener('pointerup', () => { dragNode = null; });
+
+  // =========================================================================
+  // 3. WORD-ORDER-AGNOSTIC SEMANTIC FRAME (Śābdabodha Summary)
+  // =========================================================================
+  function renderSemanticFrame() {
+    const el = document.getElementById('sem-frame');
+    const g = state.graph;
+    if (!g || !g.nodes.length) { el.innerHTML = ''; return; }
+
+    const root = g.nodes.find(n => n.id === g.rootId);
+    const kc = root?.kriyaCandidates[root.selectedKriyaIdx];
+    const lakInfo = kc ? LAKARA_LIST.find(l => l.key === kc.lakara) : null;
+
+    const sortedEdges = [...g.edges].sort((a, b) => (ROLE_ORDER[a.relation] || 99) - (ROLE_ORDER[b.relation] || 99));
+
+    el.innerHTML =
+      '<div class="sem-head">' +
+        '<div><strong style="font-size:13px; color:var(--accent-dark);">शाब्दबोध-सारः (Word-Order-Agnostic Semantic Frame)</strong>' +
+        '<span style="font-size:11.5px; color:var(--ink-muted); margin-left:6px;">Try "🔀 Shuffle Words" above — this meaning graph stays identical!</span></div>' +
+      '</div>' +
+      '<div class="sem-grid">' +
+        '<button type="button" class="sem-card' + (state.selectedType === 'node' && state.selectedId === root.id ? ' selected' : '') + '" data-sf-node="' + root.id + '">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center;"><span class="pill accent">क्रिया (Action)</span><span style="font-size:11px; color:var(--ink-muted);">' + (lakInfo ? lakInfo.en : '') + '</span></div>' +
+          '<div class="dev" style="font-size:20px; font-weight:700;">' + esc(root.surface) + '</div>' +
+          '<div style="font-size:11.5px; color:var(--ink-muted);">' + (kc && kc.dhatu ? esc(kc.dhatu.r + ' — ' + (kc.dhatu.en || kc.dhatu.ar)) : '') + '</div>' +
+        '</button>' +
+        sortedEdges.map(e => {
+          const tgt = g.nodes.find(n => n.id === e.targetId);
+          const src = g.nodes.find(n => n.id === e.sourceId);
+          const rel = getRelationMeta(e.relation);
+          const cand = tgt?.candidates[tgt.selectedCandidateIdx];
+          const isSel = (state.selectedType === 'edge' && state.selectedId === e.id) || (state.selectedType === 'node' && state.selectedId === tgt.id);
+          return (
+            '<button type="button" class="sem-card' + (isSel ? ' selected' : '') + '" data-sf-node="' + tgt.id + '">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">' +
+                '<span class="pill" style="background:' + rel.bg + '; color:' + rel.color + '; border-color:' + rel.color + '44;">' + (e.source === 'override' ? '✓ ' : '~ ') + rel.sa + (e.isAbhihita ? ' ★' : '') + '</span>' +
+                '<span style="font-size:10.5px; color:var(--ink-muted);">' + (src.id !== root.id ? '→ ' + esc(src.surface) : rel.en.split(' ')[0]) + '</span>' +
+              '</div>' +
+              '<div class="dev" style="font-size:20px; font-weight:700;">' + esc(tgt.surface) + '</div>' +
+              '<div style="font-size:11.5px; color:var(--ink-muted);">' + (cand ? esc(cand.stem + ' • ' + VIB_SHORT[cand.vibhakti] + ' ' + VAC_SHORT[cand.vacana]) : esc(tgt.avyayaGloss || 'अव्यय')) + '</div>' +
+            '</button>'
+          );
+        }).join('') +
+      '</div>';
+
+    el.querySelectorAll('[data-sf-node]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.selectedType = 'node';
+        state.selectedId = b.getAttribute('data-sf-node');
+        state.inspectedSteps = null;
+        renderGraph();
+        renderInspector();
+      });
+    });
+  }
+
+  // =========================================================================
+  // 4. RIGHT INSPECTOR (Vidyut 3x3 Tinanta / 8x3 Subanta + Overrides!)
+  // =========================================================================
+  function renderStepsHTML(inspected) {
+    if (!inspected || !inspected.steps || !inspected.steps.length) return '';
+    return (
+      '<div class="override-box" style="background:#FFFDF8; border-color:#B7D5B0;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<strong style="font-size:12px; color:var(--green);">पाणिनीय-प्रक्रिया: <span class="dev" style="font-size:17px;">' + esc(inspected.deva) + '</span> (' + esc(inspected.label) + ')</strong>' +
+          '<button type="button" class="f-pill" id="btn-hide-steps">✕</button>' +
+        '</div>' +
+        '<div class="steps-list">' +
+          inspected.steps.map(st =>
+            '<div class="step-row">' +
+              '<span style="font-family:monospace; font-weight:700; color:var(--blue);">' + esc(st.code || st.source) + '</span>' +
+              '<span class="dev" style="color:#4A433A;">' + esc(st.sutraDeva || st.source) + '</span>' +
+              '<span class="dev" style="font-weight:700; color:var(--green); text-align:right;">' + esc(st.resultDeva) + '</span>' +
+            '</div>'
+          ).join('') +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderEdgeEditorHTML(edge, g) {
+    const rel = getRelationMeta(edge.relation);
+    const tgt = g.nodes.find(n => n.id === edge.targetId);
+    const possibleParents = g.nodes.filter(n => n.id !== edge.targetId);
+
+    return (
+      '<div class="override-box">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+          '<span class="sec-lbl" style="margin:0;">Semantic Relationship Arrow (' + (edge.source === 'override' ? '✓ User Override' : '~ Syntax Deduction') + ')</span>' +
+          (edge.source === 'override'
+            ? '<button type="button" class="f-pill" id="btn-reset-edge">↺ Reset Auto</button>'
+            : '<button type="button" class="f-pill" id="btn-confirm-edge" style="color:var(--green); border-color:var(--green-bdr);">✓ Confirm Semantic Role</button>') +
+        '</div>' +
+        '<div style="font-size:12px; color:var(--ink-muted);">' + esc(edge.reason) + '</div>' +
+        '<div class="f-row">' +
+          RELATIONS.map(r =>
+            '<button type="button" class="f-pill' + (edge.relation === r.key ? ' active' : '') + '" data-set-rel="' + r.key + '" title="' + r.en + '">' + r.sa + '</button>'
+          ).join('') +
+        '</div>' +
+        '<div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding-top:4px; border-top:1px dashed var(--border-strong);">' +
+          '<label style="font-size:12px; font-weight:700; color:var(--ink-muted);">Parent Node:' +
+            ' <select id="sel-edge-parent">' +
+              possibleParents.map(p =>
+                '<option value="' + p.id + '"' + (p.id === edge.sourceId ? ' selected' : '') + '>' + esc(p.surface) + (p.id === g.rootId ? ' (Root Kriyā)' : ' (Entity)') + '</option>'
+              ).join('') +
+            '</select>' +
+          '</label>' +
+          '<label style="font-size:12px; font-weight:700; color:var(--ink-muted); cursor:pointer; display:inline-flex; align-items:center; gap:4px;">' +
+            '<input type="checkbox" id="chk-abhihita"' + (edge.isAbhihita ? ' checked' : '') + '> ★ अभिहित (Abhihita)' +
+          '</label>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function bindEdgeEditorEvents(inspEl, edge, g) {
+    inspEl.querySelectorAll('[data-set-rel]').forEach(b => {
+      b.addEventListener('click', () => {
+        edge.relation = b.getAttribute('data-set-rel');
+        edge.source = 'override';
+        edge.reason = 'User-assigned semantic relation: ' + getRelationMeta(edge.relation).sa + ' (' + getRelationMeta(edge.relation).en + ')';
+        renderGraph();
+        renderInspector();
+      });
+    });
+    const confirmBtn = inspEl.querySelector('#btn-confirm-edge');
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', () => {
+        edge.source = 'override';
+        renderGraph();
+        renderInspector();
+      });
+    }
+    const resetBtn = inspEl.querySelector('#btn-reset-edge');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        edge.source = 'inferred';
+        refreshInferredEdges(g);
+        computeCanonicalLayout(g);
+        renderGraph();
+        renderInspector();
+      });
+    }
+    const parentSel = inspEl.querySelector('#sel-edge-parent');
+    if (parentSel) {
+      parentSel.addEventListener('change', () => {
+        edge.sourceId = parentSel.value;
+        edge.source = 'override';
+        computeCanonicalLayout(g);
+        renderGraph();
+        renderInspector();
+      });
+    }
+    const chkAb = inspEl.querySelector('#chk-abhihita');
+    if (chkAb) {
+      chkAb.addEventListener('change', () => {
+        edge.isAbhihita = chkAb.checked;
+        edge.source = 'override';
+        renderGraph();
+        renderInspector();
+      });
+    }
+  }
+
+  function renderInspector() {
+    const titleEl = document.getElementById('insp-title');
+    const badgeEl = document.getElementById('insp-badge');
+    const bodyEl = document.getElementById('insp-body');
+    const g = state.graph;
+
+    if (!state.ready || !g || !g.nodes.length) {
+      bodyEl.innerHTML = '<div class="note-banner">Parse a Sanskrit sentence on the left, then click any <strong>Node</strong> or <strong>Arrow Label</strong> to inspect Vidyut tables &amp; override semantic roles.</div>';
+      return;
+    }
+
+    // If an edge was clicked directly, inspect that edge + its target entity!
+    if (state.selectedType === 'edge') {
+      const edge = g.edges.find(e => e.id === state.selectedId);
+      if (!edge) return;
+      const src = g.nodes.find(n => n.id === edge.sourceId);
+      const tgt = g.nodes.find(n => n.id === edge.targetId);
+      const rel = getRelationMeta(edge.relation);
+      titleEl.textContent = '➔ Relation: ' + rel.sa;
+      badgeEl.className = 'pill ' + (edge.source === 'override' ? 'green' : 'amber');
+      badgeEl.textContent = edge.source === 'override' ? '✓ Verified' : '~ Deduced';
+
+      bodyEl.innerHTML =
+        '<div class="hero-card">' +
+          '<div class="dev" style="font-size:23px; font-weight:700; color:var(--ink);">' + esc(src.surface) + ' <span style="color:' + rel.color + ';">—[' + rel.sa + (edge.isAbhihita ? ' ★' : '') + ']→</span> ' + esc(tgt.surface) + '</div>' +
+          '<div style="font-size:12.5px; color:var(--ink-muted);">Vibhakti alone cannot guarantee semantic intent — override the Kāraka/relation label or re-parent this arrow below.</div>' +
+        '</div>' +
+        renderEdgeEditorHTML(edge, g) +
+        '<button type="button" class="btn" id="btn-inspect-target">Inspect Entity Node "' + esc(tgt.surface) + '" (Vibhakti Table) →</button>';
+
+      bindEdgeEditorEvents(bodyEl, edge, g);
+      bodyEl.querySelector('#btn-inspect-target')?.addEventListener('click', () => {
+        state.selectedType = 'node';
+        state.selectedId = tgt.id;
+        renderGraph();
+        renderInspector();
+      });
+      return;
+    }
+
+    // Node Inspection
+    const node = g.nodes.find(n => n.id === state.selectedId) || g.nodes.find(n => n.id === g.rootId);
+    if (!node) return;
+
+    // --- KRIYA NODE INSPECTOR (Vidyut 3x3 Tinanta + Pada/Lakara/Prayoga Override) ---
+    if (node.id === g.rootId) {
+      const kc = node.kriyaCandidates[node.selectedKriyaIdx] || node.kriyaCandidates[0];
+      titleEl.textContent = '⚡ Kriyāpada • ' + node.surface;
+      badgeEl.className = 'pill accent';
+      badgeEl.textContent = 'Root Kriyā';
+
+      const padaOpts = [['', 'All'], ['Parasmaipada', 'परस्मैपदम्'], ['Atmanepada', 'आत्मनेपदम्']];
+      const prayOpts = [['Kartari', 'कर्तरि (कर्ता ★)'], ['Karmani', 'कर्मणि (कर्म ★)'], ['Bhave', 'भावे (भाव ★)']];
+
+      const grid = kc && kc.dhatu
+        ? PaniniEngine.deriveTinantaTable(kc.dhatu, {
+            lakara: kc.lakara,
+            prayoga: kc.prayoga,
+            pada: node.padaFilter || null,
+          })
+        : null;
+
+      const cellLookup = [];
+      const tblHTML = grid
+        ? '<div class="tbl-scroll"><table class="v-table">' +
+            '<thead><tr><th>पुरुषः</th><th>एकवचनम्</th><th>द्विवचनम्</th><th>बहुवचनम्</th></tr></thead>' +
+            '<tbody>' + grid.map((row, ri) =>
+              '<tr><td class="row-hdr">' + PUR_SHORT[ri].replace('पुरुषः', '') + '</td>' + row.map((cells, ci) => {
+                if (!cells.length) return '<td style="color:var(--ink-muted);">—</td>';
+                const isExact = kc && kc.purusha === ri && kc.vacana === ci;
+                const matchesSurf = cells.some(c => c.deva === node.norm || c.deva === node.surface);
+                const cls = isExact ? 'hl-selected' : (matchesSurf ? 'hl-ambig' : '');
+                const id = cellLookup.length;
+                cellLookup.push({ ri, ci, cell: cells[0] });
+                return '<td><button type="button" class="cell-btn ' + cls + '" data-tcell="' + id + '">' + esc(cells.slice(0, 2).map(c => c.deva).join(' / ')) + '</button></td>';
+              }).join('') + '</tr>'
+            ).join('') + '</tbody></table></div>'
+        : '<div class="note-banner">No Tiṅanta forms for this Pada/Prayoga filter — try switching परस्मैपद / आत्मनेपद or Prayoga above.</div>';
+
+      bodyEl.innerHTML =
+        '<div class="hero-card">' +
+          '<div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px;">' +
+            '<div class="hero-word">' + esc(node.surface) + '</div>' +
+            (kc && kc.dhatu ? '<span class="pill blue">' + kc.dhatu.r + ' (' + kc.dhatu.ad + ' • ' + kc.dhatu.c + ')</span>' : '') +
+          '</div>' +
+          (kc && kc.dhatu ? '<div style="font-size:12.5px; color:var(--ink-muted);">गण ' + kc.dhatu.g + ' • ' + esc(kc.dhatu.ar) + (kc.dhatu.en ? ' — ' + esc(kc.dhatu.en) : '') + '</div>' : '') +
+        '</div>' +
+
+        (node.kriyaCandidates.length > 1
+          ? '<div><div class="sec-lbl">Detected Verb Readings (click to switch):</div><div class="f-row">' +
+              node.kriyaCandidates.map((c, idx) =>
+                '<button type="button" class="f-pill ambig' + (idx === node.selectedKriyaIdx ? ' active' : '') + '" data-kc-idx="' + idx + '">' +
+                  esc(c.dhatu.r + ' • ' + (LAKARA_LIST.find(l => l.key === c.lakara)?.sa || c.lakara) + ' • ' + c.prayoga) +
+                '</button>'
+              ).join('') +
+            '</div></div>'
+          : '') +
+
+        '<div class="override-box">' +
+          '<div class="sec-lbl" style="margin:0;">Override Prayoga (Flips Abhihita!), Lakāra &amp; Pada Filter</div>' +
+          '<div class="f-row">' +
+            prayOpts.map(([k, lbl]) =>
+              '<button type="button" class="f-pill' + (kc && kc.prayoga === k ? ' active' : '') + '" data-k-pray="' + k + '">' + lbl + '</button>'
+            ).join('') +
+          '</div>' +
+          '<div class="f-row">' +
+            '<span style="font-size:11px; font-weight:700; color:var(--ink-muted);">पदी:</span>' +
+            padaOpts.map(([k, lbl]) =>
+              '<button type="button" class="f-pill' + (node.padaFilter === k ? ' active' : '') + '" data-k-pada="' + k + '">' + lbl + '</button>'
+            ).join('') +
+          '</div>' +
+          '<div class="f-row">' +
+            LAKARA_LIST.slice(0, 6).map(l =>
+              '<button type="button" class="f-pill' + (kc && kc.lakara === l.key ? ' active' : '') + '" data-k-lak="' + l.key + '">' + l.sa + '</button>'
+            ).join('') +
+          '</div>' +
+        '</div>' +
+
+        '<div>' +
+          '<div class="sec-lbl">Live Vidyut Tiṅanta Table (Green = Sentence Form • Click any cell for Sūtra Steps)</div>' +
+          tblHTML +
+        '</div>' +
+        renderStepsHTML(state.inspectedSteps);
+
+      bodyEl.querySelectorAll('[data-kc-idx]').forEach(b => b.addEventListener('click', () => {
+        node.selectedKriyaIdx = Number(b.getAttribute('data-kc-idx'));
+        refreshInferredEdges(g);
+        renderGraph();
+        renderInspector();
+      }));
+      bodyEl.querySelectorAll('[data-k-pray]').forEach(b => b.addEventListener('click', () => {
+        if (kc) kc.prayoga = b.getAttribute('data-k-pray');
+        refreshInferredEdges(g);
+        computeCanonicalLayout(g);
+        renderGraph();
+        renderInspector();
+      }));
+      bodyEl.querySelectorAll('[data-k-pada]').forEach(b => b.addEventListener('click', () => {
+        node.padaFilter = b.getAttribute('data-k-pada');
+        renderInspector();
+      }));
+      bodyEl.querySelectorAll('[data-k-lak]').forEach(b => b.addEventListener('click', () => {
+        if (kc) kc.lakara = b.getAttribute('data-k-lak');
+        renderGraph();
+        renderInspector();
+      }));
+      bodyEl.querySelectorAll('[data-tcell]').forEach(b => b.addEventListener('click', () => {
+        const item = cellLookup[Number(b.getAttribute('data-tcell'))];
+        if (!item) return;
+        if (kc) { kc.purusha = item.ri; kc.vacana = item.ci; }
+        state.inspectedSteps = { label: PUR_SHORT[item.ri] + ' ' + VAC_SHORT[item.ci], deva: item.cell.deva, steps: item.cell.steps };
+        renderGraph();
+        renderInspector();
+      }));
+      bodyEl.querySelector('#btn-hide-steps')?.addEventListener('click', () => { state.inspectedSteps = null; renderInspector(); });
+      return;
+    }
+
+    // --- ENTITY / SUBANTA / AVYAYA NODE INSPECTOR ---
+    const edge = g.edges.find(e => e.targetId === node.id);
+    const cand = node.candidates[node.selectedCandidateIdx] || null;
+    titleEl.textContent = '🏷️ Entity • ' + node.surface;
+    badgeEl.className = 'pill ' + (node.candidates.length > 1 && !node.userOverriddenMorph ? 'amber' : 'green');
+    badgeEl.textContent = node.role === 'avyaya' ? 'अव्ययम्' : (node.candidates.length > 1 ? node.candidates.length + ' readings' : 'Unique');
+
+    // Derive full 8x3 Vidyut Subanta table for the selected (stem, linga)
+    let subTableHTML = '';
+    const scellLookup = [];
+    if (node.role === 'entity' && cand) {
+      const grid = PaniniEngine.deriveSubantaTableWithSteps({ basic: cand.stem }, cand.linga, { includeSambodhana: true });
+      if (grid) {
+        subTableHTML =
+          '<div class="tbl-scroll"><table class="v-table">' +
+            '<thead><tr><th>विभक्तिः</th><th>एकवचनम्</th><th>द्विवचनम्</th><th>बहुवचनम्</th></tr></thead>' +
+            '<tbody>' + grid.map((row, ri) =>
+              '<tr><td class="row-hdr">' + VIB_SHORT[ri] + '</td>' + row.map((cells, ci) => {
+                if (!cells.length) return '<td style="color:var(--ink-muted);">—</td>';
+                const isSelectedCell = cand.vibhakti === ri && cand.vacana === ci;
+                const isOtherMatch = !isSelectedCell && cells.some(c => c.deva === node.norm || c.deva === node.surface);
+                const cls = isSelectedCell ? 'hl-selected' : (isOtherMatch ? 'hl-ambig' : '');
+                const id = scellLookup.length;
+                scellLookup.push({ ri, ci, cell: cells[0] });
+                return '<td><button type="button" class="cell-btn ' + cls + '" data-scell="' + id + '">' + esc(cells.slice(0, 2).map(c => c.deva).join(' / ')) + '</button></td>';
+              }).join('') + '</tr>'
+            ).join('') + '</tbody></table></div>';
+      } else {
+        subTableHTML = '<div class="note-banner">Pronoun / custom stem "' + esc(cand.stem) + '" — click any Vibhakti override pill below or switch stem/gender.</div>';
+      }
+    }
+
+    bodyEl.innerHTML =
+      '<div class="hero-card">' +
+        '<div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px;">' +
+          '<div class="hero-word">' + esc(node.surface) + '</div>' +
+          (cand ? '<span class="pill green">' + esc(cand.label) + '</span>' : '<span class="pill purple">अव्ययम्</span>') +
+        '</div>' +
+        (node.role === 'avyaya' ? '<div style="font-size:13px; color:var(--ink-muted);">' + esc(node.avyayaGloss) + '</div>' : '') +
+      '</div>' +
+
+      (node.candidates.length > 1
+        ? '<div class="override-box" style="background:var(--amber-bg); border-color:var(--amber-bdr);">' +
+            '<div class="sec-lbl" style="margin:0; color:var(--amber);">Ambiguous Vibhakti Detected (' + node.candidates.length + ' valid Pāṇinian readings — click to choose):</div>' +
+            '<div class="f-row">' +
+              node.candidates.map((c, idx) =>
+                '<button type="button" class="f-pill ambig' + (idx === node.selectedCandidateIdx ? ' active' : '') + '" data-cand-idx="' + idx + '">' + esc(c.label) + '</button>'
+              ).join('') +
+            '</div>' +
+          '</div>'
+        : '') +
+
+      (edge ? renderEdgeEditorHTML(edge, g) : '') +
+
+      (node.role === 'entity' && cand
+        ? '<div class="override-box">' +
+            '<div class="sec-lbl" style="margin:0;">Override Stem (प्रातिपदिक) &amp; Liṅga (लिङ्गम्)</div>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">' +
+              '<input id="in-stem-ov" type="text" value="' + esc(cand.stem) + '" style="width:120px; font-family:var(--dev); font-size:17px; font-weight:700;">' +
+              [['m','पुं.'], ['f','स्त्री.'], ['n','नपुं.']].map(([lg, lbl]) =>
+                '<button type="button" class="f-pill' + (cand.linga === lg ? ' active' : '') + '" data-ov-lg="' + lg + '">' + lbl + '</button>'
+              ).join('') +
+              '<button type="button" class="f-pill active" id="btn-apply-stem">Apply</button>' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="sec-lbl">Live Vidyut Subanta Table (Green = Selected • Amber = Ambiguous Match • Click ANY cell to override!)</div>' +
+            subTableHTML +
+          '</div>'
+        : '') +
+      renderStepsHTML(state.inspectedSteps);
+
+    if (edge) bindEdgeEditorEvents(bodyEl, edge, g);
+
+    bodyEl.querySelectorAll('[data-cand-idx]').forEach(b => b.addEventListener('click', () => {
+      node.selectedCandidateIdx = Number(b.getAttribute('data-cand-idx'));
+      node.userOverriddenMorph = true;
+      refreshInferredEdges(g);
+      computeCanonicalLayout(g);
+      renderGraph();
+      renderInspector();
+    }));
+
+    bodyEl.querySelectorAll('[data-ov-lg]').forEach(b => b.addEventListener('click', () => {
+      if (!cand) return;
+      cand.linga = b.getAttribute('data-ov-lg');
+      cand.label = `${cand.stem} (${cand.linga === 'm' ? 'पुं.' : cand.linga === 'f' ? 'स्त्री.' : 'नपुं.'} ${VIB_SHORT[cand.vibhakti]} ${VAC_SHORT[cand.vacana]})`;
+      node.userOverriddenMorph = true;
+      renderGraph();
+      renderInspector();
+    }));
+
+    bodyEl.querySelector('#btn-apply-stem')?.addEventListener('click', () => {
+      const val = bodyEl.querySelector('#in-stem-ov').value.trim();
+      if (!val || !cand) return;
+      cand.stem = isDevanagari(val) ? val : slp1ToDeva(val);
+      cand.label = `${cand.stem} (${cand.linga === 'm' ? 'पुं.' : cand.linga === 'f' ? 'स्त्री.' : 'नपुं.'} ${VIB_SHORT[cand.vibhakti]} ${VAC_SHORT[cand.vacana]})`;
+      node.userOverriddenMorph = true;
+      renderGraph();
+      renderInspector();
+    });
+
+    bodyEl.querySelectorAll('[data-scell]').forEach(b => b.addEventListener('click', () => {
+      const item = scellLookup[Number(b.getAttribute('data-scell'))];
+      if (!item || !cand) return;
+      // Check if an existing candidate matches this (vib, vac); if so select it, else update current candidate!
+      const existIdx = node.candidates.findIndex(c => c.stem === cand.stem && c.vibhakti === item.ri && c.vacana === item.ci);
+      if (existIdx !== -1) {
+        node.selectedCandidateIdx = existIdx;
+      } else {
+        cand.vibhakti = item.ri;
+        cand.vacana = item.ci;
+        cand.label = `${cand.stem} (${cand.linga === 'm' ? 'पुं.' : cand.linga === 'f' ? 'स्त्री.' : 'नपुं.'} ${VIB_SHORT[item.ri]} ${VAC_SHORT[item.ci]})`;
+      }
+      node.userOverriddenMorph = true;
+      state.inspectedSteps = { label: VIB_SHORT[item.ri] + ' ' + VAC_SHORT[item.ci], deva: item.cell.deva, steps: item.cell.steps };
+      refreshInferredEdges(g);
+      computeCanonicalLayout(g);
+      renderGraph();
+      renderInspector();
+    }));
+
+    bodyEl.querySelector('#btn-hide-steps')?.addEventListener('click', () => { state.inspectedSteps = null; renderInspector(); });
+  }
+
+  // =========================================================================
+  // 5. PARSE, SHUFFLE, SAMPLES & ASYNC BOOT
+  // =========================================================================
+  const inputEl = document.getElementById('vakya-input');
+  const samplesRow = document.getElementById('samples-row');
+
+  function renderSampleChips() {
+    samplesRow.innerHTML = '<strong>Examples:</strong> ' + SAMPLE_VAKYAS.map(s =>
+      '<button type="button" class="s-chip' + (state.activeSampleId === s.id ? ' active' : '') + '" data-sid="' + s.id + '" title="' + esc(s.gloss) + '">' + esc(s.tag) + '</button>'
+    ).join('');
+    samplesRow.querySelectorAll('[data-sid]').forEach(b => {
+      b.addEventListener('click', () => {
+        const s = SAMPLE_VAKYAS.find(x => x.id === b.getAttribute('data-sid'));
+        if (!s) return;
+        state.activeSampleId = s.id;
+        inputEl.value = s.text;
+        renderSampleChips();
+        runParse(s.text);
+      });
+    });
+  }
+
+  function runParse(text) {
+    if (!state.ready) return;
+    const g = parseVakyaToGraph(text);
+    computeCanonicalLayout(g);
+    state.graph = g;
+    state.selectedType = 'node';
+    state.selectedId = g.rootId;
+    state.inspectedSteps = null;
+    renderGraph();
+    renderInspector();
+  }
+
+  document.getElementById('btn-parse').addEventListener('click', () => {
+    state.activeSampleId = '';
+    renderSampleChips();
+    runParse(inputEl.value);
+  });
+
+  inputEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      state.activeSampleId = '';
+      renderSampleChips();
+      runParse(inputEl.value);
+    }
+  });
+
+  document.getElementById('btn-shuffle').addEventListener('click', () => {
+    const words = inputEl.value.replace(/[।॥]+/g, '').trim().split(/\s+/).filter(Boolean);
+    if (words.length < 2) return;
+    // Fisher-Yates shuffle ensuring order actually changes
+    const orig = words.join(' ');
+    for (let tries = 0; tries < 5 && words.join(' ') === orig; tries++) {
+      for (let i = words.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [words[i], words[j]] = [words[j], words[i]];
+      }
+    }
+    inputEl.value = words.join(' ') + ' ।';
+    runParse(inputEl.value);
+  });
+
+  document.getElementById('btn-reset-layout').addEventListener('click', () => {
+    if (!state.graph) return;
+    computeCanonicalLayout(state.graph);
+    renderGraph();
+  });
+
+  // Boot
+  inputEl.value = SAMPLE_VAKYAS[0].text;
+  renderSampleChips();
+  renderInspector();
+
+  const badge = document.getElementById('engine-badge');
+  Promise.all([
+    PaniniEngine.loadDhatuKosh(),
+    PaniniEngine.loadShabdaKosh(),
+    PaniniEngine.loadSutrapatha().catch(() => {}),
+    PaniniEngine.loadSutrasKosh().catch(() => {}),
+    PaniniEngine.loadTinantaIndex(),
+    PaniniEngine.loadWasm(),
+  ]).then(() => {
+    state.ready = true;
+    badge.classList.remove('loading');
+    badge.textContent = '✓ Vidyut WASM • 25,778 Verbs • Live Subanta';
+    runParse(inputEl.value);
+  }).catch(err => {
+    console.error('Failed to boot Vākya-Decomposer:', err);
+    badge.classList.remove('loading');
+    badge.textContent = '⚠ Open on GitHub Pages / HTTP for WASM';
+  });
+})();
+</script>
+</body>
+</html>

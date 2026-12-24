@@ -9,6 +9,7 @@ Minimal, pure-Devanagari Sanskrit 1st-class study charts, printable PDFs, standa
 - `pdf/` — Individual printable PDFs + `00_सम्पूर्ण_संस्कृत_वर्णमाला.pdf` (combined 19-page PDF)
 - `pratyahar/` — Standalone Pratyāhāra module (`index.html`, `maheshwara_sutra.png`, `maheshwara_sutra.pdf`)
 - `panini/` — Reusable static-site Pāṇinian reference engine & canonical Upadeśa database (`wasm/vidyut_prakriya_bg.wasm`, `engine.js`, `README.md`, and `data/` containing all 2,229 Pāṇinian Dhātus, Aṣṭādhyāyī Sūtrapāṭha, Gaṇapāṭha, Uṇādipāṭha, Liṅgānuśāsanam, Phiṭ-sūtras, Vārttikas, Śabdapāṭha, Śivasūtras, and a 40,913-form Reverse Kṛdanta lookup index)
+- `vakya/` — Interactive Vākya-Decomposer & Kāraka Semantic Graph (`index.html`, `parser.js`) for single-kriyā Sanskrit sentences: visualizes word-order-agnostic Kāraka graphs rooted at the Kriyāpada, highlights exact & ambiguous Vidyut Tiṅanta/Subanta table cells on click, supports Pada/Prayoga/Lakāra filters, and lets users override both morphological ambiguity and semantic relationship arrow labels/parenting
 - `ashtadhyayi/` — Beginner-friendly Aṣṭādhyāyī Explorer & Vidyut Workbench (`index.html`) with unified cross-data search & highlighted entity links across Kośa (4,004 words + Amarakosha synonyms), Dhātupāṭha (2,229 roots), Sūtrapāṭha (3,983 sūtras with English & Padaccheda), Gaṇapāṭha (262 groups), Śivasūtras, and Reverse Kṛdanta — plus live Vidyut WASM experiments (10 Lakāras, Abhihita voice, Sanādi, Upasarga, Kṛdanta, 8×3 Subanta, and clickable Aṣṭādhyāyī Prakriyā steps)
 - `kridanta/` — Interactive course-aligned Kṛdanta learning studio (`index.html`) featuring the 30 taught Kṛt pratyayas, 3-level filter hierarchy, strict 1-hot Abhihita Kāraka rows, color-coded `इत्`/`अनुनासिक` highlights, inline 2,229-Dhātu Vidyut-Prakriya WASM & 7×3 Subanta explorer, step-by-step Aṣṭādhyāyī sūtra derivations, and a 40,913-form Reverse Kṛdanta Tracer
 - `transliterate/` — Standalone English-to-Devanagari transliteration studio (`index.html`) supporting Easy Phonetic, ITRANS, Harvard-Kyoto, and IAST, Split Paragraph & Direct Inline IME modes, smart word suggestions, paragraph-by-paragraph copy, clickable Devanagari pad, and IAST preview
@@ -29,6 +30,7 @@ Minimal, pure-Devanagari Sanskrit 1st-class study charts, printable PDFs, standa
 4. Click **Save**. After deployment completes:
    - Main portal: `https://<username>.github.io/<repo>/`
    - Standalone Pratyāhāra builder: `https://<username>.github.io/<repo>/pratyahar/`
+   - Vākya-Decomposer & Kāraka Graph: `https://<username>.github.io/<repo>/vakya/`
    - Beginner's Aṣṭādhyāyī & Vidyut Lab: `https://<username>.github.io/<repo>/ashtadhyayi/`
    - Kṛdanta learning studio: `https://<username>.github.io/<repo>/kridanta/`
    - English → Devanagari transliteration studio: `https://<username>.github.io/<repo>/transliterate/`
