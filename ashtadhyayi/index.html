@@ -688,6 +688,59 @@ mark.hl {
   border-radius: 10px;
   padding: 8px 10px;
 }
+
+/* Deterministic Paninian Transformation Pipeline Step Cards */
+.pipe-step {
+  background: #FCF9F3;
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pipe-step.cond-active {
+  background: #F5F3FF;
+  border-color: var(--purple-bdr);
+}
+.pipe-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent-dark);
+}
+.pipe-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #FFF;
+  font-size: 11px;
+  font-weight: 800;
+  margin-right: 5px;
+}
+.pipe-cond {
+  font-size: 12px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-bdr);
+  color: #4C1D95;
+}
+.vib-karaka-hint {
+  display: block;
+  font-family: var(--ui);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
 </style>
 </head>
 <body>
@@ -717,9 +770,10 @@ mark.hl {
       <strong>Try:</strong>
       <button class="q-chip" type="button" data-try="नम्">नम् (Dhātu)</button>
       <button class="q-chip" type="button" data-try="कृ">कृ (Dhātu)</button>
+      <button class="q-chip" type="button" data-try="dAtAram">dAtAram (दा+तृच्)</button>
+      <button class="q-chip" type="button" data-try="पठ्यते">पठ्यते (यक्+कर्मणि)</button>
       <button class="q-chip" type="button" data-try="राम">राम (Kośa)</button>
       <button class="q-chip" type="button" data-try="सर्व">सर्व (Cross-Link!)</button>
-      <button class="q-chip" type="button" data-try="1.1.1">1.1.1 वृद्धिरादैच्</button>
       <button class="q-chip" type="button" data-try="3.1.93">3.1.93 कृदतिङ्</button>
       <button class="q-chip" type="button" data-try="नमस्कार">नमस्कार (Trace)</button>
     </div>
@@ -770,6 +824,23 @@ import {
     '१. प्रथमा', '२. द्वितीया', '३. तृतीया', '४. चतुर्थी',
     '५. पञ्चमी', '६. षष्ठी', '७. सप्तमी', '८. सम्बोधनम्'
   ];
+  const VIB_KARAKA_HINTS = [
+    'अभिहित (Agent / Obj)', 'अनुक्त कर्म', 'करण / अनुक्त कर्ता', 'सम्प्रदानम्',
+    'अपादानम्', 'सम्बन्धः (Non-Kāraka)', 'अधिकरणम्', 'आमन्त्रणम्'
+  ];
+  const GANA_INFO = {
+    1:  { sa: 'भ्वादि',    vik: 'शप् (अ)',      sutra: '3.1.68' },
+    2:  { sa: 'अदादि',    vik: 'शप्-लुक् (∅)',  sutra: '2.4.72' },
+    3:  { sa: 'जुहोत्यादि', vik: 'श्लु (द्वित्व)', sutra: '2.4.75' },
+    4:  { sa: 'दिवादि',   vik: 'श्यन् (य)',     sutra: '3.1.69' },
+    5:  { sa: 'स्वादि',   vik: 'श्नु (नु)',     sutra: '3.1.73' },
+    6:  { sa: 'तुदादि',   vik: 'श (अ)',         sutra: '3.1.77' },
+    7:  { sa: 'रुधादि',   vik: 'श्नम् (न)',     sutra: '3.1.78' },
+    8:  { sa: 'तनादि',    vik: 'उ',             sutra: '3.1.79' },
+    9:  { sa: 'क्र्यादि',  vik: 'श्ना (ना)',     sutra: '3.1.81' },
+    10: { sa: 'चुरादि',   vik: 'णिच् (अय) + शप्', sutra: '3.1.25' },
+  };
+  const SARVA_LAKARAS = new Set(['Lat', 'Lot', 'Lan', 'VidhiLin']);
   const PURUSHA_LABELS = ['प्रथमपुरुषः (3rd)', 'मध्यमपुरुषः (2nd)', 'उत्तमपुरुषः (1st)'];
   const PRAYOGAS = [
     { key: 'Kartari', sa: 'कर्तरि', abhihita: 'कर्ता अभिहितः (Agent = प्रथमा; कर्म = द्वितीया)' },
@@ -836,6 +907,7 @@ import {
       dhatuTab: 'tinanta',  // 'tinanta' | 'krdanta'
       lakara: 'Lat',
       prayoga: 'Kartari',
+      padaFilter: '',       // '' | 'Parasmaipada' | 'Atmanepada'
       sanadi: '',
       prefix: '',
       pickedKrtId: 'kta',
@@ -899,6 +971,8 @@ import {
     state.wb.kind = 'dhatu';
     state.wb.dhatuCode = code;
     if (opts.dhatuTab) state.wb.dhatuTab = opts.dhatuTab;
+    if (opts.lakara) state.wb.lakara = opts.lakara;
+    if (opts.prayoga) state.wb.prayoga = opts.prayoga;
     if (opts.krtId) state.wb.pickedKrtId = opts.krtId;
     if (opts.prefix !== undefined) state.wb.prefix = opts.prefix;
     state.wb.inspectedForm = null;
@@ -957,8 +1031,8 @@ import {
         return;
       }
       const res = PaniniEngine.crossSearch(q, { limitPerPillar: 8 });
-      const total = res.shabdas.length + res.dhatus.length + res.sutras.length + res.ganas.length + res.krdantas.length;
-      metaEl.textContent = total + ' highlighted hits across 5 Pāṇinian sources';
+      const total = res.shabdas.length + res.dhatus.length + (res.tinantas?.length || 0) + res.sutras.length + res.ganas.length + res.krdantas.length;
+      metaEl.textContent = total + ' highlighted hits across Pāṇinian sources';
       renderCrossResults(bodyEl, res, q);
       return;
     }
@@ -1255,6 +1329,18 @@ import {
       );
     }
 
+    if (res.tinantas && res.tinantas.length) {
+      blocks.push(
+        '<div><div class="sec-group-title"><span class="etag dhatu">⏱️ Tiṅanta Verb Trace (' + res.tinantas.length + ')</span></div>' +
+        '<div class="cards-grid">' + res.tinantas.map((t, i) =>
+          '<button type="button" class="ecard" data-x-tin="' + i + '">' +
+            '<div class="ecard-top"><span class="ecard-main">' + esc(t.dhatu.r) + ' <span style="font-size:13px; color:var(--ink-muted); font-weight:400;">(' + esc(t.dhatu.ad) + ')</span></span><span class="etag dhatu">' + esc(LAKARA_LIST.find(l => l.key === t.lakara)?.sa || t.lakara) + ' • ' + (t.prayoga === 'Karmani' ? 'कर्मणि' : 'कर्तरि') + '</span></div>' +
+            '<div class="ecard-sub">' + esc(PURUSHA_LABELS[t.purusha] + ' • ' + ['एक.', 'द्वि.', 'बहु.'][t.vacana]) + (t.dhatu.en ? ' • ' + esc(t.dhatu.en) : '') + '</div>' +
+          '</button>'
+        ).join('') + '</div></div>'
+      );
+    }
+
     if (res.krdantas.length) {
       blocks.push(
         '<div><div class="sec-group-title"><span class="etag krd">🔀 Reverse Kṛdanta Trace (' + res.krdantas.length + ')</span></div>' +
@@ -1305,6 +1391,10 @@ import {
     bodyEl.querySelectorAll('[data-x-sh]').forEach(b => b.addEventListener('click', () => {
       const w = res.shabdas[Number(b.getAttribute('data-x-sh'))];
       selectWord(w.w, w.l, w);
+    }));
+    bodyEl.querySelectorAll('[data-x-tin]').forEach(b => b.addEventListener('click', () => {
+      const t = res.tinantas[Number(b.getAttribute('data-x-tin'))];
+      selectDhatu(t.dhatu.c, { dhatuTab: 'tinanta', lakara: t.lakara, prayoga: t.prayoga });
     }));
     bodyEl.querySelectorAll('[data-x-krd]').forEach(b => b.addEventListener('click', () => {
       const h = res.krdantas[Number(b.getAttribute('data-x-krd'))];
@@ -1396,44 +1486,73 @@ import {
 
       if (state.wb.dhatuTab === 'tinanta') {
         const curPr = PRAYOGAS.find(x => x.key === state.wb.prayoga) || PRAYOGAS[0];
+        const gInfo = GANA_INFO[d.g] || { sa: 'गण ' + d.g, vik: '—', sutra: '3.1.68' };
+        const isPassive = state.wb.prayoga !== 'Kartari';
+        const isSarva = SARVA_LAKARAS.has(state.wb.lakara);
+        const activeVikarana = isSarva
+          ? (isPassive ? 'यक् (य) — ३.१.६७ सार्वधातुके यक्' : (gInfo.vik + ' — ' + gInfo.sa + ' (' + gInfo.sutra + ')'))
+          : (isPassive ? 'आर्धधातुक कर्मणि/भावे (यक् केवलं सार्वधातुके!)' : ('आर्धधातुक (No Gaṇa-vikaraṇa • ' + (d.it === 'S' ? 'सेट् → इट्-आगमः' : (d.it === 'A' ? 'अनिट्' : 'वेट्')) + ')'));
+        const totalForms = d.p === 'U' ? '180 (उभयपदी: 90 परस्मै + 90 आत्मने)' : '90 (' + padaLabel(d.p) + ' × 10 लकाराः)';
+
+        const sarvaLaks = LAKARA_LIST.filter(l => SARVA_LAKARAS.has(l.key));
+        const ardhaLaks = LAKARA_LIST.filter(l => !SARVA_LAKARAS.has(l.key));
+
         inner +=
-          '<div class="ctrl-row">' +
-            '<span class="ctrl-lbl">लकारः:</span>' +
-            LAKARA_LIST.map(l =>
-              '<button type="button" class="f-pill' + (state.wb.lakara === l.key ? ' active' : '') + '" data-lak="' + l.key + '" title="' + l.en + '">' + l.sa + ' <span style="font-weight:400; opacity:0.8; font-size:10.5px;">' + l.en + '</span></button>'
-            ).join('') +
+          '<div class="pipe-step">' +
+            '<div class="pipe-head"><span><span class="pipe-num">1</span>प्रकृतिः &amp; उपदेशः (Root + Upasarga + Sanādi)</span><span class="etag dhatu">~' + totalForms + '</span></div>' +
+            '<div style="font-size:12px; color:var(--ink-muted);"><strong>Gaṇa Vikaraṇa (in कर्तरि सार्वधातुक):</strong> <span class="dev" style="font-size:14.5px; color:var(--ink); font-weight:700;">' + esc(gInfo.sa) + ' → ' + esc(gInfo.vik) + '</span> <button type="button" class="sutra-link" data-open-sutra="' + gInfo.sutra + '">' + gInfo.sutra + '</button></div>' +
+            '<div class="ctrl-row"><span class="ctrl-lbl">सनादि:</span>' +
+              SANADIS.map(s => '<button type="button" class="f-pill' + (state.wb.sanadi === s.key ? ' active' : '') + '" data-san="' + s.key + '">' + s.sa + '</button>').join('') +
+            '</div>' +
+            '<div class="ctrl-row"><span class="ctrl-lbl">उपसर्गः:</span>' +
+              PREFIXES.map(([k, lbl]) => '<button type="button" class="f-pill' + (state.wb.prefix === k ? ' active' : '') + '" data-pfx="' + k + '">' + lbl + '</button>').join('') +
+            '</div>' +
           '</div>' +
-          '<div class="ctrl-row">' +
-            '<span class="ctrl-lbl">प्रयोगः (Abhihita):</span>' +
-            PRAYOGAS.map(p =>
-              '<button type="button" class="f-pill' + (state.wb.prayoga === p.key ? ' active' : '') + '" data-pray="' + p.key + '">' + p.sa + '</button>'
-            ).join('') +
-            '<span style="color:var(--border-strong);">|</span><span class="ctrl-lbl">सनादि:</span>' +
-            SANADIS.map(s =>
-              '<button type="button" class="f-pill' + (state.wb.sanadi === s.key ? ' active' : '') + '" data-san="' + s.key + '">' + s.sa + '</button>'
-            ).join('') +
+
+          '<div class="pipe-step' + (isPassive ? ' cond-active' : '') + '">' +
+            '<div class="pipe-head"><span><span class="pipe-num">2</span>अभिहित-प्रयोगः (Conditional Voice → Vikaraṇa &amp; Pada Gate)</span><span class="etag ' + (isPassive ? 'gana' : 'sutra') + '">' + curPr.sa + '</span></div>' +
+            '<div class="ctrl-row">' +
+              PRAYOGAS.map(p => '<button type="button" class="f-pill' + (state.wb.prayoga === p.key ? ' active' : '') + '" data-pray="' + p.key + '">' + p.sa + '</button>').join('') +
+            '</div>' +
+            '<div class="pipe-cond">' +
+              '<strong>' + curPr.sa + ':</strong> ' + curPr.abhihita + '<br>' +
+              '<strong>Active Vikaraṇa:</strong> <span class="dev" style="font-size:14.5px; font-weight:700;">' + esc(activeVikarana) + '</span>' +
+              (isPassive ? ' &nbsp;•&nbsp; <strong>Conditional Rule:</strong> Forces <strong>आत्मनेपदम्</strong> (<button type="button" class="sutra-link" data-open-sutra="1.3.13">1.3.13</button> + <button type="button" class="sutra-link" data-open-sutra="3.1.67">3.1.67</button>)' : '') +
+            '</div>' +
           '</div>' +
-          '<div class="ctrl-row">' +
-            '<span class="ctrl-lbl">उपसर्गः:</span>' +
-            PREFIXES.map(([k, lbl]) =>
-              '<button type="button" class="f-pill' + (state.wb.prefix === k ? ' active' : '') + '" data-pfx="' + k + '">' + lbl + '</button>'
-            ).join('') +
+
+          '<div class="pipe-step">' +
+            '<div class="pipe-head"><span><span class="pipe-num">3</span>लकारः (10 Lakāras: सार्वधातुक vs आर्धधातुक)</span><span class="etag kosha">' + (isSarva ? 'सार्वधातुक (Vikaraṇa ON)' : 'आर्धधातुक (No Gaṇa Vikaraṇa)') + '</span></div>' +
+            '<div class="ctrl-row"><span class="ctrl-lbl">सार्वधातुक (4):</span>' +
+              sarvaLaks.map(l => '<button type="button" class="f-pill' + (state.wb.lakara === l.key ? ' active' : '') + '" data-lak="' + l.key + '" title="' + l.en + '">' + l.sa + ' <span style="font-weight:400; opacity:0.8; font-size:10.5px;">' + l.en + '</span></button>').join('') +
+            '</div>' +
+            '<div class="ctrl-row"><span class="ctrl-lbl">आर्धधातुक (6):</span>' +
+              ardhaLaks.map(l => '<button type="button" class="f-pill' + (state.wb.lakara === l.key ? ' active' : '') + '" data-lak="' + l.key + '" title="' + l.en + '">' + l.sa + ' <span style="font-weight:400; opacity:0.8; font-size:10.5px;">' + l.en + '</span></button>').join('') +
+            '</div>' +
           '</div>' +
-          '<div class="abhihita-banner">' +
-            '<span><strong>अभिहित-अर्थ (' + curPr.sa + '):</strong> ' + curPr.abhihita + '</span>' +
-            '<span style="font-size:11px; opacity:0.85;">Click any verb below → Sūtra Prakriyā</span>' +
-          '</div>';
+
+          '<div class="pipe-step">' +
+            '<div class="pipe-head"><span><span class="pipe-num">4</span>पदी &amp; पुरुष-वचनम् (Final Pada Selection — Click any form for Sūtra Trace)</span>' +
+              '<div class="ctrl-row">' +
+                [['', 'Auto'], ['Parasmaipada', 'परस्मै.'], ['Atmanepada', 'आत्मने.']].map(([pk, plbl]) => {
+                  const lockedOut = isPassive && pk === 'Parasmaipada';
+                  const active = isPassive ? (pk === 'Atmanepada') : (state.wb.padaFilter === pk);
+                  return '<button type="button" class="f-pill' + (active ? ' active' : '') + '" data-pada="' + pk + '"' + (lockedOut ? ' disabled style="opacity:0.38;" title="कर्मणि/भावे forces आत्मनेपदम् (1.3.13)"' : '') + '>' + plbl + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>';
 
         const grid = PaniniEngine.deriveTinantaTable(d, {
           lakara: state.wb.lakara,
           prayoga: state.wb.prayoga,
           sanadi: state.wb.sanadi ? [state.wb.sanadi] : [],
           prefixes: state.wb.prefix ? [state.wb.prefix] : [],
+          pada: isPassive ? 'Atmanepada' : (state.wb.padaFilter || null),
         });
 
         const cellLookup = [];
         if (!grid) {
-          inner += '<div class="warn-box">No Tiṅanta forms derived for this combination (e.g., अकर्मक roots take भावे rather than कर्मणि, or try another Lakāra/Sanādi).</div>';
+          inner += '<div class="warn-box">No Tiṅanta forms derived for this combination (e.g., this root is ' + padaLabel(d.p) + ' or अकर्मक roots take भावे rather than कर्मणि). Try Auto पदी or switch Prayoga.</div></div>';
         } else {
           inner +=
             '<div class="tbl-scroll"><table class="v-table">' +
@@ -1448,7 +1567,7 @@ import {
                     return '<button type="button" class="form-btn' + (picked ? ' picked' : '') + '" data-cell-id="' + id + '">' + esc(c.deva) + '</button>';
                   }).join('') + '</td>';
                 }).join('') + '</tr>'
-              ).join('') + '</tbody></table></div>';
+              ).join('') + '</tbody></table></div></div>';
         }
 
         inner += renderPrakriyaBox(state.wb.inspectedForm);
@@ -1459,6 +1578,7 @@ import {
         wbEl.querySelectorAll('[data-pray]').forEach(b => b.addEventListener('click', () => { state.wb.prayoga = b.getAttribute('data-pray'); state.wb.inspectedForm = null; renderWorkbench(); }));
         wbEl.querySelectorAll('[data-san]').forEach(b => b.addEventListener('click', () => { state.wb.sanadi = b.getAttribute('data-san'); state.wb.inspectedForm = null; renderWorkbench(); }));
         wbEl.querySelectorAll('[data-pfx]').forEach(b => b.addEventListener('click', () => { state.wb.prefix = b.getAttribute('data-pfx'); state.wb.inspectedForm = null; renderWorkbench(); }));
+        wbEl.querySelectorAll('[data-pada]').forEach(b => b.addEventListener('click', () => { state.wb.padaFilter = b.getAttribute('data-pada'); state.wb.inspectedForm = null; renderWorkbench(); }));
         wbEl.querySelectorAll('[data-cell-id]').forEach(b => b.addEventListener('click', () => {
           state.wb.inspectedForm = cellLookup[Number(b.getAttribute('data-cell-id'))];
           renderWorkbench();
@@ -1530,8 +1650,8 @@ import {
             inner +=
               '<div class="tbl-scroll"><table class="v-table">' +
                 '<thead><tr><th>विभक्तिः</th><th>एकवचनम्</th><th>द्विवचनम्</th><th>बहुवचनम्</th></tr></thead>' +
-                '<tbody>' + subGrid.map((row, ri) =>
-                  '<tr><td class="row-hdr">' + VIB_LABELS[ri] + '</td>' + row.map((cells, ci) => {
+            '<tbody>' + subGrid.map((row, ri) =>
+              '<tr><td class="row-hdr">' + VIB_LABELS[ri] + '<span class="vib-karaka-hint">' + VIB_KARAKA_HINTS[ri] + '</span></td>' + row.map((cells, ci) => {
                     if (!cells.length) return '<td style="color:var(--ink-muted);">—</td>';
                     return '<td>' + cells.slice(0, 2).map(c => {
                       const id = subCellLookup.length;
@@ -1625,7 +1745,7 @@ import {
             '<div class="tbl-scroll"><table class="v-table">' +
               '<thead><tr><th>विभक्तिः</th><th>एकवचनम्</th><th>द्विवचनम्</th><th>बहुवचनम्</th></tr></thead>' +
               '<tbody>' + grid.map((row, ri) =>
-                '<tr><td class="row-hdr">' + VIB_LABELS[ri] + '</td>' + row.map((cells, ci) => {
+                '<tr><td class="row-hdr">' + VIB_LABELS[ri] + '<span class="vib-karaka-hint">' + VIB_KARAKA_HINTS[ri] + '</span></td>' + row.map((cells, ci) => {
                   if (!cells.length) return '<td style="color:var(--ink-muted);">—</td>';
                   return '<td>' + cells.slice(0, 2).map(c => {
                     const id = cellLookup.length;
@@ -1775,6 +1895,7 @@ import {
     PaniniEngine.loadGanapatha(),
     PaniniEngine.loadShivasutras(),
     PaniniEngine.loadReverseIndex(),
+    PaniniEngine.loadTinantaIndex().catch(() => {}),
   ]).then(() => {
     state.ready = true;
     document.getElementById('cnt-kosha').textContent = PaniniEngine.shabdas.length.toLocaleString();

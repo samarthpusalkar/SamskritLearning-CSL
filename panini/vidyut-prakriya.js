@@ -95,8 +95,10 @@ function createWasmKrdanta({ dhatu, krt, lakara = null, prayoga = null , unadi =
     }
 }
 
-function createWasmPratipadika({ basic, krdanta }) {
-    if (basic) {
+function createWasmPratipadika({ basic, nyap, krdanta }) {
+    if (nyap) {
+        return { nyap };
+    } else if (basic) {
         return { basic };
     } else {
         return { krdanta: createWasmKrdanta(krdanta) };

@@ -1,9 +1,15 @@
 /**
- * Multi-Kriyā & Kṛdanta Sanskrit Sentence Parser -> Unified Semantic Graph
- * ========================================================================
- * Parses custom Sanskrit sentences (single-kriyā, multi-kriyā with क्त्वा/ल्यप्/तुमुँन्/शतृँ/शानच्,
- * or Kṛdanta-predicated sentences like रामेण ग्रन्थः पठितः / रामः ग्रन्थं पठितवान्) into the
- * unified Semantic Graph schema consumed by `compiler.js` and the Graph-First UI!
+ * Vākya-Decomposer v2 — Multi-Kriyā, Kṛdanta Subgraphs & Semantic-to-Sentence Recompiler
+ * ======================================================================================
+ * Supports:
+ *   1. Multiple Kriyās in one sentence:
+ *      - Primary Kriyā (Tiṅanta OR Independent Kṛdanta: क्तवतुँ, क्त, तव्यत्, अनीयर्, ल्युट्)
+ *      - Sub-Kriyā Avyaya Kṛdantas (क्त्वा, ल्यप् = पूर्वकाल; तुमुँन् = प्रयोजन) sharing कर्ता
+ *      - Viśeṣaṇa Kṛdantas (शतृँ, शानच्, क्त, तृच्, ण्वुल्) with ★ समानाधिकरण pointer to host Entity
+ *   2. Multiple Abhihita pointers across Tiṅanta + Kṛdanta nodes
+ *   3. Full Pāṇinian Semantic-to-Sentence Recompiler (recompileGraphToVakya) with exact
+ *      Aṣṭādhyāyī sūtra traceability (2.3.2, 2.3.13, 2.3.18, 2.3.28, 2.3.36, 2.3.46,
+ *      2.3.50, 2.3.65, 2.3.66, 2.3.69, 2.3.71, 3.3.10, 3.4.21, 7.1.37, समानाधिकरणम्)!
  */
 
 import {
@@ -16,50 +22,191 @@ import {
 
 export const VIB_SHORT = ['प्रथमा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'षष्ठी', 'सप्तमी', 'सम्बोधनम्'];
 export const VAC_SHORT = ['एक.', 'द्वि.', 'बहु.'];
+export const PUR_SHORT = ['प्रथमपुरुषः', 'मध्यमपुरुषः', 'उत्तमपुरुषः'];
 
-const PRONOUN_MAP = {
-  'अहम्': [{ stem: 'अस्मद्', linga: 'm', vib: 0, vac: 0 }],
-  'आवाम्': [{ stem: 'अस्मद्', linga: 'm', vib: 0, vac: 1 }, { stem: 'अस्मद्', linga: 'm', vib: 1, vac: 1 }],
-  'वयम्': [{ stem: 'अस्मद्', linga: 'm', vib: 0, vac: 2 }],
-  'माम्': [{ stem: 'अस्मद्', linga: 'm', vib: 1, vac: 0 }],
-  'अस्मान्': [{ stem: 'अस्मद्', linga: 'm', vib: 1, vac: 2 }],
-  'मया': [{ stem: 'अस्मद्', linga: 'm', vib: 2, vac: 0 }],
-  'मह्यम्': [{ stem: 'अस्मद्', linga: 'm', vib: 3, vac: 0 }],
-  'मम': [{ stem: 'अस्मद्', linga: 'm', vib: 5, vac: 0 }],
-  'मयि': [{ stem: 'अस्मद्', linga: 'm', vib: 6, vac: 0 }],
-  'त्वम्': [{ stem: 'युष्मद्', linga: 'm', vib: 0, vac: 0 }],
-  'यूयम्': [{ stem: 'युष्मद्', linga: 'm', vib: 0, vac: 2 }],
-  'त्वाम्': [{ stem: 'युष्मद्', linga: 'm', vib: 1, vac: 0 }],
-  'त्वया': [{ stem: 'युष्मद्', linga: 'm', vib: 2, vac: 0 }],
-  'तुभ्यम्': [{ stem: 'युष्मद्', linga: 'm', vib: 3, vac: 0 }],
-  'तव': [{ stem: 'युष्मद्', linga: 'm', vib: 5, vac: 0 }],
-  'सः': [{ stem: 'तद्', linga: 'm', vib: 0, vac: 0 }],
-  'सा': [{ stem: 'तद्', linga: 'f', vib: 0, vac: 0 }],
-  'तत्': [{ stem: 'तद्', linga: 'n', vib: 0, vac: 0 }, { stem: 'तद्', linga: 'n', vib: 1, vac: 0 }],
-  'ते': [{ stem: 'तद्', linga: 'm', vib: 0, vac: 2 }, { stem: 'युष्मद्', linga: 'm', vib: 3, vac: 0 }, { stem: 'युष्मद्', linga: 'm', vib: 5, vac: 0 }],
-  'तम्': [{ stem: 'तद्', linga: 'm', vib: 1, vac: 0 }],
-  'तेन': [{ stem: 'तद्', linga: 'm', vib: 2, vac: 0 }],
-  'तस्मै': [{ stem: 'तद्', linga: 'm', vib: 3, vac: 0 }],
-  'तस्मात्': [{ stem: 'तद्', linga: 'm', vib: 4, vac: 0 }],
-  'तस्य': [{ stem: 'तद्', linga: 'm', vib: 5, vac: 0 }],
-  'तस्मिन्': [{ stem: 'तद्', linga: 'm', vib: 6, vac: 0 }],
+export const RELATIONS = [
+  { key: 'karta',           sa: 'कर्ता',           en: 'Agent (Doer)',                 color: '#8C4A22', bg: '#F7ECE3', karaka: true },
+  { key: 'karma',           sa: 'कर्म',            en: 'Object (Goal)',                color: '#1D4ED8', bg: '#EFF6FF', karaka: true },
+  { key: 'karana',          sa: 'करणम्',           en: 'Instrument (Means)',           color: '#0F766E', bg: '#F0FDFA', karaka: true },
+  { key: 'sampradana',      sa: 'सम्प्रदानम्',     en: 'Recipient (Beneficiary)',      color: '#6D28D9', bg: '#F5F3FF', karaka: true },
+  { key: 'apadana',         sa: 'अपादानम्',        en: 'Source / Separation',          color: '#B91C1C', bg: '#FEF2F2', karaka: true },
+  { key: 'adhikarana',      sa: 'अधिकरणम्',        en: 'Locus (Place / Time)',         color: '#166534', bg: '#ECFDF5', karaka: true },
+  { key: 'purvakala',       sa: 'पूर्वकाल-क्रिया', en: 'Prior Sub-Action (क्त्वा/ल्यप्)', color: '#7E22CE', bg: '#FAF5FF', karaka: false, kriyaLink: true },
+  { key: 'prayojana',       sa: 'प्रयोजन-क्रिया',  en: 'Purpose Sub-Action (तुमुँन्)', color: '#0369A1', bg: '#F0F9FF', karaka: false, kriyaLink: true },
+  { key: 'samanadhikarana', sa: 'समानाधिकरणम्',   en: 'Kṛdanta Abhihita Qualifier',   color: '#047857', bg: '#ECFDF5', karaka: false },
+  { key: 'sambandha',       sa: 'सम्बन्धः',        en: 'Genitive / Possessor',         color: '#9A3412', bg: '#FFF7ED', karaka: false },
+  { key: 'visheshana',      sa: 'विशेषणम्',        en: 'Adjective / Modifier',         color: '#4338CA', bg: '#EEF2FF', karaka: false },
+  { key: 'kriyavisheshana', sa: 'क्रियाविशेषणम्',  en: 'Adverb / Manner',              color: '#B45309', bg: '#FFFBEB', karaka: false },
+  { key: 'hetu',            sa: 'हेतुः',           en: 'Cause / Reason',               color: '#7C2D12', bg: '#FEF3C7', karaka: false },
+  { key: 'sambodhana',      sa: 'सम्बोधनम्',       en: 'Vocative (Addressee)',         color: '#BE185D', bg: '#FDF2F8', karaka: false },
+  { key: 'avyaya',          sa: 'अव्ययम् / निपातः',en: 'Particle / Indeclinable',      color: '#4B5563', bg: '#F3F4F6', karaka: false },
+];
+
+export const MANIFEST_MODES = [
+  { key: 'tin_kartari',  sa: 'तिङन्त (कर्तरि)',    abhi: 'karta', kind: 'tinanta', prayoga: 'Kartari', desc: 'Active verb — कर्ता अभिहितः ★' },
+  { key: 'tin_karmani',  sa: 'तिङन्त (कर्मणि)',    abhi: 'karma', kind: 'tinanta', prayoga: 'Karmani', desc: 'Passive verb (यक्) — कर्म अभिहितम् ★' },
+  { key: 'tin_bhave',    sa: 'तिङन्त (भावे)',      abhi: 'bhava', kind: 'tinanta', prayoga: 'Bhave',   desc: 'Impersonal verb (यक्) — भावः अभिहितः ★' },
+  { key: 'krt_ktavatu',  sa: 'कृदन्त क्तवतुँ',      abhi: 'karta', kind: 'krdanta_kriya', pratyayaId: 'ktavatu', desc: 'Past active participle — कर्ता अभिहितः ★ (२.३.६९ द्वितीया)' },
+  { key: 'krt_kta',      sa: 'कृदन्त क्त',          abhi: 'karma', kind: 'krdanta_kriya', pratyayaId: 'kta',     desc: 'Past passive participle — कर्म अभिहितम् ★ (कर्ता तृतीया)' },
+  { key: 'krt_tavyat',   sa: 'कृत्य तव्यत्',        abhi: 'karma', kind: 'krdanta_kriya', pratyayaId: 'tavyat',  desc: 'Gerundive ("should be") — कर्म ★ (कर्ता तृतीया/षष्ठी २.३.७१)' },
+  { key: 'krt_aniyar',   sa: 'कृत्य अनीयर्',        abhi: 'karma', kind: 'krdanta_kriya', pratyayaId: 'aniyar',  desc: 'Gerundive ("worthy of") — कर्म ★ (कर्ता तृतीया/षष्ठी २.३.७१)' },
+  { key: 'krt_lyut',     sa: 'भाव-कृदन्त ल्युट्',   abhi: 'bhava', kind: 'krdanta_kriya', pratyayaId: 'lyut',    desc: 'Action noun — भावः ★ (षष्ठी २.३.६५ / तृतीया+षष्ठी २.३.६६!)' },
+  { key: 'sub_ktva',     sa: 'उप-क्रिया क्त्वा',    abhi: 'bhava', kind: 'sub_kriya',     pratyayaId: 'ktva',    desc: 'Prior action ("having done") — अव्यय (३.४.२१)' },
+  { key: 'sub_lyap',     sa: 'उप-क्रिया ल्यप्',     abhi: 'bhava', kind: 'sub_kriya',     pratyayaId: 'lyap',    desc: 'Prefixed prior action ("having offered") — अव्यय (७.१.३७)' },
+  { key: 'sub_tumun',    sa: 'उप-क्रिया तुमुँन्',   abhi: 'bhava', kind: 'sub_kriya',     pratyayaId: 'tumun',   desc: 'Infinitive purpose ("to read") — अव्यय (३.३.१०)' },
+  { key: 'vish_shatr',   sa: 'विशेषण शतृँ',         abhi: 'karta', kind: 'visheshana_krdanta', pratyayaId: 'shatr', desc: 'Present participle qualifier — समानाधिकरणम् (२.३.६९)' },
+];
+
+export function getRelationMeta(key) {
+  return RELATIONS.find(r => r.key === key) || RELATIONS[0];
+}
+
+export function getManifestMeta(key) {
+  return MANIFEST_MODES.find(m => m.key === key) || MANIFEST_MODES[0];
+}
+
+// ============================================================================
+// 1. CURATED v2 MULTI-KRIYA & KRDANTA SHOWCASE SENTENCES
+// ============================================================================
+export const SAMPLE_VAKYAS = [
+  {
+    id: 'ktva_multi',
+    title: 'बहुक्रिया — क्त्वा + तिङन्त (Shared कर्ता + 2 कर्मs!)',
+    text: 'बालकः भोजनं कृत्वा पाठं पठति ।',
+    gloss: 'Having eaten food, the boy reads the lesson — 2 actions sharing बालकः as कर्ता!',
+    tag: 'क्त्वा + तिङन्त',
+  },
+  {
+    id: 'tumun_multi',
+    title: 'प्रयोजन-उपक्रिया — तुमुँन् + तिङन्त',
+    text: 'रामः पुस्तकं पठितुं विद्यालयं गच्छति ।',
+    gloss: 'Rāma goes to school in order to read a book — try promoting पठ् to Primary Kriyā!',
+    tag: 'तुमुँन् + तिङन्त',
+  },
+  {
+    id: 'shatr_vish',
+    title: 'विशेषण-कृदन्त — शतृँ (समानाधिकरणम् + Multiple अभिहित!)',
+    text: 'पाठं पठन् बालकः ग्रामं गच्छति ।',
+    gloss: 'The boy, reading the lesson, goes to the village — पठन् qualifies बालकः (★ समानाधिकरण) while taking पाठम् as its own कर्म!',
+    tag: 'शतृँ विशेषण ★',
+  },
+  {
+    id: 'kta_primary',
+    title: 'कृदन्त मुख्य-क्रिया — क्त (Experiment with 6 Manifestations!)',
+    text: 'रामेण ग्रन्थः पठितः ।',
+    gloss: 'The book was read by Rāma — switch Primary Kriyā between कर्तरि, कर्मणि, क्तवतुँ, तव्यत्, ल्युट् (2.3.66)!',
+    tag: 'क्त मुख्य-क्रिया',
+  },
+  {
+    id: 'shatkarka',
+    title: 'षट्कारक-वाक्यम् (All 6 Kārakas — Try Recompiling!)',
+    text: 'राजा ग्रामे हस्तेन कोशात् ब्राह्मणाय धनं ददाति ।',
+    gloss: 'King gives wealth with hand from treasury to brāhmaṇa in village — flip कर्तरि ↔ कर्मणि ↔ तव्यत् ↔ ल्युट्!',
+    tag: '6 Kārakas',
+  },
+  {
+    id: 'lyap_chain',
+    title: 'ल्यप्-शृङ्खला (Course Slide: प्रदाय + आगम्य + उपविशति)',
+    text: 'बालिका धनं प्रदाय आगम्य पठति ।',
+    gloss: 'Having offered wealth and having come, the girl reads — multi sub-kriyā chain!',
+    tag: 'ल्यप् Chain',
+  },
+  {
+    id: 'ambig_dual',
+    title: 'विभक्ति-सन्देहः (3-Way Ambiguous रामाभ्याम्)',
+    text: 'गुरुः रामाभ्यां पुस्तकं ददाति ।',
+    gloss: 'रामाभ्याम् = 3/2, 4/2, or 5/2 — override morphology or semantic edge and recompile!',
+    tag: 'Ambiguity Lab',
+  },
+];
+
+// ============================================================================
+// 2. PRONOUNS (Full Decline Support for Both Parsing AND Recompilation!)
+// ============================================================================
+const PRONOUN_TABLES = {
+  'अस्मद्': {
+    m: [
+      ['अहम्', 'आवाम्', 'वयम्'],
+      ['माम्', 'आवाम्', 'अस्मान्'],
+      ['मया', 'आवाभ्याम्', 'अस्माभिः'],
+      ['मह्यम्', 'आवाभ्याम्', 'अस्मभ्यम्'],
+      ['मत्', 'आवाभ्याम्', 'अस्मत्'],
+      ['मम', 'आवयोः', 'अस्माकम्'],
+      ['मयि', 'आवयोः', 'अस्मासु'],
+      ['अहम्', 'आवाम्', 'वयम्'],
+    ],
+  },
+  'युष्मद्': {
+    m: [
+      ['त्वम्', 'युवाम्', 'यूयम्'],
+      ['त्वाम्', 'युवाम्', 'युष्मान्'],
+      ['त्वया', 'युवाभ्याम्', 'युष्माभिः'],
+      ['तुभ्यम्', 'युवाभ्याम्', 'युष्मभ्यम्'],
+      ['त्वत्', 'युवाभ्याम्', 'युष्मत्'],
+      ['तव', 'युवयोः', 'युष्माकम्'],
+      ['त्वयि', 'युवयोः', 'युष्मासु'],
+      ['त्वम्', 'युवाम्', 'यूयम्'],
+    ],
+  },
+  'तद्': {
+    m: [
+      ['सः', 'तौ', 'ते'], ['तम्', 'तौ', 'तान्'], ['तेन', 'ताभ्याम्', 'तैः'],
+      ['तस्मै', 'ताभ्याम्', 'तेभ्यः'], ['तस्मात्', 'ताभ्याम्', 'तेभ्यः'],
+      ['तस्य', 'तयोः', 'तेषाम्'], ['तस्मिन्', 'तयोः', 'तेषु'], ['सः', 'तौ', 'ते'],
+    ],
+    f: [
+      ['सा', 'ते', 'ताः'], ['ताम्', 'ते', 'ताः'], ['तया', 'ताभ्याम्', 'ताभिः'],
+      ['तस्यै', 'ताभ्याम्', 'ताभ्यः'], ['तस्याः', 'ताभ्याम्', 'ताभ्यः'],
+      ['तस्याः', 'तयोः', 'तासाम्'], ['तस्याम्', 'तयोः', 'तासु'], ['सा', 'ते', 'ताः'],
+    ],
+    n: [
+      ['तत्', 'ते', 'तानि'], ['तत्', 'ते', 'तानि'], ['तेन', 'ताभ्याम्', 'तैः'],
+      ['तस्मै', 'ताभ्याम्', 'तेभ्यः'], ['तस्मात्', 'ताभ्याम्', 'तेभ्यः'],
+      ['तस्य', 'तयोः', 'तेषाम्'], ['तस्मिन्', 'तयोः', 'तेषु'], ['तत्', 'ते', 'तानि'],
+    ],
+  },
 };
+
+const PRONOUN_REVERSE = {};
+for (const [stem, gMap] of Object.entries(PRONOUN_TABLES)) {
+  for (const [lg, rows] of Object.entries(gMap)) {
+    rows.forEach((row, vi) => {
+      if (vi === 7) return;
+      row.forEach((form, ci) => {
+        if (!PRONOUN_REVERSE[form]) PRONOUN_REVERSE[form] = [];
+        const exists = PRONOUN_REVERSE[form].some(x => x.stem === stem && x.linga === lg && x.vib === vi && x.vac === ci);
+        if (!exists) PRONOUN_REVERSE[form].push({ stem, linga: lg, vib: vi, vac: ci });
+      });
+    });
+  }
+}
 
 const AVYAYA_MAP = {
-  'न': 'Negation (not)', 'च': 'Conjunction (and)', 'वा': 'Or', 'एव': 'Only / indeed',
-  'अपि': 'Also', 'अत्र': 'Here (अधिकरण)', 'तत्र': 'There (अधिकरण)', 'कुत्र': 'Where?',
-  'अद्य': 'Today', 'श्वः': 'Tomorrow', 'ह्यः': 'Yesterday', 'सदा': 'Always', 'अधुना': 'Now',
-  'उच्चैः': 'Loudly (क्रियाविशेषण)', 'शनैः': 'Slowly (क्रियाविशेषण)', 'शीघ्रम्': 'Quickly',
-  'सह': 'With', 'विना': 'Without', 'नमः': 'Salutation', 'पुनः': 'Again', 'इति': 'Thus',
+  'न': 'Negation (not)', 'च': 'Conjunction (and)', 'वा': 'Disjunction (or)',
+  'एव': 'Emphasis (only)', 'अपि': 'Also / even', 'अत्र': 'Here (अधिकरण)',
+  'तत्र': 'There (अधिकरण)', 'कुत्र': 'Where? (अधिकरण)', 'सर्वत्र': 'Everywhere',
+  'अद्य': 'Today (काल)', 'श्वः': 'Tomorrow (काल)', 'ह्यः': 'Yesterday (काल)',
+  'प्रातः': 'In the morning', 'सायम्': 'In the evening', 'अधुना': 'Now', 'सदा': 'Always',
+  'उच्चैः': 'Loudly (क्रियाविशेषण)', 'शनैः': 'Slowly (क्रियाविशेषण)', 'शीघ्रम्': 'Quickly (क्रियाविशेषण)',
+  'सह': 'With (सहयोगे तृतीया)', 'विना': 'Without', 'नमः': 'Salutation', 'स्वस्ति': 'Well-being',
+  'प्रति': 'Towards', 'बहिः': 'Outside', 'अन्तः': 'Inside', 'पुनः': 'Again', 'इव': 'Like', 'इति': 'Thus',
 };
 
+// ============================================================================
+// 3. SUBANTA ANALYZER + VIDYUT VERIFICATION
+// ============================================================================
 const SUBANTA_CACHE = new Map();
-function getCachedSubanta(stem, linga) {
-  const k = stem + '|' + linga;
-  if (SUBANTA_CACHE.has(k)) return SUBANTA_CACHE.get(k);
+
+export function getCachedSubantaTable(stem, linga) {
+  if (PRONOUN_TABLES[stem]) {
+    const rows = PRONOUN_TABLES[stem][linga] || PRONOUN_TABLES[stem].m;
+    return rows.map(r => r.map(f => [{ slp1: devaToSlp1(f), deva: f, steps: [] }]));
+  }
+  const key = stem + '|' + linga;
+  if (SUBANTA_CACHE.has(key)) return SUBANTA_CACHE.get(key);
   if (!PaniniEngine.vidyut) return null;
   const tbl = PaniniEngine.deriveSubantaTableWithSteps({ basic: stem }, linga, { includeSambodhana: true });
-  SUBANTA_CACHE.set(k, tbl);
+  SUBANTA_CACHE.set(key, tbl);
   return tbl;
 }
 
@@ -84,61 +231,75 @@ const STEM_HYPOTHESES = [
   ['eByaH', [['a','m'],['a','n']]],
   ['AByaH', [['A','f']]],
   ['AyAm',  [['A','f']]], ['AyAH', [['A','f']]], ['AyE', [['A','f']]], ['ayA', [['A','f']]],
+  ['Asu',   [['A','f']]], ['ABiH', [['A','f']]],
   ['ena',   [['a','m'],['a','n']]], ['eRa', [['a','m'],['a','n']]],
   ['Aya',   [['a','m'],['a','n']]], ['At',  [['a','m'],['a','n']]],
   ['asya',  [['a','m'],['a','n']]], ['ezu', [['a','m'],['a','n']]],
   ['Ani',   [['a','n']]], ['ARi', [['a','n']]],
   ['AH',    [['a','m'],['A','f']]], ['An', [['a','m']]], ['EH', [['a','m'],['a','n']]],
-  ['am',    [['a','m'],['a','n']]], ['Am', [['A','f']]],
-  ['aH',    [['a','m']]], ['O', [['a','m']]], ['e', [['a','m'],['a','n'],['A','f']]],
-  ['A',     [['A','f'],['an','m']]],
-  ['inA',   [['i','m']]], ['unA', [['u','m']]], ['uRA', [['u','m']]],
+  ['ayoH',  [['a','m'],['a','n'],['A','f']]],
+  ['am',    [['a','m'],['a','n']]], ['Am', [['A','f']]], ['aH', [['a','m']]],
+  ['O',     [['a','m']]], ['e', [['a','m'],['a','n'],['A','f']]], ['A', [['A','f'],['an','m']]],
+  ['iByAm', [['i','m'],['i','f']]], ['uByAm', [['u','m'],['u','f']]],
+  ['InAm',  [['i','m'],['i','f'],['I','f']]], ['UnAm', [['u','m'],['u','f']]],
+  ['inA',   [['i','m'],['in','m']]], ['iRA', [['i','m'],['in','m']]],
+  ['unA',   [['u','m']]], ['uRA', [['u','m']]],
   ['aye',   [['i','m'],['i','f']]], ['ave', [['u','m'],['u','f']]],
   ['eH',    [['i','m'],['i','f']]], ['oH', [['u','m'],['u','f']]],
   ['im',    [['i','m'],['i','f']]], ['um', [['u','m'],['u','f']]],
-  ['iH',    [['i','m'],['i','f']]], ['uH', [['u','m'],['u','f'],['f','m']]],
-  ['Im',    [['I','f']]], ['yAH', [['I','f'],['i','f']]], ['yAm', [['I','f'],['i','f']]],
+  ['iH',    [['i','m'],['i','f']]], ['uH', [['u','m'],['u','f'],['f','m'],['f','f']]],
+  ['Im',    [['I','f']]], ['IH', [['I','f']]],
+  ['yAH',   [['I','f'],['i','f']]], ['yAm', [['I','f'],['i','f']]],
+  ['yE',    [['I','f'],['i','f']]], ['yA', [['I','f'],['i','f']]], ['I', [['I','f'],['in','m']]],
+  ['vAn',   [['vat','m']]], ['vantam', [['vat','m']]], ['vantaH', [['vat','m']]], ['vatI', [['vat','f']]],
+  ['ntam',  [['t','m']]], ['ntaH', [['t','m']]], ['ntI', [['t','f']]], ['n', [['t','m']]],
+  ['tA',    [['tf','m'],['tf','f']]], ['tAram', [['tf','m']]], ['tAraH', [['tf','m']]],
 ];
 
 const SPECIAL_STEMS = {
-  'राजा': [['राजन्','m']], 'राजानम्': [['राजन्','m']], 'राज्ञा': [['राजन्','m']],
-  'गुरोः': [['गुरु','m']], 'गुरवे': [['गुरु','m']], 'गुरुणा': [['गुरु','m']], 'गुरुम्': [['गुरु','m']], 'गुरुः': [['गुरु','m']],
-  'नद्याः': [['नदी','f']], 'नद्याम्': [['नदी','f']], 'नदीम्': [['नदी','f']], 'नदी': [['नदी','f']],
-  'पिता': [['पितृ','m']], 'पित्रा': [['पितृ','m']], 'माता': [['मातृ','f']], 'मात्रा': [['मातृ','f']],
+  'राजा': [['राजन्', 'm']], 'राजानम्': [['राजन्', 'm']], 'राज्ञा': [['राजन्', 'm']],
+  'राज्ञे': [['राजन्', 'm']], 'राज्ञः': [['राजन्', 'm']], 'राज्ञि': [['राजन्', 'm']],
+  'गुरोः': [['गुरु', 'm']], 'गुरवे': [['गुरु', 'm']], 'गुरुणा': [['गुरु', 'm']],
+  'गुरुम्': [['गुरु', 'm']], 'गुरुः': [['गुरु', 'm']],
+  'नद्याः': [['नदी', 'f']], 'नद्याम्': [['नदी', 'f']], 'नद्यै': [['नदी', 'f']],
+  'नदीम्': [['नदी', 'f']], 'नदी': [['नदी', 'f']],
+  'पिता': [['पितृ', 'm']], 'पित्रा': [['पितृ', 'm']], 'पितुः': [['पितृ', 'm']],
+  'माता': [['मातृ', 'f']], 'मात्रा': [['मातृ', 'f']], 'मातुः': [['मातृ', 'f']],
 };
 
 export function analyzeSubanta(surfaceDeva) {
   const norm = normAnusvara(surfaceDeva);
   const candidates = [];
   const seen = new Set();
-  const pushCand = (stem, linga, vib, vac, verified) => {
+
+  const pushCand = (stem, linga, vib, vac, verified, source = 'vidyut') => {
     const key = `${stem}|${linga}|${vib}|${vac}`;
     if (seen.has(key)) return;
     seen.add(key);
     candidates.push({
-      stem, linga, vibhakti: vib, vacana: vac, verified,
+      stem, linga, vibhakti: vib, vacana: vac, verified, source,
       label: `${stem} (${linga === 'm' ? 'पुं.' : linga === 'f' ? 'स्त्री.' : 'नपुं.'} ${VIB_SHORT[vib]} ${VAC_SHORT[vac]})`,
     });
   };
 
-  if (PRONOUN_MAP[norm]) {
-    for (const p of PRONOUN_MAP[norm]) pushCand(p.stem, p.linga, p.vib, p.vac, true);
+  if (PRONOUN_REVERSE[norm]) {
+    for (const p of PRONOUN_REVERSE[norm]) pushCand(p.stem, p.linga, p.vib, p.vac, true, 'pronoun');
     return candidates;
   }
 
   const hyps = [];
-  const hSeen = new Set();
-  const addHyp = (st, lg, boost = 0) => {
-    if (!st) return;
-    const k = st + '|' + lg;
-    if (hSeen.has(k)) return;
-    hSeen.add(k);
+  const hypSeen = new Set();
+  const addHyp = (stemDeva, linga, boost = 0) => {
+    if (!stemDeva) return;
+    const k = stemDeva + '|' + linga;
+    if (hypSeen.has(k)) return;
+    hypSeen.add(k);
     let score = boost;
     if (PaniniEngine.shabdas) {
-      const sh = PaniniEngine.shabdas.find(x => x.w === st && (x.l === lg || x.l === 't'));
+      const sh = PaniniEngine.shabdas.find(x => x.w === stemDeva && (x.l === linga || x.l === 't'));
       if (sh) score += (sh.src === 'sp' ? 120 : 80);
     }
-    hyps.push({ stem: st, linga: lg, score });
+    hyps.push({ stem: stemDeva, linga, score });
   };
 
   if (SPECIAL_STEMS[norm]) {
@@ -158,6 +319,7 @@ export function analyzeSubanta(surfaceDeva) {
     addHyp(norm, 'f', hasKoshBare ? 90 : 5);
     addHyp(norm, 'n', hasKoshBare ? 90 : 5);
   }
+
   hyps.sort((a, b) => b.score - a.score);
 
   if (PaniniEngine.vidyut) {
@@ -165,66 +327,127 @@ export function analyzeSubanta(surfaceDeva) {
     for (const h of hyps) {
       if (checked >= 6) break;
       if (bestScore >= 100 && h.score < bestScore - 30) break;
-      const tbl = getCachedSubanta(h.stem, h.linga);
+      const tbl = getCachedSubantaTable(h.stem, h.linga);
       if (!tbl) continue;
       checked++;
-      let matched = false;
+      let matchedHere = false;
       for (let vi = 0; vi < tbl.length; vi++) {
         for (let ci = 0; ci < 3; ci++) {
           if ((tbl[vi][ci] || []).some(f => f.deva === norm || f.deva === surfaceDeva)) {
-            pushCand(h.stem, h.linga, vi, ci, true);
-            matched = true;
+            pushCand(h.stem, h.linga, vi, ci, true, 'vidyut');
+            matchedHere = true;
           }
         }
       }
-      if (matched && h.score > bestScore) bestScore = h.score;
+      if (matchedHere && h.score > bestScore) bestScore = h.score;
     }
   }
 
-  const dedup = [];
-  const svv = new Set();
+  const deduped = [];
+  const svvSeen = new Set();
   for (const c of candidates) {
     const k = `${c.stem}|${c.vibhakti}|${c.vacana}`;
-    if (!svv.has(k)) { svv.add(k); dedup.push(c); }
+    if (svvSeen.has(k)) continue;
+    svvSeen.add(k);
+    deduped.push(c);
   }
-  dedup.sort((a, b) => (a.vibhakti === 7 ? 1 : 0) - (b.vibhakti === 7 ? 1 : 0));
+  candidates.length = 0;
+  deduped.forEach(c => candidates.push(c));
+  candidates.sort((a, b) => (a.vibhakti === 7 ? 1 : 0) - (b.vibhakti === 7 ? 1 : 0));
 
-  if (!dedup.length) {
-    if (norm.endsWith('ः')) dedup.push({ stem: norm.slice(0, -1), linga: 'm', vibhakti: 0, vacana: 0, verified: false, label: `${norm.slice(0,-1)} (पुं. प्रथमा एक.)` });
-    else if (norm.endsWith('म्')) dedup.push({ stem: norm.slice(0, -2), linga: 'n', vibhakti: 1, vacana: 0, verified: false, label: `${norm.slice(0,-2)} (नपुं. द्वितीया एक.)` });
-    else dedup.push({ stem: norm, linga: 'm', vibhakti: 0, vacana: 0, verified: false, label: `${norm} (पुं. प्रथमा एक.)` });
+  if (!candidates.length) {
+    if (norm.endsWith('ः')) pushCand(norm.slice(0, -1), 'm', 0, 0, false, 'heuristic');
+    else if (norm.endsWith('म्')) { pushCand(norm.slice(0, -2), 'n', 1, 0, false, 'heuristic'); pushCand(norm.slice(0, -2), 'n', 0, 0, false, 'heuristic'); }
+    else if (norm.endsWith('ेन') || norm.endsWith('ेण')) pushCand(norm.slice(0, -2), 'm', 2, 0, false, 'heuristic');
+    else if (norm.endsWith('ाय')) pushCand(norm.slice(0, -2), 'm', 3, 0, false, 'heuristic');
+    else if (norm.endsWith('ात्')) pushCand(norm.slice(0, -3), 'm', 4, 0, false, 'heuristic');
+    else if (norm.endsWith('स्य')) pushCand(norm.slice(0, -3), 'm', 5, 0, false, 'heuristic');
+    else if (norm.endsWith('े')) pushCand(norm.slice(0, -1), 'm', 6, 0, false, 'heuristic');
+    else pushCand(norm, 'm', 0, 0, false, 'heuristic');
   }
-  return dedup;
+  return candidates;
 }
 
-// Krdanta realizations that act as Kriyā / Sub-Kriyā nodes when detected in a sentence
-const VERBAL_KRT_IDS = new Set(['ktva', 'lyap', 'tumun', 'shatr', 'shanach', 'kta', 'ktavatu', 'tavyat', 'aniyar', 'lyut']);
-const NOUN_GUARD = new Set(['राम', 'ग्रन्थ', 'पुस्तक', 'भोजन', 'फल', 'ग्राम', 'गृह', 'विद्यालय', 'गुरु', 'बालक', 'पुत्र', 'राजा', 'धन', 'हस्त', 'कोश', 'ब्राह्मण', 'दशरथ', 'वन', 'वृक्ष', 'नदी']);
+// ============================================================================
+// 4. MULTI-KRIYA + KRDANTA SENTENCE PARSER -> SEMANTIC GRAPH
+// ============================================================================
+const SUB_KRIYA_PRATYAYAS = new Set(['ktva', 'lyap', 'tumun']);
+const VISHESHANA_KRD_PRATYAYAS = new Set(['shatr', 'shanach']);
+const PRIMARY_KRD_PRATYAYAS = new Set(['kta', 'ktavatu', 'tavyat', 'aniyar', 'yat', 'nyat', 'kyap', 'lyut']);
 
-function detectKrdantaKriya(tok) {
-  const norm = normAnusvara(tok);
-  if (AVYAYA_MAP[norm] || PRONOUN_MAP[norm]) return null;
-  if (!PaniniEngine.reverse) return null;
+function detectKrdantaRole(normWord) {
+  if (!PaniniEngine.reverse || !PaniniEngine.dhatus) return null;
+  if (AVYAYA_MAP[normWord] || PRONOUN_REVERSE[normWord]) return null;
+  // Don't misclassify common concrete nouns in Shabdapatha (e.g. राम, ग्राम, भोजन, पुस्तक, धन, पाठ, ग्रन्थ, विद्यालय, बालक, गुरु, राजा)
+  const COMMON_NOUNS = new Set(['राम','ग्राम','भोजन','पुस्तक','धन','पाठ','ग्रन्थ','विद्यालय','बालक','बालिका','गुरु','राजा','हस्त','कोश','ब्राह्मण','फल','वन','पुत्र','दशरथ','वृक्ष']);
+  const hits = PaniniEngine.reverseTraceKrdanta(normWord, { limit: 6 });
+  if (!hits.length) return null;
 
-  // Guard common nouns from being misclassified as krdantas (e.g. भोजनम् is usually noun कर्म, not main action!)
-  const bare = norm.replace(/(ः|म्|ेन|ेण|ाय|ात्|स्य|े|ानि|ाणि)$/, '');
-  if (NOUN_GUARD.has(bare) || NOUN_GUARD.has(norm)) return null;
-
-  const traces = PaniniEngine.reverseTraceKrdanta(norm, { limit: 6 });
-  for (const h of traces) {
-    if (!VERBAL_KRT_IDS.has(h.pratyayaId)) continue;
-    // Require exact, subanta, or upasarga-lyap match (never fuzzy prefix/compound!)
-    if (!['exact', 'subanta', 'upasarga-lyap', 'upasarga'].includes(h.matchType)) continue;
-    return h;
+  for (const h of hits) {
+    if (h.matchType === 'prefix' || h.matchType === 'compound-tail' || h.matchType === 'compound-head') continue;
+    if (COMMON_NOUNS.has(h.formDeva)) continue;
+    if (SUB_KRIYA_PRATYAYAS.has(h.pratyayaId)) {
+      return { kind: 'sub_kriya', hit: h };
+    }
+    if (VISHESHANA_KRD_PRATYAYAS.has(h.pratyayaId)) {
+      return { kind: 'visheshana_krdanta', hit: h };
+    }
+    if (PRIMARY_KRD_PRATYAYAS.has(h.pratyayaId) && (h.matchType === 'exact' || h.matchType === 'subanta')) {
+      return { kind: 'krdanta_candidate', hit: h };
+    }
   }
   return null;
 }
 
-/**
- * Parse a custom Sanskrit sentence (1-kriyā, multi-kriyā with क्त्वा/ल्यप्/तुमुँन्/शतृँ,
- * or Kṛdanta predicate like रामेण ग्रन्थः पठितः) into our unified Semantic Graph!
- */
-export function parseVakyaToSemanticGraph(rawText) {
+export function deduceEdgeForEntity(entityNode, kriyaNode, allNodes) {
+  if (entityNode.role === 'avyaya') {
+    const isPlaceTime = /अधिकरण|काल|Here|There|Where|Today|Tomorrow|Yesterday|Always|Now/.test(entityNode.avyayaGloss || '');
+    const isManner = /क्रियाविशेषण|Slowly|Loudly|Quickly/.test(entityNode.avyayaGloss || '');
+    return {
+      sourceId: kriyaNode ? kriyaNode.id : null,
+      relation: isPlaceTime ? 'adhikarana' : (isManner ? 'kriyavisheshana' : 'avyaya'),
+      isAbhihita: false,
+      reason: `अव्ययम् (${entityNode.avyayaGloss || 'indeclinable'})`,
+    };
+  }
+
+  const cand = entityNode.candidates[entityNode.selectedCandidateIdx] || entityNode.candidates[0];
+  if (!cand) return { sourceId: kriyaNode?.id || null, relation: 'karma', isAbhihita: false, reason: 'Entity' };
+
+  const mm = kriyaNode ? getManifestMeta(kriyaNode.manifestMode) : MANIFEST_MODES[0];
+  const abhi = mm.abhi; // 'karta' | 'karma' | 'bhava'
+  const vib = cand.vibhakti;
+  const vibStr = `${VIB_SHORT[vib]} (${vib + 1}/${cand.vacana + 1})`;
+
+  if (vib === 0) {
+    if (abhi === 'karma') {
+      return { sourceId: kriyaNode?.id || null, relation: 'karma', isAbhihita: true, reason: `${vibStr} + ${mm.sa} → कर्म अभिहितम् ★ (२.३.४६)` };
+    }
+    return { sourceId: kriyaNode?.id || null, relation: 'karta', isAbhihita: true, reason: `${vibStr} + ${mm.sa} → कर्ता अभिहितः ★ (२.३.४६)` };
+  }
+  if (vib === 1) {
+    return { sourceId: kriyaNode?.id || null, relation: 'karma', isAbhihita: false, reason: `${vibStr} → कर्म अनुक्तम् (२.३.२)` };
+  }
+  if (vib === 2) {
+    if (abhi === 'karma' || abhi === 'bhava') {
+      return { sourceId: kriyaNode?.id || null, relation: 'karta', isAbhihita: false, reason: `${vibStr} + ${mm.sa} → कर्ता अनुक्तः (२.३.१८)` };
+    }
+    return { sourceId: kriyaNode?.id || null, relation: 'karana', isAbhihita: false, reason: `${vibStr} → करणम् (१.४.४२)` };
+  }
+  if (vib === 3) return { sourceId: kriyaNode?.id || null, relation: 'sampradana', isAbhihita: false, reason: `${vibStr} → सम्प्रदानम् (२.३.१३)` };
+  if (vib === 4) return { sourceId: kriyaNode?.id || null, relation: 'apadana', isAbhihita: false, reason: `${vibStr} → अपादानम् (२.३.२८)` };
+  if (vib === 5) {
+    const myPos = allNodes.findIndex(n => n.id === entityNode.id);
+    const nextEnt = allNodes.slice(myPos + 1).find(n => n.role === 'entity');
+    const prevEnt = allNodes.slice(0, myPos).reverse().find(n => n.role === 'entity');
+    const host = nextEnt || prevEnt || kriyaNode;
+    return { sourceId: host?.id || null, relation: 'sambandha', isAbhihita: false, reason: `${vibStr} → सम्बन्धः (२.३.५० — on ${host ? host.surface : 'क्रिया'})` };
+  }
+  if (vib === 6) return { sourceId: kriyaNode?.id || null, relation: 'adhikarana', isAbhihita: false, reason: `${vibStr} → अधिकरणम् (२.३.३६)` };
+  return { sourceId: kriyaNode?.id || null, relation: 'sambodhana', isAbhihita: false, reason: `${vibStr} → सम्बोधनम्` };
+}
+
+export function parseVakyaToGraph(rawText) {
   const tokens = (rawText || '')
     .replace(/[।॥,;.!?"'()\[\]]+/g, ' ')
     .trim()
@@ -233,223 +456,555 @@ export function parseVakyaToSemanticGraph(rawText) {
     .filter(Boolean);
 
   if (!tokens.length) {
-    return { title: 'Empty', primaryKriyaId: null, meta: { krtyaGenitive: false }, nodes: [], edges: [] };
+    return { rawText, primaryKriyaId: null, krtyaKartaVib: 2, nodes: [], edges: [] };
   }
 
-  // Classify each token: Tiṅanta | Kṛdanta-Kriyā | Avyaya | Entity
-  const classified = tokens.map((tok, idx) => {
+  // Pass 1: Classify every token (Tinanta, Sub-Kriya ktva/lyap/tumun, Visheshana Krdanta shatr/shanach, Primary Krdanta kta/ktavatu/tavyat, Avyaya, Entity)
+  const classified = tokens.map((tok, i) => {
     const norm = normAnusvara(tok);
-    if (AVYAYA_MAP[norm]) return { idx, tok, norm, kind: 'avyaya', gloss: AVYAYA_MAP[norm] };
-    if (PRONOUN_MAP[norm]) return { idx, tok, norm, kind: 'entity', cands: analyzeSubanta(tok) };
+    if (AVYAYA_MAP[norm]) return { i, tok, norm, type: 'avyaya' };
+    if (PRONOUN_REVERSE[norm]) return { i, tok, norm, type: 'entity' };
 
     const tinHits = PaniniEngine.lookupTinanta(norm);
-    if (tinHits.length > 0) {
-      return { idx, tok, norm, kind: 'tinanta', tinHits };
-    }
+    if (tinHits.length > 0) return { i, tok, norm, type: 'tinanta', tinHits };
 
-    const krdHit = detectKrdantaKriya(tok);
-    if (krdHit) {
-      return { idx, tok, norm, kind: 'krdanta', krdHit };
-    }
+    const krdInfo = detectKrdantaRole(norm);
+    if (krdInfo) return { i, tok, norm, type: krdInfo.kind, krdHit: krdInfo.hit };
 
-    return { idx, tok, norm, kind: 'entity', cands: analyzeSubanta(tok) };
+    return { i, tok, norm, type: 'entity' };
   });
 
-  // Pick Primary Kriyā: rightmost finite Tiṅanta, else rightmost Kṛdanta-Kriyā!
-  let primaryTokIdx = -1;
+  // Determine Primary Kriyā: prefer rightmost Tiṅanta; else rightmost krdanta_candidate (e.g. पठितः / गतः / पठितवान् / पठितव्यः); else verb heuristic!
+  let primaryIdx = -1;
   for (let i = classified.length - 1; i >= 0; i--) {
-    if (classified[i].kind === 'tinanta') { primaryTokIdx = i; break; }
+    if (classified[i].type === 'tinanta') { primaryIdx = i; break; }
   }
-  if (primaryTokIdx === -1) {
+  if (primaryIdx === -1) {
     for (let i = classified.length - 1; i >= 0; i--) {
-      if (classified[i].kind === 'krdanta') { primaryTokIdx = i; break; }
+      if (classified[i].type === 'krdanta_candidate') { primaryIdx = i; break; }
     }
   }
+  if (primaryIdx === -1) {
+    const VERB_END = /(ति|तः|न्ति|सि|थः|थ|मि|वः|मः|ते|एते|न्ते|तु|ताम्|न्तु|एत्)$/;
+    for (let i = classified.length - 1; i >= 0; i--) {
+      if (VERB_END.test(classified[i].tok) && classified[i].type === 'entity') { primaryIdx = i; break; }
+    }
+    if (primaryIdx === -1) primaryIdx = classified.length - 1;
+  }
 
-  const nodes = [];
-  const tokToNode = new Map();
-
-  for (const item of classified) {
-    const id = (item.kind === 'tinanta' || item.kind === 'krdanta') ? ('k' + item.idx) : ('e' + item.idx);
-    if (item.kind === 'tinanta') {
-      const h = item.tinHits[0];
-      const abhi = h.prayoga === 'Karmani' ? 'karma' : (h.prayoga === 'Bhave' ? 'bhava' : 'karta');
-      const node = {
-        id,
-        type: 'kriya',
-        surface: item.tok,
-        dhatuCode: h.dhatu.c,
-        dhatu: h.dhatu,
-        realization: 'tinanta',
-        lakara: h.lakara,
-        abhihita: abhi,
+  // Pass 2: Construct Graph Nodes
+  const nodes = classified.map((c, i) => {
+    const id = 'n' + i;
+    if (i === primaryIdx) {
+      if (c.type === 'krdanta_candidate' && c.krdHit) {
+        const pid = c.krdHit.pratyayaId;
+        const modeMap = { ktavatu: 'krt_ktavatu', kta: 'krt_kta', tavyat: 'krt_tavyat', aniyar: 'krt_aniyar', lyut: 'krt_lyut' };
+        const mKey = modeMap[pid] || 'krt_kta';
+        return {
+          id, surface: c.tok, norm: c.norm, role: 'kriya', kriyaRole: 'primary',
+          manifestMode: mKey,
+          dhatu: c.krdHit.dhatu,
+          lakara: 'Lat',
+          prefix: c.krdHit.prefix || '',
+          padaFilter: '',
+          purusha: 0, vacana: 0,
+          kriyaCandidates: [{ dhatu: c.krdHit.dhatu, lakara: 'Lat', prayoga: mKey === 'krt_ktavatu' ? 'Kartari' : 'Karmani', purusha: 0, vacana: 0 }],
+          selectedKriyaIdx: 0,
+          candidates: analyzeSubanta(c.tok), selectedCandidateIdx: 0,
+          userOverriddenMorph: false,
+        };
+      }
+      const kc = (c.tinHits && c.tinHits.length)
+        ? c.tinHits
+        : [{ dhatu: PaniniEngine.getDhatuByCode('01.0001') || PaniniEngine.dhatus[0], lakara: 'Lat', prayoga: 'Kartari', purusha: 0, vacana: 0 }];
+      const k0 = kc[0];
+      const mKey = k0.prayoga === 'Karmani' ? 'tin_karmani' : (k0.prayoga === 'Bhave' ? 'tin_bhave' : 'tin_kartari');
+      const isParasmaiSurface = /(ति|तः|न्ति|सि|थः|थ|मि|वः|मः|तु|ताम्|न्तु|त्|न्)$/.test(c.norm);
+      return {
+        id, surface: c.tok, norm: c.norm, role: 'kriya', kriyaRole: 'primary',
+        manifestMode: mKey,
+        dhatu: k0.dhatu,
+        lakara: k0.lakara || 'Lat',
         prefix: '',
-        padaFilter: '',
-        kriyaCandidates: item.tinHits,
+        padaFilter: (k0.prayoga === 'Kartari' && k0.dhatu?.p === 'U' && isParasmaiSurface) ? 'Parasmaipada' : '',
+        purusha: k0.purusha || 0,
+        vacana: k0.vacana || 0,
+        kriyaCandidates: kc,
         selectedKriyaIdx: 0,
+        candidates: [], selectedCandidateIdx: 0,
+        userOverriddenMorph: false,
       };
-      nodes.push(node);
-      tokToNode.set(item.idx, node);
-    } else if (item.kind === 'krdanta') {
-      const h = item.krdHit;
-      const rz = h.pratyayaId;
-      const abhi = (rz === 'ktavatu' || rz === 'shatr' || rz === 'trch' || rz === 'nvul')
-        ? 'karta'
-        : ((rz === 'kta' || rz === 'tavyat' || rz === 'aniyar' || rz === 'shanach') ? 'karma' : 'bhava');
-      const node = {
-        id,
-        type: 'kriya',
-        surface: item.tok,
-        dhatuCode: h.dhatu.c,
-        dhatu: h.dhatu,
-        realization: rz,
-        lakara: 'Lat',
-        abhihita: abhi,
-        prefix: h.prefix || (rz === 'lyap' ? 'pra' : ''),
-        padaFilter: '',
-        kriyaCandidates: [],
-      };
-      nodes.push(node);
-      tokToNode.set(item.idx, node);
-    } else if (item.kind === 'avyaya') {
-      const node = { id, type: 'avyaya', stem: item.tok, surface: item.tok, gloss: item.gloss };
-      nodes.push(node);
-      tokToNode.set(item.idx, node);
-    } else {
-      const c0 = item.cands[0];
-      const node = {
-        id,
-        type: 'entity',
-        surface: item.tok,
-        stem: c0.stem,
-        linga: c0.linga,
-        vacana: c0.vacana,
-        candidates: item.cands,
-        selectedCandidateIdx: 0,
-        vibhaktiOverride: null,
-      };
-      nodes.push(node);
-      tokToNode.set(item.idx, node);
     }
-  }
 
-  const primaryNode = primaryTokIdx !== -1 ? tokToNode.get(primaryTokIdx) : nodes.find(n => n.type === 'kriya');
-  const primaryKriyaId = primaryNode ? primaryNode.id : null;
+    if (c.type === 'sub_kriya' && c.krdHit) {
+      const mKey = c.krdHit.pratyayaId === 'lyap' ? 'sub_lyap' : (c.krdHit.pratyayaId === 'tumun' ? 'sub_tumun' : 'sub_ktva');
+      return {
+        id, surface: c.tok, norm: c.norm, role: 'kriya', kriyaRole: 'sub',
+        manifestMode: mKey,
+        dhatu: c.krdHit.dhatu,
+        lakara: 'Lat',
+        prefix: c.krdHit.prefix || (mKey === 'sub_lyap' ? 'pra' : ''),
+        padaFilter: '',
+        purusha: 0, vacana: 0,
+        kriyaCandidates: [{ dhatu: c.krdHit.dhatu, lakara: 'Lat', prayoga: 'Kartari', purusha: 0, vacana: 0 }],
+        selectedKriyaIdx: 0,
+        candidates: [], selectedCandidateIdx: 0,
+        userOverriddenMorph: false,
+      };
+    }
 
-  // Smart disambiguation for entity candidates (1/1 vs 2/1, -े 7/1, दा -> 4/2)
-  const verbVac = primaryNode?.kriyaCandidates?.[0]?.vacana ?? 0;
-  const prayoga = primaryNode?.abhihita === 'karma' ? 'Karmani' : (primaryNode?.abhihita === 'bhava' ? 'Bhave' : 'Kartari');
-  const hasClearNom = nodes.some(n =>
-    n.type === 'entity' &&
-    n.candidates?.some(c => c.vibhakti === 0 && c.vacana === verbVac) &&
-    !n.candidates?.some(c => c.vibhakti === 1 || c.vibhakti === 6)
+    if (c.type === 'visheshana_krdanta' && c.krdHit) {
+      return {
+        id, surface: c.tok, norm: c.norm, role: 'kriya', kriyaRole: 'visheshana',
+        manifestMode: 'vish_shatr',
+        dhatu: c.krdHit.dhatu,
+        lakara: 'Lat',
+        prefix: c.krdHit.prefix || '',
+        padaFilter: '',
+        purusha: 0, vacana: 0,
+        kriyaCandidates: [{ dhatu: c.krdHit.dhatu, lakara: 'Lat', prayoga: 'Kartari', purusha: 0, vacana: 0 }],
+        selectedKriyaIdx: 0,
+        candidates: analyzeSubanta(c.tok), selectedCandidateIdx: 0,
+        userOverriddenMorph: false,
+      };
+    }
+
+    if (c.type === 'avyaya') {
+      return {
+        id, surface: c.tok, norm: c.norm, role: 'avyaya', avyayaGloss: AVYAYA_MAP[c.norm],
+        candidates: [], selectedCandidateIdx: 0, userOverriddenMorph: false,
+      };
+    }
+
+    return {
+      id, surface: c.tok, norm: c.norm, role: 'entity',
+      candidates: analyzeSubanta(c.tok), selectedCandidateIdx: 0, userOverriddenMorph: false,
+    };
+  });
+
+  const primaryKriya = nodes[primaryIdx];
+  const primaryMM = getManifestMeta(primaryKriya.manifestMode);
+
+  // Pass 3: Context-aware Subanta ambiguity resolution
+  const verbVac = primaryKriya.vacana || 0;
+  const hasClearPrathama = nodes.some(n =>
+    n.role === 'entity' && n.candidates.length > 0 &&
+    n.candidates.some(c => c.vibhakti === 0 && c.vacana === verbVac) &&
+    !n.candidates.some(c => c.vibhakti === 1 || c.vibhakti === 6)
   );
-
   for (const n of nodes) {
-    if (n.type !== 'entity' || !n.candidates || n.candidates.length < 2) continue;
-    const idxNom = n.candidates.findIndex(c => c.vibhakti === 0 && c.vacana === verbVac);
+    if (n.role !== 'entity' || n.candidates.length < 2) continue;
+    const idxNomAgree = n.candidates.findIndex(c => c.vibhakti === 0 && c.vacana === verbVac);
     const idxAcc = n.candidates.findIndex(c => c.vibhakti === 1);
     const idxDat = n.candidates.findIndex(c => c.vibhakti === 3);
     const idxLoc = n.candidates.findIndex(c => c.vibhakti === 6);
-    if (normAnusvara(n.surface).endsWith('े') && idxLoc !== -1 && (hasClearNom || verbVac !== 1)) {
+    if (n.norm.endsWith('े') && idxLoc !== -1 && (hasClearPrathama || verbVac !== 1)) {
       n.selectedCandidateIdx = idxLoc;
-    } else if (prayoga === 'Kartari' && hasClearNom && idxAcc !== -1 && n.candidates.some(c => c.vibhakti === 0)) {
+    } else if (primaryMM.abhi === 'karta' && hasClearPrathama && idxAcc !== -1 && n.candidates.some(c => c.vibhakti === 0)) {
       n.selectedCandidateIdx = idxAcc;
-    } else if (prayoga === 'Kartari' && idxNom === -1 && idxAcc !== -1 && n.candidates[0].vibhakti === 0) {
+    } else if (primaryMM.abhi === 'karta' && idxNomAgree === -1 && idxAcc !== -1 && n.candidates[0].vibhakti === 0) {
       n.selectedCandidateIdx = idxAcc;
-    } else if (prayoga === 'Karmani' && idxNom !== -1) {
-      n.selectedCandidateIdx = idxNom;
-    } else if (primaryNode?.dhatu?.r === 'दा' && idxDat !== -1) {
+    } else if (primaryMM.abhi === 'karma' && idxNomAgree !== -1) {
+      n.selectedCandidateIdx = idxNomAgree;
+    } else if (primaryKriya.dhatu && primaryKriya.dhatu.r === 'दा' && idxDat !== -1) {
       n.selectedCandidateIdx = idxDat;
     }
-    const sel = n.candidates[n.selectedCandidateIdx];
-    n.stem = sel.stem; n.linga = sel.linga; n.vacana = sel.vacana;
   }
 
-  // Build semantic edges (handling multi-kriyā clause scoping!)
+  // Pass 4: Build Multi-Kriyā + Entity Semantic Edges!
+  // Clause-scoping rule for multi-kriyā sentences:
+  //   An अनुक्त entity (like द्वितीया कर्म `भोजनम्` right before `कृत्वा`, or `पुस्तकम्` before `पठितुम्`,
+  //   or `पाठम्` before `पठन्`) attaches to the nearest following sub-kriyā / viśeṣaṇa-kriyā if one exists!
+  //   Meanwhile, the shared अभिहित कर्ता (`बालकः`, `रामः`) links to Primary Kriyā (★) AND sub-kriyās!
   const edges = [];
-  let edgeSeq = 1;
-  const addEdge = (sourceId, targetId, relation, source = 'inferred') => {
-    if (!sourceId || !targetId || sourceId === targetId) return;
-    if (edges.some(e => e.sourceId === sourceId && e.targetId === targetId && e.relation === relation)) return;
-    edges.push({ id: 'ed' + (edgeSeq++), sourceId, targetId, relation, source });
+  let eid = 0;
+  const pushEdge = (sourceId, targetId, relation, isAbhihita, reason) => {
+    edges.push({ id: 'e' + (eid++), sourceId, targetId, relation, isAbhihita, source: 'inferred', reason });
   };
 
-  // Identify main Kartā entity (for sharing with sub-kriyās like क्त्वा/ल्यप्/शतृँ/तुमुँन्)
-  const mainKartaNode = nodes.find(n => {
-    if (n.type !== 'entity') return false;
-    const c = n.candidates?.[n.selectedCandidateIdx];
-    if (!c) return false;
-    return prayoga === 'Kartari' ? c.vibhakti === 0 : c.vibhakti === 2;
-  });
+  // First connect sub-kriyās & viśeṣaṇa-kṛdantas!
+  const subKriyas = nodes.filter(n => n.role === 'kriya' && n.kriyaRole === 'sub');
+  const vishKriyas = nodes.filter(n => n.role === 'kriya' && n.kriyaRole === 'visheshana');
 
-  // Connect sub-kriyās to primary kriyā + shared Kartā
-  const subKriyas = nodes.filter(n => n.type === 'kriya' && n.id !== primaryKriyaId);
   for (const sk of subKriyas) {
-    const interRel = (sk.realization === 'ktva' || sk.realization === 'lyap')
-      ? 'purvakala'
-      : (sk.realization === 'tumun' ? 'prayojana' : 'samakala');
-    if (primaryKriyaId) addEdge(primaryKriyaId, sk.id, interRel, 'inferred');
-    if (mainKartaNode) addEdge(sk.id, mainKartaNode.id, 'karta', 'inferred');
+    const isTumun = sk.manifestMode === 'sub_tumun';
+    pushEdge(
+      primaryKriya.id, sk.id,
+      isTumun ? 'prayojana' : 'purvakala',
+      false,
+      isTumun ? 'तुमुँन् प्रयोजन-क्रिया (३.३.१०)' : `${sk.manifestMode === 'sub_lyap' ? 'ल्यप् (७.१.३७)' : 'क्त्वा (३.४.२१)'} पूर्वकाल-क्रिया`
+    );
   }
 
-  // Connect entities & avyayas to their governing kriyā (or host noun for षष्ठी)
-  // Clause heuristic: a द्वितीया/करण/अधिकरण appearing immediately before a sub-kriyā attaches to that sub-kriyā!
-  const subKriyaTokIdxs = classified.filter(c => (c.kind === 'krdanta' || c.kind === 'tinanta') && tokToNode.get(c.idx)?.id !== primaryKriyaId).map(c => c.idx);
-
-  for (const item of classified) {
-    const node = tokToNode.get(item.idx);
-    if (!node || node.type === 'kriya') continue;
-    if (node.type === 'avyaya') {
-      addEdge(primaryKriyaId, node.id, 'avyaya', 'inferred');
-      continue;
-    }
-
-    const c = node.candidates[node.selectedCandidateIdx];
-    const vib = c.vibhakti;
-
-    // Check if this entity sits right before a sub-kriyā (and is NOT the main Kartā)
-    let govKriyaId = primaryKriyaId;
-    if (node.id !== mainKartaNode?.id && vib !== 0 && vib !== 5) {
-      const nextSubIdx = subKriyaTokIdxs.find(si => si > item.idx && si - item.idx <= 2);
-      if (nextSubIdx !== undefined) {
-        govKriyaId = tokToNode.get(nextSubIdx).id;
-      }
-    }
-
-    if (vib === 5) {
-      // षष्ठी: if governing kriyā is ल्युट्/घञ् (2.3.65-66), treat as कर्म/कर्ता of that kriyā!
-      if (primaryNode && (primaryNode.realization === 'lyut' || primaryNode.realization === 'ghan')) {
-        addEdge(primaryKriyaId, node.id, 'karma', 'inferred');
-      } else {
-        // Otherwise non-kāraka सम्बन्धः attached to next entity
-        const nextEnt = classified.slice(item.idx + 1).map(x => tokToNode.get(x.idx)).find(n => n && n.type === 'entity');
-        addEdge(nextEnt ? nextEnt.id : primaryKriyaId, node.id, 'sambandha', 'inferred');
-      }
-    } else if (vib === 0) {
-      const rel = prayoga === 'Karmani' ? 'karma' : 'karta';
-      addEdge(primaryKriyaId, node.id, rel, 'inferred');
-    } else if (vib === 1) {
-      addEdge(govKriyaId, node.id, 'karma', 'inferred');
-    } else if (vib === 2) {
-      const rel = (prayoga === 'Karmani' || prayoga === 'Bhave') ? 'karta' : 'karana';
-      addEdge(govKriyaId, node.id, rel, 'inferred');
-    } else if (vib === 3) {
-      addEdge(govKriyaId, node.id, 'sampradana', 'inferred');
-    } else if (vib === 4) {
-      addEdge(govKriyaId, node.id, 'apadana', 'inferred');
-    } else if (vib === 6) {
-      addEdge(govKriyaId, node.id, 'adhikarana', 'inferred');
+  for (const vk of vishKriyas) {
+    const vPos = nodes.indexOf(vk);
+    const hostEntity = nodes.slice(vPos + 1).find(n => n.role === 'entity') || nodes.find(n => n.role === 'entity');
+    if (hostEntity) {
+      pushEdge(vk.id, hostEntity.id, 'samanadhikarana', true, `शतृँ अभिहित-कर्ता ★ → ${hostEntity.surface} (समानाधिकरणम्)`);
     } else {
-      addEdge(primaryKriyaId, node.id, 'sambodhana', 'inferred');
+      pushEdge(primaryKriya.id, vk.id, 'visheshana', false, 'विशेषण-कृदन्त');
+    }
+  }
+
+  // Connect entities (choosing local sub/viśeṣaṇa kriyā for immediately preceding द्वितीया/करण/अधिकरण if applicable!)
+  let primaryKartaNode = null;
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    if (n.role === 'kriya') continue;
+    const cand = n.candidates[n.selectedCandidateIdx];
+
+    // Check if an immediately following token (within 1-2 positions, before any other kriyā) is a sub-kriyā or viśeṣaṇa-kriyā
+    let localKriya = primaryKriya;
+    if (cand && (cand.vibhakti === 1 || cand.vibhakti === 2 || cand.vibhakti === 6)) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        if (nodes[j].role === 'kriya') {
+          if (nodes[j].kriyaRole === 'sub' || nodes[j].kriyaRole === 'visheshana') {
+            localKriya = nodes[j];
+          }
+          break;
+        }
+      }
+    }
+
+    const d = deduceEdgeForEntity(n, localKriya, nodes);
+    pushEdge(d.sourceId || localKriya.id, n.id, d.relation, d.isAbhihita, d.reason);
+    if (d.relation === 'karta' && (d.sourceId === primaryKriya.id || localKriya.id === primaryKriya.id)) {
+      primaryKartaNode = n;
+    }
+  }
+
+  // Add shared-कर्ता links from sub-kriyās (क्त्वा/ल्यप्/तुमुँन्) to the shared कर्ता entity (३.४.२१ समानकर्तृकयोः!)
+  if (primaryKartaNode) {
+    for (const sk of subKriyas) {
+      pushEdge(sk.id, primaryKartaNode.id, 'karta', false, `समानकर्तृकः (Shared कर्ता with ${primaryKriya.surface})`);
     }
   }
 
   return {
-    title: 'Parsed Vākya',
-    primaryKriyaId,
-    meta: { krtyaGenitive: false },
+    rawText,
+    primaryKriyaId: primaryKriya.id,
+    krtyaKartaVib: 2, // 2 = तृतीया (default), 5 = षष्ठी (optional 2.3.71)
     nodes,
     edges,
+  };
+}
+
+export function refreshInferredEdges(graph) {
+  const primary = graph.nodes.find(n => n.id === graph.primaryKriyaId);
+  for (const edge of graph.edges) {
+    if (edge.source === 'override') continue;
+    const src = graph.nodes.find(n => n.id === edge.sourceId);
+    const tgt = graph.nodes.find(n => n.id === edge.targetId);
+    if (!src || !tgt) continue;
+    if (tgt.role === 'kriya' || edge.relation === 'samanadhikarana') continue;
+    if (src.role === 'kriya' && src.kriyaRole === 'sub' && edge.relation === 'karta') continue;
+    const hostKriya = src.role === 'kriya' ? src : primary;
+    const d = deduceEdgeForEntity(tgt, hostKriya, graph.nodes);
+    edge.sourceId = d.sourceId || (hostKriya ? hostKriya.id : edge.sourceId);
+    edge.relation = d.relation;
+    edge.isAbhihita = d.isAbhihita;
+    edge.reason = d.reason;
+  }
+}
+
+// ============================================================================
+// 5. LIVE PĀṆINIAN SEMANTIC-TO-SENTENCE RECOMPILER (WITH RULE TRACEABILITY!)
+// ============================================================================
+const SHASTHI_KRT_MODES = new Set(['krt_lyut']);
+const KRTYA_MODES = new Set(['krt_tavyat', 'krt_aniyar']);
+const NO_SHASTHI_KRT_MODES = new Set(['krt_ktavatu', 'krt_kta', 'sub_ktva', 'sub_lyap', 'sub_tumun', 'vish_shatr']);
+
+function realizeSubantaWord(stem, linga, vib, vac) {
+  const tbl = getCachedSubantaTable(stem, linga);
+  if (tbl && tbl[vib] && tbl[vib][vac] && tbl[vib][vac].length) {
+    return tbl[vib][vac][0].deva;
+  }
+  return stem;
+}
+
+function getPersonForEntity(entityNode) {
+  const cand = entityNode?.candidates[entityNode.selectedCandidateIdx];
+  if (!cand) return 0;
+  if (cand.stem === 'अस्मद्') return 2; // उत्तमपुरुषः
+  if (cand.stem === 'युष्मद्') return 1; // मध्यमपुरुषः
+  return 0; // प्रथमपुरुषः
+}
+
+/**
+ * Recompile the semantic graph + meta-semantic focus (primaryKriyaId, each Kriyā's
+ * manifestMode, lakara, krtyaKartaVib) into a fresh manifested Sanskrit sentence
+ * with full per-word Aṣṭādhyāyī sūtra traceability!
+ */
+export function recompileGraphToVakya(graph) {
+  if (!graph || !graph.nodes.length) return { sentence: '', trace: [] };
+  const primary = graph.nodes.find(n => n.id === graph.primaryKriyaId) || graph.nodes.find(n => n.role === 'kriya');
+  if (!primary) return { sentence: '', trace: [] };
+
+  const pMM = getManifestMeta(primary.manifestMode);
+  const trace = [];
+  const realizedByNodeId = new Map();
+
+  // Identify primary kriya's direct arguments
+  const pEdges = graph.edges.filter(e => e.sourceId === primary.id);
+  const hasPrimaryKarta = pEdges.some(e => e.relation === 'karta');
+  const hasPrimaryKarma = pEdges.some(e => e.relation === 'karma');
+
+  // Identify which entity is Abhihita (★) by the Primary Kriyā!
+  let abhihitaEntity = null;
+  if (pMM.abhi === 'karta') {
+    const ke = pEdges.find(e => e.relation === 'karta');
+    if (ke) abhihitaEntity = graph.nodes.find(n => n.id === ke.targetId);
+  } else if (pMM.abhi === 'karma') {
+    const ke = pEdges.find(e => e.relation === 'karma');
+    if (ke) abhihitaEntity = graph.nodes.find(n => n.id === ke.targetId);
+  }
+
+  // Step 1: Realize every Entity & Avyaya node via Pāṇinian Vibhakti Selection Rules!
+  for (const node of graph.nodes) {
+    if (node.role === 'kriya') continue;
+    if (node.role === 'avyaya') {
+      realizedByNodeId.set(node.id, { word: node.surface, vib: null, vac: null, linga: null, sutra: '१.१.३७', rule: 'स्वरादिनिपातमव्ययम् — Indeclinable unchanged' });
+      continue;
+    }
+
+    const cand = node.candidates[node.selectedCandidateIdx] || node.candidates[0];
+    if (!cand) {
+      realizedByNodeId.set(node.id, { word: node.surface, vib: 0, vac: 0, linga: 'm', sutra: '—', rule: 'Fallback surface' });
+      continue;
+    }
+
+    // Pick governing edge (prefer Primary Kriyā edge; else non-karta sub-kriyā edge; else any incoming edge)
+    const inEdges = graph.edges.filter(e => e.targetId === node.id && e.relation !== 'samanadhikarana');
+    const govEdge = inEdges.find(e => e.sourceId === primary.id)
+      || inEdges.find(e => e.relation !== 'karta')
+      || inEdges[0];
+
+    const hostNode = govEdge ? graph.nodes.find(n => n.id === govEdge.sourceId) : primary;
+    const hostMM = (hostNode && hostNode.role === 'kriya') ? getManifestMeta(hostNode.manifestMode) : pMM;
+    const rel = govEdge ? govEdge.relation : 'karta';
+
+    let vib = cand.vibhakti;
+    let sutra = '२.३.४६';
+    let rule = '';
+
+    const isAbhiHere = (abhihitaEntity && abhihitaEntity.id === node.id);
+
+    if (isAbhiHere) {
+      vib = 0;
+      sutra = '२.३.४६';
+      rule = `अभिहित ${getRelationMeta(rel).sa} ★ (by ${pMM.sa}) → प्रातिपदिकार्थे प्रथमा`;
+    } else if (rel === 'karta') {
+      if (hostNode && hostNode.id === primary.id && SHASTHI_KRT_MODES.has(primary.manifestMode)) {
+        if (hasPrimaryKarma) {
+          vib = 2; sutra = '२.३.६६';
+          rule = 'उभयप्राप्तौ कर्मणि — दोनों (कर्ता+कर्म) present with ल्युट् → कर्ता takes तृतीया!';
+        } else {
+          vib = 5; sutra = '२.३.६५';
+          rule = 'कर्तृकर्मणोः कृति — अनुक्त कर्ता with भाव-कृत् ल्युट् → षष्ठी';
+        }
+      } else if (hostNode && hostNode.id === primary.id && KRTYA_MODES.has(primary.manifestMode)) {
+        vib = graph.krtyaKartaVib === 5 ? 5 : 2;
+        sutra = '२.३.७१';
+        rule = `कृत्यानां कर्तरि वा — optional तृतीया / षष्ठी with ${pMM.sa} (currently ${VIB_SHORT[vib]})`;
+      } else {
+        vib = 2; sutra = '२.३.१८';
+        rule = `कर्तृकरणयोस्तृतीया — अनुक्त कर्ता under ${hostMM.sa} → तृतीया`;
+      }
+    } else if (rel === 'karma') {
+      if (hostNode && SHASTHI_KRT_MODES.has(hostNode.manifestMode)) {
+        vib = 5; sutra = hasPrimaryKarta ? '२.३.६६' : '२.३.६५';
+        rule = `${hasPrimaryKarta ? 'उभयप्राप्तौ कर्मणि' : 'कर्तृकर्मणोः कृति'} — अनुक्त कर्म with ल्युट् → षष्ठी`;
+      } else if (hostNode && NO_SHASTHI_KRT_MODES.has(hostNode.manifestMode)) {
+        vib = 1; sutra = '२.३.६९ + २.३.२';
+        rule = `न लोकाव्ययनिष्ठाखलर्थतृनाम् (${hostMM.sa} blocks षष्ठी!) → कर्मणि द्वितीया`;
+      } else {
+        vib = 1; sutra = '२.३.२';
+        rule = 'कर्मणि द्वितीया — अनुक्त कर्म → द्वितीया';
+      }
+    } else if (rel === 'karana') {
+      vib = 2; sutra = '२.३.१८'; rule = 'कर्तृकरणयोस्तृतीया — करणम् → तृतीया';
+    } else if (rel === 'sampradana') {
+      vib = 3; sutra = '२.३.१३'; rule = 'चतुर्थी सम्प्रदाने — सम्प्रदानम् → चतुर्थी';
+    } else if (rel === 'apadana') {
+      vib = 4; sutra = '२.३.२८'; rule = 'अपादाने पञ्चमी — अपादानम् → पञ्चमी';
+    } else if (rel === 'sambandha') {
+      vib = 5; sutra = '२.३.५०'; rule = 'षष्ठी शेषे — सम्बन्धः (Non-Kāraka) → षष्ठी';
+    } else if (rel === 'adhikarana') {
+      vib = 6; sutra = '२.३.३६'; rule = 'सप्तम्यधिकरणे च — अधिकरणम् → सप्तमी';
+    } else if (rel === 'sambodhana') {
+      vib = 7; sutra = '२.३.४७'; rule = 'सम्बोधने च → सम्बोधनम्';
+    } else if (rel === 'hetu') {
+      vib = 2; sutra = '२.३.२३'; rule = 'हेतौ — हेतुः → तृतीया';
+    } else if (rel === 'visheshana') {
+      // Defer to pass 2 (inherit host entity!)
+      vib = cand.vibhakti; sutra = 'समानाधिकरणम्'; rule = 'Inherits host Entity लिङ्ग+वचन+विभक्ति';
+    }
+
+    const word = realizeSubantaWord(cand.stem, cand.linga, vib, cand.vacana);
+    realizedByNodeId.set(node.id, {
+      word, stem: cand.stem, linga: cand.linga, vib, vac: cand.vacana,
+      roleLabel: getRelationMeta(rel).sa + (isAbhiHere ? ' ★' : ''),
+      sutra, rule,
+    });
+  }
+
+  // Step 2: Realize Viśeṣaṇa Kṛdantas (inherit host Entity's लिङ्ग + वचन + विभक्ति!)
+  for (const node of graph.nodes) {
+    if (node.role !== 'kriya' || node.kriyaRole !== 'visheshana') continue;
+    const outSam = graph.edges.find(e => e.sourceId === node.id && e.relation === 'samanadhikarana');
+    const hostInfo = outSam ? realizedByNodeId.get(outSam.targetId) : null;
+    const lg = hostInfo?.linga || 'm';
+    const vib = hostInfo?.vib ?? 0;
+    const vac = hostInfo?.vac ?? 0;
+
+    let word = node.surface;
+    if (PaniniEngine.vidyut && node.dhatu) {
+      const kRes = PaniniEngine.deriveKrdanta(node.dhatu, 'shatr', node.prefix ? { prefixes: [node.prefix] } : {});
+      if (kRes.krdantaArgs) {
+        const subTbl = PaniniEngine.deriveSubantaTableWithSteps({ krdanta: kRes.krdantaArgs }, lg, { includeSambodhana: false });
+        if (subTbl && subTbl[vib] && subTbl[vib][vac]?.length) word = subTbl[vib][vac][0].deva;
+      }
+    }
+    realizedByNodeId.set(node.id, {
+      word, stem: node.dhatu?.r + '+शतृँ', linga: lg, vib, vac,
+      roleLabel: 'विशेषण-कृदन्त ★',
+      sutra: '३.२.१२४ + समानाधिकरणम्',
+      rule: `Matches host (${hostInfo ? hostInfo.word : 'entity'}) in ${lg === 'm' ? 'पुं.' : lg === 'f' ? 'स्त्री.' : 'नपुं.'} ${VIB_SHORT[vib]} ${VAC_SHORT[vac]}`,
+    });
+  }
+
+  // Step 3: Realize Sub-Kriyās (क्त्वा / ल्यप् / तुमुँन्)
+  for (const node of graph.nodes) {
+    if (node.role !== 'kriya' || node.kriyaRole !== 'sub') continue;
+    const mm = getManifestMeta(node.manifestMode);
+    let word = node.surface;
+    if (PaniniEngine.vidyut && node.dhatu && mm.pratyayaId) {
+      const opts = mm.pratyayaId === 'lyap' ? { prefixes: [node.prefix || 'pra'] } : {};
+      const kRes = PaniniEngine.deriveKrdanta(node.dhatu, mm.pratyayaId, opts);
+      if (kRes.forms.length) word = kRes.forms[0].deva;
+    }
+    const sutra = mm.pratyayaId === 'lyap' ? '७.१.३७' : (mm.pratyayaId === 'tumun' ? '३.३.१०' : '३.४.२१');
+    const rule = mm.pratyayaId === 'lyap'
+      ? 'समासेऽनञ्पूर्वे क्त्वो ल्यप् — Prefixed prior action (अव्यय)'
+      : (mm.pratyayaId === 'tumun'
+        ? 'तुमुन्ण्वुलौ क्रियायां क्रियार्थायाम् — Purpose infinitive (अव्यय)'
+        : 'समानकर्तृकयोः पूर्वकाले — Prior action sharing कर्ता (अव्यय)');
+    realizedByNodeId.set(node.id, { word, roleLabel: mm.sa, sutra, rule });
+  }
+
+  // Step 4: Realize Primary Kriyā (Tiṅanta OR Independent Kṛdanta Kriyāpada!)
+  let primaryWord = primary.surface;
+  let primarySutra = '३.१.६८';
+  let primaryRule = '';
+  const abhiInfo = abhihitaEntity ? realizedByNodeId.get(abhihitaEntity.id) : null;
+
+  if (pMM.kind === 'tinanta' && PaniniEngine.vidyut && primary.dhatu) {
+    const pur = pMM.abhi === 'bhava' ? 0 : getPersonForEntity(abhihitaEntity);
+    const vac = pMM.abhi === 'bhava' ? 0 : (abhiInfo?.vac ?? primary.vacana ?? 0);
+    const grid = PaniniEngine.deriveTinantaTable(primary.dhatu, {
+      lakara: primary.lakara || 'Lat',
+      prayoga: pMM.prayoga,
+      prefixes: primary.prefix ? [primary.prefix] : [],
+      pada: pMM.prayoga !== 'Kartari' ? 'Atmanepada' : (primary.padaFilter || null),
+    });
+    if (grid && grid[pur] && grid[pur][vac]?.length) {
+      primaryWord = grid[pur][vac][0].deva;
+    }
+    primarySutra = pMM.prayoga === 'Kartari' ? '१.४.१०१ + ३.४.६९' : '३.१.६७ + १.३.१३';
+    primaryRule = `${pMM.sa} (${primary.lakara}) — agrees with ${pMM.abhi === 'bhava' ? 'भाव (प्रथम एक.)' : `${abhiInfo?.word || 'अभिहित'} (${PUR_SHORT[pur]} ${VAC_SHORT[vac]})`}`;
+  } else if (pMM.kind === 'krdanta_kriya' && PaniniEngine.vidyut && primary.dhatu && pMM.pratyayaId) {
+    const kRes = PaniniEngine.deriveKrdanta(primary.dhatu, pMM.pratyayaId, primary.prefix ? { prefixes: [primary.prefix] } : {});
+    const lg = pMM.abhi === 'bhava' ? 'n' : (abhiInfo?.linga || 'm');
+    const vac = pMM.abhi === 'bhava' ? 0 : (abhiInfo?.vac ?? 0);
+    if (kRes.krdantaArgs) {
+      const subTbl = PaniniEngine.deriveSubantaTableWithSteps({ krdanta: kRes.krdantaArgs }, lg, { includeSambodhana: false });
+      if (subTbl && subTbl[0] && subTbl[0][vac]?.length) primaryWord = subTbl[0][vac][0].deva;
+      else if (kRes.forms.length) primaryWord = kRes.forms[0].deva;
+    }
+    primarySutra = pMM.pratyayaId === 'lyut' ? '३.३.११५' : (KRTYA_MODES.has(primary.manifestMode) ? '३.१.९६ / ३.४.७०' : '३.२.१०२ / ३.४.७०');
+    primaryRule = `${pMM.sa} — ${pMM.abhi === 'bhava' ? 'नित्य-नपुं. एकवचनम् (भावः ★)' : `समानाधिकरण with अभिहित ${abhiInfo?.word || ''} (${lg === 'm' ? 'पुं.' : lg === 'f' ? 'स्त्री.' : 'नपुं.'} प्रथमा ${VAC_SHORT[vac]})`}`;
+  }
+
+  realizedByNodeId.set(primary.id, {
+    word: primaryWord,
+    roleLabel: 'मुख्य-क्रिया (' + pMM.sa + ')',
+    sutra: primarySutra,
+    rule: primaryRule,
+  });
+
+  // Step 5: Assemble canonical Sanskrit SOV sentence order (sub-kriyā clauses first, then main clause entities, then Primary Kriyā!)
+  const orderedNodes = [];
+  const placed = new Set();
+  const pushOrdered = (n) => { if (n && !placed.has(n.id)) { placed.add(n.id); orderedNodes.push(n); } };
+
+  // Place primary कर्ता first (if any, along with its षष्ठी-सम्बन्ध or विशेषण-कृदन्त modifiers!)
+  const attachModifiers = (ent) => {
+    for (const e of graph.edges) {
+      if (e.sourceId === ent.id && (e.relation === 'sambandha' || e.relation === 'visheshana')) {
+        pushOrdered(graph.nodes.find(x => x.id === e.targetId));
+      }
+      if (e.targetId === ent.id && e.relation === 'samanadhikarana') {
+        const vk = graph.nodes.find(x => x.id === e.sourceId);
+        if (vk) {
+          // Put vk's own karma right before vk!
+          graph.edges.filter(x => x.sourceId === vk.id && x.relation !== 'samanadhikarana').forEach(x => pushOrdered(graph.nodes.find(y => y.id === x.targetId)));
+          pushOrdered(vk);
+        }
+      }
+    }
+    pushOrdered(ent);
+  };
+
+  const kartaEdge = pEdges.find(e => e.relation === 'karta');
+  if (kartaEdge) attachModifiers(graph.nodes.find(n => n.id === kartaEdge.targetId));
+
+  // Place sub-kriyā clauses (each sub-kriyā's own arguments followed by the sub-kriyā!)
+  for (const sk of graph.nodes.filter(n => n.role === 'kriya' && n.kriyaRole === 'sub')) {
+    graph.edges.filter(e => e.sourceId === sk.id && e.relation !== 'karta').forEach(e => {
+      const t = graph.nodes.find(n => n.id === e.targetId);
+      if (t) attachModifiers(t);
+    });
+    pushOrdered(sk);
+  }
+
+  // Place remaining entities in canonical Kāraka order (adhikarana, apadana, sampradana, karana, karma...)
+  const CANON_ORDER = ['adhikarana', 'apadana', 'sampradana', 'karana', 'hetu', 'kriyavisheshana', 'avyaya', 'karma'];
+  for (const rKey of CANON_ORDER) {
+    for (const e of pEdges.filter(x => x.relation === rKey)) {
+      const t = graph.nodes.find(n => n.id === e.targetId);
+      if (t) attachModifiers(t);
+    }
+  }
+  for (const n of graph.nodes) {
+    if (n.id !== primary.id) pushOrdered(n);
+  }
+  pushOrdered(primary);
+
+  // Build sentence (applying gentle final म् -> ं sandhi before consonants!) & traceability list
+  const words = [];
+  for (let i = 0; i < orderedNodes.length; i++) {
+    const n = orderedNodes[i];
+    const info = realizedByNodeId.get(n.id);
+    if (!info) continue;
+    let w = info.word;
+    const nextW = (i + 1 < orderedNodes.length) ? (realizedByNodeId.get(orderedNodes[i + 1].id)?.word || '') : '';
+    if (w.endsWith('म्') && nextW && /^[कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह]/.test(nextW)) {
+      w = w.slice(0, -2) + 'ं';
+    }
+    words.push(w);
+    trace.push({
+      nodeId: n.id,
+      original: n.surface,
+      manifested: w,
+      roleLabel: info.roleLabel,
+      vibLabel: info.vib !== undefined && info.vib !== null ? `${VIB_SHORT[info.vib]} ${VAC_SHORT[info.vac]}` : 'अव्यय / तिङन्त',
+      sutra: info.sutra,
+      rule: info.rule,
+    });
+  }
+
+  return {
+    sentence: words.join(' ') + ' ।',
+    trace,
   };
 }

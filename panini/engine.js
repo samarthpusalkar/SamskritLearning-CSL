@@ -136,6 +136,22 @@ export function isDevanagari(str) {
 }
 
 /**
+ * Fold SLP1 to a loose case/length/retroflex-insensitive lookup key so beginners typing
+ * plain ASCII (e.g. "dataram", "kartaram", "pachakam", "pathitavan") find exact Paninian stems.
+ */
+export function foldSlp1(slp) {
+  return (slp || '')
+    .replace(/[~\\^']/g, '')
+    .replace(/A/g, 'a').replace(/I/g, 'i').replace(/U/g, 'u')
+    .replace(/F/g, 'f').replace(/X/g, 'x')
+    .replace(/w/g, 't').replace(/W/g, 'T')
+    .replace(/q/g, 'd').replace(/Q/g, 'D')
+    .replace(/[RNY]/g, 'n')
+    .replace(/[Sz]/g, 's')
+    .replace(/M/g, 'm').replace(/H/g, 'h');
+}
+
+/**
  * Convert loose ASCII / IAST / HK / ITRANS Roman input into candidate SLP1 strings.
  */
 export function romanToSlp1Candidates(raw) {
@@ -143,7 +159,7 @@ export function romanToSlp1Candidates(raw) {
   if (!s) return [];
   const out = new Set();
 
-  // Direct SLP1 (if user typed exact SLP1 like "kAraka" or "praRamya")
+  // Direct SLP1 (if user typed exact SLP1 like "dAtAram", "kAraka", "praRamya")
   if (/^[a-zA-Z~\\^']+$/.test(s)) out.add(s);
 
   // IAST -> SLP1
@@ -157,7 +173,7 @@ export function romanToSlp1Candidates(raw) {
     .replace(/ai/g, 'E').replace(/au/g, 'O');
   out.add(iast);
 
-  // Loose lowercase Roman (e.g. "namaskara", "kartavya", "pranamya", "gachhat", "shrutah", "jijnasa")
+  // Loose lowercase Roman -> SLP1
   const lo = s.toLowerCase()
     .replace(/aa/g, 'A').replace(/ii/g, 'I').replace(/ee/g, 'I').replace(/uu/g, 'U').replace(/oo/g, 'U')
     .replace(/ri(?=[bcdfghjklmnpqrstvwxyz]|$)/g, 'f')
@@ -168,27 +184,15 @@ export function romanToSlp1Candidates(raw) {
     .replace(/jn/g, 'jY').replace(/gy/g, 'jY');
   out.add(lo);
 
-  // Also try common vowel-length & retroflex variants (e.g. namaskara -> namaskAra, pranama -> praRAma)
   const variants = new Set();
-  const addHigh = [];
   for (const cand of [...out]) {
-    if (cand.includes('kara')) addHigh.push(cand.replace(/kara/g, 'kAra'));
+    if (cand.includes('kara')) variants.add(cand.replace(/kara/g, 'kAra'));
     if (cand.includes('pra') && cand.includes('nam')) {
-      addHigh.push(cand.replace(/pranam/g, 'praRam'));
-      addHigh.push(cand.replace(/pranama/g, 'praRAma'));
+      variants.add(cand.replace(/pranam/g, 'praRam'));
+      variants.add(cand.replace(/pranama/g, 'praRAma'));
     }
   }
-  addHigh.forEach(v => variants.add(v));
   out.forEach(v => variants.add(v));
-  for (const cand of [...out]) {
-    if (cand.includes('nama')) variants.add(cand.replace(/nama/g, 'nAma'));
-    if (cand.endsWith('a')) variants.add(cand.slice(0, -1) + 'A');
-    if (cand.endsWith('h')) variants.add(cand.slice(0, -1) + 'H');
-    if (cand.endsWith('m')) variants.add(cand.slice(0, -1) + 'M');
-    if (cand.includes('S')) variants.add(cand.replace(/S/g, 'z'));
-    if (cand.includes('t')) variants.add(cand.replace(/t/g, 'w'));
-    if (cand.includes('n')) variants.add(cand.replace(/n/g, 'R'));
-  }
   return [...variants].filter(Boolean);
 }
 
@@ -338,6 +342,7 @@ class PaniniEngineImpl {
     this.dhatus = null;
     this.dhatuByCode = new Map();
     this.reverse = null;
+    this.reverseFolded = null;
     this.sutras = null;
     this.sutrasKosh = null;
     this.sutraByCode = new Map();
@@ -393,6 +398,15 @@ class PaniniEngineImpl {
         })
         .then(data => {
           this.reverse = data;
+          // Build O(1) folded lookup map for loose Roman/vowel-length/retroflex search
+          const folded = new Map();
+          for (const [formSlp, arr] of Object.entries(data.forms || {})) {
+            const fk = foldSlp1(formSlp);
+            let list = folded.get(fk);
+            if (!list) { list = []; folded.set(fk, list); }
+            if (list.length < 10) list.push([formSlp, arr]);
+          }
+          this.reverseFolded = folded;
           return data;
         });
     }
@@ -671,9 +685,13 @@ class PaniniEngineImpl {
    */
   crossSearch(query, { limitPerPillar = 8 } = {}) {
     const q = (query || '').trim();
+    const tinantas = (this.tinantaIndex && this.dhatus && q)
+      ? this.lookupTinanta(q).slice(0, limitPerPillar)
+      : [];
     return {
       shabdas: this.shabdas ? this.searchShabdas(q, { limit: limitPerPillar }) : [],
       dhatus: this.dhatus ? this.searchDhatus(q, { limit: limitPerPillar }) : [],
+      tinantas,
       sutras: this.sutrasKosh ? this.searchSutras(q, { limit: limitPerPillar }) : [],
       ganas: this.ganas ? this.searchGanas(q, { limit: limitPerPillar }) : [],
       krdantas: (this.reverse && this.dhatus && q) ? this.reverseTraceKrdanta(q, { limit: limitPerPillar }) : [],
@@ -765,7 +783,12 @@ class PaniniEngineImpl {
     let pratipadika = pratipadikaSpec;
     if (pratipadikaSpec.basic) {
       const slp = isDevanagari(pratipadikaSpec.basic) ? devaToSlp1(pratipadikaSpec.basic) : pratipadikaSpec.basic;
-      pratipadika = { basic: slp };
+      // Paninian nyap (टाप्/ङीप्) feminine stems ending in आ/ई (e.g. रमा, बालिका, नदी)
+      if (genderKey === 'f' && (slp.endsWith('A') || slp.endsWith('I')) && slp.length >= 2) {
+        pratipadika = { nyap: slp };
+      } else {
+        pratipadika = { basic: slp };
+      }
     }
 
     const vibs = includeSambodhana ? VIBHAKTIS_ALL : VIBHAKTIS;
@@ -1001,6 +1024,9 @@ class PaniniEngineImpl {
     if (!this.vidyut || !stem) return null;
     const slp = isDevanagari(stem) ? devaToSlp1(stem) : stem;
     const linga = LINGA_MAP[genderKey];
+    const pratipadika = (genderKey === 'f' && (slp.endsWith('A') || slp.endsWith('I')) && slp.length >= 2)
+      ? { nyap: slp }
+      : { basic: slp };
     const table = [];
     let anyFound = false;
     for (const vibhakti of VIBHAKTIS) {
@@ -1008,7 +1034,7 @@ class PaniniEngineImpl {
       for (const vacana of VACANAS) {
         try {
           const res = this.vidyut.deriveSubantas({
-            pratipadika: { basic: slp },
+            pratipadika,
             linga,
             vibhakti,
             vacana,
@@ -1079,20 +1105,60 @@ class PaniniEngineImpl {
       return count;
     };
 
-    const VALID_COMPOUND_HEAD_END = /[aAiIuUfFeEoOsrntdmM]$/;
+    const lookupFolded = (slp, matchType, baseScore, extra = {}) => {
+      if (!this.reverseFolded) return 0;
+      const entries = this.reverseFolded.get(foldSlp1(slp));
+      if (!entries) return 0;
+      let count = 0;
+      for (const [origSlp, arr] of entries) {
+        for (const [dIdx, pIdx] of arr.slice(0, 4)) {
+          pushHit(dIdx, pratyayas[pIdx], origSlp, matchType, baseScore, extra);
+          count++;
+          if (count >= 10) return count;
+        }
+      }
+      return count;
+    };
+
+    const VALID_COMPOUND_HEAD_END = /[aAiIuUfFeEoOsr]$/;
+    const STARTS_CONSONANT = /^[kKgGNcCjJYwWqQRtTdDnpPbBmyrlvSzshL]/;
     let directHits = 0;
 
-    for (const cand of candidates) {
-      // 1. Exact pratipadika hit
-      directHits += lookupExact(cand, 'exact', 1050);
+    // Normalize final anusvara M -> m on every candidate (e.g. दातारं -> दातारम्)
+    const normCandidates = [...new Set(candidates.flatMap(c => c.endsWith('M') ? [c, c.slice(0, -1) + 'm'] : [c]))];
+    const queryIsDeva = isDevanagari(q);
 
-      // 2. Subanta de-inflection (strip vibhakti endings)
+    for (const cand of normCandidates) {
+      // 1. Exact pratipadika hit
+      directHits += lookupExact(cand, 'exact', 1080);
+
+      // 2. Subanta de-inflection (exact SLP1 first, then folded for loose Roman like dataram/kartaram/pachakam)
       for (const [suf, replacements] of SUBANTA_STRIPS) {
         if (cand.length > suf.length + 1 && cand.endsWith(suf)) {
           const base = cand.slice(0, -suf.length);
           for (const rep of replacements) {
-            const stem = base + rep;
-            directHits += lookupExact(stem, 'subanta', 960);
+            directHits += lookupExact(base + rep, 'subanta', 990);
+          }
+        }
+      }
+
+      // 2b. Loose-Roman folded exact & subanta lookup (handles dataram -> dAtf, kartaram -> kartf, pachakam -> pAcaka, pathitavan -> paWitavat!)
+      if (!queryIsDeva && (directHits === 0 || q === q.toLowerCase())) {
+        directHits += lookupFolded(cand, 'exact', 1020);
+        const fCand = foldSlp1(cand);
+        const FOLDED_STRIPS = [
+          ['taram', ['tf']], ['tarah', ['tf']], ['tarau', ['tf']], ['ta', ['tf']], ['tri', ['tf']], ['tra', ['tf']], ['tre', ['tf']],
+          ['van', ['vat']], ['vantam', ['vat']], ['vantah', ['vat']], ['vati', ['vat']],
+          ['ntam', ['t']], ['ntah', ['t']], ['nti', ['t']],
+          ['anam', ['a']], ['ena', ['a']], ['aya', ['a']], ['at', ['a']], ['sya', ['a']], ['esu', ['a']], ['ani', ['a']],
+          ['am', ['a', '']], ['ah', ['a', 'as', '']], ['im', ['i']], ['ih', ['i']], ['e', ['a']],
+        ];
+        for (const [suf, reps] of FOLDED_STRIPS) {
+          if (fCand.length > suf.length + 1 && fCand.endsWith(suf)) {
+            const base = fCand.slice(0, -suf.length);
+            for (const rep of reps) {
+              directHits += lookupFolded(base + rep, 'subanta', 970);
+            }
           }
         }
       }
@@ -1102,9 +1168,8 @@ class PaniniEngineImpl {
         if (cand.length > upSlp.length + 2 && cand.startsWith(upSlp)) {
           const rest = cand.slice(upSlp.length);
           const restVariants = [rest];
-          if (rest.startsWith('R')) restVariants.push('n' + rest.slice(1)); // प्र + णाम -> नाम, प्र + णम्य -> नम्य
+          if (rest.startsWith('R')) restVariants.push('n' + rest.slice(1));
           for (const rv of restVariants) {
-            // Check lyap stems
             if (lyapStems && lyapStems[rv]) {
               for (const dIdx of lyapStems[rv].slice(0, 6)) {
                 pushHit(dIdx, 'lyap', cand, 'upasarga-lyap', 950, {
@@ -1114,7 +1179,6 @@ class PaniniEngineImpl {
                 directHits++;
               }
             }
-            // Check general krdanta with upasarga (including inflected)
             directHits += lookupExact(rv, 'upasarga', 890, {
               prefix: upSlp === 'saM' || upSlp === 'saN' ? 'sam' : (upSlp === 'A' ? 'AN' : upSlp),
               prefixDeva: upDeva,
@@ -1134,7 +1198,8 @@ class PaniniEngineImpl {
         }
       }
 
-      // 4. Upapada / Compound decomposition (e.g., नमस्कार = नमस् + कार, कुम्भकार = कुम्भ + कार, जलज = जल + ज)
+      // 4. Upapada / Compound decomposition (ONLY if consonant-initial tail + valid head boundary!)
+      // Avoid spurious splits like दात्+आर or दत्+अर when exact/subanta already succeeded!
       const compoundForms = [cand];
       if (cand.endsWith('H') || cand.endsWith('m') || cand.endsWith('M')) {
         compoundForms.push(cand.slice(0, -1));
@@ -1147,12 +1212,11 @@ class PaniniEngineImpl {
           const head = cf.slice(0, split);
           const tail = cf.slice(split);
           if (tail.length < 2) continue;
-          // Require valid Sanskrit purvapada boundary (avoid spurious cluster breaks like नमस्क्+आर, प्रण्+आम)
+          if (!STARTS_CONSONANT.test(tail)) continue; // prevent spurious vowel-initial splits (दात्+आर)
           if (!VALID_COMPOUND_HEAD_END.test(head)) continue;
           const tailHits = forms[tail];
           if (!tailHits) continue;
           const headHits = forms[head];
-          // If direct hits already exist and head is NOT a known stem, skip noisy splits
           if (directHits > 0 && !headHits) continue;
           if (headHits || (head.length >= 3 && tail.length >= 3)) {
             let headNote = '';
