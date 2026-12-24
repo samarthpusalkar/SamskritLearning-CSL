@@ -11,7 +11,8 @@ A self-contained, static-site-ready (GitHub Pages compatible) Pāṇinian Sanskr
   - `dhatupatha.tsv` — All **2,259 Pāṇinian Dhātus** (SLP1 aupadeśika + svara + anubandhas + artha).
   - `dhatu_kosh.json` — Enriched 2,259-root JSON combining `dhatupatha.tsv` with Devanagari roots, English meanings, `पदी`, `सेट्/अनिट्/वेट्`, and `सकर्मक/अकर्मक` metadata from `ashtadhyayi-com/data`.
   - `krdanta_reverse.json` — Pre-computed reverse lookup index (**40,906 unique Kṛdanta forms**, **57,530 `(dhātu, pratyaya)` pairs**, **1,674 `ल्यप्` stems**) generated across all 2,259 roots via Vidyut.
-  - `sutrapatha.tsv` — Complete *Aṣṭādhyāyī* (~3,983 sūtras).
+  - `sutrapatha.tsv` & `sutras_kosh.json` — Complete *Aṣṭādhyāyī* (**3,983 sūtras**, 3,981 with beginner English meanings, Padaccheda, Sūtra type, and Anuvṛtti).
+  - `shabdapatha.tsv` & `shabda_kosh.json` — Complete *Śabdapāṭha* + **3,500 Amarakosha headwords** (**4,004 total entries** with Sanskrit/English meanings, genders, and synonym lists).
   - `ganapatha.json` — Complete *Gaṇapāṭha*.
   - `unadipatha.tsv` — Complete *Uṇādipāṭha*.
   - `linganushasanam.tsv` — Complete *Liṅgānuśāsanam*.

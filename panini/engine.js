@@ -24,6 +24,8 @@ import {
   Vacana,
   Lakara,
   Prayoga,
+  Purusha,
+  DhatuPada,
   Unadi,
 } from './vidyut-prakriya.js';
 
@@ -267,6 +269,32 @@ const VIBHAKTIS = [
   Vibhakti.Saptami,
 ];
 
+const VIBHAKTIS_ALL = [
+  Vibhakti.Prathama,
+  Vibhakti.Dvitiya,
+  Vibhakti.Trtiya,
+  Vibhakti.Caturthi,
+  Vibhakti.Panchami,
+  Vibhakti.Sasthi,
+  Vibhakti.Saptami,
+  Vibhakti.Sambodhana,
+];
+
+const PURUSHAS = [Purusha.Prathama, Purusha.Madhyama, Purusha.Uttama];
+
+export const LAKARA_LIST = [
+  { key: 'Lat',      sa: 'लट्',       en: 'Present',          val: Lakara.Lat },
+  { key: 'Lit',      sa: 'लिट्',      en: 'Remote Past',      val: Lakara.Lit },
+  { key: 'Lut',      sa: 'लुट्',      en: 'Periphrastic Fut', val: Lakara.Lut },
+  { key: 'Lrt',      sa: 'लृट्',      en: 'Simple Future',    val: Lakara.Lrt },
+  { key: 'Lot',      sa: 'लोट्',      en: 'Imperative',       val: Lakara.Lot },
+  { key: 'Lan',      sa: 'लङ्',       en: 'Imperfect Past',   val: Lakara.Lan },
+  { key: 'VidhiLin', sa: 'विधिलिङ्',  en: 'Optative / Should',val: Lakara.VidhiLin },
+  { key: 'AshirLin', sa: 'आशीर्लिङ्', en: 'Benedictive',      val: Lakara.AshirLin },
+  { key: 'Lun',      sa: 'लुङ्',      en: 'Aorist Past',      val: Lakara.Lun },
+  { key: 'Lrn',      sa: 'लृङ्',      en: 'Conditional',      val: Lakara.Lrn },
+];
+
 const VACANAS = [Vacana.Eka, Vacana.Dvi, Vacana.Bahu];
 
 const LINGA_MAP = {
@@ -311,11 +339,22 @@ class PaniniEngineImpl {
     this.dhatuByCode = new Map();
     this.reverse = null;
     this.sutras = null;
+    this.sutrasKosh = null;
+    this.sutraByCode = new Map();
+    this.shabdas = null;
+    this.ganas = null;
+    this.wordToGanas = new Map();
+    this.shivasutras = null;
+    this.pratyaharas = null;
     this.vidyut = null;
     this._wasmPromise = null;
     this._koshPromise = null;
     this._revPromise = null;
     this._sutraPromise = null;
+    this._sutraKoshPromise = null;
+    this._shabdaPromise = null;
+    this._ganaPromise = null;
+    this._shivaPromise = null;
   }
 
   async loadDhatuKosh() {
@@ -410,6 +449,318 @@ class PaniniEngineImpl {
     const res = await fetch(new URL(filename, DATA_URL));
     if (!res.ok) throw new Error(`Upadesha file not found: ${filename}`);
     return filename.endsWith('.json') ? res.json() : res.text();
+  }
+
+  async loadSutrasKosh() {
+    if (this.sutrasKosh) return this.sutrasKosh;
+    if (!this._sutraKoshPromise) {
+      this._sutraKoshPromise = fetch(new URL('sutras_kosh.json', DATA_URL))
+        .then(r => {
+          if (!r.ok) throw new Error(`Failed to load sutras_kosh.json (${r.status})`);
+          return r.json();
+        })
+        .then(data => {
+          this.sutrasKosh = data.sutras || [];
+          this.sutraByCode.clear();
+          this.sutrasKosh.forEach((s, idx) => {
+            s._idx = idx;
+            const [a, p] = s.c.split('.').map(Number);
+            s._a = a; s._p = p;
+            s._eLow = (s.e || '').toLowerCase();
+            s._enLow = (s.en || '').toLowerCase();
+            this.sutraByCode.set(s.c, s);
+          });
+          return this.sutrasKosh;
+        });
+    }
+    return this._sutraKoshPromise;
+  }
+
+  async loadShabdaKosh() {
+    if (this.shabdas) return this.shabdas;
+    if (!this._shabdaPromise) {
+      this._shabdaPromise = fetch(new URL('shabda_kosh.json', DATA_URL))
+        .then(r => {
+          if (!r.ok) throw new Error(`Failed to load shabda_kosh.json (${r.status})`);
+          return r.json();
+        })
+        .then(data => {
+          this.shabdas = data.words || [];
+          this.shabdas.forEach((w, idx) => {
+            w._idx = idx;
+            w._enLow = (w.en || '').toLowerCase();
+          });
+          return this.shabdas;
+        });
+    }
+    return this._shabdaPromise;
+  }
+
+  async loadGanapatha() {
+    if (this.ganas) return this.ganas;
+    if (!this._ganaPromise) {
+      this._ganaPromise = fetch(new URL('ganapatha.json', DATA_URL))
+        .then(r => {
+          if (!r.ok) throw new Error(`Failed to load ganapatha.json (${r.status})`);
+          return r.json();
+        })
+        .then(data => {
+          const raw = data.data || [];
+          this.wordToGanas.clear();
+          this.ganas = raw.map((g, idx) => {
+            const members = (g.words || '')
+              .replace(/<<[^>]*>>/g, '')
+              .replace(/\[\[[^\]]*\]\]/g, '')
+              .split(/[।|,\n]+/)
+              .map(x => x.trim())
+              .filter(x => x && x.length <= 24 && !x.includes('गणसूत्र'));
+            const item = {
+              idx,
+              ind: g.ind,
+              name: (g.name || '').trim(),
+              sutra: (g.sutra || '').trim(),
+              vartika: (g.vartika || '').trim(),
+              wordsRaw: g.words || '',
+              members,
+            };
+            for (const m of members) {
+              const arr = this.wordToGanas.get(m);
+              if (arr) { if (arr.length < 12) arr.push(item); }
+              else this.wordToGanas.set(m, [item]);
+            }
+            return item;
+          });
+          return this.ganas;
+        });
+    }
+    return this._ganaPromise;
+  }
+
+  async loadShivasutras() {
+    if (this.shivasutras && this.pratyaharas) return { shivasutras: this.shivasutras, pratyaharas: this.pratyaharas };
+    if (!this._shivaPromise) {
+      this._shivaPromise = Promise.all([
+        fetch(new URL('shivasutra.json', DATA_URL)).then(r => r.json()),
+        fetch(new URL('pratyahara.json', DATA_URL)).then(r => r.json()),
+      ]).then(([ss, pr]) => {
+        this.shivasutras = ss.data || [];
+        this.pratyaharas = pr.data || [];
+        return { shivasutras: this.shivasutras, pratyaharas: this.pratyaharas };
+      });
+    }
+    return this._shivaPromise;
+  }
+
+  getSutraByCode(code) {
+    return this.sutraByCode.get(code) || null;
+  }
+
+  findGanasForWord(word) {
+    if (!this.wordToGanas || !word) return [];
+    return this.wordToGanas.get(word.trim()) || [];
+  }
+
+  searchSutras(query, { adhyaya = 0, pada = 0, type = '', limit = 60 } = {}) {
+    if (!this.sutrasKosh) return [];
+    const qRaw = (query || '').trim();
+    const qLow = qRaw.toLowerCase();
+    const out = [];
+    for (const s of this.sutrasKosh) {
+      if (adhyaya && s._a !== adhyaya) continue;
+      if (pada && s._p !== pada) continue;
+      if (type && !(s.t || '').startsWith(type)) continue;
+      if (!qRaw) {
+        out.push([10, s]);
+        if (out.length >= limit) break;
+        continue;
+      }
+      let score = 0;
+      if (s.c === qRaw) score = 1000;
+      else if (s.c.startsWith(qRaw)) score = 850;
+      else if (s.s === qRaw) score = 950;
+      else if (s.s.includes(qRaw)) score = 700;
+      else if (s._eLow.includes(qLow)) score = 600;
+      else if (s.pc && s.pc.includes(qRaw)) score = 520;
+      else if (s._enLow.includes(qLow)) score = 400;
+      else if (s.t && s.t.includes(qRaw)) score = 350;
+      if (score > 0) out.push([score, s]);
+    }
+    if (qRaw) out.sort((a, b) => b[0] - a[0] || a[1]._idx - b[1]._idx);
+    return out.slice(0, limit).map(x => x[1]);
+  }
+
+  searchShabdas(query, { linga = '', source = '', limit = 80 } = {}) {
+    if (!this.shabdas) return [];
+    const qRaw = (query || '').trim();
+    const qLow = qRaw.toLowerCase();
+    const out = [];
+    for (const w of this.shabdas) {
+      if (linga && w.l !== linga) continue;
+      if (source && w.src !== source) continue;
+      if (!qRaw) {
+        out.push([w.src === 'sp' ? 100 : 10, w]);
+        continue;
+      }
+      let score = 0;
+      if (w.w === qRaw || w.rm === qLow) score = 1000;
+      else if (w.w.startsWith(qRaw) || w.rm.startsWith(qLow)) score = 750;
+      else if (w.w.includes(qRaw) || w.rm.includes(qLow)) score = 500;
+      else if (w.syn && w.syn.includes(qRaw)) score = 420;
+      else if (w.ar && w.ar.includes(qRaw)) score = 360;
+      else if (w._enLow.includes(qLow)) score = 340;
+      if (score > 0) {
+        if (w.src === 'sp') score += 60;
+        out.push([score, w]);
+      }
+    }
+    out.sort((a, b) => b[0] - a[0] || a[1]._idx - b[1]._idx);
+    return out.slice(0, limit).map(x => x[1]);
+  }
+
+  searchGanas(query, { limit = 60 } = {}) {
+    if (!this.ganas) return [];
+    const qRaw = (query || '').trim();
+    if (!qRaw) return this.ganas.slice(0, limit);
+    const out = [];
+    for (const g of this.ganas) {
+      let score = 0;
+      if (g.name === qRaw || g.sutra === qRaw) score = 1000;
+      else if (g.name.includes(qRaw)) score = 800;
+      else if (g.members.includes(qRaw)) score = 750;
+      else if (g.wordsRaw.includes(qRaw)) score = 450;
+      if (score > 0) out.push([score, g]);
+    }
+    out.sort((a, b) => b[0] - a[0] || a[1].idx - b[1].idx);
+    return out.slice(0, limit).map(x => x[1]);
+  }
+
+  /**
+   * Unified Cross-Data Search across Kośa, Dhātupāṭha, Sūtrapāṭha, Gaṇapāṭha, & Reverse Kṛdanta.
+   */
+  crossSearch(query, { limitPerPillar = 8 } = {}) {
+    const q = (query || '').trim();
+    return {
+      shabdas: this.shabdas ? this.searchShabdas(q, { limit: limitPerPillar }) : [],
+      dhatus: this.dhatus ? this.searchDhatus(q, { limit: limitPerPillar }) : [],
+      sutras: this.sutrasKosh ? this.searchSutras(q, { limit: limitPerPillar }) : [],
+      ganas: this.ganas ? this.searchGanas(q, { limit: limitPerPillar }) : [],
+      krdantas: (this.reverse && this.dhatus && q) ? this.reverseTraceKrdanta(q, { limit: limitPerPillar }) : [],
+    };
+  }
+
+  _formatSteps(history) {
+    return (history || []).map(st => {
+      const code = st.rule?.code || '';
+      const source = st.rule?.source || 'ashtadhyayi';
+      const sk = this.sutraByCode.get(code);
+      return {
+        code,
+        source,
+        sutraDeva: (sk ? sk.s : '') || this.getSutraText(code, source),
+        sutraEn: sk ? (sk.en || '') : '',
+        resultDeva: (st.result || []).map(t => slp1ToDeva(t.text)).filter(Boolean).join(' + '),
+      };
+    });
+  }
+
+  /**
+   * Derive a full 3x3 Tinanta (Purusha x Vacana) conjugation table with step-by-step Prakriya.
+   */
+  deriveTinantaTable(dhatuObj, {
+    lakara = Lakara.Lat,
+    prayoga = Prayoga.Kartari,
+    sanadi = [],
+    prefixes = [],
+    pada = null,
+  } = {}) {
+    if (!this.vidyut || !dhatuObj) return null;
+    const gana = GANA_ENUM[dhatuObj.g];
+    if (gana === undefined) return null;
+
+    const dhatu = {
+      aupadeshika: dhatuObj.a,
+      gana,
+      sanadi: (sanadi || []).map(s => (typeof s === 'string' ? Sanadi[s] : s)).filter(x => x !== undefined),
+      prefixes: prefixes || [],
+    };
+
+    const lakaraVal = typeof lakara === 'string' ? Lakara[lakara] : lakara;
+    const prayogaVal = typeof prayoga === 'string' ? Prayoga[prayoga] : prayoga;
+    const padaVal = typeof pada === 'string' ? DhatuPada[pada] : pada;
+
+    const rows = [];
+    let anyFound = false;
+    for (const purusha of PURUSHAS) {
+      const row = [];
+      for (const vacana of VACANAS) {
+        let cells = [];
+        try {
+          const res = this.vidyut.deriveTinantas({
+            dhatu,
+            lakara: lakaraVal,
+            prayoga: prayogaVal,
+            purusha,
+            vacana,
+            pada: padaVal,
+          });
+          const seen = new Set();
+          for (const p of res) {
+            const deva = slp1ToDeva(p.text);
+            if (!deva || seen.has(deva)) continue;
+            seen.add(deva);
+            cells.push({ slp1: p.text, deva, steps: this._formatSteps(p.history) });
+          }
+        } catch (_) {
+          cells = [];
+        }
+        if (cells.length) anyFound = true;
+        row.push(cells);
+      }
+      rows.push(row);
+    }
+    return anyFound ? rows : null;
+  }
+
+  /**
+   * Derive a full 7x3 or 8x3 Subanta table WITH step-by-step Prakriya for every cell!
+   * pratipadikaSpec: either { basic: "राम" } or { krdanta: krdantaArgs }
+   */
+  deriveSubantaTableWithSteps(pratipadikaSpec, genderKey = 'm', { includeSambodhana = true } = {}) {
+    if (!this.vidyut || !pratipadikaSpec) return null;
+    const linga = LINGA_MAP[genderKey];
+    if (linga === undefined) return null;
+
+    let pratipadika = pratipadikaSpec;
+    if (pratipadikaSpec.basic) {
+      const slp = isDevanagari(pratipadikaSpec.basic) ? devaToSlp1(pratipadikaSpec.basic) : pratipadikaSpec.basic;
+      pratipadika = { basic: slp };
+    }
+
+    const vibs = includeSambodhana ? VIBHAKTIS_ALL : VIBHAKTIS;
+    const rows = [];
+    let anyFound = false;
+    for (const vibhakti of vibs) {
+      const row = [];
+      for (const vacana of VACANAS) {
+        let cells = [];
+        try {
+          const res = this.vidyut.deriveSubantas({ pratipadika, linga, vibhakti, vacana });
+          const seen = new Set();
+          for (const p of res) {
+            const deva = slp1ToDeva(p.text);
+            if (!deva || seen.has(deva)) continue;
+            seen.add(deva);
+            cells.push({ slp1: p.text, deva, steps: this._formatSteps(p.history) });
+          }
+        } catch (_) {
+          cells = [];
+        }
+        if (cells.length) anyFound = true;
+        row.push(cells);
+      }
+      rows.push(row);
+    }
+    return anyFound ? rows : null;
   }
 
   getSutraText(code, source = 'ashtadhyayi') {
@@ -820,4 +1171,4 @@ class PaniniEngineImpl {
 }
 
 export const PaniniEngine = new PaniniEngineImpl();
-export { Gana, Krt, Sanadi, Linga, Vibhakti, Vacana, Lakara, Prayoga, Unadi };
+export { Gana, Krt, Sanadi, Linga, Vibhakti, Vacana, Lakara, Prayoga, Purusha, DhatuPada, Unadi };
