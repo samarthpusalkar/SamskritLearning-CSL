@@ -812,6 +812,7 @@ mark.hl {
 import {
   PaniniEngine,
   LAKARA_LIST,
+  KRT_SEMANTIC_GLOSS,
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
@@ -1057,17 +1058,20 @@ import {
 
       const items = PaniniEngine.searchShabdas(q, { linga: state.koshaLinga, source: state.koshaSrc, limit: 80 });
       metaEl.textContent = items.length + (items.length === 80 ? '+ shown' : ' entries');
-      bodyEl.innerHTML = '<div class="cards-grid">' + items.map((w, i) =>
-        '<button type="button" class="ecard" data-sh-idx="' + i + '">' +
-          '<div class="ecard-top">' +
-            '<span class="ecard-main">' + highlight(w.w, q) + '</span>' +
-            '<span class="etag kosha">' + lingaLabel(w.l) + (w.src === 'am' ? ' • अमर' : '') + '</span>' +
-          '</div>' +
-          (w.ar ? '<div class="dev" style="font-size:13.5px; color:#4A433A;">' + highlight(w.ar, q) + '</div>' : '') +
-          (w.en ? '<div class="ecard-sub">' + highlight(w.en, q) + '</div>' : '') +
-          (w.syn ? '<div class="ecard-sub dev" style="font-size:12.5px; color:var(--blue);">पर्यायाः: ' + highlight(w.syn.slice(0, 58), q) + '</div>' : '') +
-        '</button>'
-      ).join('') + '</div>';
+      bodyEl.innerHTML = '<div class="cards-grid">' + items.map((w, i) => {
+        const wEn = w.en || PaniniEngine.getWordEnglish(w.w);
+        return (
+          '<button type="button" class="ecard" data-sh-idx="' + i + '">' +
+            '<div class="ecard-top">' +
+              '<span class="ecard-main">' + highlight(w.w, q) + '</span>' +
+              '<span class="etag kosha">' + lingaLabel(w.l) + (w.src === 'am' ? ' • अमर' : '') + '</span>' +
+            '</div>' +
+            (wEn ? '<div style="font-size:12.5px; font-weight:600; color:#1D1B18;">' + highlight(wEn, q) + '</div>' : '') +
+            (w.ar ? '<div class="dev" style="font-size:13px; color:#5A5147;">' + highlight(w.ar, q) + '</div>' : '') +
+            (w.syn ? '<div class="ecard-sub dev" style="font-size:12.5px; color:var(--blue);">पर्यायाः: ' + highlight(w.syn.slice(0, 58), q) + '</div>' : '') +
+          '</button>'
+        );
+      }).join('') + '</div>';
 
       document.getElementById('btn-custom-decline').addEventListener('click', () => {
         const val = document.getElementById('custom-word-in').value.trim();
@@ -1320,12 +1324,16 @@ import {
     if (res.shabdas.length) {
       blocks.push(
         '<div><div class="sec-group-title"><span class="etag kosha">📖 कोशः / शब्दपाठः (Words • ' + res.shabdas.length + ')</span></div>' +
-        '<div class="cards-grid">' + res.shabdas.map((w, i) =>
-          '<button type="button" class="ecard" data-x-sh="' + i + '">' +
-            '<div class="ecard-top"><span class="ecard-main">' + highlight(w.w, q) + '</span><span class="etag kosha">' + lingaLabel(w.l) + '</span></div>' +
-            '<div class="ecard-sub">' + highlight([w.ar, w.en].filter(Boolean).join(' — '), q) + '</div>' +
-          '</button>'
-        ).join('') + '</div></div>'
+        '<div class="cards-grid">' + res.shabdas.map((w, i) => {
+          const wEn = w.en || PaniniEngine.getWordEnglish(w.w);
+          return (
+            '<button type="button" class="ecard" data-x-sh="' + i + '">' +
+              '<div class="ecard-top"><span class="ecard-main">' + highlight(w.w, q) + '</span><span class="etag kosha">' + lingaLabel(w.l) + '</span></div>' +
+              (wEn ? '<div style="font-size:12.5px; font-weight:600; color:#1D1B18;">' + highlight(wEn, q) + '</div>' : '') +
+              (w.ar ? '<div class="ecard-sub dev">' + highlight(w.ar, q) + '</div>' : '') +
+            '</button>'
+          );
+        }).join('') + '</div></div>'
       );
     }
 
@@ -1409,12 +1417,24 @@ import {
   // =========================================================================
   function renderPrakriyaBox(inspected) {
     if (!inspected || !inspected.steps || !inspected.steps.length) return '';
+    const m = inspected.meaning;
+    const meaningStrip = (m && m.finalEn)
+      ? '<div style="background:#FFFDF8; border:1px solid #C8DEC4; border-radius:8px; padding:6px 10px; font-size:12.5px; color:#1D1B18;">' +
+          '<strong>English Meaning:</strong> <span style="color:var(--green); font-weight:700;">“' + esc(m.finalEn) + '”</span>' +
+          (m.chain && m.chain.length
+            ? '<div style="font-size:11.5px; color:var(--ink-muted); margin-top:2px;">' +
+                m.chain.map(c => '<span class="dev" style="font-weight:700;">' + esc(c.sa) + '</span> (' + esc(c.en) + ')').join(' → ') +
+              '</div>'
+            : '') +
+        '</div>'
+      : '';
     return (
       '<div class="prakriya-box" id="prakriya-box">' +
         '<div class="prakriya-head">' +
           '<div><strong style="color:var(--green);">पाणिनीय-प्रक्रिया (Aṣṭādhyāyī Steps):</strong> <span class="dev" style="font-size:21px; font-weight:700; color:var(--ink);">' + esc(inspected.deva) + '</span> <span style="font-size:12px; color:var(--ink-muted);">(' + esc(inspected.label) + ' • ' + inspected.steps.length + ' steps)</span></div>' +
           '<button type="button" class="f-pill" id="btn-close-steps">✕ Hide</button>' +
         '</div>' +
+        meaningStrip +
         '<div style="font-size:11.5px; color:var(--ink-muted);">Click any blue sūtra number below to inspect its beginner English meaning &amp; Padaccheda.</div>' +
         '<div class="steps-list">' +
           inspected.steps.map(st =>
@@ -1562,7 +1582,18 @@ import {
                   if (!cells.length) return '<td style="color:var(--ink-muted);">—</td>';
                   return '<td>' + cells.slice(0, 2).map(c => {
                     const id = cellLookup.length;
-                    cellLookup.push({ label: PURUSHA_LABELS[ri].split(' ')[0] + ' • ' + ['एक.', 'द्वि.', 'बहु.'][ci], deva: c.deva, steps: c.steps });
+                    const sanMap = { Ric: 'nic', san: 'san', yaN: 'yaN' };
+                    const cellMeaning = PaniniEngine.composeEnglishMeaning({
+                      kind: 'tinanta',
+                      dhatu: d,
+                      prefix: state.wb.prefix,
+                      sanadiKey: sanMap[state.wb.sanadi] || (state.wb.prayoga !== 'Kartari' ? 'yak' : ''),
+                      prayoga: state.wb.prayoga,
+                      lakara: state.wb.lakara,
+                      purusha: ri,
+                      vacana: ci,
+                    });
+                    cellLookup.push({ label: PURUSHA_LABELS[ri].split(' ')[0] + ' • ' + ['एक.', 'द्वि.', 'बहु.'][ci], deva: c.deva, steps: c.steps, meaning: cellMeaning });
                     const picked = state.wb.inspectedForm && state.wb.inspectedForm.deva === c.deva;
                     return '<button type="button" class="form-btn' + (picked ? ' picked' : '') + '" data-cell-id="' + id + '">' + esc(c.deva) + '</button>';
                   }).join('') + '</td>';
@@ -1613,6 +1644,16 @@ import {
         '</div>' +
         '<div class="krt-cards">' + derivedList.map(item => {
           const isPick = activeK && item.meta.id === activeK.meta.id;
+          const kGloss = KRT_SEMANTIC_GLOSS[item.meta.id === 'ghan' ? 'ghany' : item.meta.id];
+          const kComp = PaniniEngine.composeEnglishMeaning({
+            kind: 'subanta',
+            stem: item.res.forms[0].deva,
+            isKrdanta: true,
+            isAvyaya: true,
+            dhatu: d,
+            prefix: state.wb.prefix || (item.meta.id === 'lyap' ? 'pra' : ''),
+            krtId: item.meta.id === 'ghan' ? 'ghany' : item.meta.id,
+          });
           return (
             '<button type="button" class="krt-card' + (isPick ? ' picked' : '') + '" data-pick-krt="' + item.meta.id + '">' +
               '<div class="ecard-top">' +
@@ -1620,6 +1661,7 @@ import {
                 '<span class="etag ' + item.meta.cls + '">' + item.meta.name + '</span>' +
               '</div>' +
               '<div style="font-size:11px; color:var(--ink-muted);">अभिहित: <strong>' + item.meta.abhi + '</strong></div>' +
+              (kComp?.finalEn ? '<div style="font-size:11px; color:#2E4A35; font-weight:600; margin-top:2px;">' + esc(kComp.finalEn) + '</div>' : (kGloss ? '<div style="font-size:10.5px; color:var(--ink-muted);">' + esc(kGloss.en) + '</div>' : '')) +
             '</button>'
           );
         }).join('') + '</div>';
@@ -1627,9 +1669,26 @@ import {
       const subCellLookup = [];
       if (activeK) {
         const f0 = activeK.res.forms[0];
+        const activeKrtKey = activeK.meta.id === 'ghan' ? 'ghany' : activeK.meta.id;
+        const activeKrtComp = PaniniEngine.composeEnglishMeaning({
+          kind: 'subanta',
+          stem: f0.deva,
+          isKrdanta: true,
+          isAvyaya: true,
+          dhatu: d,
+          prefix: state.wb.prefix || (activeK.meta.id === 'lyap' ? 'pra' : ''),
+          krtId: activeKrtKey,
+        });
         inner +=
           '<div class="abhihita-banner">' +
-            '<span><strong class="dev" style="font-size:18px;">' + esc(d.r) + ' + ' + activeK.meta.name + ' ⇒ ' + esc(activeK.res.forms.map(x => x.deva).slice(0, 3).join(' / ')) + '</strong> • अभिहित: ' + activeK.meta.abhi + (activeK.res.note ? ' • ' + activeK.res.note : '') + '</span>' +
+            '<div>' +
+              '<div><strong class="dev" style="font-size:18px;">' + esc(d.r) + ' + ' + activeK.meta.name + ' ⇒ ' + esc(activeK.res.forms.map(x => x.deva).slice(0, 3).join(' / ')) + '</strong> • अभिहित: ' + activeK.meta.abhi + (activeK.res.note ? ' • ' + activeK.res.note : '') + '</div>' +
+              (activeKrtComp?.finalEn
+                ? '<div style="font-size:12px; color:#1D1B18; margin-top:2px;"><strong>Meaning:</strong> “' + esc(activeKrtComp.finalEn) + '”' +
+                    (KRT_SEMANTIC_GLOSS[activeKrtKey] ? ' <span style="color:var(--ink-muted);">(' + esc(activeK.meta.name) + ': ' + esc(KRT_SEMANTIC_GLOSS[activeKrtKey].en) + ')</span>' : '') +
+                  '</div>'
+                : '') +
+            '</div>' +
             '<button type="button" class="f-pill active" id="btn-krt-steps">📜 Show Kṛdanta Sūtras (' + f0.steps.length + ')</button>' +
           '</div>';
 
@@ -1655,7 +1714,18 @@ import {
                     if (!cells.length) return '<td style="color:var(--ink-muted);">—</td>';
                     return '<td>' + cells.slice(0, 2).map(c => {
                       const id = subCellLookup.length;
-                      subCellLookup.push({ label: VIB_LABELS[ri] + ' • ' + ['एक.', 'द्वि.', 'बहु.'][ci], deva: c.deva, steps: c.steps });
+                      const scMeaning = PaniniEngine.composeEnglishMeaning({
+                        kind: 'subanta',
+                        stem: f0.deva,
+                        isKrdanta: true,
+                        dhatu: d,
+                        prefix: state.wb.prefix || '',
+                        krtId: activeKrtKey,
+                        linga: state.wb.pickedKrtGender,
+                        vibhakti: ri,
+                        vacana: ci,
+                      });
+                      subCellLookup.push({ label: VIB_LABELS[ri] + ' • ' + ['एक.', 'द्वि.', 'बहु.'][ci], deva: c.deva, steps: c.steps, meaning: scMeaning });
                       const picked = state.wb.inspectedForm && state.wb.inspectedForm.deva === c.deva;
                       return '<button type="button" class="form-btn' + (picked ? ' picked' : '') + '" data-scell-id="' + id + '">' + esc(c.deva) + '</button>';
                     }).join('') + '</td>';
@@ -1693,6 +1763,7 @@ import {
     if (state.wb.kind === 'word') {
       const w = state.wb.word;
       const meta = state.wb.wordMeta;
+      const wordEn = (meta && meta.en) || PaniniEngine.getWordEnglish(w);
       const ganas = PaniniEngine.findGanasForWord(w);
       const krdTraces = PaniniEngine.reverseTraceKrdanta(w, { limit: 3 });
 
@@ -1709,8 +1780,8 @@ import {
               ganas.map(g => '<button type="button" class="etag gana" style="cursor:pointer;" data-w-gana="' + g.idx + '">गण: ' + esc(g.name) + '</button>').join('') +
             '</div>' +
           '</div>' +
-          (meta && meta.ar ? '<div class="dev" style="font-size:15.5px; color:#3E372F;">अर्थः — ' + esc(meta.ar) + '</div>' : '') +
-          (meta && meta.en ? '<div style="font-size:13px; color:var(--ink-muted);"><strong>Meaning:</strong> ' + esc(meta.en) + '</div>' : '') +
+          (wordEn ? '<div style="font-size:14px; color:#166534; font-weight:700;"><strong>English Meaning:</strong> ' + esc(wordEn) + '</div>' : '') +
+          (meta && meta.ar ? '<div class="dev" style="font-size:15px; color:#3E372F;">संस्कृत-अर्थः — ' + esc(meta.ar) + '</div>' : '') +
           (meta && meta.syn
             ? '<div><div style="font-size:11px; font-weight:700; color:var(--ink-muted); margin-bottom:4px;">AMARAKOSHA SYNONYMS (click any to decline):</div>' +
               '<div class="chip-wrap">' + meta.syn.split(',').map(s => s.trim()).filter(Boolean).map(s =>
@@ -1749,7 +1820,15 @@ import {
                   if (!cells.length) return '<td style="color:var(--ink-muted);">—</td>';
                   return '<td>' + cells.slice(0, 2).map(c => {
                     const id = cellLookup.length;
-                    cellLookup.push({ label: VIB_LABELS[ri] + ' • ' + ['एक.', 'द्वि.', 'बहु.'][ci], deva: c.deva, steps: c.steps });
+                    const wcMeaning = PaniniEngine.composeEnglishMeaning({
+                      kind: 'subanta',
+                      stem: w,
+                      linga: state.wb.wordLinga,
+                      vibhakti: ri,
+                      vacana: ci,
+                      customEn: wordEn,
+                    });
+                    cellLookup.push({ label: VIB_LABELS[ri] + ' • ' + ['एक.', 'द्वि.', 'बहु.'][ci], deva: c.deva, steps: c.steps, meaning: wcMeaning });
                     const picked = state.wb.inspectedForm && state.wb.inspectedForm.deva === c.deva;
                     return '<button type="button" class="form-btn' + (picked ? ' picked' : '') + '" data-wcell-id="' + id + '">' + esc(c.deva) + '</button>';
                   }).join('') + '</td>';
@@ -1892,6 +1971,7 @@ import {
     PaniniEngine.loadSutrasKosh(),
     PaniniEngine.loadSutrapatha().catch(() => {}),
     PaniniEngine.loadShabdaKosh(),
+    PaniniEngine.loadEnglishGloss().catch(() => {}),
     PaniniEngine.loadGanapatha(),
     PaniniEngine.loadShivasutras(),
     PaniniEngine.loadReverseIndex(),

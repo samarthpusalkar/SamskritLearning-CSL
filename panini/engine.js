@@ -334,6 +334,100 @@ const SUBANTA_STRIPS = [
   ['H', ['']], ['m', ['']], ['M', ['']], ['e', ['a', 'A']], ['A', ['a']], ['a', ['']],
 ];
 
+// 22 Canonical Paninian Upasargas with semantic English glosses
+export const UPASARGA_LIST = [
+  { slp1: '',      deva: '--',   en: '' },
+  { slp1: 'pra',   deva: 'प्र',   en: 'forth, forward, intensely' },
+  { slp1: 'parA',  deva: 'परा',  en: 'away, back, opposite' },
+  { slp1: 'apa',   deva: 'अप',   en: 'away, off, removing' },
+  { slp1: 'sam',   deva: 'सम्',  en: 'together, completely' },
+  { slp1: 'anu',   deva: 'अनु',  en: 'after, along, following' },
+  { slp1: 'ava',   deva: 'अव',   en: 'down, off, away' },
+  { slp1: 'nis',   deva: 'निस्', en: 'out of, completely, without' },
+  { slp1: 'nir',   deva: 'निर्', en: 'out, free from, away' },
+  { slp1: 'dus',   deva: 'दुस्', en: 'badly, with difficulty' },
+  { slp1: 'dur',   deva: 'दुर्', en: 'badly, hard to' },
+  { slp1: 'vi',    deva: 'वि',   en: 'apart, distinctly, specially' },
+  { slp1: 'AN',    deva: 'आङ्',  en: 'towards, back, fully' },
+  { slp1: 'ni',    deva: 'नि',   en: 'down, into, within' },
+  { slp1: 'aDi',   deva: 'अधि',  en: 'over, upon, above' },
+  { slp1: 'api',   deva: 'अपि',  en: 'near, onto, also' },
+  { slp1: 'ati',   deva: 'अति',  en: 'beyond, excessively' },
+  { slp1: 'su',    deva: 'सु',   en: 'well, easily, auspiciously' },
+  { slp1: 'ud',    deva: 'उद्',  en: 'up, upwards, out' },
+  { slp1: 'aBi',   deva: 'अभि',  en: 'towards, facing, fully' },
+  { slp1: 'prati', deva: 'प्रति', en: 'back, towards, against' },
+  { slp1: 'pari',  deva: 'परि',  en: 'around, completely' },
+  { slp1: 'upa',   deva: 'उप',   en: 'near, towards, sub-' },
+];
+
+export const SANADI_GLOSS = [
+  { key: '',       sa: '--',     en: 'Simple root (कर्तरि / direct action)', prayoga: 'Kartari', sanadi: [] },
+  { key: 'yak',    sa: 'यक्',    en: 'Passive / Impersonal (कर्मणि / भावे — "is being ...ed")', prayoga: 'Karmani', sanadi: [] },
+  { key: 'nic',    sa: 'णिच्',   en: 'Causative (प्रेरणार्थे — "causes to ...")', prayoga: 'Kartari', sanadi: ['Ric'] },
+  { key: 'nic_yak',sa: 'णिच्+यक्', en: 'Passive Causative ("is caused to ...")', prayoga: 'Karmani', sanadi: ['Ric'] },
+  { key: 'san',    sa: 'सन्',    en: 'Desiderative (इच्छार्थे — "desires to ...")', prayoga: 'Kartari', sanadi: ['san'] },
+  { key: 'yaN',    sa: 'यङ्',    en: 'Intensive / Frequentative (पौनःपुन्ये — "repeatedly ...")', prayoga: 'Kartari', sanadi: ['yaN'] },
+  { key: 'yaNluk', sa: 'यङ्लुक्', en: 'Intensive without य ("intensely ...")', prayoga: 'Kartari', sanadi: ['yaNluk'] },
+];
+
+export const KRT_SEMANTIC_GLOSS = {
+  trch:    { sa: 'तृच्',     abhi: 'कर्ता',      en: 'agent / habitual doer ("one who ...")',          tpl: v => `one who ${v}` },
+  nvul:    { sa: 'ण्वुल्',    abhi: 'कर्ता',      en: 'agent / doer ("one who ...")',                   tpl: v => `one who ${v}` },
+  shatr:   { sa: 'शतृँ',     abhi: 'कर्ता',      en: 'present active participle ("...-ing")',          tpl: v => `while doing (${v})` },
+  shanach: { sa: 'शानच्',    abhi: 'कर्ता/कर्म', en: 'present middle/passive participle ("...-ing / being ...ed")', tpl: v => `${v} (ongoing / passive)` },
+  kta:     { sa: 'क्त',      abhi: 'कर्म/भाव',   en: 'past passive participle ("...ed / completed")',   tpl: v => `${v} (completed / passive)` },
+  ktavatu: { sa: 'क्तवतुँ',   abhi: 'कर्ता',      en: 'past active participle ("one who has ...ed")',   tpl: v => `has done (${v})` },
+  tavyat:  { sa: 'तव्यत्',   abhi: 'कर्म/भाव',   en: 'gerundive / obligation ("should / ought to be ...")', tpl: v => `should be (${v})` },
+  aniyar:  { sa: 'अनीयर्',   abhi: 'कर्म/भाव',   en: 'gerundive / worthiness ("worthy of being ...")', tpl: v => `worthy to be (${v})` },
+  yat:     { sa: 'यत्',      abhi: 'कर्म/भाव',   en: 'gerundive / fitness ("fit to be ...")',          tpl: v => `fit to be (${v})` },
+  kyap:    { sa: 'क्यप्',    abhi: 'कर्म/भाव',   en: 'gerundive / obligation ("to be ...")',           tpl: v => `to be (${v})` },
+  nyat:    { sa: 'ण्यत्',    abhi: 'कर्म/भाव',   en: 'gerundive / capability ("able/ought to be ...")', tpl: v => `ought to be (${v})` },
+  lyut:    { sa: 'ल्युट्',   abhi: 'भाव/करण',    en: 'action noun / instrument ("the act/means of ...")', tpl: v => `act of (${v})` },
+  ghany:   { sa: 'घञ्',      abhi: 'भाव/कारक',   en: 'verbal action / result noun ("act/state of ...")', tpl: v => `act / state of (${v})` },
+  ktin:    { sa: 'क्तिन्',   abhi: 'भाव',        en: 'feminine abstract action noun ("the act of ...")', tpl: v => `act of (${v})` },
+  ktva:    { sa: 'क्त्वा',   abhi: 'भाव (अव्यय)', en: 'prior action converb ("having ...ed")',         tpl: v => `after / having (${v})` },
+  lyap:    { sa: 'ल्यप्',    abhi: 'भाव (अव्यय)', en: 'prefixed prior action converb ("having ...ed")', tpl: v => `after / having (${v})` },
+  tumun:   { sa: 'तुमुँन्',  abhi: 'भाव (अव्यय)', en: 'infinitive of purpose ("in order to ...")',     tpl: v => `in order to ${v}` },
+  ach:     { sa: 'अच्',      abhi: 'कर्ता',      en: 'agent noun ("one who ...")',                    tpl: v => `doer of ${v}` },
+  nini:    { sa: 'णिनिँ',    abhi: 'कर्ता',      en: 'habitual agent ("accustomed to ...")',           tpl: v => `one accustomed to ${v}` },
+  lyu:     { sa: 'ल्यु',     abhi: 'कर्ता',      en: 'agent adjective ("one who ...")',               tpl: v => `one who ${v}` },
+  an:      { sa: 'अण्',      abhi: 'कर्ता',      en: 'upapada agent ("maker/doer of ...")',            tpl: v => `maker / doer of ${v}` },
+  ka:      { sa: 'क',        abhi: 'कर्ता',      en: 'upapada agent ("who ...")',                      tpl: v => `one who ${v}` },
+  kvip:    { sa: 'क्विप्',   abhi: 'कर्ता',      en: 'root-noun agent ("one who ...")',                tpl: v => `one who ${v}` },
+  ta_krt:  { sa: 'ट',        abhi: 'कर्ता',      en: 'agent noun ("one who ...")',                    tpl: v => `one who ${v}` },
+  da_krt:  { sa: 'ड',        abhi: 'कर्ता',      en: 'agent noun ("one who ...")',                    tpl: v => `one who ${v}` },
+  khach:   { sa: 'खच्',      abhi: 'कर्ता',      en: 'agent with object ("one who ...")',              tpl: v => `one who ${v}` },
+  kvasu:   { sa: 'क्वसुँ',   abhi: 'कर्ता',      en: 'perfect active participle ("who has ...ed")',    tpl: v => `one who had ${v}` },
+  kanach:  { sa: 'कानच्',    abhi: 'कर्ता/कर्म', en: 'perfect middle participle ("who has ...ed")',    tpl: v => `one who had ${v}` },
+  yuch:    { sa: 'युच्',     abhi: 'कर्ता',      en: 'habitual agent ("inclined to ...")',             tpl: v => `one inclined to ${v}` },
+  a_san:   { sa: 'अ (सन्)',  abhi: 'कर्ता',      en: 'desiderative agent ("wishing to ...")',          tpl: v => `one wishing to ${v}` },
+};
+
+export const VIBHAKTI_CONTEXT_GLOSS = [
+  { sa: 'प्रथमा',     short: 'प्रथमा',   en: 'subject / predicate (abhihita)', prep: '' },
+  { sa: 'द्वितीया',   short: 'द्वितीया', en: 'direct object / goal',           prep: '[object]' },
+  { sa: 'तृतीया',    short: 'तृतीया',  en: 'by / with (agent or means)',     prep: 'by / with' },
+  { sa: 'चतुर्थी',   short: 'चतुर्थी', en: 'to / for (recipient)',           prep: 'to / for' },
+  { sa: 'पञ्चमी',    short: 'पञ्चमी',  en: 'from / out of (source)',         prep: 'from' },
+  { sa: 'षष्ठी',     short: 'षष्ठी',   en: 'of / belonging to (relation)',   prep: 'of' },
+  { sa: 'सप्तमी',    short: 'सप्तमी',  en: 'in / on / at (locus)',           prep: 'in / on' },
+  { sa: 'सम्बोधनम्', short: 'सम्बो.',  en: 'direct address ("O ...!")',      prep: 'O' },
+];
+
+export const LAKARA_ENGLISH = {
+  Lat:      { sa: 'लट्',        en: 'present tense',          cue: '' },
+  Lot:      { sa: 'लोट्',       en: 'imperative (command / prayer)', cue: 'imperative:' },
+  Lan:      { sa: 'लङ्',        en: 'imperfect past',         cue: 'did' },
+  Vidhilin: { sa: 'विधिलिङ्',   en: 'optative (should / may)', cue: 'should / may' },
+  Lrt:      { sa: 'लृट्',       en: 'simple future',          cue: 'will' },
+  Lit:      { sa: 'लिट्',       en: 'remote perfect past',    cue: 'had' },
+  Lun:      { sa: 'लुङ्',       en: 'aorist past',            cue: 'did' },
+  Lut:      { sa: 'लुट्',       en: 'periphrastic future',    cue: 'shall' },
+  Ashirlin: { sa: 'आशीर्लिङ्',  en: 'benedictive (blessing)', cue: 'may' },
+  Lrn:      { sa: 'लृङ्',       en: 'conditional (would have)', cue: 'would' },
+};
+
 // ============================================================================
 // 3. SINGLETON ENGINE
 // ============================================================================
@@ -347,6 +441,7 @@ class PaniniEngineImpl {
     this.sutrasKosh = null;
     this.sutraByCode = new Map();
     this.shabdas = null;
+    this.enGloss = null;
     this.ganas = null;
     this.wordToGanas = new Map();
     this.shivasutras = null;
@@ -359,9 +454,206 @@ class PaniniEngineImpl {
     this._sutraPromise = null;
     this._sutraKoshPromise = null;
     this._shabdaPromise = null;
+    this._enGlossPromise = null;
     this._ganaPromise = null;
     this._shivaPromise = null;
     this._tinPromise = null;
+  }
+
+  async loadEnglishGloss() {
+    if (this.enGloss) return this.enGloss;
+    if (!this._enGlossPromise) {
+      this._enGlossPromise = fetch(new URL('en_gloss.json', DATA_URL))
+        .then(r => (r.ok ? r.json() : {}))
+        .then(data => {
+          this.enGloss = data || {};
+          return this.enGloss;
+        })
+        .catch(() => {
+          this.enGloss = {};
+          return this.enGloss;
+        });
+    }
+    return this._enGlossPromise;
+  }
+
+  /**
+   * Look up clean English meaning for a Devanagari pratipadika / word stem.
+   */
+  getWordEnglish(wordDeva) {
+    if (!wordDeva) return '';
+    const w = wordDeva.trim().replace(/[।॥]+/g, '');
+    if (!w) return '';
+    const tryLookup = (k) => {
+      if (!k) return '';
+      if (this.enGloss && this.enGloss[k]) return this.enGloss[k];
+      if (this.shabdas) {
+        const hit = this.shabdas.find(s => s.w === k && s.en);
+        if (hit) return hit.en;
+      }
+      return '';
+    };
+    const direct = tryLookup(w);
+    if (direct) return direct;
+    // Try stripping final visarga / anusvara / म्
+    const norm = w.endsWith('ं') ? w.slice(0, -1) + 'म्' : w;
+    for (const cand of [norm, w.replace(/ः$/, ''), w.replace(/म्$/, ''), w.replace(/ं$/, '')]) {
+      const hit = tryLookup(cand);
+      if (hit) return hit;
+    }
+    // Check known honorific / prefix split (e.g. श्रीराम -> auspicious + Rāma)
+    if (w.startsWith('श्री') && w.length > 4) {
+      const tail = tryLookup(w.slice(4));
+      if (tail) return `auspicious / Lord ${tail}`;
+    }
+    if (w.startsWith('महा') && w.length > 4) {
+      const tail = tryLookup(w.slice(4));
+      if (tail) return `great ${tail}`;
+    }
+    return '';
+  }
+
+  /**
+   * Build a step-by-step compositional English meaning (base + upasarga + sanadi/krt pratyaya + vibhakti/lakara -> finalEn).
+   */
+  composeEnglishMeaning(spec = {}) {
+    const chain = [];
+    const VAC_EN = ['', ' (dual: 2)', ' (plural)'];
+    const VAC_SA = ['एक.', 'द्वि.', 'बहु.'];
+    const PUR_EN = ['he/she/it', 'you', 'I'];
+    const PUR_PL_EN = ['they', 'you all', 'we'];
+    const PUR_DU_EN = ['they two', 'you two', 'we two'];
+
+    const cleanVerbPhrase = (raw) => {
+      let s = (raw || '').split(/[,;]/)[0].trim();
+      s = s.replace(/^to\s+/i, '').replace(/\btake way\b/i, 'take away').trim();
+      return s || 'act';
+    };
+
+    const joinVerbUp = (v, dir) => {
+      if (!dir) return v;
+      if (v.toLowerCase().includes(dir.toLowerCase())) return v;
+      return `${v} ${dir}`;
+    };
+
+    const upInfo = spec.prefix
+      ? (UPASARGA_LIST.find(u => u.slp1 === spec.prefix || u.deva === spec.prefix) || { slp1: spec.prefix, deva: slp1ToDeva(spec.prefix), en: '' })
+      : null;
+
+    if (spec.kind === 'tinanta') {
+      const d = spec.dhatu || null;
+      const baseEn = (spec.customEn || '').trim() || (d && d.en) || (d && d.ar) || '';
+      const verbShort = cleanVerbPhrase(baseEn);
+      const upDir = upInfo && upInfo.en ? upInfo.en.split(',')[0].trim() : '';
+
+      if (upInfo && upInfo.slp1) {
+        chain.push({ tag: 'उपसर्ग', sa: upInfo.deva, en: upInfo.en || 'verbal prefix' });
+      }
+      if (d) {
+        chain.push({ tag: 'धातु', sa: d.r + ' (' + (d.ar || '') + ')', en: baseEn || 'verbal root' });
+      }
+
+      const sanInfo = SANADI_GLOSS.find(s => s.key === (spec.sanadiKey || '')) || SANADI_GLOSS[0];
+      if (sanInfo && sanInfo.key) {
+        chain.push({ tag: 'यक्/सनादि', sa: sanInfo.sa, en: sanInfo.en });
+      } else if (spec.prayoga === 'Karmani' || spec.prayoga === 'Bhave') {
+        chain.push({ tag: 'प्रयोग', sa: spec.prayoga === 'Karmani' ? 'कर्मणि (यक्)' : 'भावे (यक्)', en: spec.prayoga === 'Karmani' ? 'passive voice ("is ...ed")' : 'impersonal voice' });
+      }
+
+      const lakInfo = LAKARA_ENGLISH[spec.lakara || 'Lat'] || LAKARA_ENGLISH.Lat;
+      const pur = spec.purusha ?? 0;
+      const vac = spec.vacana ?? 0;
+      const subj = vac === 2 ? PUR_PL_EN[pur] : (vac === 1 ? PUR_DU_EN[pur] : PUR_EN[pur]);
+      const purSa = ['प्रथम', 'मध्यम', 'उत्तम'][pur] + ' ' + VAC_SA[vac];
+      chain.push({ tag: 'लकार/तिङ्', sa: lakInfo.sa + ' • ' + purSa, en: `${lakInfo.en} (${subj})` });
+
+      // Compose natural final English gloss
+      let action = joinVerbUp(verbShort, upDir);
+      if (spec.sanadiKey === 'nic') action = `cause to ${action}`;
+      else if (spec.sanadiKey === 'nic_yak') action = `be caused to ${action}`;
+      else if (spec.sanadiKey === 'san') action = `desire to ${action}`;
+      else if (spec.sanadiKey === 'yaN' || spec.sanadiKey === 'yaNluk') action = `repeatedly ${action}`;
+      else if (spec.sanadiKey === 'yak' || spec.prayoga === 'Karmani') action = `be ${action} (passive)`;
+      else if (spec.prayoga === 'Bhave') action = `it is ${action} (impersonal)`;
+
+      let finalEn = '';
+      if (spec.lakara === 'Lot') finalEn = `${pur === 1 ? '' : subj + ' — '}${action}! (${lakInfo.en})`;
+      else if (lakInfo.cue) finalEn = `${subj} ${lakInfo.cue} ${action}`;
+      else finalEn = `${subj} ${action}`;
+
+      return {
+        baseEn,
+        prefixEn: upInfo?.en || '',
+        pratyayaEn: sanInfo?.key ? `${sanInfo.sa}: ${sanInfo.en}` : `${lakInfo.sa}: ${lakInfo.en}`,
+        contextEn: `${lakInfo.sa} • ${purSa}`,
+        finalEn,
+        chain,
+      };
+    }
+
+    // SUBANTA (plain / avyaya / krdanta / taddhita / samasa)
+    const stem = spec.stem || '';
+    const isKrd = !!spec.isKrdanta && !!spec.dhatu;
+    const d = spec.dhatu || null;
+    const rawWordEn = (spec.customEn || '').trim() || this.getWordEnglish(stem);
+    const baseEn = isKrd ? ((d?.en || d?.ar || '') || rawWordEn) : (rawWordEn || '');
+    const krtMeta = isKrd && spec.krtId ? KRT_SEMANTIC_GLOSS[spec.krtId] : null;
+    const upDir = upInfo && upInfo.en ? upInfo.en.split(',')[0].trim() : '';
+
+    let stemCoreEn = rawWordEn;
+    if (isKrd) {
+      if (upInfo && upInfo.slp1) {
+        chain.push({ tag: 'उपसर्ग', sa: upInfo.deva, en: upInfo.en });
+      }
+      if (d) {
+        chain.push({ tag: 'धातु', sa: d.r + (d.ar ? ' (' + d.ar + ')' : ''), en: d.en || d.ar || '' });
+      }
+      const verbShort = cleanVerbPhrase(d?.en || d?.ar || '');
+      const verbWithUp = joinVerbUp(verbShort, upDir);
+      if (krtMeta) {
+        chain.push({ tag: 'कृत्-प्रत्यय', sa: krtMeta.sa + ' [' + krtMeta.abhi + ']', en: krtMeta.en });
+        stemCoreEn = rawWordEn || krtMeta.tpl(verbWithUp);
+      } else {
+        stemCoreEn = rawWordEn || verbWithUp;
+      }
+    } else if (stem) {
+      chain.push({ tag: spec.isAvyaya ? 'अव्यय' : 'प्रातिपदिक', sa: stem, en: baseEn || '(enter custom English gloss)' });
+      stemCoreEn = baseEn || stem;
+    }
+
+    if (spec.isAvyaya || (krtMeta && krtMeta.abhi.includes('अव्यय'))) {
+      return {
+        baseEn: baseEn || stemCoreEn,
+        prefixEn: upInfo?.en || '',
+        pratyayaEn: krtMeta ? `${krtMeta.sa}: ${krtMeta.en}` : 'अव्यय (indeclinable)',
+        contextEn: 'अव्ययम् (no vibhakti)',
+        finalEn: stemCoreEn || 'indeclinable',
+        chain,
+      };
+    }
+
+    const vib = spec.vibhakti ?? 0;
+    const vac = spec.vacana ?? 0;
+    const vInfo = VIBHAKTI_CONTEXT_GLOSS[vib] || VIBHAKTI_CONTEXT_GLOSS[0];
+    const shortNoun = (stemCoreEn || stem || 'word').split(';')[0].trim();
+    const numNote = VAC_EN[vac];
+
+    chain.push({ tag: 'सुप्-विभक्ति', sa: vInfo.sa + ' ' + VAC_SA[vac], en: vInfo.en + numNote });
+
+    let finalEn = '';
+    if (vib === 0) finalEn = `${shortNoun}${numNote}`;
+    else if (vib === 1) finalEn = `${shortNoun}${numNote} [object]`;
+    else if (vib === 7) finalEn = `O ${shortNoun}${numNote}!`;
+    else finalEn = `${vInfo.prep} ${shortNoun}${numNote}`;
+
+    return {
+      baseEn: baseEn || rawWordEn,
+      prefixEn: upInfo?.en || '',
+      pratyayaEn: krtMeta ? `${krtMeta.sa}: ${krtMeta.en}` : '',
+      contextEn: `${vInfo.sa} ${VAC_SA[vac]} — ${vInfo.en}`,
+      finalEn,
+      chain,
+    };
   }
 
   async loadDhatuKosh() {

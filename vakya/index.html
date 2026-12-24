@@ -466,6 +466,326 @@ svg#karaka-svg {
 .svg-node:active { cursor: grabbing; }
 .svg-edge-lbl { cursor: pointer; }
 .svg-edge-lbl:hover rect { filter: brightness(0.95); }
+
+/* =====================================================================
+   VIDYASAM-INSPIRED PADA BUILDER / FORM MANIFESTOR POPUP MODAL
+   ===================================================================== */
+.pb-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(29, 24, 18, 0.56);
+  backdrop-filter: blur(3px);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.pb-backdrop.hidden { display: none !important; }
+
+.pb-card {
+  width: min(1040px, 96vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #FBF4E2;
+  border: 2px solid #CDB382;
+  border-radius: 14px;
+  box-shadow: 0 22px 60px rgba(34, 22, 8, 0.34);
+  color: #2B1F16;
+  display: flex;
+  flex-direction: column;
+}
+
+.pb-header {
+  background: linear-gradient(180deg, #F3E2BC 0%, #ECD7A8 100%);
+  border-bottom: 1.5px solid #D1B886;
+  padding: 11px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.pb-head-word {
+  font-family: var(--dev);
+  font-size: 24px;
+  font-weight: 700;
+  color: #3D1F10;
+  line-height: 1.1;
+  min-width: 72px;
+}
+
+.pb-mode-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--dev);
+  font-size: 16.5px;
+  font-weight: 700;
+}
+
+.pb-radio-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: rgba(255, 252, 244, 0.55);
+  border: 1.5px solid transparent;
+  color: #4A2A16;
+}
+.pb-radio-lbl.active {
+  background: #F8EBD0;
+  border-color: #9C6B32;
+  color: #5C1F12;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.65);
+}
+.pb-radio-lbl input { accent-color: #6B2412; cursor: pointer; }
+
+.pb-chk-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  background: #E9D7B1;
+  border: 1px solid #CBB281;
+  font-family: var(--dev);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #3E2718;
+}
+.pb-chk-lbl.checked {
+  background: #DFC389;
+  border-color: #8C4A22;
+  color: #4D180A;
+}
+.pb-chk-lbl input { accent-color: #6B2412; cursor: pointer; }
+.pb-chk-lbl.disabled { opacity: 0.45; pointer-events: none; }
+
+.pb-close {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid #B89962;
+  background: #FAF2DF;
+  color: #5C2814;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pb-close:hover { background: #E9D3A3; }
+
+.pb-body {
+  padding: 15px 18px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.pb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.pb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  position: relative;
+}
+
+.pb-lbl {
+  font-family: var(--dev);
+  font-size: 16px;
+  font-weight: 700;
+  color: #681D12;
+  line-height: 1.15;
+}
+
+.pb-input, .pb-select {
+  font-family: var(--dev);
+  font-size: 18px;
+  font-weight: 700;
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1.5px solid #D4BC8E;
+  background: #FFFDF7;
+  color: #241911;
+  min-height: 42px;
+}
+.pb-input.en-in {
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 600;
+}
+.pb-input:focus, .pb-select:focus {
+  outline: none;
+  border-color: #8C4A22;
+  box-shadow: 0 0 0 3px rgba(140, 74, 34, 0.14);
+}
+.pb-pill-ro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #DFCCA4;
+  background: #F5E9CE;
+  font-family: var(--dev);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #5C3D24;
+  white-space: nowrap;
+}
+
+.pb-subbox {
+  background: #F6EBD2;
+  border: 1.5px solid #DAC293;
+  border-radius: 11px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.pb-plus-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid #B59560;
+  background: #FAF2DF;
+  color: #6B3616;
+  font-size: 21px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-bottom: 2px;
+}
+.pb-plus-btn:hover { background: #8C4A22; color: #FFF; border-color: #8C4A22; }
+
+.pb-suggest {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  min-width: 260px;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #FFFDF8;
+  border: 1.5px solid #B89458;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(34, 22, 8, 0.22);
+  z-index: 30;
+  margin-top: 3px;
+}
+.pb-suggest-item {
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid #F0E6D2;
+  background: transparent;
+  padding: 7px 10px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+.pb-suggest-item:hover { background: #F7ECE3; }
+.pb-suggest-item:last-child { border-bottom: none; }
+
+.pb-result-strip {
+  background: linear-gradient(90deg, #ECFDF5 0%, #FFFDF6 62%);
+  border: 1.5px solid #9AD3AE;
+  border-radius: 12px;
+  padding: 12px 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pb-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pb-chain-step {
+  background: #FFFDF8;
+  border: 1px solid #DFCCA4;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.pb-chain-step .ctag { font-size: 10px; font-weight: 800; color: #8C4A22; text-transform: uppercase; letter-spacing: 0.03em; }
+.pb-chain-step .csa { font-family: var(--dev); font-size: 14px; font-weight: 700; color: #241911; }
+.pb-chain-step .cen { color: #4A433A; }
+.pb-chain-arrow { color: #9C7D4C; font-weight: 800; }
+
+.pb-vivarana-toggle {
+  background: transparent;
+  border: none;
+  font-family: var(--dev);
+  font-size: 17px;
+  font-weight: 700;
+  color: #681D12;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  align-self: flex-start;
+}
+.pb-vivarana-toggle:hover { color: #8C4A22; }
+
+.pb-vivarana-body {
+  background: #FFFDF8;
+  border: 1.5px solid #DFCCA4;
+  border-radius: 11px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pb-footer {
+  background: #F4E7C8;
+  border-top: 1.5px solid #D5BC8B;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.en-gloss-chip {
+  font-size: 12px;
+  color: #4A433A;
+  background: #FAF6EE;
+  border: 1px solid #E5D7BF;
+  border-radius: 8px;
+  padding: 4px 8px;
+  line-height: 1.35;
+}
 </style>
 </head>
 <body>
@@ -540,8 +860,24 @@ svg#karaka-svg {
   </section>
 </div>
 
+<!-- VIDYASAM-INSPIRED PADA BUILDER / FORM MANIFESTOR POPUP MODAL -->
+<div id="pb-backdrop" class="pb-backdrop hidden" role="dialog" aria-modal="true" aria-label="Pada Builder and Form Manifestor">
+  <div id="pb-card" class="pb-card"></div>
+</div>
+
 <script type="module">
-import { PaniniEngine, LAKARA_LIST, slp1ToDeva, isDevanagari } from '../panini/engine.js';
+import {
+  PaniniEngine,
+  LAKARA_LIST,
+  UPASARGA_LIST,
+  SANADI_GLOSS,
+  KRT_SEMANTIC_GLOSS,
+  VIBHAKTI_CONTEXT_GLOSS,
+  LAKARA_ENGLISH,
+  slp1ToDeva,
+  devaToSlp1,
+  isDevanagari,
+} from '../panini/engine.js';
 import {
   SAMPLE_VAKYAS,
   RELATIONS,
@@ -710,6 +1046,7 @@ import {
         '<span style="color:var(--border-strong); margin:0 2px;">|</span>' +
         '<button type="button" class="btn sm" id="btn-toggle-add-ent">+ Add Entity</button>' +
         '<button type="button" class="btn sm" id="btn-toggle-add-sub">+ Add Sub-Kriyā</button>' +
+        '<button type="button" class="btn primary sm" id="btn-open-pb-new" title="Open Vidyasam-inspired Pada Builder popup to manifest any Subanta, Kṛdanta, or Tiṅanta form">✨ Pada Builder Popup</button>' +
         '<button type="button" class="btn sm" id="btn-reset-layout" style="margin-left:auto;">↺ Reset Layout</button>' +
       '</div>' +
       '<div class="manifest-row">' +
@@ -785,6 +1122,10 @@ import {
     bar.querySelector('#btn-toggle-add-sub')?.addEventListener('click', () => {
       state.addMode = state.addMode === 'subkriya' ? '' : 'subkriya';
       renderAddDrawer();
+    });
+    bar.querySelector('#btn-open-pb-new')?.addEventListener('click', () => {
+      const selNode = state.selectedType === 'node' ? g.nodes.find(x => x.id === state.selectedId) : null;
+      openPadaBuilder(selNode || null);
     });
     bar.querySelector('#btn-reset-layout')?.addEventListener('click', () => {
       computeCanonicalLayout(g);
@@ -882,11 +1223,16 @@ import {
 
     const primary = state.graph?.nodes.find(n => n.id === state.graph.primaryKriyaId);
     const pMM = primary ? getManifestMeta(primary.manifestMode) : null;
+    const glossStrip = (rec.trace || [])
+      .filter(t => t.meaning && t.meaning.finalEn)
+      .map(t => '<span style="white-space:nowrap;"><strong class="dev" style="color:var(--accent-dark);">' + esc(t.manifested) + '</strong>: ' + esc(t.meaning.finalEn) + '</span>')
+      .join(' &nbsp;•&nbsp; ');
 
     el.innerHTML =
-      '<div>' +
+      '<div style="flex:1 1 520px;">' +
         '<div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--green);">⚡ Manifested Vākya (Recompiled Live via Vidyut WASM • ' + esc(pMM?.sa || '') + ')</div>' +
         '<div class="recompiled-text">' + esc(rec.sentence) + '</div>' +
+        (glossStrip ? '<div style="font-size:12px; color:#4A433A; margin-top:3px; line-height:1.45;">' + glossStrip + '</div>' : '') +
       '</div>' +
       '<div style="display:flex; gap:7px; align-items:center;">' +
         '<button type="button" class="btn sm" id="btn-copy-rec">📋 Copy</button>' +
@@ -1099,14 +1445,20 @@ import {
     el.innerHTML =
       '<div style="font-size:12px; color:var(--ink-muted);">Every manifested word below is derived live from the semantic graph + current Focus/Abhihita mode. Click any row to inspect that node.</div>' +
       '<div class="tbl-scroll"><table class="trace-table">' +
-        '<thead><tr><th>Manifested Pada</th><th>Semantic Role</th><th>Vibhakti</th><th>Pāṇinian Rule (Sūtra)</th></tr></thead>' +
+        '<thead><tr><th>Manifested Pada</th><th>English Meaning</th><th>Semantic Role</th><th>Vibhakti</th><th>Pāṇinian Rule (Sūtra)</th></tr></thead>' +
         '<tbody>' + trace.map(t => {
           const isSel = state.selectedType === 'node' && state.selectedId === t.nodeId;
           const changed = t.original !== t.manifested;
+          const mEn = t.meaning?.finalEn || '';
+          const mBase = t.meaning?.baseEn && t.meaning.baseEn !== mEn ? t.meaning.baseEn : '';
           return (
             '<tr class="' + (isSel ? 'row-sel' : '') + '" data-tr-node="' + t.nodeId + '">' +
               '<td class="dev" style="font-size:19px; font-weight:700; color:' + (changed ? 'var(--green)' : 'var(--ink)') + '; white-space:nowrap;">' +
                 esc(t.manifested) + (changed ? ' <span style="font-size:12px; color:var(--ink-muted); font-weight:400;">(was ' + esc(t.original) + ')</span>' : '') +
+              '</td>' +
+              '<td style="font-size:12px; color:#332D26; min-width:140px;">' +
+                '<div style="font-weight:700; color:#1D1B18;">' + esc(mEn || '—') + '</div>' +
+                (mBase ? '<div style="font-size:11px; color:var(--ink-muted);">root/stem: ' + esc(mBase) + '</div>' : '') +
               '</td>' +
               '<td class="dev" style="font-size:14.5px; font-weight:700; color:var(--accent-dark); white-space:nowrap;">' + esc(t.roleLabel) + '</td>' +
               '<td class="dev" style="font-size:13.5px; color:#4A433A; white-space:nowrap;">' + esc(t.vibLabel) + '</td>' +
@@ -1290,13 +1642,28 @@ import {
         }
       }
 
+      const kTrace = state.recompiled.trace.find(t => t.nodeId === node.id);
+      const kMeaning = kTrace?.meaning;
+      const kChainHtml = (kMeaning && kMeaning.chain && kMeaning.chain.length)
+        ? '<div class="en-gloss-chip">' +
+            '<strong>Meaning:</strong> <span style="color:var(--green); font-weight:700;">' + esc(kMeaning.finalEn) + '</span>' +
+            '<div style="font-size:11px; color:var(--ink-muted); margin-top:2px;">' +
+              kMeaning.chain.map(c => '<span class="dev" style="font-weight:700;">' + esc(c.sa) + '</span> (' + esc(c.en) + ')').join(' → ') +
+            '</div>' +
+          '</div>'
+        : '';
+
       bodyEl.innerHTML =
         '<div class="hero-card">' +
-          '<div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px;">' +
-            '<div class="hero-word">' + esc(state.recompiled.trace.find(t => t.nodeId === node.id)?.manifested || node.surface) + '</div>' +
-            (node.dhatu ? '<span class="pill blue">' + esc(node.dhatu.r + ' (' + node.dhatu.ad + ' • ' + node.dhatu.c + ')') + '</span>' : '') +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+            '<div class="hero-word">' + esc(kTrace?.manifested || node.surface) + '</div>' +
+            '<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">' +
+              (node.dhatu ? '<span class="pill blue">' + esc(node.dhatu.r + ' (' + node.dhatu.ad + ' • ' + node.dhatu.c + ')') + '</span>' : '') +
+              '<button type="button" class="btn primary sm" id="btn-open-pb-node">✨ Pada Builder Popup</button>' +
+            '</div>' +
           '</div>' +
           (node.dhatu ? '<div style="font-size:12px; color:var(--ink-muted);">गण ' + node.dhatu.g + ' • ' + esc(node.dhatu.ar) + (node.dhatu.en ? ' — ' + esc(node.dhatu.en) : '') + '</div>' : '') +
+          kChainHtml +
         '</div>' +
         '<div class="override-box">' +
           '<div class="sec-lbl" style="margin:0;">Kriyā Manifestation &amp; Lakāra / पदी Controls</div>' +
@@ -1318,6 +1685,7 @@ import {
         tableHTML +
         renderStepsHTML(state.inspectedSteps);
 
+      bodyEl.querySelector('#btn-open-pb-node')?.addEventListener('click', () => openPadaBuilder(node));
       bodyEl.querySelectorAll('[data-kmode]').forEach(b => b.addEventListener('click', () => {
         node.manifestMode = b.getAttribute('data-kmode');
         const mNew = getManifestMeta(node.manifestMode);
@@ -1372,12 +1740,26 @@ import {
       }
     }
 
+    const eMeaning = mInfo?.meaning;
+    const eChainHtml = (eMeaning && eMeaning.chain && eMeaning.chain.length)
+      ? '<div class="en-gloss-chip">' +
+          '<strong>Meaning:</strong> <span style="color:var(--green); font-weight:700;">' + esc(eMeaning.finalEn) + '</span>' +
+          '<div style="font-size:11px; color:var(--ink-muted); margin-top:2px;">' +
+            eMeaning.chain.map(c => '<span class="dev" style="font-weight:700;">' + esc(c.sa) + '</span> (' + esc(c.en) + ')').join(' → ') +
+          '</div>' +
+        '</div>'
+      : '';
+
     bodyEl.innerHTML =
       '<div class="hero-card">' +
-        '<div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
           '<div class="hero-word">' + esc(mInfo ? mInfo.manifested : node.surface) + '</div>' +
-          (cand ? '<span class="pill green">' + esc(cand.stem + ' • ' + (cand.linga==='m'?'पुं.':cand.linga==='f'?'स्त्री.':'नपुं.') + ' • ' + VAC_SHORT[cand.vacana]) + '</span>' : '<span class="pill purple">अव्ययम्</span>') +
+          '<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">' +
+            (cand ? '<span class="pill green">' + esc(cand.stem + ' • ' + (cand.linga==='m'?'पुं.':cand.linga==='f'?'स्त्री.':'नपुं.') + ' • ' + VAC_SHORT[cand.vacana]) + '</span>' : '<span class="pill purple">अव्ययम्</span>') +
+            '<button type="button" class="btn primary sm" id="btn-open-pb-node">✨ Pada Builder Popup</button>' +
+          '</div>' +
         '</div>' +
+        eChainHtml +
         (mInfo ? '<div style="font-size:12px; color:var(--green);"><strong>Rule (' + esc(mInfo.sutra) + '):</strong> ' + esc(mInfo.rule) + '</div>' : '') +
       '</div>' +
 
@@ -1418,6 +1800,7 @@ import {
 
     if (edge) bindEdgeEditorEvents(bodyEl, edge, g);
 
+    bodyEl.querySelector('#btn-open-pb-node')?.addEventListener('click', () => openPadaBuilder(node));
     bodyEl.querySelectorAll('[data-cand-idx]').forEach(b => b.addEventListener('click', () => {
       node.selectedCandidateIdx = Number(b.getAttribute('data-cand-idx'));
       node.userOverriddenMorph = true;
@@ -1452,6 +1835,989 @@ import {
     }));
     bodyEl.querySelector('#btn-hide-steps')?.addEventListener('click', () => { state.inspectedSteps = null; renderInspector(); });
   }
+
+  // =========================================================================
+  // 5B. VIDYASAM-INSPIRED PADA BUILDER / FORM MANIFESTOR POPUP MODAL
+  // =========================================================================
+  const TADDHITA_LIST = [
+    { key: '',      sa: '--',     en: 'None', suffix: '' },
+    { key: 'tva',   sa: 'त्व',    en: 'abstract quality ("-ness / state of ...")', suffix: 'त्व', lg: 'n' },
+    { key: 'tal',   sa: 'तल् (ता)', en: 'feminine abstract quality ("-ness / -ity")', suffix: 'ता', lg: 'f' },
+    { key: 'matup', sa: 'मतुँप् (मत्/वत्)', en: 'possession ("having / endowed with ...")', suffix: 'वत्', lg: 'm' },
+    { key: 'ini',   sa: 'इनिँ (इन्)', en: 'possession ("possessing ...")', suffix: 'इन्', lg: 'm' },
+    { key: 'mayat', sa: 'मयट् (मय)', en: 'made of / full of ("consisting of ...")', suffix: 'मय', lg: 'm' },
+  ];
+
+  const PB_KRT_LIST = [
+    'trch', 'nvul', 'shatr', 'shanach', 'kta', 'ktavatu', 'tavyat', 'aniyar',
+    'yat', 'kyap', 'nyat', 'lyut', 'ghany', 'ktin', 'ktva', 'lyap', 'tumun',
+    'ach', 'nini', 'lyu', 'an', 'ka', 'kvip', 'kvasu', 'kanach',
+  ];
+
+  const pbState = {
+    open: false,
+    targetNodeId: null,
+    mode: 'subanta', // 'subanta' | 'tinanta'
+    // Subanta flags (matching screenshots!)
+    isAvyaya: false,
+    isTaddhita: false,
+    isKrdanta: false,
+    isSamasa: false,
+    // Subanta fields
+    stem: 'आपद्',
+    stemLinga: 'f',
+    stemEn: '',
+    padaLinga: 'f',
+    vibhakti: 5,
+    vacana: 2,
+    taddhitaKey: '',
+    samasaPurva: '',
+    samasaUttara: '',
+    // Kṛdanta & Tiṅanta shared root fields
+    prefix: '',
+    dhatuCode: '01.1046',
+    dhatuQuery: '',
+    dhatuEn: '',
+    rootOrigin: 'aupadeshika', // 'aupadeshika' | 'atideshika'
+    krtId: 'trch',
+    // Tiṅanta fields
+    sanadiKey: '',
+    padaFilter: '',
+    lakara: 'Lat',
+    purusha: 0,
+    tinVacana: 0,
+    // UI state
+    selectedAltIdx: 0,
+    vivaranaOpen: false,
+    vivaranaTab: 'steps', // 'steps' | 'table'
+    newRel: 'karma',
+    showDhatuSuggest: false,
+    showStemSuggest: false,
+  };
+
+  function getPbDhatu() {
+    return PaniniEngine.getDhatuByCode(pbState.dhatuCode)
+      || (PaniniEngine.dhatus && PaniniEngine.dhatus[0])
+      || null;
+  }
+
+  function openPadaBuilder(node) {
+    if (!state.ready) return;
+    pbState.open = true;
+    pbState.targetNodeId = node ? node.id : null;
+    pbState.selectedAltIdx = 0;
+    pbState.vivaranaOpen = false;
+    pbState.showDhatuSuggest = false;
+    pbState.showStemSuggest = false;
+
+    const mInfo = node ? state.recompiled.trace.find(t => t.nodeId === node.id) : null;
+
+    if (node && node.role === 'kriya') {
+      const mm = getManifestMeta(node.manifestMode);
+      const d = node.dhatu || PaniniEngine.getDhatuByCode('01.1136') || PaniniEngine.dhatus?.[0];
+      pbState.dhatuCode = d ? d.c : '01.1136';
+      pbState.dhatuQuery = d ? d.r : '';
+      pbState.dhatuEn = node.customEn || d?.en || d?.ar || '';
+      pbState.prefix = node.prefix || '';
+      pbState.sanadiKey = node.sanadiKey || (mm.prayoga === 'Karmani' || mm.prayoga === 'Bhave' ? 'yak' : '');
+      pbState.rootOrigin = (pbState.sanadiKey && pbState.sanadiKey !== 'yak') ? 'atideshika' : 'aupadeshika';
+
+      if (mm.kind === 'tinanta') {
+        pbState.mode = 'tinanta';
+        pbState.isKrdanta = false;
+        pbState.isAvyaya = false;
+        pbState.lakara = node.lakara || 'Lat';
+        pbState.padaFilter = node.padaFilter || '';
+        pbState.purusha = mInfo?.pur ?? node.purusha ?? 0;
+        pbState.tinVacana = mInfo?.vac ?? node.vacana ?? 0;
+      } else {
+        // Kṛdanta Kriyā opens in सुबन्त + ☑ कृदन्त!
+        pbState.mode = 'subanta';
+        pbState.isKrdanta = true;
+        pbState.isAvyaya = (mm.kind === 'sub_kriya');
+        pbState.isTaddhita = false;
+        pbState.isSamasa = false;
+        pbState.krtId = mm.pratyayaId || 'trch';
+        pbState.stem = mInfo?.word || node.surface;
+        pbState.stemLinga = mInfo?.linga || 'm';
+        pbState.padaLinga = mInfo?.linga || 'm';
+        pbState.vibhakti = mInfo?.vib ?? 0;
+        pbState.vacana = mInfo?.vac ?? 0;
+        pbState.stemEn = node.customEn || PaniniEngine.getWordEnglish(pbState.stem) || '';
+      }
+    } else if (node) {
+      const cand = node.candidates[node.selectedCandidateIdx] || node.candidates[0];
+      pbState.mode = 'subanta';
+      pbState.isAvyaya = (node.role === 'avyaya');
+      pbState.isKrdanta = !!(node.krtId && node.dhatu);
+      pbState.isTaddhita = false;
+      pbState.isSamasa = false;
+      pbState.stem = cand ? cand.stem : (node.norm || node.surface);
+      pbState.stemLinga = cand ? cand.linga : 'm';
+      pbState.padaLinga = mInfo?.linga || pbState.stemLinga;
+      pbState.vibhakti = mInfo?.vib ?? cand?.vibhakti ?? 0;
+      pbState.vacana = mInfo?.vac ?? cand?.vacana ?? 0;
+      pbState.stemEn = node.customEn || PaniniEngine.getWordEnglish(pbState.stem) || node.avyayaGloss || '';
+      if (node.dhatu) {
+        pbState.dhatuCode = node.dhatu.c;
+        pbState.dhatuQuery = node.dhatu.r;
+        pbState.dhatuEn = node.dhatu.en || node.dhatu.ar || '';
+        pbState.krtId = node.krtId || 'trch';
+        pbState.prefix = node.prefix || '';
+      }
+    } else {
+      // Fresh empty-ish default (आपद् example from screenshot!)
+      pbState.mode = 'subanta';
+      pbState.isAvyaya = false;
+      pbState.isKrdanta = false;
+      pbState.isTaddhita = false;
+      pbState.isSamasa = false;
+      pbState.stem = 'आपद्';
+      pbState.stemLinga = 'f';
+      pbState.padaLinga = 'f';
+      pbState.vibhakti = 5;
+      pbState.vacana = 2;
+      pbState.stemEn = PaniniEngine.getWordEnglish('आपद्') || 'misfortune, calamity, distress';
+    }
+
+    document.getElementById('pb-backdrop').classList.remove('hidden');
+    renderPadaBuilder();
+  }
+
+  function closePadaBuilder() {
+    pbState.open = false;
+    document.getElementById('pb-backdrop').classList.add('hidden');
+  }
+
+  function computePbDerivation() {
+    if (!PaniniEngine.vidyut) {
+      return { forms: [], activeForm: null, grid: null, krtStem: '', meaning: null, abhihita: '—' };
+    }
+
+    if (pbState.mode === 'tinanta') {
+      const d = getPbDhatu();
+      if (!d) return { forms: [], activeForm: null, grid: null, meaning: null, abhihita: '—' };
+      const sanSpec = SANADI_GLOSS.find(s => s.key === pbState.sanadiKey) || SANADI_GLOSS[0];
+      const prayoga = sanSpec.prayoga || 'Kartari';
+      const grid = PaniniEngine.deriveTinantaTable(d, {
+        lakara: pbState.lakara || 'Lat',
+        prayoga,
+        sanadi: sanSpec.sanadi || [],
+        prefixes: pbState.prefix ? [pbState.prefix] : [],
+        pada: prayoga !== 'Kartari' ? 'Atmanepada' : (pbState.padaFilter || null),
+      });
+      const cellForms = (grid && grid[pbState.purusha] && grid[pbState.purusha][pbState.tinVacana]) || [];
+      const activeIdx = Math.min(pbState.selectedAltIdx, Math.max(0, cellForms.length - 1));
+      const activeForm = cellForms[activeIdx] || null;
+      const abhihita = prayoga === 'Kartari' ? 'कर्ता ★' : (d.ak ? 'भावः ★' : 'कर्म ★');
+      const meaning = PaniniEngine.composeEnglishMeaning({
+        kind: 'tinanta',
+        dhatu: d,
+        prefix: pbState.prefix,
+        sanadiKey: pbState.sanadiKey,
+        prayoga,
+        lakara: pbState.lakara,
+        purusha: pbState.purusha,
+        vacana: pbState.tinVacana,
+        customEn: pbState.dhatuEn,
+      });
+      return { forms: cellForms, activeForm, grid, meaning, abhihita };
+    }
+
+    // SUBANTA mode
+    let effectiveStem = (pbState.stem || '').trim();
+    if (effectiveStem && !isDevanagari(effectiveStem)) effectiveStem = slp1ToDeva(effectiveStem);
+
+    if (pbState.isSamasa && pbState.samasaPurva && pbState.samasaUttara) {
+      const p1 = isDevanagari(pbState.samasaPurva) ? pbState.samasaPurva.trim() : slp1ToDeva(pbState.samasaPurva.trim());
+      const p2 = isDevanagari(pbState.samasaUttara) ? pbState.samasaUttara.trim() : slp1ToDeva(pbState.samasaUttara.trim());
+      effectiveStem = p1 + p2;
+    }
+
+    let krtStem = '';
+    let krtForms = [];
+    let krdantaArgs = null;
+    let dhatuForKrt = null;
+
+    if (pbState.isKrdanta) {
+      dhatuForKrt = getPbDhatu();
+      if (dhatuForKrt) {
+        const kOpts = {};
+        if (pbState.prefix) kOpts.prefixes = [pbState.prefix];
+        else if (pbState.krtId === 'lyap') kOpts.prefixes = ['pra'];
+        const sanSpec = SANADI_GLOSS.find(s => s.key === pbState.sanadiKey);
+        if (sanSpec && sanSpec.sanadi && sanSpec.sanadi.length) kOpts.sanadi = sanSpec.sanadi;
+        const kRes = PaniniEngine.deriveKrdanta(dhatuForKrt, pbState.krtId, kOpts);
+        krtForms = kRes.forms || [];
+        krdantaArgs = kRes.krdantaArgs;
+        if (krtForms.length) {
+          krtStem = krtForms[0].deva;
+          effectiveStem = krtStem;
+        }
+        if (kRes.isAvyaya) {
+          const kMeta = KRT_SEMANTIC_GLOSS[pbState.krtId];
+          const meaning = PaniniEngine.composeEnglishMeaning({
+            kind: 'subanta',
+            stem: effectiveStem,
+            isKrdanta: true,
+            isAvyaya: true,
+            dhatu: dhatuForKrt,
+            prefix: kOpts.prefixes?.[0] || '',
+            krtId: pbState.krtId,
+            customEn: pbState.stemEn,
+          });
+          return {
+            forms: krtForms,
+            activeForm: krtForms[Math.min(pbState.selectedAltIdx, Math.max(0, krtForms.length - 1))] || null,
+            grid: null,
+            krtStem,
+            meaning,
+            abhihita: kMeta ? kMeta.abhi : 'अव्ययम्',
+          };
+        }
+      }
+    }
+
+    // Optional Taddhita suffix preview
+    let taddMeta = null;
+    if (pbState.isTaddhita && pbState.taddhitaKey && effectiveStem) {
+      taddMeta = TADDHITA_LIST.find(t => t.key === pbState.taddhitaKey);
+      if (taddMeta && taddMeta.suffix && !effectiveStem.endsWith(taddMeta.suffix)) {
+        effectiveStem = effectiveStem + taddMeta.suffix;
+      }
+    }
+
+    if (pbState.isAvyaya) {
+      const f = effectiveStem ? [{ slp1: devaToSlp1(effectiveStem), deva: effectiveStem, steps: [] }] : [];
+      const meaning = PaniniEngine.composeEnglishMeaning({
+        kind: 'subanta',
+        stem: effectiveStem,
+        isAvyaya: true,
+        customEn: pbState.stemEn,
+      });
+      return { forms: f, activeForm: f[0] || null, grid: null, krtStem, meaning, abhihita: 'अव्ययम्' };
+    }
+
+    let grid = null;
+    if (pbState.isKrdanta && krdantaArgs) {
+      grid = PaniniEngine.deriveSubantaTableWithSteps({ krdanta: krdantaArgs }, pbState.padaLinga, { includeSambodhana: true });
+    } else if (effectiveStem) {
+      grid = getCachedSubantaTable(effectiveStem, pbState.padaLinga);
+    }
+
+    const cellForms = (grid && grid[pbState.vibhakti] && grid[pbState.vibhakti][pbState.vacana]) || [];
+    const activeIdx = Math.min(pbState.selectedAltIdx, Math.max(0, cellForms.length - 1));
+    const activeForm = cellForms[activeIdx] || (effectiveStem ? { deva: effectiveStem, slp1: devaToSlp1(effectiveStem), steps: [] } : null);
+
+    let customEn = pbState.stemEn;
+    if (pbState.isSamasa && !customEn && pbState.samasaPurva && pbState.samasaUttara) {
+      const e1 = PaniniEngine.getWordEnglish(pbState.samasaPurva) || pbState.samasaPurva;
+      const e2 = PaniniEngine.getWordEnglish(pbState.samasaUttara) || pbState.samasaUttara;
+      customEn = `${e1.split(',')[0]} + ${e2.split(',')[0]}`;
+    }
+    if (taddMeta && taddMeta.key) {
+      const baseOnly = pbState.stemEn || PaniniEngine.getWordEnglish(pbState.stem) || pbState.stem;
+      customEn = `${baseOnly.split(',')[0]} (${taddMeta.en})`;
+    }
+
+    const meaning = PaniniEngine.composeEnglishMeaning({
+      kind: 'subanta',
+      stem: effectiveStem,
+      isKrdanta: pbState.isKrdanta,
+      dhatu: dhatuForKrt,
+      prefix: pbState.prefix,
+      krtId: pbState.krtId,
+      linga: pbState.padaLinga,
+      vibhakti: pbState.vibhakti,
+      vacana: pbState.vacana,
+      customEn,
+    });
+
+    if (taddMeta && taddMeta.key && meaning.chain) {
+      meaning.chain.splice(1, 0, { tag: 'तद्धित', sa: taddMeta.sa, en: taddMeta.en });
+    }
+
+    const kMeta = pbState.isKrdanta ? KRT_SEMANTIC_GLOSS[pbState.krtId] : null;
+    return {
+      forms: cellForms,
+      activeForm,
+      grid,
+      krtStem,
+      effectiveStem,
+      meaning,
+      abhihita: kMeta ? kMeta.abhi + ' ★' : VIBHAKTI_CONTEXT_GLOSS[pbState.vibhakti]?.short || '—',
+    };
+  }
+
+  function renderPadaBuilder() {
+    if (!pbState.open) return;
+    const card = document.getElementById('pb-card');
+    const derived = computePbDerivation();
+    const d = getPbDhatu();
+    const manifestedWord = derived.activeForm?.deva || pbState.stem || '—';
+    const targetNode = pbState.targetNodeId ? state.graph?.nodes.find(n => n.id === pbState.targetNodeId) : null;
+
+    const LINGA_OPTS = [['m', 'पुं'], ['f', 'स्त्री'], ['n', 'नपुं']];
+    const VAC_OPTS = [[0, 'एक'], [1, 'द्वि'], [2, 'बहु']];
+    const PUR_OPTS = [[0, 'प्रथम'], [1, 'मध्यम'], [2, 'उत्तम']];
+
+    const dhatuPadiLbl = d ? (d.p === 'P' ? 'परस्मैपदी' : d.p === 'A' ? 'आत्मनेपदी' : 'उभयपदी') : '—';
+    const dhatuKarmakaLbl = d ? (d.ak ? 'अकर्मक' : 'सकर्मक') : '—';
+
+    // Header matching Images 0, 1, 2
+    const headerHTML =
+      '<div class="pb-header">' +
+        '<span class="pb-head-word">' + esc(manifestedWord) + '</span>' +
+        '<div class="pb-mode-group">' +
+          '<label class="pb-radio-lbl' + (pbState.mode === 'subanta' ? ' active' : '') + '">' +
+            '<input type="radio" name="pb-mode" value="subanta"' + (pbState.mode === 'subanta' ? ' checked' : '') + '> सुबन्त' +
+          '</label>' +
+          '<span style="color:#8A6E43;">:</span>' +
+          '<label class="pb-chk-lbl' + (pbState.isAvyaya ? ' checked' : '') + (pbState.mode !== 'subanta' ? ' disabled' : '') + '">' +
+            '<input type="checkbox" id="pb-chk-avyaya"' + (pbState.isAvyaya ? ' checked' : '') + '> अव्यय' +
+          '</label>' +
+          '<label class="pb-chk-lbl' + (pbState.isTaddhita ? ' checked' : '') + (pbState.mode !== 'subanta' ? ' disabled' : '') + '">' +
+            '<input type="checkbox" id="pb-chk-taddhita"' + (pbState.isTaddhita ? ' checked' : '') + '> तद्धितान्त' +
+          '</label>' +
+          '<label class="pb-chk-lbl' + (pbState.isKrdanta ? ' checked' : '') + (pbState.mode !== 'subanta' ? ' disabled' : '') + '">' +
+            '<input type="checkbox" id="pb-chk-krdanta"' + (pbState.isKrdanta ? ' checked' : '') + '> कृदन्त' +
+          '</label>' +
+          '<label class="pb-chk-lbl' + (pbState.isSamasa ? ' checked' : '') + (pbState.mode !== 'subanta' ? ' disabled' : '') + '">' +
+            '<input type="checkbox" id="pb-chk-samasa"' + (pbState.isSamasa ? ' checked' : '') + '> समस्त-पद' +
+          '</label>' +
+          '<span style="color:#B39666; margin:0 3px;">|</span>' +
+          '<label class="pb-radio-lbl' + (pbState.mode === 'tinanta' ? ' active' : '') + '">' +
+            '<input type="radio" name="pb-mode" value="tinanta"' + (pbState.mode === 'tinanta' ? ' checked' : '') + '> तिङन्त' +
+          '</label>' +
+        '</div>' +
+        '<button type="button" class="pb-close" id="pb-close-btn" title="Close (Esc)">✕</button>' +
+      '</div>';
+
+    // Dhatu suggest dropdown helper
+    const dhatuMatches = pbState.showDhatuSuggest ? PaniniEngine.searchDhatus(pbState.dhatuQuery, { limit: 12 }) : [];
+    const dhatuSuggestHTML = dhatuMatches.length
+      ? '<div class="pb-suggest">' + dhatuMatches.map(dh =>
+          '<button type="button" class="pb-suggest-item" data-pb-pick-dhatu="' + esc(dh.c) + '">' +
+            '<span><strong class="dev" style="font-size:16px; color:#5C1F12;">' + esc(dh.r) + '</strong> <span class="dev" style="color:#6C6459;">(' + esc(dh.ad) + ')</span></span>' +
+            '<span style="font-size:11.5px; color:#4A433A; text-align:right;">' + esc(dh.en || dh.ar) + ' • ग.' + dh.g + '</span>' +
+          '</button>'
+        ).join('') + '</div>'
+      : '';
+
+    // Stem suggest dropdown helper
+    const stemMatches = (pbState.showStemSuggest && !pbState.isKrdanta && pbState.stem.trim().length >= 1)
+      ? PaniniEngine.searchShabdas(pbState.stem.trim(), { limit: 10 })
+      : [];
+    const stemSuggestHTML = stemMatches.length
+      ? '<div class="pb-suggest">' + stemMatches.map(sh =>
+          '<button type="button" class="pb-suggest-item" data-pb-pick-stem="' + esc(sh.w) + '" data-pb-pick-lg="' + esc(sh.l || 'm') + '" data-pb-pick-en="' + esc(sh.en || '') + '">' +
+            '<span><strong class="dev" style="font-size:16px; color:#5C1F12;">' + esc(sh.w) + '</strong> <span style="font-size:11px; color:#8C4A22;">(' + (sh.l==='f'?'स्त्री':sh.l==='n'?'नपुं':'पुं') + ')</span></span>' +
+            '<span style="font-size:11.5px; color:#4A433A; text-align:right;">' + esc(sh.en || sh.ar || '') + '</span>' +
+          '</button>'
+        ).join('') + '</div>'
+      : '';
+
+    let mainFormHTML = '';
+
+    if (pbState.mode === 'subanta') {
+      // Optional कृदन्त root block inside सुबन्त mode
+      const krdantaBlockHTML = pbState.isKrdanta
+        ? '<div class="pb-subbox">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+              '<span class="pb-lbl" style="font-size:15px;">कृदन्त-धातु-अंश (Derive Kṛdanta Stem via Vidyut WASM)</span>' +
+              (KRT_SEMANTIC_GLOSS[pbState.krtId]
+                ? '<span class="pill purple">अभिहित: ' + esc(KRT_SEMANTIC_GLOSS[pbState.krtId].abhi) + ' • ' + esc(KRT_SEMANTIC_GLOSS[pbState.krtId].en) + '</span>'
+                : '') +
+            '</div>' +
+            '<div class="pb-row">' +
+              '<div class="pb-field" style="min-width:110px;">' +
+                '<span class="pb-lbl">उपसर्ग</span>' +
+                '<select id="pb-prefix" class="pb-select">' +
+                  UPASARGA_LIST.map(u => '<option value="' + u.slp1 + '"' + (pbState.prefix === u.slp1 ? ' selected' : '') + '>' + u.deva + (u.en ? ' (' + u.en.split(',')[0] + ')' : '') + '</option>').join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="pb-field" style="flex:1 1 210px;">' +
+                '<span class="pb-lbl">धातु (Search 2,229 Roots)</span>' +
+                '<input id="pb-dhatu-in" class="pb-input" type="text" value="' + esc(pbState.dhatuQuery) + '" placeholder="हृ / nam / path / bow..." autocomplete="off">' +
+                dhatuSuggestHTML +
+              '</div>' +
+              '<div class="pb-field" style="min-width:165px;">' +
+                '<span class="pb-lbl">कृत्-प्रत्यय</span>' +
+                '<select id="pb-krt-sel" class="pb-select">' +
+                  PB_KRT_LIST.map(kid => {
+                    const km = KRT_SEMANTIC_GLOSS[kid];
+                    return '<option value="' + kid + '"' + (pbState.krtId === kid ? ' selected' : '') + '>' + (km ? km.sa + ' — ' + km.abhi : kid) + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="pb-field">' +
+                '<span class="pb-lbl">पदि / कर्मक</span>' +
+                '<span class="pb-pill-ro">' + dhatuPadiLbl + ' • ' + dhatuKarmakaLbl + '</span>' +
+              '</div>' +
+            '</div>' +
+            (d ? '<div style="font-size:12.5px; color:#5A4735;"><strong>धातु-अर्थ:</strong> <span class="dev">' + esc(d.r + ' (' + d.ad + ' • ' + d.c + ' • ' + d.ar + ')') + '</span>' + (d.en ? ' — <strong>' + esc(d.en) + '</strong>' : '') + (derived.krtStem ? ' &nbsp;⇒&nbsp; <strong class="dev" style="color:var(--green); font-size:16px;">' + esc(derived.krtStem) + '</strong>' : '') + '</div>' : '') +
+          '</div>'
+        : '';
+
+      // Optional समस्त-पद helper row
+      const samasaBlockHTML = pbState.isSamasa
+        ? '<div class="pb-subbox">' +
+            '<span class="pb-lbl" style="font-size:15px;">समस्त-पद (Compound Parts)</span>' +
+            '<div class="pb-row">' +
+              '<div class="pb-field" style="flex:1 1 160px;">' +
+                '<span class="pb-lbl">पूर्वपद</span>' +
+                '<input id="pb-sam-1" class="pb-input" type="text" value="' + esc(pbState.samasaPurva) + '" placeholder="e.g. श्री / विद्या">' +
+              '</div>' +
+              '<div class="pb-field" style="flex:1 1 160px;">' +
+                '<span class="pb-lbl">उत्तरपद</span>' +
+                '<input id="pb-sam-2" class="pb-input" type="text" value="' + esc(pbState.samasaUttara) + '" placeholder="e.g. राम / आलय">' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        : '';
+
+      // Optional तद्धितान्त helper row
+      const taddhitaBlockHTML = pbState.isTaddhita
+        ? '<div class="pb-subbox">' +
+            '<div class="pb-row">' +
+              '<div class="pb-field" style="min-width:250px;">' +
+                '<span class="pb-lbl">तद्धित-प्रत्यय (Contextual Suffix Meaning)</span>' +
+                '<select id="pb-tadd-sel" class="pb-select">' +
+                  TADDHITA_LIST.map(t => '<option value="' + t.key + '"' + (pbState.taddhitaKey === t.key ? ' selected' : '') + '>' + t.sa + (t.key ? ' — ' + t.en : '') + '</option>').join('') +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        : '';
+
+      // Core Horizontal Row (Exact Vidyasam Image 0 & 1 layout!)
+      mainFormHTML =
+        krdantaBlockHTML +
+        samasaBlockHTML +
+        taddhitaBlockHTML +
+        '<div class="pb-row">' +
+          '<div class="pb-field" style="flex:1.4 1 190px;">' +
+            '<span class="pb-lbl">प्रातिपदिक</span>' +
+            '<input id="pb-stem-in" class="pb-input" type="text" value="' + esc(pbState.isKrdanta && derived.krtStem ? derived.krtStem : pbState.stem) + '"' + (pbState.isKrdanta ? ' readonly style="background:#F5EBD2;"' : ' autocomplete="off" placeholder="आपद् / राम / फल..."') + '>' +
+            stemSuggestHTML +
+          '</div>' +
+          (!pbState.isAvyaya
+            ? '<div class="pb-field" style="min-width:95px;">' +
+                '<span class="pb-lbl">प्रातिपदिक-लिङ्ग</span>' +
+                '<select id="pb-stem-lg" class="pb-select">' +
+                  LINGA_OPTS.map(([k, l]) => '<option value="' + k + '"' + (pbState.stemLinga === k ? ' selected' : '') + '>' + l + '</option>').join('') +
+                '</select>' +
+              '</div>'
+            : '') +
+          '<div class="pb-field" style="flex:1.4 1 190px;">' +
+            '<span class="pb-lbl">प्रातिपदिक-अर्थ (English)</span>' +
+            '<input id="pb-stem-en" class="pb-input en-in" type="text" value="' + esc(pbState.stemEn) + '" placeholder="auto-looked up or type English...">' +
+          '</div>' +
+          (!pbState.isAvyaya
+            ? '<div class="pb-field" style="min-width:85px;">' +
+                '<span class="pb-lbl">पद-लिङ्ग</span>' +
+                '<select id="pb-pada-lg" class="pb-select">' +
+                  LINGA_OPTS.map(([k, l]) => '<option value="' + k + '"' + (pbState.padaLinga === k ? ' selected' : '') + '>' + l + '</option>').join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="pb-field" style="min-width:130px;">' +
+                '<span class="pb-lbl">पद-विभक्ति</span>' +
+                '<select id="pb-vib" class="pb-select">' +
+                  VIBHAKTI_CONTEXT_GLOSS.map((v, vi) => '<option value="' + vi + '"' + (pbState.vibhakti === vi ? ' selected' : '') + '>' + v.sa + (v.prep ? ' (' + v.prep + ')' : '') + '</option>').join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="pb-field" style="min-width:88px;">' +
+                '<span class="pb-lbl">पद-वचन</span>' +
+                '<select id="pb-vac" class="pb-select">' +
+                  VAC_OPTS.map(([k, l]) => '<option value="' + k + '"' + (pbState.vacana === k ? ' selected' : '') + '>' + l + '</option>').join('') +
+                '</select>' +
+              '</div>'
+            : '<div class="pb-field"><span class="pb-lbl">पद-रूप</span><span class="pb-pill-ro">अव्ययम् (Indeclinable)</span></div>') +
+          '<button type="button" class="pb-plus-btn" id="pb-quick-add" title="Add this manifested word as a new node in the semantic graph">+</button>' +
+        '</div>';
+    } else {
+      // TIṄANTA MODE (Exact Vidyasam Image 2 layout!)
+      mainFormHTML =
+        '<div class="pb-row">' +
+          '<div class="pb-field" style="min-width:130px;">' +
+            '<span class="pb-lbl">● उपसर्ग</span>' +
+            '<select id="pb-prefix" class="pb-select">' +
+              UPASARGA_LIST.map(u => '<option value="' + u.slp1 + '"' + (pbState.prefix === u.slp1 ? ' selected' : '') + '>' + u.deva + (u.en ? ' (' + u.en.split(',')[0] + ')' : '') + '</option>').join('') +
+            '</select>' +
+          '</div>' +
+          '<div class="pb-field" style="flex:1.5 1 250px;">' +
+            '<span class="pb-lbl">धातु</span>' +
+            '<input id="pb-dhatu-in" class="pb-input" type="text" value="' + esc(pbState.dhatuQuery) + '" placeholder="Search 2,229 roots (e.g. नम्, हृ, गम्, पठ्, bow)..." autocomplete="off">' +
+            dhatuSuggestHTML +
+          '</div>' +
+          '<div class="pb-field" style="flex:1 1 170px;">' +
+            '<span class="pb-lbl">क्रिया (Manifested)</span>' +
+            '<input class="pb-input" type="text" readonly value="' + esc(manifestedWord) + '" style="background:#ECFDF5; border-color:#86EFAC; color:#166534;">' +
+          '</div>' +
+          '<button type="button" class="pb-plus-btn" id="pb-quick-add" title="Add this manifested verb as a new Kriyā node in the graph">+</button>' +
+        '</div>' +
+
+        '<div class="pb-subbox">' +
+          '<div class="pb-row" style="align-items:center;">' +
+            '<div style="display:flex; flex-direction:column; gap:7px;">' +
+              '<div style="display:flex; gap:7px; flex-wrap:wrap;">' +
+                '<span class="pb-pill-ro" style="min-height:36px;">पदि— ' + dhatuPadiLbl + '</span>' +
+                '<span class="pb-pill-ro" style="min-height:36px;">कर्मक— ' + dhatuKarmakaLbl + '</span>' +
+              '</div>' +
+              '<div style="display:flex; gap:10px; align-items:center; font-family:var(--dev); font-size:15.5px; font-weight:700; color:#4A2A16;">' +
+                '<label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="radio" name="pb-origin" value="aupadeshika"' + (pbState.rootOrigin === 'aupadeshika' ? ' checked' : '') + '> औपदेशिक</label>' +
+                '<label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="radio" name="pb-origin" value="atideshika"' + (pbState.rootOrigin === 'atideshika' ? ' checked' : '') + '> आतिदेशिक (सनादि)</label>' +
+              '</div>' +
+            '</div>' +
+            '<div class="pb-field" style="flex:1 1 320px;">' +
+              '<span class="pb-lbl">अर्थ (English + Sanskrit Root Meaning)</span>' +
+              '<input id="pb-dhatu-en" class="pb-input en-in" type="text" value="' + esc(pbState.dhatuEn) + '" placeholder="English meaning of root...">' +
+              (d ? '<div style="font-size:11.5px; color:#6C5740;">धातुपाठः: <span class="dev" style="font-weight:700;">' + esc(d.ad + ' (' + d.c + ') • गण ' + d.g + ' • ' + d.ar) + '</span></div>' : '') +
+            '</div>' +
+          '</div>' +
+
+          '<div style="border-top:1px solid #DFC89E; padding-top:10px;">' +
+            '<div class="pb-lbl" style="margin-bottom:8px; font-size:17px;">तिङन्त-अंश</div>' +
+            '<div class="pb-row">' +
+              '<div class="pb-field" style="min-width:185px; flex:1 1 185px;">' +
+                '<span class="pb-lbl">यक्-सनादि-प्रत्यय</span>' +
+                '<select id="pb-sanadi" class="pb-select">' +
+                  SANADI_GLOSS.map(s => '<option value="' + s.key + '"' + (pbState.sanadiKey === s.key ? ' selected' : '') + '>' + s.sa + (s.key ? ' (' + s.en.split('(')[0].trim() + ')' : ' (कर्तरि)') + '</option>').join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="pb-field" style="min-width:105px;">' +
+                '<span class="pb-lbl">प/आ</span>' +
+                '<select id="pb-pada" class="pb-select">' +
+                  [['', 'Auto'], ['Parasmaipada', 'परस्मै.'], ['Atmanepada', 'आत्मने.']].map(([k, l]) =>
+                    '<option value="' + k + '"' + (pbState.padaFilter === k ? ' selected' : '') + '>' + l + '</option>'
+                  ).join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="pb-field" style="min-width:140px;">' +
+                '<span class="pb-lbl">लकार</span>' +
+                '<select id="pb-lakara" class="pb-select">' +
+                  LAKARA_LIST.map(l => {
+                    const le = LAKARA_ENGLISH[l.key];
+                    return '<option value="' + l.key + '"' + (pbState.lakara === l.key ? ' selected' : '') + '>' + l.sa + (le ? ' (' + le.en.split(' ')[0] + ')' : '') + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="pb-field" style="min-width:100px;">' +
+                '<span class="pb-lbl">पुरुष</span>' +
+                '<select id="pb-pur" class="pb-select">' +
+                  PUR_OPTS.map(([k, l]) => '<option value="' + k + '"' + (pbState.purusha === k ? ' selected' : '') + '>' + l + '</option>').join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="pb-field" style="min-width:85px;">' +
+                '<span class="pb-lbl">वचन</span>' +
+                '<select id="pb-tvac" class="pb-select">' +
+                  VAC_OPTS.map(([k, l]) => '<option value="' + k + '"' + (pbState.tinVacana === k ? ' selected' : '') + '>' + l + '</option>').join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="pb-field">' +
+                '<span class="pb-lbl">अभिहित</span>' +
+                '<span class="pb-pill-ro" style="background:#ECFDF5; border-color:#86EFAC; color:#166534;">' + esc(derived.abhihita) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // Compositional Meaning Chain + Live Manifested Word Banner
+    const chain = derived.meaning?.chain || [];
+    const altChips = derived.forms.length > 1
+      ? '<div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:4px; align-items:center;">' +
+          '<span style="font-size:11px; color:var(--ink-muted); font-weight:700;">Vidyut variants:</span>' +
+          derived.forms.slice(0, 5).map((f, idx) =>
+            '<button type="button" class="f-pill' + (idx === Math.min(pbState.selectedAltIdx, derived.forms.length - 1) ? ' active' : '') + '" data-pb-alt="' + idx + '">' + esc(f.deva) + '</button>'
+          ).join('') +
+        '</div>'
+      : '';
+
+    const resultStripHTML =
+      '<div class="pb-result-strip">' +
+        '<div>' +
+          '<div style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--green);">⚡ Live Manifested Pada &amp; Final English Meaning</div>' +
+          '<div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;">' +
+            '<span class="dev" style="font-size:30px; font-weight:700; color:#166534; line-height:1.15;">' + esc(manifestedWord) + '</span>' +
+            '<span style="font-size:15px; font-weight:700; color:#1D1B18;">“' + esc(derived.meaning?.finalEn || '—') + '”</span>' +
+          '</div>' +
+          altChips +
+        '</div>' +
+        (chain.length
+          ? '<div class="pb-chain">' +
+              chain.map((step, idx) =>
+                (idx > 0 ? '<span class="pb-chain-arrow">→</span>' : '') +
+                '<div class="pb-chain-step">' +
+                  '<div class="ctag">' + esc(step.tag) + '</div>' +
+                  '<div class="csa">' + esc(step.sa) + '</div>' +
+                  '<div class="cen">' + esc(step.en) + '</div>' +
+                '</div>'
+              ).join('') +
+            '</div>'
+          : '') +
+      '</div>';
+
+    // Collapsible विवरण drawer (Sūtra Steps + Full Enumerated Table!)
+    let vivaranaHTML =
+      '<button type="button" class="pb-vivarana-toggle" id="pb-toggle-viv">' +
+        (pbState.vivaranaOpen ? '⌃ विवरण (Hide Prakriyā &amp; All Enumerated Forms)' : '⌄ विवरण (Show Prakriyā Sūtras &amp; All Enumerated Forms)') +
+      '</button>';
+
+    if (pbState.vivaranaOpen) {
+      const steps = derived.activeForm?.steps || [];
+      let tabBody = '';
+      if (pbState.vivaranaTab === 'steps') {
+        tabBody = steps.length
+          ? '<div class="steps-list" style="max-height:220px;">' +
+              steps.map(st =>
+                '<div class="step-row">' +
+                  '<span style="font-family:monospace; font-weight:700; color:var(--blue);">' + esc(st.code || st.source) + '</span>' +
+                  '<span class="dev" style="color:#4A433A;">' + esc(st.sutraDeva || st.source) + '</span>' +
+                  '<span class="dev" style="font-weight:700; color:var(--green); text-align:right;">' + esc(st.resultDeva) + '</span>' +
+                '</div>'
+              ).join('') +
+            '</div>'
+          : '<div style="font-size:12.5px; color:var(--ink-muted);">No Vidyut prakriyā steps available for this form (e.g. indeclinable or custom stem).</div>';
+      } else if (derived.grid) {
+        if (pbState.mode === 'tinanta') {
+          tabBody =
+            '<div class="tbl-scroll"><table class="v-table">' +
+              '<thead><tr><th>पुरुषः</th><th>एकवचनम्</th><th>द्विवचनम्</th><th>बहुवचनम्</th></tr></thead>' +
+              '<tbody>' + derived.grid.map((row, ri) =>
+                '<tr><td class="row-hdr">' + PUR_OPTS[ri][1] + '</td>' + row.map((cells, ci) => {
+                  const isSel = ri === pbState.purusha && ci === pbState.tinVacana;
+                  return '<td><button type="button" class="cell-btn' + (isSel ? ' hl-selected' : '') + '" data-pb-grid-r="' + ri + '" data-pb-grid-c="' + ci + '">' + esc(cells.slice(0, 2).map(x => x.deva).join(' / ') || '—') + '</button></td>';
+                }).join('') + '</tr>'
+              ).join('') + '</tbody></table></div>';
+        } else {
+          tabBody =
+            '<div class="tbl-scroll"><table class="v-table">' +
+              '<thead><tr><th>विभक्तिः</th><th>एकवचनम्</th><th>द्विवचनम्</th><th>बहुवचनम्</th></tr></thead>' +
+              '<tbody>' + derived.grid.map((row, ri) =>
+                '<tr><td class="row-hdr">' + VIB_SHORT[ri] + '</td>' + row.map((cells, ci) => {
+                  const isSel = ri === pbState.vibhakti && ci === pbState.vacana;
+                  return '<td><button type="button" class="cell-btn' + (isSel ? ' hl-selected' : '') + '" data-pb-grid-r="' + ri + '" data-pb-grid-c="' + ci + '">' + esc(cells.slice(0, 2).map(x => x.deva).join(' / ') || '—') + '</button></td>';
+                }).join('') + '</tr>'
+              ).join('') + '</tbody></table></div>';
+        }
+      } else {
+        tabBody = '<div style="font-size:12.5px; color:var(--ink-muted);">Indeclinable (अव्ययम्) — single invariant form: <strong class="dev">' + esc(manifestedWord) + '</strong>.</div>';
+      }
+
+      vivaranaHTML +=
+        '<div class="pb-vivarana-body">' +
+          '<div class="f-row">' +
+            '<button type="button" class="f-pill' + (pbState.vivaranaTab === 'steps' ? ' active' : '') + '" data-pb-vtab="steps">📜 पाणिनीय-प्रक्रिया (' + steps.length + ' sūtras)</button>' +
+            '<button type="button" class="f-pill' + (pbState.vivaranaTab === 'table' ? ' active' : '') + '" data-pb-vtab="table">📊 All Enumerated Forms (Click any cell to select)</button>' +
+          '</div>' +
+          tabBody +
+        '</div>';
+    }
+
+    // Footer Actions
+    const footerHTML =
+      '<div class="pb-footer">' +
+        '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
+          '<button type="button" class="btn sm" id="pb-copy-word">📋 Copy "' + esc(manifestedWord) + '"</button>' +
+          '<label style="font-size:12px; font-weight:700; color:#5A4329; display:inline-flex; align-items:center; gap:5px;">New Node Role:' +
+            '<select id="pb-new-rel" style="font-size:12px; padding:4px 7px; border-radius:7px; border:1px solid #C8B085; background:#FFFDF8;">' +
+              RELATIONS.filter(r => r.karaka || r.key === 'sambandha' || r.key === 'visheshana').map(r =>
+                '<option value="' + r.key + '"' + (pbState.newRel === r.key ? ' selected' : '') + '>' + r.sa + ' (' + r.en + ')</option>'
+              ).join('') +
+            '</select>' +
+          '</label>' +
+        '</div>' +
+        '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
+          '<button type="button" class="btn sm" id="pb-btn-add-new">＋ Add as New Node</button>' +
+          (targetNode
+            ? '<button type="button" class="btn primary sm" id="pb-btn-apply">✓ Apply to "' + esc(targetNode.surface) + '" &amp; Recompile</button>'
+            : '') +
+        '</div>' +
+      '</div>';
+
+    card.innerHTML = headerHTML + '<div class="pb-body">' + mainFormHTML + resultStripHTML + vivaranaHTML + '</div>' + footerHTML;
+
+    // Bind events cleanly!
+    card.querySelector('#pb-close-btn')?.addEventListener('click', closePadaBuilder);
+    card.querySelectorAll('input[name="pb-mode"]').forEach(r => r.addEventListener('change', e => {
+      pbState.mode = e.target.value;
+      pbState.selectedAltIdx = 0;
+      if (pbState.mode === 'tinanta' && !pbState.dhatuQuery) {
+        const dh = getPbDhatu();
+        if (dh) { pbState.dhatuQuery = dh.r; pbState.dhatuEn = dh.en || dh.ar || ''; }
+      }
+      renderPadaBuilder();
+    }));
+
+    card.querySelector('#pb-chk-avyaya')?.addEventListener('change', e => { pbState.isAvyaya = e.target.checked; renderPadaBuilder(); });
+    card.querySelector('#pb-chk-taddhita')?.addEventListener('change', e => { pbState.isTaddhita = e.target.checked; if (pbState.isTaddhita && !pbState.taddhitaKey) pbState.taddhitaKey = 'tva'; renderPadaBuilder(); });
+    card.querySelector('#pb-chk-krdanta')?.addEventListener('change', e => {
+      pbState.isKrdanta = e.target.checked;
+      if (pbState.isKrdanta && !pbState.dhatuQuery) {
+        const dh = getPbDhatu();
+        if (dh) { pbState.dhatuQuery = dh.r; pbState.dhatuEn = dh.en || dh.ar || ''; }
+      }
+      pbState.selectedAltIdx = 0;
+      renderPadaBuilder();
+    });
+    card.querySelector('#pb-chk-samasa')?.addEventListener('change', e => { pbState.isSamasa = e.target.checked; renderPadaBuilder(); });
+
+    // Stem input + autocomplete
+    const stemIn = card.querySelector('#pb-stem-in');
+    if (stemIn && !pbState.isKrdanta) {
+      stemIn.addEventListener('input', e => {
+        pbState.stem = e.target.value;
+        const normStem = isDevanagari(pbState.stem.trim()) ? pbState.stem.trim() : slp1ToDeva(pbState.stem.trim());
+        const autoEn = PaniniEngine.getWordEnglish(normStem);
+        if (autoEn) pbState.stemEn = autoEn;
+        pbState.showStemSuggest = true;
+        pbState.selectedAltIdx = 0;
+        renderPadaBuilder();
+        const fresh = card.querySelector('#pb-stem-in');
+        if (fresh) { fresh.focus(); fresh.setSelectionRange(fresh.value.length, fresh.value.length); }
+      });
+      stemIn.addEventListener('focus', () => { if (!pbState.showStemSuggest) { pbState.showStemSuggest = true; renderPadaBuilder(); card.querySelector('#pb-stem-in')?.focus(); } });
+    }
+    card.querySelectorAll('[data-pb-pick-stem]').forEach(btn => btn.addEventListener('click', () => {
+      pbState.stem = btn.getAttribute('data-pb-pick-stem');
+      const lg = btn.getAttribute('data-pb-pick-lg');
+      if (lg === 'm' || lg === 'f' || lg === 'n') { pbState.stemLinga = lg; pbState.padaLinga = lg; }
+      const en = btn.getAttribute('data-pb-pick-en') || PaniniEngine.getWordEnglish(pbState.stem);
+      if (en) pbState.stemEn = en;
+      pbState.showStemSuggest = false;
+      pbState.selectedAltIdx = 0;
+      renderPadaBuilder();
+    }));
+
+    // Dhatu input + autocomplete
+    const dhatuIn = card.querySelector('#pb-dhatu-in');
+    if (dhatuIn) {
+      dhatuIn.addEventListener('input', e => {
+        pbState.dhatuQuery = e.target.value;
+        pbState.showDhatuSuggest = true;
+        const top = PaniniEngine.searchDhatus(pbState.dhatuQuery, { limit: 1 })[0];
+        if (top && (top.r === pbState.dhatuQuery.trim() || top.rm === pbState.dhatuQuery.trim().toLowerCase())) {
+          pbState.dhatuCode = top.c;
+          pbState.dhatuEn = top.en || top.ar || '';
+        }
+        renderPadaBuilder();
+        const fresh = card.querySelector('#pb-dhatu-in');
+        if (fresh) { fresh.focus(); fresh.setSelectionRange(fresh.value.length, fresh.value.length); }
+      });
+      dhatuIn.addEventListener('focus', () => { if (!pbState.showDhatuSuggest) { pbState.showDhatuSuggest = true; renderPadaBuilder(); card.querySelector('#pb-dhatu-in')?.focus(); } });
+    }
+    card.querySelectorAll('[data-pb-pick-dhatu]').forEach(btn => btn.addEventListener('click', () => {
+      const dh = PaniniEngine.getDhatuByCode(btn.getAttribute('data-pb-pick-dhatu'));
+      if (dh) {
+        pbState.dhatuCode = dh.c;
+        pbState.dhatuQuery = dh.r;
+        pbState.dhatuEn = dh.en || dh.ar || '';
+      }
+      pbState.showDhatuSuggest = false;
+      pbState.selectedAltIdx = 0;
+      renderPadaBuilder();
+    }));
+
+    card.querySelector('#pb-stem-lg')?.addEventListener('change', e => { pbState.stemLinga = e.target.value; pbState.padaLinga = e.target.value; pbState.selectedAltIdx = 0; renderPadaBuilder(); });
+    card.querySelector('#pb-pada-lg')?.addEventListener('change', e => { pbState.padaLinga = e.target.value; pbState.selectedAltIdx = 0; renderPadaBuilder(); });
+    card.querySelector('#pb-vib')?.addEventListener('change', e => { pbState.vibhakti = Number(e.target.value); pbState.selectedAltIdx = 0; renderPadaBuilder(); });
+    card.querySelector('#pb-vac')?.addEventListener('change', e => { pbState.vacana = Number(e.target.value); pbState.selectedAltIdx = 0; renderPadaBuilder(); });
+    card.querySelector('#pb-stem-en')?.addEventListener('input', e => { pbState.stemEn = e.target.value; });
+    card.querySelector('#pb-stem-en')?.addEventListener('blur', () => renderPadaBuilder());
+    card.querySelector('#pb-dhatu-en')?.addEventListener('input', e => { pbState.dhatuEn = e.target.value; });
+    card.querySelector('#pb-dhatu-en')?.addEventListener('blur', () => renderPadaBuilder());
+    card.querySelector('#pb-prefix')?.addEventListener('change', e => { pbState.prefix = e.target.value; pbState.selectedAltIdx = 0; renderPadaBuilder(); });
+    card.querySelector('#pb-krt-sel')?.addEventListener('change', e => { pbState.krtId = e.target.value; pbState.selectedAltIdx = 0; renderPadaBuilder(); });
+    card.querySelector('#pb-tadd-sel')?.addEventListener('change', e => { pbState.taddhitaKey = e.target.value; renderPadaBuilder(); });
+    card.querySelector('#pb-sam-1')?.addEventListener('input', e => { pbState.samasaPurva = e.target.value; });
+    card.querySelector('#pb-sam-1')?.addEventListener('blur', () => renderPadaBuilder());
+    card.querySelector('#pb-sam-2')?.addEventListener('input', e => { pbState.samasaUttara = e.target.value; });
+    card.querySelector('#pb-sam-2')?.addEventListener('blur', () => renderPadaBuilder());
+
+    card.querySelectorAll('input[name="pb-origin"]').forEach(r => r.addEventListener('change', e => {
+      pbState.rootOrigin = e.target.value;
+      if (pbState.rootOrigin === 'atideshika' && (!pbState.sanadiKey || pbState.sanadiKey === 'yak')) pbState.sanadiKey = 'nic';
+      if (pbState.rootOrigin === 'aupadeshika' && pbState.sanadiKey && pbState.sanadiKey !== 'yak') pbState.sanadiKey = '';
+      renderPadaBuilder();
+    }));
+    card.querySelector('#pb-sanadi')?.addEventListener('change', e => {
+      pbState.sanadiKey = e.target.value;
+      pbState.rootOrigin = (pbState.sanadiKey && pbState.sanadiKey !== 'yak') ? 'atideshika' : 'aupadeshika';
+      pbState.selectedAltIdx = 0;
+      renderPadaBuilder();
+    });
+    card.querySelector('#pb-pada')?.addEventListener('change', e => { pbState.padaFilter = e.target.value; pbState.selectedAltIdx = 0; renderPadaBuilder(); });
+    card.querySelector('#pb-lakara')?.addEventListener('change', e => { pbState.lakara = e.target.value; pbState.selectedAltIdx = 0; renderPadaBuilder(); });
+    card.querySelector('#pb-pur')?.addEventListener('change', e => { pbState.purusha = Number(e.target.value); pbState.selectedAltIdx = 0; renderPadaBuilder(); });
+    card.querySelector('#pb-tvac')?.addEventListener('change', e => { pbState.tinVacana = Number(e.target.value); pbState.selectedAltIdx = 0; renderPadaBuilder(); });
+    card.querySelector('#pb-new-rel')?.addEventListener('change', e => { pbState.newRel = e.target.value; });
+
+    card.querySelectorAll('[data-pb-alt]').forEach(b => b.addEventListener('click', () => {
+      pbState.selectedAltIdx = Number(b.getAttribute('data-pb-alt'));
+      renderPadaBuilder();
+    }));
+    card.querySelector('#pb-toggle-viv')?.addEventListener('click', () => { pbState.vivaranaOpen = !pbState.vivaranaOpen; renderPadaBuilder(); });
+    card.querySelectorAll('[data-pb-vtab]').forEach(b => b.addEventListener('click', () => { pbState.vivaranaTab = b.getAttribute('data-pb-vtab'); renderPadaBuilder(); }));
+    card.querySelectorAll('[data-pb-grid-r]').forEach(b => b.addEventListener('click', () => {
+      const r = Number(b.getAttribute('data-pb-grid-r'));
+      const c = Number(b.getAttribute('data-pb-grid-c'));
+      if (pbState.mode === 'tinanta') { pbState.purusha = r; pbState.tinVacana = c; }
+      else { pbState.vibhakti = r; pbState.vacana = c; }
+      pbState.selectedAltIdx = 0;
+      renderPadaBuilder();
+    }));
+
+    card.querySelector('#pb-copy-word')?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(manifestedWord);
+      const b = card.querySelector('#pb-copy-word');
+      if (b) { b.textContent = '✓ Copied'; setTimeout(() => { b.textContent = '📋 Copy "' + manifestedWord + '"'; }, 1100); }
+    });
+
+    card.querySelector('#pb-btn-apply')?.addEventListener('click', () => applyPadaBuilderToNode(derived));
+    card.querySelector('#pb-btn-add-new')?.addEventListener('click', () => addPadaBuilderAsNewNode(derived));
+    card.querySelector('#pb-quick-add')?.addEventListener('click', () => addPadaBuilderAsNewNode(derived));
+  }
+
+  function applyPadaBuilderToNode(derived) {
+    const g = state.graph;
+    if (!g || !pbState.targetNodeId) return;
+    const node = g.nodes.find(n => n.id === pbState.targetNodeId);
+    if (!node) return;
+    const word = derived.activeForm?.deva || pbState.stem;
+
+    if (pbState.mode === 'tinanta') {
+      const d = getPbDhatu();
+      const sanSpec = SANADI_GLOSS.find(s => s.key === pbState.sanadiKey) || SANADI_GLOSS[0];
+      node.role = 'kriya';
+      node.kriyaRole = node.id === g.primaryKriyaId ? 'primary' : (node.kriyaRole || 'primary');
+      node.dhatu = d;
+      node.prefix = pbState.prefix;
+      node.sanadiKey = pbState.sanadiKey;
+      node.manifestMode = sanSpec.prayoga === 'Karmani' ? 'tin_karmani' : 'tin_kartari';
+      node.lakara = pbState.lakara;
+      node.padaFilter = pbState.padaFilter;
+      node.purusha = pbState.purusha;
+      node.vacana = pbState.tinVacana;
+      node.surface = word;
+      node.norm = word;
+      node.customEn = pbState.dhatuEn;
+    } else if (pbState.isKrdanta && node.role === 'kriya') {
+      const d = getPbDhatu();
+      const kModeMap = {
+        ktavatu: 'krt_ktavatu', kta: 'krt_kta', tavyat: 'krt_tavyat', aniyar: 'krt_aniyar', lyut: 'krt_lyut',
+        ktva: 'sub_ktva', lyap: 'sub_lyap', tumun: 'sub_tumun',
+        shatr: 'vish_shatr', shanach: 'vish_shanach', trch: 'vish_trch', nvul: 'vish_nvul',
+      };
+      node.dhatu = d;
+      node.prefix = pbState.prefix;
+      node.krtId = pbState.krtId;
+      if (kModeMap[pbState.krtId]) node.manifestMode = kModeMap[pbState.krtId];
+      node.surface = word;
+      node.norm = word;
+      node.customEn = pbState.stemEn;
+    } else if (pbState.isAvyaya) {
+      node.role = 'avyaya';
+      node.surface = word;
+      node.norm = word;
+      node.avyayaGloss = pbState.stemEn;
+      node.customEn = pbState.stemEn;
+    } else {
+      const stem = derived.effectiveStem || (isDevanagari(pbState.stem) ? pbState.stem : slp1ToDeva(pbState.stem));
+      node.role = 'entity';
+      node.surface = word;
+      node.norm = word;
+      node.customEn = pbState.stemEn;
+      if (pbState.isKrdanta) {
+        node.dhatu = getPbDhatu();
+        node.krtId = pbState.krtId;
+        node.prefix = pbState.prefix;
+      } else {
+        node.krtId = '';
+      }
+      node.candidates = [{
+        stem,
+        linga: pbState.padaLinga,
+        vibhakti: pbState.vibhakti,
+        vacana: pbState.vacana,
+        verified: true,
+        label: `${stem} (${pbState.padaLinga==='m'?'पुं.':pbState.padaLinga==='f'?'स्त्री.':'नपुं.'} ${VIB_SHORT[pbState.vibhakti]} ${VAC_SHORT[pbState.vacana]})`,
+      }];
+      node.selectedCandidateIdx = 0;
+      node.userOverriddenMorph = true;
+    }
+
+    closePadaBuilder();
+    renderAll();
+  }
+
+  function addPadaBuilderAsNewNode(derived) {
+    const g = state.graph;
+    if (!g) return;
+    const word = derived.activeForm?.deva || pbState.stem;
+    if (!word) return;
+    const nid = 'n_pb_' + Date.now();
+
+    if (pbState.mode === 'tinanta' || (pbState.isKrdanta && ['ktva', 'lyap', 'tumun', 'trch', 'nvul', 'shatr', 'shanach'].includes(pbState.krtId))) {
+      const d = getPbDhatu();
+      const isSub = pbState.mode === 'subanta' && ['ktva', 'lyap', 'tumun'].includes(pbState.krtId);
+      const isVish = pbState.mode === 'subanta' && ['trch', 'nvul', 'shatr', 'shanach'].includes(pbState.krtId);
+      const mMap = { ktva: 'sub_ktva', lyap: 'sub_lyap', tumun: 'sub_tumun', trch: 'vish_trch', nvul: 'vish_nvul', shatr: 'vish_shatr', shanach: 'vish_shanach' };
+      const sanSpec = SANADI_GLOSS.find(s => s.key === pbState.sanadiKey) || SANADI_GLOSS[0];
+      g.nodes.push({
+        id: nid, surface: word, norm: word, role: 'kriya',
+        kriyaRole: isVish ? 'visheshana' : 'sub',
+        manifestMode: pbState.mode === 'tinanta' ? (sanSpec.prayoga === 'Karmani' ? 'tin_karmani' : 'tin_kartari') : (mMap[pbState.krtId] || 'sub_ktva'),
+        dhatu: d, lakara: pbState.lakara, prefix: pbState.prefix, sanadiKey: pbState.sanadiKey,
+        padaFilter: pbState.padaFilter, purusha: pbState.purusha, vacana: pbState.tinVacana,
+        kriyaCandidates: [], selectedKriyaIdx: 0, candidates: [], selectedCandidateIdx: 0,
+        customEn: pbState.mode === 'tinanta' ? pbState.dhatuEn : pbState.stemEn,
+      });
+      if (isVish) {
+        const firstEnt = g.nodes.find(n => n.role === 'entity');
+        if (firstEnt) {
+          g.edges.push({ id: 'e_' + nid, sourceId: nid, targetId: firstEnt.id, relation: 'samanadhikarana', isAbhihita: true, source: 'override', reason: 'Added via Pada Builder' });
+        }
+      } else if (g.primaryKriyaId) {
+        g.edges.push({ id: 'e_' + nid, sourceId: g.primaryKriyaId, targetId: nid, relation: pbState.krtId === 'tumun' ? 'prayojana' : 'purvakala', isAbhihita: false, source: 'override', reason: 'Added via Pada Builder' });
+      }
+    } else if (pbState.isAvyaya) {
+      g.nodes.push({ id: nid, surface: word, norm: word, role: 'avyaya', avyayaGloss: pbState.stemEn, customEn: pbState.stemEn, candidates: [], selectedCandidateIdx: 0 });
+      if (g.primaryKriyaId) {
+        g.edges.push({ id: 'e_' + nid, sourceId: g.primaryKriyaId, targetId: nid, relation: 'avyaya', isAbhihita: false, source: 'override', reason: 'Added via Pada Builder' });
+      }
+    } else {
+      const stem = derived.effectiveStem || (isDevanagari(pbState.stem) ? pbState.stem : slp1ToDeva(pbState.stem));
+      g.nodes.push({
+        id: nid, surface: word, norm: word, role: 'entity',
+        customEn: pbState.stemEn,
+        dhatu: pbState.isKrdanta ? getPbDhatu() : null,
+        krtId: pbState.isKrdanta ? pbState.krtId : '',
+        prefix: pbState.isKrdanta ? pbState.prefix : '',
+        candidates: [{
+          stem, linga: pbState.padaLinga, vibhakti: pbState.vibhakti, vacana: pbState.vacana, verified: true,
+          label: `${stem} (${pbState.padaLinga==='m'?'पुं.':pbState.padaLinga==='f'?'स्त्री.':'नपुं.'} ${VIB_SHORT[pbState.vibhakti]} ${VAC_SHORT[pbState.vacana]})`,
+        }],
+        selectedCandidateIdx: 0, userOverriddenMorph: true,
+      });
+      if (g.primaryKriyaId) {
+        g.edges.push({ id: 'e_' + nid, sourceId: g.primaryKriyaId, targetId: nid, relation: pbState.newRel || 'karma', isAbhihita: false, source: 'override', reason: 'Added via Pada Builder (' + getRelationMeta(pbState.newRel || 'karma').sa + ')' });
+      }
+    }
+
+    state.selectedType = 'node';
+    state.selectedId = nid;
+    computeCanonicalLayout(g);
+    closePadaBuilder();
+    renderAll();
+  }
+
+  document.getElementById('pb-backdrop').addEventListener('click', e => {
+    if (e.target.id === 'pb-backdrop') closePadaBuilder();
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && pbState.open) closePadaBuilder();
+  });
 
   function renderAll() {
     runRecompile();
@@ -1525,6 +2891,7 @@ import {
   Promise.all([
     PaniniEngine.loadDhatuKosh(),
     PaniniEngine.loadShabdaKosh(),
+    PaniniEngine.loadEnglishGloss().catch(() => {}),
     PaniniEngine.loadReverseIndex(),
     PaniniEngine.loadSutrapatha().catch(() => {}),
     PaniniEngine.loadSutrasKosh().catch(() => {}),

@@ -14,6 +14,7 @@
 
 import {
   PaniniEngine,
+  SANADI_GLOSS,
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
@@ -976,11 +977,14 @@ export function recompileGraphToVakya(graph) {
   if (pMM.kind === 'tinanta' && PaniniEngine.vidyut && primary.dhatu) {
     const pur = pMM.abhi === 'bhava' ? 0 : (abhihitaEntity ? getPersonForEntity(abhihitaEntity) : (primary.purusha ?? 0));
     const vac = pMM.abhi === 'bhava' ? 0 : (abhiInfo?.vac ?? primary.vacana ?? 0);
+    const sanSpec = SANADI_GLOSS.find(s => s.key === (primary.sanadiKey || '')) || SANADI_GLOSS[0];
+    const effPrayoga = sanSpec.key ? sanSpec.prayoga : pMM.prayoga;
     const grid = PaniniEngine.deriveTinantaTable(primary.dhatu, {
       lakara: primary.lakara || 'Lat',
-      prayoga: pMM.prayoga,
+      prayoga: effPrayoga,
+      sanadi: sanSpec.sanadi || [],
       prefixes: primary.prefix ? [primary.prefix] : [],
-      pada: pMM.prayoga !== 'Kartari' ? 'Atmanepada' : (primary.padaFilter || null),
+      pada: effPrayoga !== 'Kartari' ? 'Atmanepada' : (primary.padaFilter || null),
     });
     if (grid && grid[pur] && grid[pur][vac]?.length) {
       const opts = grid[pur][vac];
@@ -988,8 +992,16 @@ export function recompileGraphToVakya(graph) {
       const nonTat = opts.find(c => !c.deva.endsWith('तात्'));
       primaryWord = (exactMatch || nonTat || opts[0]).deva;
     }
-    primarySutra = pMM.prayoga === 'Kartari' ? '१.४.१०१ + ३.४.६९' : '३.१.६७ + १.३.१३';
-    primaryRule = `${pMM.sa} (${primary.lakara}) — agrees with ${pMM.abhi === 'bhava' ? 'भाव (प्रथम एक.)' : `${abhiInfo?.word || 'अभिहित'} (${PUR_SHORT[pur]} ${VAC_SHORT[vac]})`}`;
+    primarySutra = sanSpec.key ? '३.१.२६ / ३.१.७ + ३.४.६९' : (effPrayoga === 'Kartari' ? '१.४.१०१ + ३.४.६९' : '३.१.६७ + १.३.१३');
+    primaryRule = `${pMM.sa}${sanSpec.key ? ' + ' + sanSpec.sa : ''} (${primary.lakara}) — agrees with ${pMM.abhi === 'bhava' ? 'भाव (प्रथम एक.)' : `${abhiInfo?.word || 'अभिहित'} (${PUR_SHORT[pur]} ${VAC_SHORT[vac]})`}`;
+    realizedByNodeId.set(primary.id, {
+      word: primaryWord,
+      pur,
+      vac,
+      roleLabel: 'मुख्य-क्रिया (' + pMM.sa + (sanSpec.key ? ' + ' + sanSpec.sa : '') + ')',
+      sutra: primarySutra,
+      rule: primaryRule,
+    });
   } else if (pMM.kind === 'krdanta_kriya' && PaniniEngine.vidyut && primary.dhatu && pMM.pratyayaId) {
     const kRes = PaniniEngine.deriveKrdanta(primary.dhatu, pMM.pratyayaId, primary.prefix ? { prefixes: [primary.prefix] } : {});
     const lg = pMM.abhi === 'bhava' ? 'n' : (abhiInfo?.linga || 'm');
@@ -1001,14 +1013,21 @@ export function recompileGraphToVakya(graph) {
     }
     primarySutra = pMM.pratyayaId === 'lyut' ? '३.३.११५' : (KRTYA_MODES.has(primary.manifestMode) ? '३.१.९६ / ३.४.७०' : '३.२.१०२ / ३.४.७०');
     primaryRule = `${pMM.sa} — ${pMM.abhi === 'bhava' ? 'नित्य-नपुं. एकवचनम् (भावः ★)' : `समानाधिकरण with अभिहित ${abhiInfo?.word || ''} (${lg === 'm' ? 'पुं.' : lg === 'f' ? 'स्त्री.' : 'नपुं.'} प्रथमा ${VAC_SHORT[vac]})`}`;
+    realizedByNodeId.set(primary.id, {
+      word: primaryWord,
+      linga: lg, vib: 0, vac,
+      roleLabel: 'मुख्य-क्रिया (' + pMM.sa + ')',
+      sutra: primarySutra,
+      rule: primaryRule,
+    });
+  } else {
+    realizedByNodeId.set(primary.id, {
+      word: primaryWord,
+      roleLabel: 'मुख्य-क्रिया (' + pMM.sa + ')',
+      sutra: primarySutra,
+      rule: primaryRule,
+    });
   }
-
-  realizedByNodeId.set(primary.id, {
-    word: primaryWord,
-    roleLabel: 'मुख्य-क्रिया (' + pMM.sa + ')',
-    sutra: primarySutra,
-    rule: primaryRule,
-  });
 
   // Step 5: Assemble canonical Sanskrit SOV sentence order (sub-kriyā clauses first, then main clause entities, then Primary Kriyā!)
   const orderedNodes = [];
@@ -1069,6 +1088,60 @@ export function recompileGraphToVakya(graph) {
     if (w.endsWith('म्') && nextW && /^[कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह]/.test(nextW)) {
       w = w.slice(0, -2) + 'ं';
     }
+    // Compute live compositional English meaning (base + prefix + pratyaya + vibhakti/lakara -> finalEn)
+    let meaning = null;
+    if (n.role === 'kriya') {
+      const nMM = getManifestMeta(n.manifestMode);
+      if (nMM.kind === 'tinanta') {
+        meaning = PaniniEngine.composeEnglishMeaning({
+          kind: 'tinanta',
+          dhatu: n.dhatu,
+          prefix: n.prefix || '',
+          sanadiKey: n.sanadiKey || '',
+          prayoga: nMM.prayoga,
+          lakara: n.lakara || 'Lat',
+          purusha: info.pur ?? n.purusha ?? 0,
+          vacana: info.vac ?? n.vacana ?? 0,
+          customEn: n.customEn || '',
+        });
+      } else {
+        meaning = PaniniEngine.composeEnglishMeaning({
+          kind: 'subanta',
+          stem: info.stem || n.surface,
+          isKrdanta: true,
+          isAvyaya: nMM.kind === 'sub_kriya',
+          dhatu: n.dhatu,
+          prefix: n.prefix || '',
+          krtId: nMM.pratyayaId,
+          linga: info.linga || 'm',
+          vibhakti: info.vib ?? 0,
+          vacana: info.vac ?? 0,
+          customEn: n.customEn || '',
+        });
+      }
+    } else if (n.role === 'avyaya') {
+      meaning = PaniniEngine.composeEnglishMeaning({
+        kind: 'subanta',
+        stem: n.norm || n.surface,
+        isAvyaya: true,
+        customEn: n.customEn || n.avyayaGloss || '',
+      });
+    } else {
+      const c = n.candidates[n.selectedCandidateIdx] || n.candidates[0];
+      meaning = PaniniEngine.composeEnglishMeaning({
+        kind: 'subanta',
+        stem: c ? c.stem : n.surface,
+        isKrdanta: !!n.krtId && !!n.dhatu,
+        dhatu: n.dhatu || null,
+        prefix: n.prefix || '',
+        krtId: n.krtId || '',
+        linga: info.linga || c?.linga || 'm',
+        vibhakti: info.vib ?? c?.vibhakti ?? 0,
+        vacana: info.vac ?? c?.vacana ?? 0,
+        customEn: n.customEn || '',
+      });
+    }
+
     words.push(w);
     trace.push({
       nodeId: n.id,
@@ -1078,6 +1151,7 @@ export function recompileGraphToVakya(graph) {
       vibLabel: info.vib !== undefined && info.vib !== null ? `${VIB_SHORT[info.vib]} ${VAC_SHORT[info.vac]}` : 'अव्यय / तिङन्त',
       sutra: info.sutra,
       rule: info.rule,
+      meaning,
     });
   }
 
