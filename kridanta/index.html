@@ -1474,71 +1474,147 @@ table.cs-table tbody tr.cs-hl { background: #ECFDF5 !important; outline: 2px sol
       </div>
     </div>
 
-    <!-- Part A2: The 4-Case षष्ठी Mindmap + लकार vs कृदन्त & गण Exception Map -->
+    <!-- Part A2: 1-Hot Latent (Abhihita) Slot Mindmap + Multi-Kriyā 3-Step Recipe + Gaṇa/Lakāra Map -->
     <div class="cs-panel">
       <div class="cs-panel-head">
         <div>
-          <div class="cs-panel-title">🧭 The 4 Cases of षष्ठी in Kṛdanta + तिङन्त (लकार) &amp; गण Mindmap</div>
-          <div style="font-size:12px; color:var(--ink-muted);">Never confuse when an unexpressed (अनुक्त) कर्ता or कर्म takes षष्ठी, तृतीया, or द्वितीया — or when Dhātu Gaṇa applies!</div>
+          <div class="cs-panel-title">🧭 1-Hot Latent (अभिहित) Slot → Vibhakti Mindmap &amp; Multi-Kriyā Recipe</div>
+          <div style="font-size:12px; color:var(--ink-muted);">Zero vague labels: just look at WHICH slot is <strong>1</strong> in the 1-hot vector (BHAVA / KARTA / KARMA / AVYAYA) to deduce every अनभिहित vibhakti &amp; समानाधिकरणम्!</div>
         </div>
         <span class="tag blue">२.३.६५ • २.३.६६ • २.३.६९ • २.३.७१</span>
       </div>
       <div class="cs-panel-body">
         <div style="background:#FFF8EE; border:1.5px solid #DFC39B; border-radius:10px; padding:10px 13px; font-size:13px; color:#3E2718;">
-          <strong>Start Here (Tiṅanta vs Kṛdanta):</strong> With a <strong>तिङन्त (लकार verb: <span class="dev">पठति / पठ्यते</span>)</strong>, अनुक्त कर्ता is <em>ALWAYS</em> <strong>तृतीया</strong> (२.३.१८) and अनुक्त कर्म is <em>ALWAYS</em> <strong>द्वितीया</strong> (२.३.२) — <strong>NEVER षष्ठी!</strong> &nbsp;<strong>षष्ठी enters ONLY with कृदन्त</strong> — splitting into <strong>4 exact cases</strong>:
+          <strong>Core Principle:</strong> Every Kriyā-pada (Tiṅanta or Kṛdanta) sets <strong>exactly ONE latent (अभिहित) slot = 1</strong>. Every other Kāraka attached to it is <strong>अनभिहित (unexpressed)</strong>. With a <strong>तिङन्त (लकार verb: <span class="dev">पठति / पठ्यते</span>)</strong>, अनभिहित कर्ता is ALWAYS <strong>तृतीया</strong> and अनभिहित कर्म is ALWAYS <strong>द्वितीया</strong> (NEVER षष्ठी!). With a <strong>कृदन्त</strong>, just check which slot is <strong>1</strong>:
         </div>
 
         <div class="tbl-scroll">
           <table class="cs-matrix">
             <thead>
               <tr>
-                <th style="width:165px;">Case &amp; Sūtra</th>
-                <th style="width:190px;">Which Kṛdantas?</th>
-                <th style="width:140px;">अनुक्त कर्ता (Agent)</th>
-                <th style="width:145px;">अनुक्त कर्म (Object)</th>
-                <th style="width:210px;">Examples</th>
-                <th>Memory Hook (Mnemonic)</th>
+                <th style="width:165px;">1-Hot Latent Slot</th>
+                <th style="width:175px;">Pratyayas &amp; Split</th>
+                <th style="width:135px;">अनभिहित कर्ता</th>
+                <th style="width:140px;">अनभिहित कर्म</th>
+                <th style="width:215px;">Worked Examples</th>
+                <th>समानाधिकरणम् &amp; Quick Test</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td class="tense-col"><span class="cs-tense samanya">Case 1: Single अनुक्त</span><div style="font-size:11.5px; color:var(--blue); margin-top:3px;"><strong>२.३.६५</strong> कर्तृकर्मणोः कृति</div></td>
-                <td>General Kṛts (<span class="dev" style="font-weight:700;">ल्युट्, घञ्, क्तिन्, तृच्, ण्वुल्</span>) when <strong>only ONE</strong> of कर्ता or कर्म is अनुक्त</td>
-                <td><span class="tag amber">षष्ठी</span><div class="dev" style="font-size:13px; margin-top:2px;">रामस्य गमनम्</div></td>
-                <td><span class="tag amber">षष्ठी</span><div class="dev" style="font-size:13px; margin-top:2px;">आपदाम् अपहर्ता</div></td>
-                <td class="dev" style="font-size:15px;">कृष्णस्य कृतिः (कर्ता)<br>ग्रन्थस्य पठनम् (कर्म)<br>आपदाम् अपहर्तारम् (कर्म)</td>
-                <td><strong>"1 lone अनुक्त → goes to षष्ठी!"</strong> Think English <em>"of"</em>: <em>going <u>of</u> Rāma</em> / <em>reading <u>of</u> the book</em> / <em>remover <u>of</u> misfortunes</em>.</td>
+                <td class="tense-col">
+                  <span class="cs-tense samanya">Slot = भाव (Action)</span>
+                  <div class="mono" style="font-size:11px; color:var(--purple); margin-top:4px;">[0,0,0,0,0,0, <strong>1</strong>]</div>
+                  <div style="font-size:11px; color:var(--ink-muted); margin-top:2px;">BOTH कर्ता &amp; कर्म are अनभिहित!</div>
+                </td>
+                <td><span class="dev" style="font-weight:700;">ल्युट् (-अनम्), घञ् (-अः), क्तिन् (-तिः)</span><br><span style="font-size:11px; color:var(--blue);">(२.३.६५ / २.३.६६)</span></td>
+                <td>
+                  <span class="tag amber">Alone → षष्ठी</span>
+                  <div style="margin-top:3px;"><span class="tag green">With कर्म → तृतीया!</span></div>
+                </td>
+                <td><span class="tag red">ALWAYS षष्ठी</span><div style="font-size:11px; color:var(--ink-muted); margin-top:2px;">(२.३.६५ &amp; २.३.६६)</div></td>
+                <td class="dev" style="font-size:15px;">
+                  <strong>रामस्य गमनम्</strong> <span style="font-family:var(--ui); font-size:11px; color:var(--ink-muted);">(only कर्ता)</span><br>
+                  <strong>ग्रन्थस्य पठनम्</strong> <span style="font-family:var(--ui); font-size:11px; color:var(--ink-muted);">(only कर्म)</span><br>
+                  <strong>रामेण ग्रन्थस्य पठनम्</strong> <span style="font-family:var(--ui); font-size:11px; color:var(--ink-muted);">(BOTH → tie-break!)</span>
+                </td>
+                <td><strong>NO समानाधिकरणम्</strong> (no noun in slot 1 → fixed नित्यलिङ्ग!). Two षष्ठीs would collide, so when BOTH appear, push कर्ता → <strong>तृतीया</strong> &amp; lock कर्म → <strong>षष्ठी</strong> (२.३.६६)!</td>
               </tr>
               <tr>
-                <td class="tense-col"><span class="cs-tense past">Case 2: BOTH Present</span><div style="font-size:11.5px; color:var(--blue); margin-top:3px;"><strong>२.३.६६</strong> उभयप्राप्तौ कर्मणि</div></td>
-                <td>Action nouns (<span class="dev" style="font-weight:700;">ल्युट्, घञ्, क्तिन्</span>) when <strong>BOTH कर्ता &amp; कर्म</strong> appear together as अनुक्त!</td>
-                <td><span class="tag green">FORCED तृतीया</span><div class="dev" style="font-size:13px; margin-top:2px;">रामेण (NOT रामस्य!)</div></td>
-                <td><span class="tag red">FORCED षष्ठी</span><div class="dev" style="font-size:13px; margin-top:2px;">ग्रन्थस्य</div></td>
-                <td class="dev" style="font-size:15px;"><strong>रामेण ग्रन्थस्य पठनम्</strong><br><span style="font-family:var(--ui); font-size:11.5px; color:var(--ink-muted);">(NOT <s>रामस्य ग्रन्थस्य पठनम्</s>)</span></td>
-                <td><strong>"Two षष्ठीs collide!"</strong> To avoid ambiguity (<em>who read whom?</em>), <strong>push कर्ता → तृतीया</strong> and <strong>lock कर्म → षष्ठी</strong>!</td>
+                <td class="tense-col">
+                  <span class="cs-tense present">Slot = कर्ता (Doer)</span>
+                  <div class="mono" style="font-size:11px; color:var(--green); margin-top:4px;">[<strong>1</strong>,0,0,0,0,0, 0]</div>
+                  <div style="font-size:11px; color:var(--ink-muted); margin-top:2px;">Only कर्म is अनभिहित!</div>
+                </td>
+                <td>
+                  <strong>① Noun-like Doer:</strong> <span class="dev" style="font-weight:700;">तृच्, ण्वुल्</span> <span style="font-size:11px; color:var(--blue);">(२.३.६५)</span><br>
+                  <strong>② Verb-like Participle:</strong> <span class="dev" style="font-weight:700;">शतृँ, शानच्, क्तवतुँ</span> <span style="font-size:11px; color:var(--blue);">(२.३.६९)</span>
+                </td>
+                <td><span class="tag green">अभिहित ★</span><div style="font-size:11px; color:var(--ink-muted); margin-top:2px;">Host noun's case!</div></td>
+                <td>
+                  <div><span class="tag amber">① तृच्/ण्वुल् → षष्ठी</span></div>
+                  <div style="margin-top:4px;"><span class="tag blue">② शतृँ/क्तवतुँ → द्वितीया!</span></div>
+                </td>
+                <td class="dev" style="font-size:15px;">
+                  ① <strong>आपदाम् अपहर्ता</strong> <span style="font-family:var(--ui); font-size:11px; color:var(--ink-muted);">(remover <u>of</u>...)</span><br>
+                  ① <strong>रामायणस्य लेखकः</strong><br>
+                  ② <strong>पाठं पठन्</strong> • <strong>ग्रन्थं पठितवान्</strong>
+                </td>
+                <td><strong>YES — समानाधिकरणम्!</strong> Copies कर्ता noun's लिङ्ग+वचन+विभक्ति. <strong>English "of" test:</strong> <em>"remover <u>of</u>..."</em> → <strong>षष्ठी</strong>; <em>"reading the lesson"</em> → <strong>द्वितीया</strong>!</td>
               </tr>
               <tr>
-                <td class="tense-col"><span class="cs-tense future">Case 3: कृत्याः (Optional)</span><div style="font-size:11.5px; color:var(--blue); margin-top:3px;"><strong>२.३.७१</strong> कृत्यानां कर्तरि वा</div></td>
-                <td>Gerundives (<span class="dev" style="font-weight:700;">तव्यत्, अनीयर्, यत्, ण्यत्, क्यप्</span> — "should / worthy to be")</td>
-                <td><span class="tag purple">तृतीया OR षष्ठी (वा!)</span><div class="dev" style="font-size:13px; margin-top:2px;">मया OR मम</div></td>
-                <td><span class="tag green">अभिहित ★ → प्रथमा</span><div style="font-size:11.5px; color:var(--ink-muted);">(or भावे नपुं. एक. if no कर्म)</div></td>
-                <td class="dev" style="font-size:15px;"><strong>मया / मम</strong> कर्तव्यम्<br><strong>मया / मम</strong> कार्यं कर्तव्यम्<br><strong>तेन / तस्य</strong> पठनीयः ग्रन्थः</td>
-                <td><strong>"Kṛtya gives a choice (वा) on कर्ता!"</strong> Both <em>"to be done <u>by</u> me"</em> (मया) and <em>"<u>my</u> duty"</em> (मम) are 100% valid!</td>
+                <td class="tense-col">
+                  <span class="cs-tense future">Slot = कर्म (Object)</span>
+                  <div class="mono" style="font-size:11px; color:var(--blue); margin-top:4px;">[0,<strong>1</strong>,0,0,0,0, 0]</div>
+                  <div style="font-size:11px; color:var(--ink-muted); margin-top:2px;">Only कर्ता is अनभिहित!</div>
+                </td>
+                <td>
+                  <strong>① निष्ठा:</strong> <span class="dev" style="font-weight:700;">क्त</span> <span style="font-size:11px; color:var(--blue);">(२.३.१८)</span><br>
+                  <strong>② कृत्याः:</strong> <span class="dev" style="font-weight:700;">तव्यत्, अनीयर्, यत्, ण्यत्, क्यप्</span> <span style="font-size:11px; color:var(--blue);">(२.३.७१ वा!)</span>
+                </td>
+                <td>
+                  <div><span class="tag green">① क्त → तृतीया</span></div>
+                  <div style="margin-top:4px;"><span class="tag purple">② कृत्य → तृतीया OR षष्ठी!</span></div>
+                </td>
+                <td><span class="tag green">अभिहित ★</span><div style="font-size:11px; color:var(--ink-muted); margin-top:2px;">(or भावे नपुं. एक. if no कर्म!)</div></td>
+                <td class="dev" style="font-size:15px;">
+                  ① <strong>रामेण ग्रन्थः पठितः</strong><br>
+                  ② <strong>मया / मम कार्यं कर्तव्यम्</strong><br>
+                  ② <strong>मया / मम कर्तव्यम्</strong> <span style="font-family:var(--ui); font-size:11px; color:var(--ink-muted);">(भावे!)</span>
+                </td>
+                <td><strong>YES — समानाधिकरणम्</strong> with कर्म noun! (If no कर्म exists at all, drops to <strong>भावे → नित्य-नपुं. एक.</strong>: <span class="dev">मम कर्तव्यम्, बालकेन हसितम्</span>!)</td>
               </tr>
               <tr>
-                <td class="tense-col"><span class="cs-tense present">Case 4: षष्ठी BLOCKED!</span><div style="font-size:11.5px; color:var(--blue); margin-top:3px;"><strong>२.३.६९</strong> न लोकाव्ययनिष्ठा...</div></td>
-                <td><strong>L-A-N-Kh-T Group:</strong><br>• <strong>ल:</strong> <span class="dev">शतृँ, शानच्</span><br>• <strong>अव्यय:</strong> <span class="dev">क्त्वा, ल्यप्, तुमुँन्</span><br>• <strong>निष्ठा:</strong> <span class="dev">क्त, क्तवतुँ</span><br>• <strong>तृन्</strong> (habitual, ≠ तृच्!)</td>
-                <td><span class="tag green">तृतीया</span> (if अनुक्त)<br><span style="font-size:11px; color:var(--ink-muted);">or प्रथमा ★ if अभिहित</span></td>
-                <td><span class="tag blue">FORCED द्वितीया!</span><div style="font-size:11px; color:var(--red); font-weight:700;">षष्ठी FORBIDDEN</div></td>
-                <td class="dev" style="font-size:15px;"><strong>पाठं</strong> पठन् • <strong>भोजनं</strong> कृत्वा<br><strong>पुस्तकं</strong> पठितुम् • <strong>ग्रन्थं</strong> पठितवान्<br><span style="font-family:var(--ui); font-size:11.5px; color:var(--ink-muted);">(NEVER <s>पाठस्य पठन्</s>!)</span></td>
-                <td><strong>"L-A-N-Kh-T acts like a verb → keeps द्वितीया!"</strong> Note <span class="dev">तृच्</span> (३.१.१३३) takes <strong>षष्ठी</strong> (<span class="dev">आपदाम् अपहर्ता</span>), while <span class="dev">तृन्</span> (३.२.१३५) takes <strong>द्वितीया</strong>!</td>
+                <td class="tense-col">
+                  <span class="cs-tense past">अव्यय Sub-Kriyā</span>
+                  <div class="mono" style="font-size:11px; color:var(--purple); margin-top:4px;">Frozen (Indeclinable)</div>
+                </td>
+                <td><span class="dev" style="font-weight:700;">क्त्वा (-त्वा), ल्यप् (-य), तुमुँन् (-तुम्)</span><br><span style="font-size:11px; color:var(--blue);">(२.३.६९ blocks षष्ठी!)</span></td>
+                <td><span class="tag accent">Shared कर्ता</span><div style="font-size:11px; color:var(--ink-muted); margin-top:2px;">with main verb</div></td>
+                <td><span class="tag blue">ALWAYS द्वितीया!</span></td>
+                <td class="dev" style="font-size:15px;">
+                  <strong>भोजनं कृत्वा</strong> <span style="font-family:var(--ui); font-size:11px; color:var(--ink-muted);">(having eaten)</span><br>
+                  <strong>रावणं हत्वा</strong> <span style="font-family:var(--ui); font-size:11px; color:var(--ink-muted);">(having killed)</span><br>
+                  <strong>पुस्तकं पठितुम्</strong> <span style="font-family:var(--ui); font-size:11px; color:var(--ink-muted);">(to read)</span>
+                </td>
+                <td><strong>NO समानाधिकरणम्</strong> — 100% frozen (zero gender/case changes!). Always takes its own कर्म in <strong>द्वितीया</strong>!</td>
               </tr>
             </tbody>
           </table>
         </div>
 
+        <!-- 3-Step Multi-Kriyā Recipe + Worked Examples -->
+        <div class="mnem-grid" style="grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));">
+          <div class="mnem-card" style="--mc-col:#0E5C4E;">
+            <h3>🧩 Multi-Kriyāpada 3-Step Recipe (Never Guess!)</h3>
+            <ul>
+              <li><strong>Step 1 — Main Kriyā Bubble:</strong> Find the main finite verb (e.g. <span class="dev">नम, पश्यामि, आनीयते</span>). Its अभिहित noun gets <strong>प्रथमा</strong>; its अनभिहित nouns get normal verb cases (कर्म=<strong>द्वितीया</strong>, कर्ता=<strong>तृतीया</strong>, etc.).</li>
+              <li><strong>Step 2 — Each Secondary Kṛdanta's Own Form:</strong>
+                <br>• If <strong>अव्यय</strong> (<span class="dev">क्त्वा/ल्यप्/तुमुँन्</span>) or <strong>भाव</strong> (<span class="dev">ल्युट्/भावे</span>) → <strong>NO समानाधिकरणम्</strong> (frozen or fixed gender).
+                <br>• Otherwise → find its <strong>host noun</strong> (in its 1-hot slot) &amp; <strong>copy that host's exact लिङ्ग + वचन + विभक्ति</strong> — even if the main verb put that host in द्वितीया/तृतीया/सप्तमी!
+              </li>
+              <li><strong>Step 3 — Secondary Kṛdanta's Own कर्म:</strong> Verb-like (<span class="dev">शतृँ/क्त्वा/तुमुँन्</span>) → <strong>द्वितीया</strong>; Noun-like (<span class="dev">तृच्/ण्वुल्/ल्युट्</span>) → <strong>षष्ठी</strong>!</li>
+            </ul>
+          </div>
+
+          <div class="mnem-card" style="--mc-col:#6D28D9;">
+            <h3>✨ 3 Worked Multi-Kriyā Examples</h3>
+            <ul>
+              <li><span class="dev" style="font-size:16px; font-weight:700;">आपदाम् अपहर्तारं श्रीरामं नम ।</span>
+                <br>Main <span class="dev">नम</span> → <span class="dev">श्रीरामम्</span> (2nd m.sg.). 2nd kriyā <span class="dev">अपहर्तृ (तृच्)</span> copies host <span class="dev">श्रीरामम्</span> → <span class="dev">अपहर्तारम्</span> (2nd m.sg.), and takes its own कर्म in 6th → <span class="dev">आपदाम्</span>!
+              </li>
+              <li><span class="dev" style="font-size:16px; font-weight:700;">पाठं पठन्तं बालकं पश्यामि ।</span>
+                <br>Main <span class="dev">पश्यामि</span> → <span class="dev">बालकम्</span> (2nd m.sg.). 2nd kriyā <span class="dev">पठत् (शतृँ)</span> copies <span class="dev">बालकम्</span> → <span class="dev">पठन्तम्</span>, and takes its own कर्म in 2nd (२.३.६९) → <span class="dev">पाठम्</span>!
+              </li>
+              <li><span class="dev" style="font-size:16px; font-weight:700;">रामेण रावणं हत्वा सीता आनीयते ।</span>
+                <br>Main passive <span class="dev">आनीयते</span> → <span class="dev">सीता</span> (1st ★), <span class="dev">रामेण</span> (3rd). 2nd kriyā <span class="dev">हत्वा (क्त्वा)</span> is frozen Avyaya (no agreement!) and takes its own कर्म in 2nd → <span class="dev">रावणम्</span>!
+              </li>
+            </ul>
+          </div>
+        </div>
+
         <!-- Gaṇa & Lakāra Exception Mindmap (Side-by-side 2 cards) -->
-        <div class="mnem-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+        <div class="mnem-grid" style="grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));">
           <div class="mnem-card" style="--mc-col:#1B428A;">
             <h3>⏱️ लकार (Tiṅanta) vs कृदन्त — When Does गण (1–10) Matter?</h3>
             <ul>
@@ -1558,7 +1634,7 @@ table.cs-table tbody tr.cs-hl { background: #ECFDF5 !important; outline: 2px sol
               <li><strong>The Gaṇa-10 (चुरादि) Exception:</strong> Roots like <span class="dev">चिन्त्, कथ्, पूज्, चोर्</span> carry <strong>णिच् (अय)</strong> as part of the stem itself — so it stays even in आर्धधातुक (<span class="dev">चिन्तयिष्यति, चिन्तितः, चिन्तयित्वा, चिन्तयितुम्</span>)!</li>
               <li><strong>शानच् मुक् (म्) Split:</strong> अ-ending stems (Gaṇas <strong>1, 4, 6, 10 + passive यक्</strong>) insert <strong>म् → मानः</strong> (<span class="dev">वन्दमानः, पठ्यमानः</span>); non-अ stems (Gaṇas <strong>2, 3, 5, 7, 8, 9</strong>) take bare <strong>आनः</strong> (<span class="dev">कुर्वाणः, भुञ्जानः</span>).</li>
               <li><strong>क्त (३.४.७२) Active Exception:</strong> Normally <span class="dev">क्त</span> is passive (<strong>कर्म ★</strong>: <span class="dev">रामेण ग्रन्थः पठितः</span>), EXCEPT motion &amp; intransitive roots (<span class="dev">गम्, स्था, शीङ्, जन्, भू</span>) make <strong>कर्ता ★</strong> (<span class="dev">रामः वनं गतः, सीता वनं गता</span>)!</li>
-              <li><strong>द्विकर्मक Roots (१.४.५१ — नी, हृ, दुह्, याच्, प्रच्छ्…):</strong> Take TWO objects in कर्तरि (<span class="dev">ग्रामम् अजां नयति</span>); in कर्मणि/क्त, the secondary/main karma becomes प्रथमा ★ depending on the 12-vs-4 split!</li>
+              <li><strong>द्विकर्मक Roots (१.४.५१ — नी, हृ, दुह्, याच्, प्रच्छ्…):</strong> Take TWO objects in कर्तरि (<span class="dev">ग्रामम् अजां नयति</span>); in कर्मणि/क्त, one object promotes to प्रथमा ★!</li>
             </ul>
           </div>
         </div>
