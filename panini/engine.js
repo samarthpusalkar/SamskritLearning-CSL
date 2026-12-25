@@ -707,7 +707,7 @@ class PaniniEngineImpl {
       return { w, l: l || 'm', vyut: vyut || '', en: en || '', ar: '', syn: '', src: 'ap', _idx: 90000 };
     }
     if (this.enGloss && this.enGloss[w]) {
-      return { w, l: 'm', vyut: '', en: this.enGloss[w], ar: '', syn: '', src: 'ap', _idx: 95000 };
+      return { w, l: '', vyut: '', en: this.enGloss[w], ar: '', syn: '', src: 'ap', _idx: 95000 };
     }
     return null;
   }

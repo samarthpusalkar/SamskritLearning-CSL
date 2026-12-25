@@ -19,7 +19,7 @@ import {
   devaToSlp1,
   isDevanagari,
   romanToSlp1Candidates,
-} from '../panini/engine.js?v=20261225b';
+} from '../panini/engine.js?v=20261225c';
 
 export const VIB_SHORT = ['प्रथमा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'षष्ठी', 'सप्तमी', 'सम्बोधनम्'];
 export const VAC_SHORT = ['एक.', 'द्वि.', 'बहु.'];
@@ -364,10 +364,13 @@ export function analyzeSubanta(surfaceDeva) {
 
   hyps.sort((a, b) => b.score - a.score);
 
+  const hasVerifiedIndexHit = candidates.some(c => c.source === 'subanta-index');
   if (PaniniEngine.vidyut) {
-    let checked = 0, bestScore = -1;
+    let checked = 0, bestScore = hasVerifiedIndexHit ? 100 : -1;
     for (const h of hyps) {
       if (checked >= 6) break;
+      // If subanta_reverse.json already matched a genuine Kośa stem (e.g. नगर n.), skip low-score invented stems (e.g. fake नगरा f. / नगरे m.)!
+      if (hasVerifiedIndexHit && h.score < 100) break;
       if (bestScore >= 100 && h.score < bestScore - 30) break;
       const tbl = getCachedSubantaTable(h.stem, h.linga);
       if (!tbl) continue;
