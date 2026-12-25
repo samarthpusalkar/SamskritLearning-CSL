@@ -378,6 +378,97 @@ const UPASARGAS = [
   ['vi', 'वि'], ['ni', 'नि'], ['su', 'सु'], ['A', 'आङ्'],
 ];
 
+// Reverse Ac-Sandhi Upasarga splitter (SLP1): handles direct prefixes PLUS Savarṇa-Dīrgha (प्रा→प्र+अ/आ),
+// Guṇa (प्रे→प्र+इ/ई, प्रो→प्र+उ/ऊ, अवे→अव+इ/ई), Vṛddhi (प्रै→प्र+ए/ऐ, उपै→उप+ए/ऐ), Yaṇ (व्य→वि+, प्रत्य→प्रति+, अन्व→अनु+, अध्य→अधि+, अभ्य→अभि+, पर्य→परि+, अत्य→अति+),
+// and i/u Dīrgha (वी→वि+इ/ई, अधी→अधि+इ/ई, अनू→अनु+उ/ऊ)!
+function splitUpasargaWithSandhi(slpWord) {
+  const out = [];
+  const seen = new Set();
+  const canonPfx = (u) => (u === 'saM' || u === 'saN') ? 'sam'
+    : (u === 'ut' || u === 'un' || u === 'ul') ? 'ud'
+    : (u === 'nir' || u === 'niH') ? 'nis'
+    : (u === 'dur') ? 'dus'
+    : (u === 'A') ? 'AN'
+    : u;
+  const push = (rest, upSlp, upDeva) => {
+    if (!rest || rest.length < 2) return;
+    const pfx = canonPfx(upSlp);
+    const k = `${pfx}|${rest}`;
+    if (seen.has(k)) return;
+    seen.add(k);
+    out.push({ rest, pfx, upDeva });
+    if (rest.startsWith('R')) {
+      const nRest = 'n' + rest.slice(1);
+      const nk = `${pfx}|${nRest}`;
+      if (!seen.has(nk)) { seen.add(nk); out.push({ rest: nRest, pfx, upDeva }); }
+    }
+    if (rest.startsWith('z')) {
+      const sRest = 's' + rest.slice(1);
+      const sk = `${pfx}|${sRest}`;
+      if (!seen.has(sk)) { seen.add(sk); out.push({ rest: sRest, pfx, upDeva }); }
+    }
+  };
+
+  for (const [upSlp, upDeva] of UPASARGAS) {
+    // 1. Direct literal prefix
+    if (slpWord.length > upSlp.length + 2 && slpWord.startsWith(upSlp)) {
+      push(slpWord.slice(upSlp.length), upSlp, upDeva);
+    }
+    // 2. a/A-ending upasargas (प्र, उप, अप, अव, परा): Dīrgha (A), Guṇa (e/o), Vṛddhi (E/O), Pararūpa (e/o)
+    if (upSlp.endsWith('a') && slpWord.length > upSlp.length + 2) {
+      const stem = upSlp.slice(0, -1);
+      const after = slpWord.slice(upSlp.length);
+      if (slpWord.startsWith(stem + 'A')) {
+        push('A' + after, upSlp, upDeva); // प्राप्तवान् → प्र + आप्तवान्, उपागतः → उप + आगतः
+        push('a' + after, upSlp, upDeva); // प्रारब्ध → प्र + आरब्ध, प्रास्त → प्र + अस्त
+      } else if (slpWord.startsWith(stem + 'e')) {
+        push('i' + after, upSlp, upDeva); // उपेतः → उप + इतः, प्रेत्य → प्र + इत्य
+        push('I' + after, upSlp, upDeva); // प्रेरितः → प्र + ईरितः, अवेक्ष्य → अव + ईक्ष्य
+        push('e' + after, upSlp, upDeva); // प्रेजते → प्र + एजते (6.1.94 पररूप)
+      } else if (slpWord.startsWith(stem + 'o')) {
+        push('u' + after, upSlp, upDeva); // प्रोक्तम् → प्र + उक्तम्, प्रोत्थित → प्र + उत्थित
+        push('U' + after, upSlp, upDeva); // प्रोढ → प्र + ऊढ
+        push('o' + after, upSlp, upDeva); // उपोषति → उप + ओषति (6.1.94 पररूप)
+      } else if (slpWord.startsWith(stem + 'E')) {
+        push('e' + after, upSlp, upDeva); // उपैति → उप + एति (6.1.89)
+        push('E' + after, upSlp, upDeva);
+      } else if (slpWord.startsWith(stem + 'O')) {
+        push('o' + after, upSlp, upDeva);
+        push('O' + after, upSlp, upDeva);
+        push('U' + after, upSlp, upDeva); // प्रौढः → प्र + ऊढः
+      }
+    }
+    // 3. i-ending upasargas (प्रति, परि, अभि, अधि, अपि, अति, वि, नि): Yaṇ (y) + Savarṇa Dīrgha (I)
+    if (upSlp.endsWith('i') && slpWord.length > upSlp.length + 2) {
+      const stem = upSlp.slice(0, -1);
+      if (slpWord.startsWith(stem + 'y')) {
+        push(slpWord.slice(upSlp.length), upSlp, upDeva); // व्याख्यातः → वि + आख्यातः, प्रत्युक्तम् → प्रति + उक्तम्
+      } else if (slpWord.startsWith(stem + 'I')) {
+        const after = slpWord.slice(upSlp.length);
+        push('i' + after, upSlp, upDeva); // अधीतम् → अधि + इतम्, अतीतः → अति + इतः
+        push('I' + after, upSlp, upDeva); // वीक्ष्य → वि + ईक्ष्य, परीक्ष्य → परि + ईक्ष्य
+      }
+    }
+    // 4. u-ending upasargas (अनु, सु): Yaṇ (v) + Savarṇa Dīrgha (U)
+    if (upSlp.endsWith('u') && slpWord.length > upSlp.length + 2) {
+      const stem = upSlp.slice(0, -1);
+      if (slpWord.startsWith(stem + 'v')) {
+        push(slpWord.slice(upSlp.length), upSlp, upDeva); // अन्विष्टः → अनु + इष्टः, स्वागतम् → सु + आगतम्
+      } else if (slpWord.startsWith(stem + 'U')) {
+        const after = slpWord.slice(upSlp.length);
+        push('u' + after, upSlp, upDeva); // सूक्तम् → सु + उक्तम्, अनूदितम् → अनु + उदितम्
+        push('U' + after, upSlp, upDeva);
+      }
+    }
+    // 5. आङ् (A) + Guṇa (e/o)
+    if (upSlp === 'A' && slpWord.length > 3) {
+      if (slpWord.startsWith('e')) { push('i' + slpWord.slice(1), upSlp, upDeva); push('I' + slpWord.slice(1), upSlp, upDeva); }
+      if (slpWord.startsWith('o')) { push('u' + slpWord.slice(1), upSlp, upDeva); push('U' + slpWord.slice(1), upSlp, upDeva); }
+    }
+  }
+  return out;
+}
+
 // Common Subanta endings (SLP1) -> possible stem endings to test during reverse lookup
 const SUBANTA_STRIPS = [
   ['AnAm', ['a', 'A']], ['ARAm', ['a', 'A']], ['InAm', ['I', 'i', 'in']], ['IRAm', ['I', 'i', 'in']],
@@ -1315,22 +1406,8 @@ class PaniniEngineImpl {
       }
     };
 
-    for (const [upSlp, upDeva] of UPASARGAS) {
-      const pfx = canonPrefix(upSlp);
-      if (norm.length > upSlp.length + 2 && norm.startsWith(upSlp)) {
-        tryRest(norm.slice(upSlp.length), pfx, upDeva);
-      }
-      // Vowel-coalescence at upasarga boundary: प्र+अ->प्रा, उप+अ->उपा, अव+अ->अवा, परा+अ->परा
-      if (upSlp.endsWith('a') && norm.startsWith(upSlp.slice(0, -1) + 'A') && norm.length > upSlp.length + 2) {
-        tryRest('a' + norm.slice(upSlp.length), pfx, upDeva);
-      }
-      // Yaṇ sandhi for i/u-ending upasargas (प्रति+अ->प्रत्य, अभि+अ->अभ्य, वि+अ->व्य, अनु+अ->अन्व)
-      if (upSlp.endsWith('i') && norm.startsWith(upSlp.slice(0, -1) + 'y') && norm.length > upSlp.length + 2) {
-        tryRest(norm.slice(upSlp.length), pfx, upDeva);
-      }
-      if (upSlp.endsWith('u') && norm.startsWith(upSlp.slice(0, -1) + 'v') && norm.length > upSlp.length + 2) {
-        tryRest(norm.slice(upSlp.length), pfx, upDeva);
-      }
+    for (const { rest, pfx, upDeva } of splitUpasargaWithSandhi(norm)) {
+      tryRest(rest, pfx, upDeva);
     }
 
     return results;
@@ -2083,36 +2160,30 @@ class PaniniEngineImpl {
         }
       }
 
-      // 3. Upasarga + Krdanta / Lyap decomposition (e.g., प्रणम्य, प्रणाम, आगम्य, विज्ञाय, प्रहरण)
-      for (const [upSlp, upDeva] of UPASARGAS) {
-        if (cand.length > upSlp.length + 2 && cand.startsWith(upSlp)) {
-          const rest = cand.slice(upSlp.length);
-          const restVariants = [rest];
-          if (rest.startsWith('R')) restVariants.push('n' + rest.slice(1));
-          for (const rv of restVariants) {
-            if (lyapStems && lyapStems[rv]) {
-              for (const dIdx of lyapStems[rv].slice(0, 6)) {
-                pushHit(dIdx, 'lyap', cand, 'upasarga-lyap', 950, {
-                  prefix: upSlp === 'saM' || upSlp === 'saN' ? 'sam' : (upSlp === 'A' ? 'AN' : upSlp),
-                  prefixDeva: upDeva,
-                });
-                directHits++;
-              }
-            }
-            directHits += lookupExact(rv, 'upasarga', 890, {
-              prefix: upSlp === 'saM' || upSlp === 'saN' ? 'sam' : (upSlp === 'A' ? 'AN' : upSlp),
+      // 3. Upasarga + Krdanta / Lyap decomposition WITH full Ac-Sandhi reversal
+      //    (e.g., प्राप्तवान् → प्र+आप्तवत्, प्राप्य → प्र+आप्य, प्रोक्तम् → प्र+उक्त, व्याख्यातः → वि+आख्यात, अधीतम् → अधि+इत, अवेक्ष्य → अव+ईक्ष्य!)
+      for (const { rest: rv, pfx, upDeva } of splitUpasargaWithSandhi(cand)) {
+        if (lyapStems && lyapStems[rv]) {
+          for (const dIdx of lyapStems[rv].slice(0, 6)) {
+            pushHit(dIdx, 'lyap', cand, 'upasarga-lyap', 950, {
+              prefix: pfx,
               prefixDeva: upDeva,
             });
-            for (const [suf, reps] of SUBANTA_STRIPS) {
-              if (rv.length > suf.length + 1 && rv.endsWith(suf)) {
-                const b = rv.slice(0, -suf.length);
-                for (const rep of reps) {
-                  directHits += lookupExact(b + rep, 'upasarga-subanta', 840, {
-                    prefix: upSlp === 'saM' || upSlp === 'saN' ? 'sam' : (upSlp === 'A' ? 'AN' : upSlp),
-                    prefixDeva: upDeva,
-                  });
-                }
-              }
+            directHits++;
+          }
+        }
+        directHits += lookupExact(rv, 'upasarga', 890, {
+          prefix: pfx,
+          prefixDeva: upDeva,
+        });
+        for (const [suf, reps] of SUBANTA_STRIPS) {
+          if (rv.length > suf.length + 1 && rv.endsWith(suf)) {
+            const b = rv.slice(0, -suf.length);
+            for (const rep of reps) {
+              directHits += lookupExact(b + rep, 'upasarga-subanta', 840, {
+                prefix: pfx,
+                prefixDeva: upDeva,
+              });
             }
           }
         }
