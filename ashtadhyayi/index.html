@@ -1862,6 +1862,15 @@ import {
               '<strong>' + curPr.sa + ':</strong> ' + curPr.abhihita + '<br>' +
               '<strong>Active Vikaraṇa:</strong> <span class="dev" style="font-size:14.5px; font-weight:700;">' + esc(activeVikarana) + '</span>' +
               (isPassive ? ' &nbsp;•&nbsp; <strong>Conditional Rule:</strong> Forces <strong>आत्मनेपदम्</strong> (<button type="button" class="sutra-link" data-open-sutra="1.3.13">1.3.13</button> + <button type="button" class="sutra-link" data-open-sutra="3.1.67">3.1.67</button>)' : '') +
+              '<div style="margin-top:6px; padding-top:5px; border-top:1px dashed var(--border-strong); font-size:12px;">' +
+                (state.wb.prayoga === 'Kartari'
+                  ? '<strong>Why कर्ता अभिहित (<button type="button" class="sutra-link" data-open-sutra="3.4.69">3.4.69</button>):</strong> Active voice (NO यक्) expresses the Doer → कर्ता takes <strong>प्रथमा (1st)</strong> &amp; agrees with verb; कर्म takes द्वितीया (2nd).'
+                  : (state.wb.prayoga === 'Karmani'
+                      ? (d.k === 'A'
+                          ? '<span style="color:#B91C1C; font-weight:700;">⚠ Note: This root is अकर्मक (Intransitive)!</span> Under <button type="button" class="sutra-link" data-open-sutra="3.4.69">3.4.69</button>, अकर्मक roots have NO object → use <strong>भावे प्रयोगः (frozen 3rd sg.)</strong>, NOT कर्मणि!'
+                          : '<strong>Why कर्म अभिहित (NOT भाव — <button type="button" class="sutra-link" data-open-sutra="3.4.69">3.4.69</button>):</strong> Root is <strong>' + (d.k === 'D' ? 'द्विकर्मक' : 'सकर्मक') + '</strong>! यक् demotes Doer → तृतीया &amp; promotes the Object → <strong>प्रथमा (1st)</strong>, so ALL 9 Person×Number cells vary to match the Object!')
+                      : '<strong>Why भाव अभिहित (NOT कर्म — <button type="button" class="sutra-link" data-open-sutra="3.4.69">3.4.69</button>):</strong> Impersonal voice (used for <strong>अकर्मक</strong> roots like हस्/स्वप्/स्था or when NO object exists). Since there is NO 1st-case Object, verb is <strong>LOCKED to प्रथमपुरुष एकवचनम् (3rd sg.) ONLY</strong>!')) +
+              '</div>' +
             '</div>' +
           '</div>' +
 

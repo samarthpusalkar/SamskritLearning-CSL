@@ -2502,6 +2502,79 @@ import {
           '</div>'
         : '';
 
+      // Abhihita (1-Hot Slot) Proof Card: explains WHY this Kriyā got कर्ता vs कर्म vs भाव (incl. भाव vs कर्म 3-test breakdown!)
+      const abhiProofHTML = (() => {
+        const isTin = mm.kind === 'tinanta';
+        const isAvyKrd = mm.kind === 'sub_kriya';
+        const isBhaveHere = (mm.abhi === 'bhava') || !!kTrace?.isBhaveKrd;
+        const effectiveAbhi = isAvyKrd ? 'avyaya' : (isBhaveHere ? 'bhava' : mm.abhi);
+        const karmaEdges = g.edges.filter(e => e.sourceId === node.id && e.relation === 'karma');
+        const hasKarmaObj = karmaEdges.length > 0;
+        const abhiEdge = g.edges.find(e => e.sourceId === node.id && e.isAbhihita);
+        const abhiTarget = abhiEdge ? g.nodes.find(x => x.id === abhiEdge.targetId) : null;
+        const rootKarmaka = upa ? upa.karmaka : 'सकर्मक';
+        const isAkarmakaRoot = node.dhatu?.k === 'A';
+
+        let slotTitle = '';
+        let vec = '';
+        let sutraTag = '';
+        let whyText = '';
+        let bhavaVsKarmaLine = '';
+
+        if (effectiveAbhi === 'karta') {
+          slotTitle = 'अभिहित = कर्ता (Doer)';
+          vec = '[1, 0, 0, 0, 0, 0, 0]';
+          if (isTin) {
+            sutraTag = '३.१.६८ + ३.४.६९';
+            whyText = 'Active Tiṅanta (NO passive यक् marker) → expresses the Doer (कर्ता). Doer takes प्रथमा (1st, २.३.४६); Object stays अनभिहित → द्वितीया (2nd, २.३.२).';
+          } else if (node.manifestMode === 'krt_kta_kartr' || node.manifestMode === 'sati_kta_kartr') {
+            sutraTag = '३.४.७२ गत्यर्थाकर्मक…';
+            whyText = 'Normally क्त is passive (कर्म/भाव), EXCEPT motion & intransitive roots (गम्, स्था, भू…) flip क्त to कर्ता ★ under ३.४.७२!';
+          } else {
+            sutraTag = '३.४.६७ कर्तरि कृत्';
+            whyText = 'Active agent Kṛdanta (' + mm.sa + ') points its 1-hot slot to the Doer (कर्ता ★) and copies that noun\'s लिङ्ग + वचन + विभक्ति (समानाधिकरणम्).';
+          }
+        } else if (effectiveAbhi === 'karma') {
+          slotTitle = 'अभिहित = कर्म (Object — NOT भाव!)';
+          vec = '[0, 1, 0, 0, 0, 0, 0]';
+          sutraTag = isTin ? '३.१.६७ यक् + १.३.१३ + ३.४.६९' : '३.४.७० तयोरेव कृत्यक्तखलर्थाः';
+          whyText = isTin
+            ? 'Passive यक् (३.१.६७) + आत्मनेपद (१.३.१३) demotes Doer → तृतीया (२.३.१८). Because root is ' + rootKarmaka + ' AND an Object (' + (abhiTarget?.surface || 'कर्म') + ') exists, ३.४.६९ promotes कर्म to slot 1 → Object gets प्रथमा & verb agrees with Object\'s Person/Number!'
+            : 'Passive/Potential Kṛdanta (' + mm.sa + ') demotes Doer → तृतीया' + (node.manifestMode === 'krt_tavyat' || node.manifestMode === 'krt_aniyar' ? '/षष्ठी (२.३.७१)' : ' (२.३.१८)') + '. Because an Object (' + (abhiTarget?.surface || 'कर्म') + ') is present, ३.४.७० promotes कर्म ★ → copies Object\'s लिङ्ग + वचन + विभक्ति!';
+          bhavaVsKarmaLine = '<strong>Why कर्म &amp; NOT भाव:</strong> ① Root = <strong>' + esc(rootKarmaka) + '</strong> • ② 1st-case Object = <strong>' + esc(abhiTarget?.surface || 'present') + '</strong> • ③ Verb <strong>changes freely</strong> to match Object\'s Number' + (isTin ? '/Person!' : '/Gender!');
+        } else if (effectiveAbhi === 'bhava') {
+          slotTitle = 'अभिहित = भाव (Pure Action — NOT कर्म!)';
+          vec = '[0, 0, 0, 0, 0, 0, 1]';
+          sutraTag = isTin ? '३.१.६७ यक् + १.३.१३ + ३.४.६९' : (node.manifestMode === 'krt_lyut' ? '३.३.११५ ल्युट्' : '३.४.७० भावे नपुं. एक.');
+          whyText = isTin
+            ? 'Passive यक् (३.१.६७) + आत्मनेपद (१.३.१३) demotes Doer → तृतीया (२.३.१८). Because ' + (isAkarmakaRoot ? 'root is अकर्मक (cannot take an object!)' : 'NO 1st-case Object exists') + ', ३.४.६९ points slot 1 to pure Action (भाव) → verb is LOCKED forever to प्रथमपुरुष एकवचनम्!'
+            : (node.manifestMode === 'krt_lyut'
+                ? 'ल्युट् (३.३.११५) names the action itself (भाव ★) → ALWAYS नित्य-नपुंसकलिङ्ग एकवचनम्; both कर्ता and कर्म are अनभिहित (२.३.६५ / २.३.६६).'
+                : 'No कर्म noun exists' + (isAkarmakaRoot ? ' (अकर्मक root)' : '') + ' → ३.४.७० drops ' + mm.sa + ' into impersonal भावे → LOCKED to नित्य-नपुंसकलिङ्ग एकवचनम्!');
+          bhavaVsKarmaLine = '<strong>Why भाव &amp; NOT कर्म:</strong> ① Root = <strong>' + esc(rootKarmaka) + '</strong> • ② 1st-case Object = <strong>NONE (' + (hasKarmaObj ? 'anukta' : '0') + ')</strong> • ③ Form is <strong>LOCKED</strong> to ' + (isTin ? '3rd Person Singular!' : 'Neuter Singular!');
+        } else {
+          slotTitle = 'अव्यय Sub-Kriyā (Frozen Indeclinable)';
+          vec = 'Frozen (No 1-hot case)';
+          sutraTag = mm.pratyayaId === 'tumun' ? '३.३.१०' : (mm.pratyayaId === 'lyap' ? '७.१.३७' : '३.४.२१');
+          whyText = 'Indeclinable Kṛdanta (' + mm.sa + ') never declines; shares कर्ता with the main verb and takes its own कर्म in द्वितीया (२.३.६९).';
+        }
+
+        const colBg = effectiveAbhi === 'karma' ? '#EFF6FF' : (effectiveAbhi === 'bhava' ? '#F5F3FF' : (effectiveAbhi === 'karta' ? '#ECFDF5' : '#FAF6EE'));
+        const colBdr = effectiveAbhi === 'karma' ? '#BFDBFE' : (effectiveAbhi === 'bhava' ? '#DDD6FE' : (effectiveAbhi === 'karta' ? '#BBF7D0' : '#E5D7BF'));
+        const colTxt = effectiveAbhi === 'karma' ? '#1E3A8A' : (effectiveAbhi === 'bhava' ? '#5B21B6' : (effectiveAbhi === 'karta' ? '#166534' : '#693414'));
+
+        return (
+          '<div style="background:' + colBg + '; border:1.5px solid ' + colBdr + '; border-radius:10px; padding:8px 11px; font-size:12px; display:flex; flex-direction:column; gap:4px;">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+              '<strong style="color:' + colTxt + ';">🎯 Why ' + esc(slotTitle) + ' &nbsp;<span style="font-family:monospace; font-size:11px; opacity:0.85;">' + esc(vec) + '</span></strong>' +
+              '<span class="pill blue">' + esc(sutraTag) + '</span>' +
+            '</div>' +
+            '<div style="color:#2B2620; line-height:1.45;">' + esc(whyText) + '</div>' +
+            (bhavaVsKarmaLine ? '<div style="font-size:11.5px; color:' + colTxt + '; padding-top:3px; border-top:1px dashed ' + colBdr + ';">' + bhavaVsKarmaLine + '</div>' : '') +
+          '</div>'
+        );
+      })();
+
       const kMeaning = kTrace?.meaning;
       const kChainHtml = (kMeaning && kMeaning.chain && kMeaning.chain.length)
         ? '<div class="en-gloss-chip">' +
@@ -2523,6 +2596,7 @@ import {
             '</div>' +
           '</div>' +
           upaCardHTML +
+          abhiProofHTML +
           competingHTML +
           kChainHtml +
         '</div>' +
