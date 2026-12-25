@@ -938,7 +938,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261225d';
+} from '../panini/engine.js?v=20261225e';
 
 (function () {
   'use strict';
@@ -1849,6 +1849,9 @@ import {
               SANADIS.map(s => '<button type="button" class="f-pill' + (state.wb.sanadi === s.key ? ' active' : '') + '" data-san="' + s.key + '">' + s.sa + '</button>').join('') +
             '</div>' +
             '<div class="ctrl-row"><span class="ctrl-lbl">उपसर्गः:</span>' +
+              (state.wb.prefix && !PREFIXES.some(([k]) => k === state.wb.prefix)
+                ? '<button type="button" class="f-pill active" data-pfx="' + esc(state.wb.prefix) + '">' + esc(state.wb.prefix.split(',').map(slp1ToDeva).join('+')) + ' ★</button>'
+                : '') +
               PREFIXES.map(([k, lbl]) => '<button type="button" class="f-pill' + (state.wb.prefix === k ? ' active' : '') + '" data-pfx="' + k + '">' + lbl + '</button>').join('') +
             '</div>' +
           '</div>' +
@@ -1977,6 +1980,9 @@ import {
       inner +=
         '<div class="ctrl-row">' +
           '<span class="ctrl-lbl">उपसर्गः:</span>' +
+          (state.wb.prefix && !PREFIXES.some(([k]) => k === state.wb.prefix)
+            ? '<button type="button" class="f-pill active" data-pfx="' + esc(state.wb.prefix) + '">' + esc(state.wb.prefix.split(',').map(slp1ToDeva).join('+')) + ' ★</button>'
+            : '') +
           PREFIXES.map(([k, lbl]) =>
             '<button type="button" class="f-pill' + (state.wb.prefix === k ? ' active' : '') + '" data-pfx="' + k + '">' + lbl + '</button>'
           ).join('') +

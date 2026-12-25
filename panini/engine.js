@@ -381,7 +381,7 @@ const UPASARGAS = [
 // Reverse Ac-Sandhi Upasarga splitter (SLP1): handles direct prefixes PLUS Savarṇa-Dīrgha (प्रा→प्र+अ/आ),
 // Guṇa (प्रे→प्र+इ/ई, प्रो→प्र+उ/ऊ, अवे→अव+इ/ई), Vṛddhi (प्रै→प्र+ए/ऐ, उपै→उप+ए/ऐ), Yaṇ (व्य→वि+, प्रत्य→प्रति+, अन्व→अनु+, अध्य→अधि+, अभ्य→अभि+, पर्य→परि+, अत्य→अति+),
 // and i/u Dīrgha (वी→वि+इ/ई, अधी→अधि+इ/ई, अनू→अनु+उ/ऊ)!
-function splitUpasargaWithSandhi(slpWord, allowDouble = true) {
+function splitUpasargaWithSandhi(slpWord, allowDouble = true, looseRoman = false) {
   const out = [];
   const seen = new Set();
   const canonPfx = (u) => (u === 'saM' || u === 'saN' || u === 'san') ? 'sam'
@@ -418,7 +418,21 @@ function splitUpasargaWithSandhi(slpWord, allowDouble = true) {
     const startLen = out.length;
     // 1. Direct literal prefix
     if (slpWord.length > upSlp.length + 2 && slpWord.startsWith(upSlp)) {
-      push(slpWord.slice(upSlp.length), upSlp, upDeva);
+      const after = slpWord.slice(upSlp.length);
+      push(after, upSlp, upDeva);
+      // Loose lowercase Roman (e.g. "samprapte", "praptavan", "upagata" where user wrote short 'a' instead of 'A'/'aa')!
+      if (looseRoman && upSlp.endsWith('a')) {
+        push('A' + after, upSlp, upDeva);
+        push('a' + after, upSlp, upDeva);
+      }
+      if (looseRoman && upSlp.endsWith('i')) {
+        push('i' + after, upSlp, upDeva);
+        push('I' + after, upSlp, upDeva);
+      }
+      if (looseRoman && upSlp.endsWith('u')) {
+        push('u' + after, upSlp, upDeva);
+        push('U' + after, upSlp, upDeva);
+      }
     }
     // 2. a/A-ending upasargas (प्र, उप, अप, अव, परा): Dīrgha (A), Guṇa (e/o), Vṛddhi (E/O), Pararūpa (e/o)
     if (upSlp.endsWith('a') && slpWord.length > upSlp.length + 2) {
@@ -479,7 +493,7 @@ function splitUpasargaWithSandhi(slpWord, allowDouble = true) {
     const CHAIN_FIRST = new Set(['sam', 'upa', 'vi', 'pra', 'abhi', 'aBi', 'prati', 'anu', 'su', 'ati', 'pari', 'nis', 'ud']);
     for (const s1 of singleHits) {
       if (!CHAIN_FIRST.has(s1.pfx) || s1.rest.length < 4) continue;
-      for (const s2 of splitUpasargaWithSandhi(s1.rest, false)) {
+      for (const s2 of splitUpasargaWithSandhi(s1.rest, false, looseRoman)) {
         const pfx = `${s1.pfx},${s2.pfx}`;
         const k = `${pfx}|${s2.rest}`;
         if (seen.has(k)) continue;
@@ -2183,9 +2197,10 @@ class PaniniEngineImpl {
         }
       }
 
-      // 3. Upasarga + Krdanta / Lyap decomposition WITH full Ac-Sandhi reversal
-      //    (e.g., प्राप्तवान् → प्र+आप्तवत्, प्राप्य → प्र+आप्य, प्रोक्तम् → प्र+उक्त, व्याख्यातः → वि+आख्यात, अधीतम् → अधि+इत, अवेक्ष्य → अव+ईक्ष्य!)
-      for (const { rest: rv, pfx, upDeva } of splitUpasargaWithSandhi(cand)) {
+      // 3. Upasarga + Krdanta / Lyap decomposition WITH full Ac-Sandhi reversal & 2-Upasarga chains
+      //    (e.g., प्राप्तवान् / praptavan, सम्प्राप्ते / samprapte, सन्निहिते / sannihite, प्राप्य, प्रोक्तम्, व्याख्यातः, अधीतम्!)
+      const looseRomanMode = !queryIsDeva && q === q.toLowerCase();
+      for (const { rest: rv, pfx, upDeva } of splitUpasargaWithSandhi(cand, true, looseRomanMode)) {
         if (lyapStems && lyapStems[rv]) {
           for (const dIdx of lyapStems[rv].slice(0, 6)) {
             pushHit(dIdx, 'lyap', cand, 'upasarga-lyap', 950, {
@@ -2207,6 +2222,23 @@ class PaniniEngineImpl {
                 prefix: pfx,
                 prefixDeva: upDeva,
               });
+            }
+          }
+        }
+        if (looseRomanMode) {
+          directHits += lookupFolded(rv, 'upasarga', 860, { prefix: pfx, prefixDeva: upDeva });
+          const fRv = foldSlp1(rv);
+          const LOOSE_UP_STRIPS = [
+            ['van', ['vat']], ['vantam', ['vat']], ['vantah', ['vat']], ['vati', ['vat']],
+            ['taram', ['tf']], ['tarah', ['tf']], ['ta', ['tf']],
+            ['am', ['a', '']], ['ah', ['a', '']], ['e', ['a', 'A']], ['ena', ['a']], ['aya', ['a']], ['at', ['a']], ['sya', ['a']], ['a', ['a']],
+          ];
+          for (const [suf, reps] of LOOSE_UP_STRIPS) {
+            if (fRv.length > suf.length + 1 && fRv.endsWith(suf)) {
+              const b = fRv.slice(0, -suf.length);
+              for (const rep of reps) {
+                directHits += lookupFolded(b + rep, 'upasarga-subanta', 820, { prefix: pfx, prefixDeva: upDeva });
+              }
             }
           }
         }
