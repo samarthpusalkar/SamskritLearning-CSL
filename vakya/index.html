@@ -2537,9 +2537,11 @@ import {
             ? '<div class="f-row">' +
                 LAKARA_LIST.filter(l => QUICK_LAKARA_KEYS.has(l.key)).map(l => '<button type="button" class="f-pill' + (node.lakara === l.key ? ' active' : '') + '" data-klak="' + l.key + '">' + l.sa + '</button>').join('') +
                 '<span style="color:var(--border-strong);">|</span>' +
-                [['', 'Auto'], ['Parasmaipada', 'परस्मै.'], ['Atmanepada', 'आत्मने.']].map(([pk, pl]) =>
-                  '<button type="button" class="f-pill' + (node.padaFilter === pk ? ' active' : '') + '" data-kpada="' + pk + '">' + pl + '</button>'
-                ).join('') +
+                (mm.prayoga !== 'Kartari'
+                  ? '<span class="pill amber" title="Pāṇini 1.3.13 भावकर्मणोः: Passive (कर्मणि) & Impersonal (भावे) ALWAYS force आत्मनेपद — Parasmaipada does not exist in passive voice!">🔒 आत्मनेपदी ONLY (१.३.१३ कर्मणि/भावे — no परस्मै. in Passive)</span>'
+                  : [['', 'Auto'], ['Parasmaipada', 'परस्मै.'], ['Atmanepada', 'आत्मने.']].map(([pk, pl]) =>
+                      '<button type="button" class="f-pill' + (node.padaFilter === pk ? ' active' : '') + '" data-kpada="' + pk + '">' + pl + '</button>'
+                    ).join('')) +
               '</div>'
             : '') +
         '</div>' +
