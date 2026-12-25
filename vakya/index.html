@@ -1127,7 +1127,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261225c';
+} from '../panini/engine.js?v=20261225d';
 import {
   SAMPLE_VAKYAS,
   RELATIONS,
@@ -1141,7 +1141,7 @@ import {
   parseVakyaToGraph,
   refreshInferredEdges,
   recompileGraphToVakya,
-} from './parser.js?v=20261225c';
+} from './parser.js?v=20261225d';
 
 (function () {
   'use strict';
@@ -2129,7 +2129,7 @@ import {
           const ashUrl = ashtadhyayiUrlForNode(tNode, t);
           let metaLine = '';
           if (upa) {
-            const prefStr = tNode.prefix ? slp1ToDeva(tNode.prefix) + '+' : '';
+            const prefStr = tNode.prefix ? tNode.prefix.split(',').map(slp1ToDeva).join('+') + '+' : '';
             metaLine = prefStr + upa.aupadeshika + ' (' + upa.code + ') • ग.' + upa.gana + ' ' + upa.padi.slice(0, 4) + '. ' + upa.itStatus + (t.krdStem ? ' → ' + t.krdStem : '');
           } else if (t.stem) {
             metaLine = 'प्रातिपदिक: ' + t.stem + (t.linga && LINGA_SHORT[t.linga] ? ' (' + LINGA_SHORT[t.linga] + ')' : '');
@@ -2346,7 +2346,7 @@ import {
         const kRes = PaniniEngine.deriveKrdanta(node.dhatu, mm.pratyayaId, node.prefix ? { prefixes: [node.prefix] } : {});
         const lgRule = getKrdantaLingaRule(node.manifestMode, kTrace?.isBhaveKrd);
         const kStemStr = kRes.forms.length ? kRes.forms[0].deva : (kTrace?.krdStem || '');
-        const prefDeva = node.prefix ? slp1ToDeva(node.prefix) + ' + ' : '';
+        const prefDeva = node.prefix ? node.prefix.split(',').map(slp1ToDeva).join(' + ') + ' + ' : '';
         const isAvyKrd = mm.kind === 'sub_kriya';
 
         krdLingaHTML =

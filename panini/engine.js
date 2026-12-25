@@ -381,35 +381,41 @@ const UPASARGAS = [
 // Reverse Ac-Sandhi Upasarga splitter (SLP1): handles direct prefixes PLUS Savarṇa-Dīrgha (प्रा→प्र+अ/आ),
 // Guṇa (प्रे→प्र+इ/ई, प्रो→प्र+उ/ऊ, अवे→अव+इ/ई), Vṛddhi (प्रै→प्र+ए/ऐ, उपै→उप+ए/ऐ), Yaṇ (व्य→वि+, प्रत्य→प्रति+, अन्व→अनु+, अध्य→अधि+, अभ्य→अभि+, पर्य→परि+, अत्य→अति+),
 // and i/u Dīrgha (वी→वि+इ/ई, अधी→अधि+इ/ई, अनू→अनु+उ/ऊ)!
-function splitUpasargaWithSandhi(slpWord) {
+function splitUpasargaWithSandhi(slpWord, allowDouble = true) {
   const out = [];
   const seen = new Set();
-  const canonPfx = (u) => (u === 'saM' || u === 'saN') ? 'sam'
+  const canonPfx = (u) => (u === 'saM' || u === 'saN' || u === 'san') ? 'sam'
     : (u === 'ut' || u === 'un' || u === 'ul') ? 'ud'
     : (u === 'nir' || u === 'niH') ? 'nis'
     : (u === 'dur') ? 'dus'
     : (u === 'A') ? 'AN'
     : u;
-  const push = (rest, upSlp, upDeva) => {
+  const push = (rest, upSlp, upDeva, prePfx = '', preDeva = '') => {
     if (!rest || rest.length < 2) return;
-    const pfx = canonPfx(upSlp);
+    const pfx = prePfx ? `${prePfx},${canonPfx(upSlp)}` : canonPfx(upSlp);
+    const fullDeva = preDeva ? `${preDeva}+${upDeva}` : upDeva;
     const k = `${pfx}|${rest}`;
     if (seen.has(k)) return;
     seen.add(k);
-    out.push({ rest, pfx, upDeva });
+    out.push({ rest, pfx, upDeva: fullDeva });
     if (rest.startsWith('R')) {
       const nRest = 'n' + rest.slice(1);
       const nk = `${pfx}|${nRest}`;
-      if (!seen.has(nk)) { seen.add(nk); out.push({ rest: nRest, pfx, upDeva }); }
+      if (!seen.has(nk)) { seen.add(nk); out.push({ rest: nRest, pfx, upDeva: fullDeva }); }
     }
     if (rest.startsWith('z')) {
       const sRest = 's' + rest.slice(1);
       const sk = `${pfx}|${sRest}`;
-      if (!seen.has(sk)) { seen.add(sk); out.push({ rest: sRest, pfx, upDeva }); }
+      if (!seen.has(sk)) { seen.add(sk); out.push({ rest: sRest, pfx, upDeva: fullDeva }); }
     }
   };
 
-  for (const [upSlp, upDeva] of UPASARGAS) {
+  // Include assimilated 'san' (सन्निहित → सम्+नि+हित) alongside standard UPASARGAS
+  const EXTRA_UPAS = [...UPASARGAS, ['san', 'सम्']];
+  const singleHits = [];
+
+  for (const [upSlp, upDeva] of EXTRA_UPAS) {
+    const startLen = out.length;
     // 1. Direct literal prefix
     if (slpWord.length > upSlp.length + 2 && slpWord.startsWith(upSlp)) {
       push(slpWord.slice(upSlp.length), upSlp, upDeva);
@@ -464,6 +470,22 @@ function splitUpasargaWithSandhi(slpWord) {
     if (upSlp === 'A' && slpWord.length > 3) {
       if (slpWord.startsWith('e')) { push('i' + slpWord.slice(1), upSlp, upDeva); push('I' + slpWord.slice(1), upSlp, upDeva); }
       if (slpWord.startsWith('o')) { push('u' + slpWord.slice(1), upSlp, upDeva); push('U' + slpWord.slice(1), upSlp, upDeva); }
+    }
+    for (let k = startLen; k < out.length; k++) singleHits.push(out[k]);
+  }
+
+  // 2-Upasarga chain pass (e.g. सम्प्राप्ते → सम्+प्र+आप्त, सन्निहिते → सम्+नि+हित, उपागतः → उप+आङ्+गत, व्यवस्थितः → वि+अव+स्थित!)
+  if (allowDouble && slpWord.length >= 6) {
+    const CHAIN_FIRST = new Set(['sam', 'upa', 'vi', 'pra', 'abhi', 'aBi', 'prati', 'anu', 'su', 'ati', 'pari', 'nis', 'ud']);
+    for (const s1 of singleHits) {
+      if (!CHAIN_FIRST.has(s1.pfx) || s1.rest.length < 4) continue;
+      for (const s2 of splitUpasargaWithSandhi(s1.rest, false)) {
+        const pfx = `${s1.pfx},${s2.pfx}`;
+        const k = `${pfx}|${s2.rest}`;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        out.push({ rest: s2.rest, pfx, upDeva: `${s1.upDeva}+${s2.upDeva}` });
+      }
     }
   }
   return out;
@@ -1726,7 +1748,7 @@ class PaniniEngineImpl {
       aupadeshika: dhatuObj.a,
       gana,
       sanadi: (sanadi || []).map(s => (typeof s === 'string' ? Sanadi[s] : s)).filter(x => x !== undefined),
-      prefixes: prefixes || [],
+      prefixes: (prefixes || []).flatMap(p => String(p).split(',').map(x => x.trim()).filter(Boolean)),
     };
 
     const lakaraVal = typeof lakara === 'string' ? Lakara[lakara] : lakara;
@@ -1879,9 +1901,10 @@ class PaniniEngineImpl {
     if (gana === undefined) return null;
 
     const sanadi = (opts.sanadi || spec.sanadi || []).map(s => Sanadi[s]).filter(x => x !== undefined);
-    const prefixes = opts.prefixes !== undefined
+    const rawPrefixes = opts.prefixes !== undefined
       ? opts.prefixes
       : (spec.defaultPrefix ? [spec.defaultPrefix] : []);
+    const prefixes = (rawPrefixes || []).flatMap(p => String(p).split(',').map(x => x.trim()).filter(Boolean));
 
     const dhatu = {
       aupadeshika: dhatuObj.a,

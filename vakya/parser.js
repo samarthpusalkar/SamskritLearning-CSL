@@ -19,7 +19,7 @@ import {
   devaToSlp1,
   isDevanagari,
   romanToSlp1Candidates,
-} from '../panini/engine.js?v=20261225c';
+} from '../panini/engine.js?v=20261225d';
 
 export const VIB_SHORT = ['प्रथमा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'षष्ठी', 'सप्तमी', 'सम्बोधनम्'];
 export const VAC_SHORT = ['एक.', 'द्वि.', 'बहु.'];
@@ -204,7 +204,10 @@ for (const [stem, gMap] of Object.entries(PRONOUN_TABLES)) {
 }
 
 const AVYAYA_MAP = {
-  'न': 'Negation (not)', 'च': 'Conjunction (and)', 'वा': 'Disjunction (or)',
+  'न': 'Negation (not)', 'हि': 'Emphatic particle (indeed / surely)', 'तु': 'Adversative (but / indeed)',
+  'खलु': 'Emphatic (surely / indeed)', 'वै': 'Emphatic (indeed)', 'किल': 'Reportedly / indeed',
+  'मा': 'Prohibitive (do not)', 'चेत्': 'Conditional (if)', 'अथ': 'Now / then', 'तर्हि': 'Then',
+  'च': 'Conjunction (and)', 'वा': 'Disjunction (or)',
   'एव': 'Emphasis (only)', 'अपि': 'Also / even', 'अत्र': 'Here (अधिकरण)',
   'तत्र': 'There (अधिकरण)', 'कुत्र': 'Where? (अधिकरण)', 'सर्वत्र': 'Everywhere',
   'अद्य': 'Today (काल)', 'श्वः': 'Tomorrow (काल)', 'ह्यः': 'Yesterday (काल)',
@@ -582,21 +585,32 @@ export function deduceEdgeForEntity(entityNode, kriyaNode, allNodes) {
 }
 
 export function parseVakyaToGraph(rawText) {
-  const tokens = (rawText || '')
-    .replace(/[।॥,;.!?"'()\[\]]+/g, ' ')
-    .trim()
-    .split(/\s+/)
-    .map(normalizeWordDeva)
-    .filter(Boolean);
+  // Preserve quoted citations like "डुकृञ् करणे" (अनुकरण / उद्धरण) as a single frozen nominal token!
+  const rawTokens = [];
+  const srcStr = String(rawText || '');
+  const tokRe = /["“”]([^"“”]+)["“”]|[^\s।॥,;.!?()\[\]]+/g;
+  let m;
+  while ((m = tokRe.exec(srcStr)) !== null) {
+    if (m[1]) {
+      const inner = m[1].trim();
+      if (inner) rawTokens.push({ text: `"${inner}"`, isQuoted: true });
+    } else {
+      const w = normalizeWordDeva(m[0]);
+      if (w) rawTokens.push({ text: w, isQuoted: false });
+    }
+  }
+  const tokens = rawTokens.map(t => t.text);
 
   if (!tokens.length) {
     return { rawText, primaryKriyaId: null, krtyaKartaVib: 2, nodes: [], edges: [] };
   }
 
-  // Pass 1: Classify every token (Tinanta, Live-Vidyut Tinanta, Sub-Kriya ktva/lyap/tumun, Visheshana Krdanta shatr/shanach, Primary Krdanta kta/ktavatu/tavyat, Avyaya, Entity)
+  // Pass 1: Classify every token (Quoted citation, Tinanta, Live-Vidyut Tinanta, Sub-Kriya, Visheshana Krdanta, Primary Krdanta, Avyaya, Entity)
   const FINITE_VERB_HINT = /(ति|तः|न्ति|सि|थः|थ|मि|वः|मः|ते|न्ते|तु|ताम्|न्तु)$/;
-  const classified = tokens.map((tok, i) => {
-    const norm = normAnusvara(tok);
+  const classified = rawTokens.map((rt, i) => {
+    const tok = rt.text;
+    const norm = rt.isQuoted ? tok : normAnusvara(tok);
+    if (rt.isQuoted) return { i, tok, norm, type: 'quoted_entity' };
     if (AVYAYA_MAP[norm]) return { i, tok, norm, type: 'avyaya' };
     if (PRONOUN_REVERSE[norm]) return { i, tok, norm, type: 'entity' };
 
@@ -770,6 +784,14 @@ export function parseVakyaToGraph(rawText) {
       };
     }
 
+    if (c.type === 'quoted_entity') {
+      return {
+        id, surface: c.tok, norm: c.norm, role: 'entity', isQuoted: true,
+        candidates: [{ stem: c.tok, linga: 'n', vibhakti: 0, vacana: 0, verified: true, source: 'quote', label: `${c.tok} (उद्धरणम् • प्रथमा एक.)` }],
+        selectedCandidateIdx: 0, userOverriddenMorph: true,
+      };
+    }
+
     if (c.type === 'avyaya') {
       return {
         id, surface: c.tok, norm: c.norm, role: 'avyaya', avyayaGloss: AVYAYA_MAP[c.norm],
@@ -850,12 +872,18 @@ export function parseVakyaToGraph(rawText) {
         'सति-सप्तमी भावलक्षणम् (२.३.३७ यस्य च भावेन भावलक्षणम्)'
       );
       const skPos = nodes.indexOf(sk);
-      const nearEnts = [
+      const nearUnhandled = [
         ...nodes.slice(skPos + 1).filter(n => n.role === 'entity' && !satiHandledEntities.has(n.id)),
         ...nodes.slice(0, skPos).reverse().filter(n => n.role === 'entity' && !satiHandledEntities.has(n.id)),
       ];
-      let satiEnt = nearEnts.find(ent => ent.candidates.some(sc => sc.vibhakti === 6 && sc.vacana === (sk.krdVac ?? 0)))
-        || nearEnts.find(ent => ent.candidates.some(sc => sc.vibhakti === 6));
+      // Also allow multiple Sati-Saptamī participles (e.g. सम्प्राप्ते सन्निहिते काले) to share the same सप्तमी subject!
+      const nearAll = [
+        ...nodes.slice(skPos + 1).filter(n => n.role === 'entity'),
+        ...nodes.slice(0, skPos).reverse().filter(n => n.role === 'entity'),
+      ];
+      const findSap = (list) => list.find(ent => ent.candidates.some(sc => sc.vibhakti === 6 && sc.vacana === (sk.krdVac ?? 0)))
+        || list.find(ent => ent.candidates.some(sc => sc.vibhakti === 6));
+      let satiEnt = findSap(nearUnhandled) || findSap(nearAll);
       if (satiEnt) {
         const sapIdx = satiEnt.candidates.findIndex(sc => sc.vibhakti === 6 && sc.vacana === (sk.krdVac ?? 0));
         const anySapIdx = sapIdx !== -1 ? sapIdx : satiEnt.candidates.findIndex(sc => sc.vibhakti === 6);
@@ -1247,7 +1275,7 @@ export function recompileGraphToVakya(graph) {
       vib = cand.vibhakti; sutra = 'समानाधिकरणम्'; rule = 'Inherits host Entity लिङ्ग+वचन+विभक्ति';
     }
 
-    const word = realizeSubantaWord(cand.stem, cand.linga, vib, cand.vacana);
+    const word = node.isQuoted ? node.surface : realizeSubantaWord(cand.stem, cand.linga, vib, cand.vacana);
     realizedByNodeId.set(node.id, {
       word, stem: cand.stem, linga: cand.linga, vib, vac: cand.vacana,
       roleLabel: getRelationMeta(rel).sa + (isAbhiHere ? ' ★' : (isSatiAbhi ? ' ★ (सति-सप्तमी)' : '')),
@@ -1302,7 +1330,7 @@ export function recompileGraphToVakya(graph) {
     const sutraCode = pid === 'trch' ? '३.१.१३३ + समानाधिकरणम्' : (pid === 'nvul' ? '३.१.१३३ + समानाधिकरणम्' : '३.२.१२४ + समानाधिकरणम्');
     realizedByNodeId.set(node.id, {
       word,
-      stem: (node.prefix ? slp1ToDeva(node.prefix) + '+' : '') + (node.dhatu?.r || '') + '+' + vMM.sa.split(' ').pop(),
+      stem: (node.prefix ? node.prefix.split(',').map(slp1ToDeva).join('+') + '+' : '') + (node.dhatu?.r || '') + '+' + vMM.sa.split(' ').pop(),
       krdStem,
       linga: lg, vib, vac,
       roleLabel: vMM.sa + ' ★',
@@ -1328,14 +1356,18 @@ export function recompileGraphToVakya(graph) {
         if (kRes.forms.length) krdStem = kRes.forms[0].deva;
         if (kRes.krdantaArgs) {
           const subTbl = PaniniEngine.deriveSubantaTableWithSteps({ krdanta: kRes.krdantaArgs }, lg, { includeSambodhana: false });
-          if (subTbl && subTbl[6] && subTbl[6][vac]?.length) word = subTbl[6][vac][0].deva;
+          if (subTbl && subTbl[6] && subTbl[6][vac]?.length) {
+            const opts = subTbl[6][vac];
+            const exact = opts.find(x => wordsEquivalent(x.deva, node.surface));
+            word = (exact || opts[0]).deva;
+          }
         }
       }
       const sutra = mm.abhi === 'karta' ? '२.३.३७ + ३.४.७२' : '२.३.३७';
       const rule = `यस्य च भावेन भावलक्षणम् — सति-सप्तमी ${mm.sa} agreeing with ${hostInfo ? hostInfo.word : 'subject'} (${lg === 'm' ? 'पुं.' : lg === 'f' ? 'स्त्री.' : 'नपुं.'} सप्तमी ${VAC_SHORT[vac]})`;
       realizedByNodeId.set(node.id, {
         word,
-        stem: (node.prefix ? slp1ToDeva(node.prefix) + '+' : '') + (node.dhatu?.r || '') + '+क्त',
+        stem: (node.prefix ? node.prefix.split(',').map(slp1ToDeva).join('+') + '+' : '') + (node.dhatu?.r || '') + '+क्त',
         krdStem,
         linga: lg, vib: 6, vac,
         roleLabel: mm.sa,
