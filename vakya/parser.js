@@ -19,7 +19,7 @@ import {
   devaToSlp1,
   isDevanagari,
   romanToSlp1Candidates,
-} from '../panini/engine.js?v=20261225e';
+} from '../panini/engine.js?v=20261225f';
 
 export const VIB_SHORT = ['प्रथमा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'षष्ठी', 'सप्तमी', 'सम्बोधनम्'];
 export const VAC_SHORT = ['एक.', 'द्वि.', 'बहु.'];
@@ -338,6 +338,16 @@ export function analyzeSubanta(surfaceDeva) {
       const sh = PaniniEngine.shabdas.find(x => x.w === stemDeva && (x.l === linga || x.l === 't'));
       if (sh) score += (sh.src === 'sp' ? 120 : 80);
     }
+    // Pāṇini 3.3.94 स्त्रियां क्तिन्: ALL क्तिन् / क्तिच् abstract nouns (इष्टि, भक्ति, शक्ति, मुक्ति, सृष्टि, दृष्टि, बुद्धि, सिद्धि, कीर्ति…) are नित्य-स्त्रीलिङ्ग!
+    if (linga === 'f' && /[तटध]ि$/.test(stemDeva) && PaniniEngine.reverse && PaniniEngine.reverse.forms) {
+      const kHits = PaniniEngine.reverse.forms[devaToSlp1(stemDeva)];
+      if (kHits && kHits.some(([, pIdx]) => {
+        const pid = PaniniEngine.reverse.pratyayas[pIdx];
+        return pid === 'ktin' || pid === 'ktic';
+      })) {
+        score += 110;
+      }
+    }
     hyps.push({ stem: stemDeva, linga, score });
   };
 
@@ -543,7 +553,14 @@ export function deduceEdgeForEntity(entityNode, kriyaNode, allNodes) {
     }
     return { sourceId: kriyaNode?.id || null, relation: 'karana', isAbhihita: false, reason: `${vibStr} → करणम् (१.४.४२)` };
   }
-  if (vib === 3) return { sourceId: kriyaNode?.id || null, relation: 'sampradana', isAbhihita: false, reason: `${vibStr} → सम्प्रदानम् (२.३.१३)` };
+  if (vib === 3) {
+    // २.३.१५ तुमर्थाच्च भाववचनात् / तादर्थ्ये चतुर्थी वाच्या: Purpose/Bhāva nouns in चतुर्थी (पुत्रलाभाय, ज्ञानार्थाय, मोक्षाय, रक्षणाय) = प्रयोजनम् (Purpose), NOT recipient सम्प्रदानम्!
+    const isPurposeStem = /(लाभ|अर्थ|प्राप्ति|सिद्धि|रक्षण|ज्ञान|मोक्ष|नाश|दर्शन|पठन|गमन|भोजन|दान|शान्ति|सुख|हित|जय|विजय|फल)$/.test(cand.stem || '');
+    if (isPurposeStem) {
+      return { sourceId: kriyaNode?.id || null, relation: 'prayojana', isAbhihita: false, reason: `${vibStr} → प्रयोजनम् / तादर्थ्य (२.३.१५ तुमर्थाच्च भाववचनात् / तादर्थ्ये चतुर्थी)` };
+    }
+    return { sourceId: kriyaNode?.id || null, relation: 'sampradana', isAbhihita: false, reason: `${vibStr} → सम्प्रदानम् (२.३.१३)` };
+  }
   if (vib === 4) return { sourceId: kriyaNode?.id || null, relation: 'apadana', isAbhihita: false, reason: `${vibStr} → अपादानम् (२.३.२८)` };
   if (vib === 5) {
     // 1) २.३.६५ / २.३.६६: भाव/कर्तृ कृदन्त (ल्युट्, तृच्, ण्वुल्) takes षष्ठी directly as कर्म (or कर्ता)!
@@ -947,7 +964,7 @@ export function parseVakyaToGraph(rawText) {
     // In passive/impersonal sentences (कर्मणि/भावे/क्त/तव्यत्), the first तृतीया (e.g. रामेण in रामेण रावणं हत्वा सीता आनीयते)
     // is the Primary Kriyā's अनुक्त कर्ता (which is ALSO shared with sub-kriyās like हत्वा via ३.४.२१) — don't steal it into sub-kriyā!
     const isPrimaryPassiveKarta = (cand && cand.vibhakti === 2 && primaryMM.abhi !== 'karta' && !primaryKartaNode);
-    if (!isPrimaryPassiveKarta && cand && (cand.vibhakti === 1 || cand.vibhakti === 2 || cand.vibhakti === 5 || cand.vibhakti === 6)) {
+    if (!isPrimaryPassiveKarta && cand && (cand.vibhakti === 1 || cand.vibhakti === 2 || cand.vibhakti === 3 || cand.vibhakti === 5 || cand.vibhakti === 6)) {
       for (let j = i + 1; j < nodes.length; j++) {
         if (nodes[j].role === 'kriya') {
           if (nodes[j].kriyaRole === 'sub' || nodes[j].kriyaRole === 'visheshana') {
@@ -1260,6 +1277,8 @@ export function recompileGraphToVakya(graph) {
       vib = 2; sutra = '२.३.१८'; rule = 'कर्तृकरणयोस्तृतीया — करणम् → तृतीया';
     } else if (rel === 'sampradana') {
       vib = 3; sutra = '२.३.१३'; rule = 'चतुर्थी सम्प्रदाने — सम्प्रदानम् → चतुर्थी';
+    } else if (rel === 'prayojana') {
+      vib = 3; sutra = '२.३.१५ / तादर्थ्य'; rule = 'तुमर्थाच्च भाववचनात् / तादर्थ्ये चतुर्थी — प्रयोजनम् → चतुर्थी';
     } else if (rel === 'apadana') {
       vib = 4; sutra = '२.३.२८'; rule = 'अपादाने पञ्चमी — अपादानम् → पञ्चमी';
     } else if (rel === 'sambandha') {

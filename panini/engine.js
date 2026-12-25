@@ -2487,6 +2487,36 @@ class PaniniEngineImpl {
         samasantaRule: 'ण्वुल् agent noun (त्रिलिङ्ग: अध्यापकः / अध्यापिका / अध्यापकम्).',
         baseLinga: 't', baseLingaNote: 'त्रिलिङ्ग (पुं. अध्यापकः / स्त्री. अध्यापिका)',
       },
+      'पुत्रलाभ': {
+        isSamasa: true, type: 'षष्ठी-तत्पुरुष-समासः (Genitive Compound)',
+        vigraha: 'पुत्रस्य लाभः (obtaining / attainment of a son)',
+        parts: [
+          { sa: 'पुत्र', role: 'पूर्वपद (षष्ठी)', sutra: '', en: 'son' },
+          { sa: 'लाभ', role: 'उत्तरपद (भाव-कृदन्त)', sutra: '३.३.१८', en: 'attainment (लभ् + घञ् → नित्य-पुंल्लिङ्ग भाव noun)' },
+        ],
+        samasantaRule: '२.४.२६: Inherits पुंल्लिङ्ग from लाभ (घञ्). Used in चतुर्थी (पुत्रलाभाय) as Purpose-Dative (२.३.१५ तुमर्थाच्च भाववचनात् = पुत्रं लब्धुम्)!',
+        baseLinga: 'm', baseLingaNote: 'पुंल्लिङ्ग (from उत्तरपद लाभ)',
+      },
+      'इष्टि': {
+        isSamasa: false, type: 'धातु + क्तिन् भाव-कृदन्त (३.३.९४)',
+        vigraha: 'यज् (यजँ 01.1157) + क्तिन् → इष्टि (Vedic sacrifice / offering)',
+        parts: [
+          { sa: 'यज् → इज्', role: 'धातु (सम्प्रसारण)', sutra: '६.१.१५', en: 'to sacrifice / worship (वचिस्वपियजादीनां किति: य → इ!)' },
+          { sa: 'क्तिन् (-ति → टि)', role: 'कृत्-प्रत्यय', sutra: '३.३.९४ + ८.४.४१', en: 'नित्य-स्त्रीलिङ्ग action noun (ज्→ष् + त्→ट् → इष्टि)' },
+        ],
+        samasantaRule: '३.३.९४ स्त्रियां क्तिन्: ALL क्तिन् nouns (इष्टि, भक्ति, शक्ति, मुक्ति, सृष्टि) are ALWAYS स्त्रीलिङ्ग (Fem.)!',
+        baseLinga: 'f', baseLingaNote: 'नित्य-स्त्रीलिङ्ग (क्तिन् — ३.३.९४)',
+      },
+      'दशरथ': {
+        isSamasa: true, type: 'बहुव्रीहि-समासः (Possessive Compound)',
+        vigraha: 'दश रथाः यस्य सः (he whose chariot runs in all 10 directions)',
+        parts: [
+          { sa: 'दशन् → दश', role: 'पूर्वपद (संख्या)', sutra: '८.२.७', en: 'ten (final न् drops)' },
+          { sa: 'रथ', role: 'उत्तरपद', sutra: '', en: 'chariot' },
+        ],
+        samasantaRule: 'बहुव्रीहि takes the gender of the person described (King Daśaratha → पुंल्लिङ्ग).',
+        baseLinga: 'm', baseLingaNote: 'पुंल्लिङ्ग (व्यक्तिवाचक संज्ञा)',
+      },
     };
     if (CURATED[w]) {
       const meta = this.getKoshaEntry(w);
