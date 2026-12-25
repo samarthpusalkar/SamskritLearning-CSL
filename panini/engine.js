@@ -2184,6 +2184,286 @@ class PaniniEngineImpl {
     results.sort((a, b) => b.score - a.score);
     return results.slice(0, limit);
   }
+
+  /**
+   * Parse full Aupadeśika Dhātu metadata + every इत्-marker (१.३.२–१.३.५, ६.१.६४–६५, १.३.१२, १.३.७२, ७.२.१०)
+   * Shared across /vakya/ and /ashtadhyayi/ so users get consistent, high-confidence root verification.
+   */
+  parseDhatuUpadesha(d) {
+    if (!d) return null;
+    const GANA_NAMES = ['', 'भ्वादि', 'अदादि', 'जुहोत्यादि', 'दिवादि', 'स्वादि', 'तुदादि', 'रुधादि', 'तनादि', 'क्र्यादि', 'चुरादि'];
+    const raw = String(d.a || '');
+    const markers = [];
+    let body = raw;
+
+    if (body.startsWith('Yi')) {
+      markers.push({ sa: 'ञि', sutra: '१.३.५', desc: 'आदि-इत् (क्त in present ३.२.१८७)' });
+      body = body.slice(2);
+    } else if (body.startsWith('wu')) {
+      markers.push({ sa: 'टु', sutra: '१.३.५', desc: 'आदि-इत् (अथुच् ३.३.८९)' });
+      body = body.slice(2);
+    } else if (body.startsWith('qu')) {
+      markers.push({ sa: 'डु', sutra: '१.३.५', desc: 'आदि-इत् (क्त्रि ३.३.८८)' });
+      body = body.slice(2);
+    }
+
+    if (body.startsWith('R') && d.r && d.r.startsWith('न')) {
+      markers.push({ sa: 'ण → न', sutra: '६.१.६५', desc: 'णो नः (initial ण becomes न)' });
+    } else if (body.startsWith('z') && d.r && d.r.startsWith('स')) {
+      markers.push({ sa: 'ष → स', sutra: '६.१.६४', desc: 'धात्वादेः षः सः (initial ष becomes स)' });
+    }
+
+    if (body.includes('\\')) {
+      markers.push({ sa: 'अनुदात्त (\\)', sutra: '७.२.१० / १.३.१२', desc: 'एकाच् अनिट् / अनुदात्तेत्' });
+    }
+    if (body.includes('^')) {
+      markers.push({ sa: 'स्वरित (^)', sutra: '१.३.७२', desc: 'स्वरितेत् → उभयपदी' });
+    }
+
+    const clean = body.replace(/[\\^]/g, '');
+    const nasalM = clean.match(/([aAiIuUfFxXeEoO])~$/);
+    if (nasalM) {
+      const nv = nasalM[1];
+      const nvDeva = slp1ToDeva(nv) + 'ँ';
+      const nvNote = nv === 'i' ? 'नुम्-आगम (७.१.५८)'
+        : nv === 'I' ? 'निष्ठा-अनिट् (७.२.१४)'
+        : nv === 'u' ? 'क्त्वा-वेट् (७.२.५६)'
+        : nv === 'U' ? 'वेट् (७.२.४४)'
+        : nv === 'o' ? 'क्त त→न (८.२.४५)'
+        : nv === 'a' ? (d.p === 'A' ? 'अनुदात्तेत् → आत्मनेपदी' : 'उपदेशेऽजनुनासिक इत्')
+        : 'अजनुनासिक इत्';
+      markers.push({ sa: nvDeva, sutra: '१.३.२', desc: nvNote });
+    } else {
+      const rootSlp = devaToSlp1(d.r || '');
+      const lastCh = clean.slice(-1);
+      if (lastCh && /[kKgGNcCjJYwWqQRtTdDnpPbBmyrlvSzsh]/.test(lastCh) && clean.length > rootSlp.length) {
+        const halDeva = slp1ToDeva(lastCh) + '्';
+        const halNote = lastCh === 'Y' ? 'ञित् → उभयपदी (१.३.७२)'
+          : lastCh === 'N' ? 'ङित् → आत्मनेपदी (१.३.१२)'
+          : lastCh === 'p' ? 'पित् (हलन्त्यम्)'
+          : lastCh === 'R' ? 'णित् (हलन्त्यम्)'
+          : lastCh === 'k' ? 'कित् (हलन्त्यम्)'
+          : lastCh === 'r' ? 'रित् (इरिद् वा लुङि)'
+          : 'हलन्त्यम् इत्';
+        markers.push({ sa: halDeva, sutra: '१.३.३', desc: halNote });
+      }
+    }
+
+    const ganaName = GANA_NAMES[d.g] || '';
+    const padi = d.p === 'P' ? 'परस्मैपदी' : (d.p === 'A' ? 'आत्मनेपदी' : 'उभयपदी');
+    const karmaka = d.k === 'D' ? 'द्विकर्मक' : (d.k === 'A' ? 'अकर्मक' : 'सकर्मक');
+    const itStatus = d.it === 'S' ? 'सेट्' : (d.it === 'V' ? 'वेट्' : 'अनिट्');
+    return {
+      aupadeshika: d.ad || d.r,
+      aupSlp1: d.a || '',
+      root: d.r,
+      code: d.c,
+      gana: d.g,
+      ganaName,
+      ganaLabel: 'गण ' + d.g + (ganaName ? ' (' + ganaName + ')' : ''),
+      padi,
+      padiCode: d.p || 'P',
+      karmaka,
+      karmakaCode: d.k || 'S',
+      itStatus,
+      artha: d.ar || '',
+      en: d.en || '',
+      markers,
+    };
+  }
+
+  /**
+   * Break complex compound / derived stems (Samāsa & Vyutpatti — e.g. महाराज, देवालय, श्रीराम, सम्पद, आपद्)
+   * Combines curated Pāṇinian Samāsānta rules (५.४.९१ टच्, ६.३.४६ आन्महतः, ६.१.१०१ सवर्णदीर्घ) + Kośa vyutpatti + pattern split.
+   */
+  analyzeSamasaAndVyutpatti(stemDeva) {
+    if (!stemDeva) return null;
+    const w = stemDeva.trim();
+    const CURATED = {
+      'महाराज': {
+        isSamasa: true, type: 'कर्मधारय-समासः (Karmadhāraya)',
+        vigraha: 'महान् च असौ राजा (great + king)',
+        parts: [
+          { sa: 'महत् → महा', role: 'पूर्वपद (विशेषण)', sutra: '६.३.४६', en: 'great (आन्महतः समानाधिकरणजातीययोः)' },
+          { sa: 'राजन् → राज', role: 'उत्तरपद (संज्ञा)', sutra: '५.४.९१ + ६.४.१४४', en: 'king (राजाहःसखिभ्यष्टच् adds -अ, converting n-stem राजन् → a-stem राज!)' },
+        ],
+        samasantaRule: '५.४.९१ राजाहःसखिभ्यष्टच्: राजन् (n-stem → राज्ञा) becomes a-stem राज (→ महाराजेन) at compound end!',
+        baseLinga: 'm', baseLingaNote: 'पुंल्लिङ्ग (inherits उत्तरपद राजन् — २.४.२६)',
+      },
+      'देवालय': {
+        isSamasa: true, type: 'षष्ठी-तत्पुरुष-समासः (Genitive Compound)',
+        vigraha: 'देवानाम् आलयः (abode of gods → temple)',
+        parts: [
+          { sa: 'देव', role: 'पूर्वपद (षष्ठी)', sutra: '३.१.१३४', en: 'god (दिव् + अच्)' },
+          { sa: 'आलय', role: 'उत्तरपद (प्रधान)', sutra: '६.१.१०१', en: 'abode (आ + ली + अच्; देव + आलय → सवर्णदीर्घ)' },
+        ],
+        samasantaRule: '२.४.२६ परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः — compound takes gender of final word आलय (पुं.).',
+        baseLinga: 'm', baseLingaNote: 'पुंल्लिङ्ग (from उत्तरपद आलय)',
+      },
+      'विद्यालय': {
+        isSamasa: true, type: 'षष्ठी-तत्पुरुष-समासः (Genitive Compound)',
+        vigraha: 'विद्यायाः आलयः (abode of knowledge → school)',
+        parts: [
+          { sa: 'विद्या', role: 'पूर्वपद (स्त्री.)', sutra: '', en: 'knowledge (विद् + क्यप् + टाप्)' },
+          { sa: 'आलय', role: 'उत्तरपद (पुं.)', sutra: '६.१.१०१', en: 'abode (विद्या + आलय → सवर्णदीर्घ)' },
+        ],
+        samasantaRule: '२.४.२६: Even though विद्या is स्त्री., the compound विद्यालय is पुं. (matches उत्तरपद आलय)!',
+        baseLinga: 'm', baseLingaNote: 'पुंल्लिङ्ग (from उत्तरपद आलय, NOT विद्या!)',
+      },
+      'श्रीराम': {
+        isSamasa: true, type: 'कर्मधारय / मध्यमपदलोपी समासः',
+        vigraha: 'श्रिया युक्तः रामः (auspicious / glorious Rāma)',
+        parts: [
+          { sa: 'श्री', role: 'पूर्वपद (स्त्री.)', sutra: '', en: 'auspiciousness, glory, Lakṣmī' },
+          { sa: 'राम', role: 'उत्तरपद (पुं.)', sutra: '', en: 'Rāma (रम् + घञ् — one who delights)' },
+        ],
+        samasantaRule: '२.४.२६: Inherits gender of उत्तरपद राम (पुं.).',
+        baseLinga: 'm', baseLingaNote: 'पुंल्लिङ्ग (from उत्तरपद राम)',
+      },
+      'राजपुत्र': {
+        isSamasa: true, type: 'षष्ठी-तत्पुरुष-समासः',
+        vigraha: 'राज्ञः पुत्रः (son of the king → prince)',
+        parts: [
+          { sa: 'राजन् → राज', role: 'पूर्वपद', sutra: '८.२.७', en: 'king (नलोपः प्रातिपदिकान्तस्य drops final न्!)' },
+          { sa: 'पुत्र', role: 'उत्तरपद', sutra: '', en: 'son' },
+        ],
+        samasantaRule: '८.२.७: Final न् of राजन् drops in पूर्वपद → राजपुत्रः.',
+        baseLinga: 'm', baseLingaNote: 'पुंल्लिङ्ग (from उत्तरपद पुत्र)',
+      },
+      'सम्पद्': {
+        isSamasa: false, type: 'उपसर्ग + धातु + क्विप् कृदन्त (Root Noun)',
+        vigraha: 'सम् + पद् + क्विप् → सम्पद् (prosperity, wealth)',
+        parts: [
+          { sa: 'सम्', role: 'उपसर्ग', sutra: '१.४.५९', en: 'complete, together' },
+          { sa: 'पद् (पदँ 04.0065)', role: 'धातु', sutra: '३.२.१७८', en: 'to attain, go (+ zero suffix क्विप् → feminine root noun)' },
+        ],
+        samasantaRule: 'क्विप् (३.२.१७८) root-nouns with उपसर्ग (सम्पद्, आपद्, विपद्, परिषद्) are नित्य-स्त्रीलिङ्ग (d-ending)!',
+        baseLinga: 'f', baseLingaNote: 'नित्य-स्त्रीलिङ्ग (द्-कारान्त)',
+      },
+      'आपद्': {
+        isSamasa: false, type: 'उपसर्ग + धातु + क्विप् कृदन्त (Root Noun)',
+        vigraha: 'आ + पद् + क्विप् → आपद् (calamity, misfortune)',
+        parts: [
+          { sa: 'आङ् (आ)', role: 'उपसर्ग', sutra: '१.४.५९', en: 'towards, upon' },
+          { sa: 'पद् (पदँ 04.0065)', role: 'धातु', sutra: '३.२.१७८', en: 'to fall / befall (+ zero suffix क्विप्)' },
+        ],
+        samasantaRule: 'क्विप् root-noun: नित्य-स्त्रीलिङ्ग (द्-कारान्त → षष्ठी बहु. आपदाम्).',
+        baseLinga: 'f', baseLingaNote: 'नित्य-स्त्रीलिङ्ग (द्-कारान्त)',
+      },
+      'अध्यापक': {
+        isSamasa: false, type: 'उपसर्ग + णिजन्त-धातु + ण्वुल् कृदन्त',
+        vigraha: 'अधि + इङ् + णिच् + ण्वुल् → अध्यापक (teacher)',
+        parts: [
+          { sa: 'अधि', role: 'उपसर्ग', sutra: '', en: 'over, upon (अध्ययन)' },
+          { sa: 'इङ् + णिच् (आप्)', role: 'आतिदेशिक धातु', sutra: '६.१.४८', en: 'cause to study → अध्यापि' },
+          { sa: 'ण्वुल् (-अक)', role: 'कृत्-प्रत्यय', sutra: '३.१.१३३ + ७.१.१', en: 'agent/doer ("one who causes to study")' },
+        ],
+        samasantaRule: 'ण्वुल् agent noun (त्रिलिङ्ग: अध्यापकः / अध्यापिका / अध्यापकम्).',
+        baseLinga: 't', baseLingaNote: 'त्रिलिङ्ग (पुं. अध्यापकः / स्त्री. अध्यापिका)',
+      },
+    };
+    if (CURATED[w]) {
+      const meta = this.getKoshaEntry(w);
+      return { ...CURATED[w], vyut: meta?.vyut || '', koshaEn: meta?.en || this.getWordEnglish(w) || '' };
+    }
+
+    const meta = this.getKoshaEntry(w);
+    // Algorithmic Samāsa rules for common productive patterns (महा-*, *-राज, *-आलय, *-पुत्र, *-पति, *-शास्त्र, *-कार, *-गृह)
+    const parts = [];
+    let type = '';
+    let vigraha = '';
+    let samasantaRule = '';
+    if (w.startsWith('महा') && w.length >= 4) {
+      const tail = w.slice(3);
+      const isRaja = tail === 'राज';
+      type = 'कर्मधारय-समासः (महा-पूर्वपद)';
+      vigraha = `महान् / महती + ${isRaja ? 'राजन्' : tail}`;
+      parts.push({ sa: 'महत् → महा', role: 'पूर्वपद', sutra: '६.३.४६', en: 'great (आन्महतः)' });
+      parts.push({ sa: isRaja ? 'राजन् → राज' : tail, role: 'उत्तरपद', sutra: isRaja ? '५.४.९१' : '२.४.२६', en: this.getWordEnglish(isRaja ? 'राजन्' : tail) || tail });
+      samasantaRule = isRaja ? '५.४.९१ टच् turns राजन् → a-stem राज.' : '२.४.२६: Inherits उत्तरपद gender.';
+    } else if (w.endsWith('आलय') && w.length >= 5) {
+      const head = w.slice(0, -3);
+      type = 'षष्ठी-तत्पुरुष-समासः';
+      vigraha = `${head} + आलयः (abode of …)`;
+      parts.push({ sa: head, role: 'पूर्वपद', sutra: '', en: this.getWordEnglish(head) || head });
+      parts.push({ sa: 'आलय', role: 'उत्तरपद (पुं.)', sutra: '६.१.१०१', en: 'abode, house' });
+      samasantaRule = '२.४.२६: Compound is पुंल्लिङ्ग (matches आलय).';
+    } else if (w.endsWith('राज') && w.length >= 4) {
+      const head = w.slice(0, -3);
+      type = 'तत्पुरुष-समासः (-राज समासान्त)';
+      vigraha = `${head} + राजन्`;
+      parts.push({ sa: head, role: 'पूर्वपद', sutra: '', en: this.getWordEnglish(head) || head });
+      parts.push({ sa: 'राजन् → राज', role: 'उत्तरपद', sutra: '५.४.९१', en: 'king (टच् suffix → a-stem)' });
+      samasantaRule = '५.४.९१ राजाहःसखिभ्यष्टच् converts n-stem राजन् → a-stem राज.';
+    } else if (w.endsWith('पुत्र') && w.length >= 5) {
+      const head = w.slice(0, -4);
+      type = 'षष्ठी-तत्पुरुष-समासः';
+      vigraha = `${head} + पुत्रः`;
+      parts.push({ sa: head, role: 'पूर्वपद', sutra: '', en: this.getWordEnglish(head) || head });
+      parts.push({ sa: 'पुत्र', role: 'उत्तरपद (पुं.)', sutra: '२.४.२६', en: 'son' });
+      samasantaRule = '२.४.२६: Inherits पुंल्लिङ्ग from पुत्र.';
+    }
+
+    if (parts.length || (meta && meta.vyut)) {
+      const lgCode = meta?.l || '';
+      const lgNote = lgCode === 'm' ? 'पुंल्लिङ्ग (Kośa)' : lgCode === 'f' ? 'स्त्रीलिङ्ग (Kośa)' : lgCode === 'n' ? 'नपुंसकलिङ्ग (Kośa)' : lgCode === 't' ? 'त्रिलिङ्ग / विशेषण (All 3 genders)' : '';
+      return {
+        isSamasa: parts.length > 0,
+        type: type || 'कोश-व्युत्पत्तिः (Lexical Derivation)',
+        vigraha,
+        parts,
+        samasantaRule,
+        vyut: meta?.vyut || '',
+        koshaEn: meta?.en || this.getWordEnglish(w) || '',
+        baseLinga: lgCode,
+        baseLingaNote: lgNote,
+      };
+    }
+    return null;
+  }
+
+  /**
+   * Find ALL competing Dhātu roots in the 2,229-root Dhātupāṭha that genuinely produce the same surface form
+   * (either Tiṅanta or Kṛdanta), so users can verify with 100% confidence they aren't viewing a homonym root.
+   */
+  findCompetingRootsForForm(surfaceDeva, { kind = 'any', pratyayaId = '', prefix = '', selectedCode = '', limit = 8 } = {}) {
+    if (!surfaceDeva || !this.dhatus) return [];
+    const norm = surfaceDeva.trim().replace(/[।॥,.;!?]+$/g, '').replace(/ं$/, 'म्');
+    const seen = new Set();
+    const out = [];
+    const pushRoot = (d, extra) => {
+      if (!d) return;
+      const key = `${d.c}|${extra.pratyayaId || extra.lakara || ''}|${extra.prefix || ''}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push({ dhatu: d, upadesha: this.parseDhatuUpadesha(d), isSelected: d.c === selectedCode, ...extra });
+    };
+
+    if (kind === 'tinanta' || kind === 'any') {
+      const tinHits = this.lookupTinanta(norm);
+      for (const h of tinHits) {
+        pushRoot(h.dhatu, { kind: 'tinanta', lakara: h.lakara, prayoga: h.prayoga, purusha: h.purusha, vacana: h.vacana, prefix: h.prefix || '' });
+      }
+      if (out.length < 3 && typeof this.reverseTraceTinantaLive === 'function') {
+        for (const h of this.reverseTraceTinantaLive(norm)) {
+          pushRoot(h.dhatu, { kind: 'tinanta', lakara: h.lakara, prayoga: h.prayoga, purusha: h.purusha, vacana: h.vacana, prefix: h.prefix || '' });
+        }
+      }
+    }
+
+    if ((kind === 'krdanta' || kind === 'any') && this.reverse) {
+      const kHits = this.reverseTraceKrdanta(norm, { limit: 20 });
+      for (const h of kHits) {
+        if (h.matchType === 'prefix' || h.matchType === 'compound-tail' || h.matchType === 'compound-head') continue;
+        if (pratyayaId && h.pratyayaId !== pratyayaId) continue;
+        if (prefix && h.prefix && h.prefix !== prefix) continue;
+        pushRoot(h.dhatu, { kind: 'krdanta', pratyayaId: h.pratyayaId, pratyayaDeva: h.pratyayaDeva, prefix: h.prefix || '', formDeva: h.formDeva });
+      }
+    }
+
+    out.sort((a, b) => (b.isSelected ? 1 : 0) - (a.isSelected ? 1 : 0) || (b.dhatu.cm || 0) - (a.dhatu.cm || 0));
+    return out.slice(0, limit);
+  }
 }
 
 export const PaniniEngine = new PaniniEngineImpl();

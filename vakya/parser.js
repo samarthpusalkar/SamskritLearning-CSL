@@ -19,7 +19,7 @@ import {
   devaToSlp1,
   isDevanagari,
   romanToSlp1Candidates,
-} from '../panini/engine.js?v=20261224g';
+} from '../panini/engine.js?v=20261225a';
 
 export const VIB_SHORT = ['प्रथमा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'षष्ठी', 'सप्तमी', 'सम्बोधनम्'];
 export const VAC_SHORT = ['एक.', 'द्वि.', 'बहु.'];
@@ -458,19 +458,33 @@ function detectKrdantaRole(normWord) {
   const COMMON_NOUNS = new Set(['राम','श्रीराम','श्रिराम','आपद्','आपदाम्','ग्राम','भोजन','पुस्तक','धन','पाठ','ग्रन्थ','विद्यालय','बालक','बालिका','गुरु','राजा','हस्त','कोश','ब्राह्मण','फल','वन','पुत्र','दशरथ','वृक्ष','स्वर्ग','चित्रकूट','चित्रकूत']);
   const bare = normWord.replace(/(ः|म्|ेन|ेण|ाय|ात्|स्य|े|ानि|ाणि|ाम्)$/, '');
   if (COMMON_NOUNS.has(normWord) || COMMON_NOUNS.has(bare)) return null;
-  const hits = PaniniEngine.reverseTraceKrdanta(normWord, { limit: 8 });
+  const hits = PaniniEngine.reverseTraceKrdanta(normWord, { limit: 16 });
   if (!hits.length) return null;
+
+  const collectAltDhatus = (pratyayaId, prefix) => {
+    const alts = [];
+    const seen = new Set();
+    for (const x of hits) {
+      if (x.matchType === 'prefix' || x.matchType === 'compound-tail' || x.matchType === 'compound-head') continue;
+      if (x.pratyayaId !== pratyayaId) continue;
+      if ((x.prefix || '') !== (prefix || '')) continue;
+      if (!x.dhatu || seen.has(x.dhatu.c)) continue;
+      seen.add(x.dhatu.c);
+      alts.push(x);
+    }
+    return alts;
+  };
 
   for (const h of hits) {
     if (h.matchType === 'prefix' || h.matchType === 'compound-tail' || h.matchType === 'compound-head') continue;
     if (COMMON_NOUNS.has(h.formDeva)) continue;
     if (SUB_KRIYA_PRATYAYAS.has(h.pratyayaId)) {
-      return { kind: 'sub_kriya', hit: h };
+      return { kind: 'sub_kriya', hit: { ...h, altHits: collectAltDhatus(h.pratyayaId, h.prefix) } };
     }
     if (VISHESHANA_KRD_PRATYAYAS.has(h.pratyayaId)) {
       const krdForms = findKrdantaSubantaMatches(h.dhatu, h.pratyayaId, h.prefix, normWord);
       const first = krdForms[0] || null;
-      return { kind: 'visheshana_krdanta', hit: { ...h, krdVib: first ? first.vib : null, krdVac: first ? first.vac : null, krdLinga: first ? first.linga : null, krdForms } };
+      return { kind: 'visheshana_krdanta', hit: { ...h, krdVib: first ? first.vib : null, krdVac: first ? first.vac : null, krdLinga: first ? first.linga : null, krdForms, altHits: collectAltDhatus(h.pratyayaId, h.prefix) } };
     }
     if (PRIMARY_KRD_PRATYAYAS.has(h.pratyayaId) && (h.matchType === 'exact' || h.matchType === 'subanta' || h.matchType === 'upasarga' || h.matchType === 'upasarga-subanta')) {
       const krdForms = (h.pratyayaId === 'kta' || h.pratyayaId === 'ktavatu' || h.matchType === 'upasarga' || h.matchType === 'upasarga-subanta')
@@ -478,7 +492,7 @@ function detectKrdantaRole(normWord) {
         : [];
       if ((h.matchType === 'upasarga' || h.matchType === 'upasarga-subanta') && !krdForms.length) continue;
       const first = krdForms[0] || null;
-      return { kind: 'krdanta_candidate', hit: { ...h, krdVib: first ? first.vib : null, krdVac: first ? first.vac : null, krdLinga: first ? first.linga : null, krdForms } };
+      return { kind: 'krdanta_candidate', hit: { ...h, krdVib: first ? first.vib : null, krdVac: first ? first.vac : null, krdLinga: first ? first.linga : null, krdForms, altHits: collectAltDhatus(h.pratyayaId, h.prefix) } };
     }
   }
   return null;
@@ -658,6 +672,7 @@ export function parseVakyaToGraph(rawText) {
           purusha: 0, vacana: 0,
           krdLinga: primaryKrdForms[0]?.linga || (c.norm.endsWith('म्') ? 'n' : (c.norm.endsWith('ा') || c.norm.endsWith('ी') ? 'f' : 'm')),
           krdVac: primaryKrdForms[0]?.vac ?? 0,
+          altDhatuHits: c.krdHit.altHits || [],
           kriyaCandidates: [{ dhatu: c.krdHit.dhatu, lakara: 'Lat', prayoga: (mKey === 'krt_ktavatu' || mKey === 'krt_kta_kartr') ? 'Kartari' : 'Karmani', purusha: 0, vacana: 0 }],
           selectedKriyaIdx: 0,
           candidates: analyzeSubanta(c.tok), selectedCandidateIdx: 0,
@@ -704,6 +719,7 @@ export function parseVakyaToGraph(rawText) {
           krdVib: 6,
           krdVac: sapMatch.vac,
           krdLinga: sapMatch.linga,
+          altDhatuHits: c.krdHit.altHits || [],
           kriyaCandidates: [{ dhatu: c.krdHit.dhatu, lakara: 'Lat', prayoga: mKey === 'sati_kta_kartr' ? 'Kartari' : 'Karmani', purusha: 0, vacana: 0 }],
           selectedKriyaIdx: 0,
           candidates: analyzeSubanta(c.tok), selectedCandidateIdx: 0,
@@ -722,6 +738,7 @@ export function parseVakyaToGraph(rawText) {
         prefix: c.krdHit.prefix || (mKey === 'sub_lyap' ? 'pra' : ''),
         padaFilter: '',
         purusha: 0, vacana: 0,
+        altDhatuHits: c.krdHit.altHits || [],
         kriyaCandidates: [{ dhatu: c.krdHit.dhatu, lakara: 'Lat', prayoga: 'Kartari', purusha: 0, vacana: 0 }],
         selectedKriyaIdx: 0,
         candidates: [], selectedCandidateIdx: 0,
@@ -742,6 +759,7 @@ export function parseVakyaToGraph(rawText) {
         purusha: 0, vacana: 0,
         krdVib: c.krdHit.krdVib,
         krdVac: c.krdHit.krdVac,
+        altDhatuHits: c.krdHit.altHits || [],
         kriyaCandidates: [{ dhatu: c.krdHit.dhatu, lakara: 'Lat', prayoga: 'Kartari', purusha: 0, vacana: 0 }],
         selectedKriyaIdx: 0,
         candidates: analyzeSubanta(c.tok), selectedCandidateIdx: 0,

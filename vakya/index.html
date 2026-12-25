@@ -813,6 +813,194 @@ svg#karaka-svg {
   padding: 4px 8px;
   line-height: 1.35;
 }
+
+/* Studio Mode Switcher + Create Semantic Graph Mode */
+.studio-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.mode-tabs {
+  display: inline-flex;
+  background: var(--surface-warm);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+.mode-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.mode-tab:hover { color: var(--ink); }
+.mode-tab.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(140, 74, 34, 0.25);
+}
+.create-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.create-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.palette-btn {
+  border: 1.5px solid var(--border-strong);
+  background: #FFFDF9;
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 6px 11px;
+  font-family: var(--ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.palette-btn:hover { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
+.palette-btn.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+.palette-btn.connect-on { background: var(--blue); border-color: var(--blue); color: #FFF; }
+.palette-btn.danger { color: #B91C1C; border-color: #FECACA; background: #FEF2F2; }
+.palette-btn.danger:hover { background: #FEE2E2; }
+
+/* Base (Dhatu/Pratipadika) -> Used Pada Comparison Delta Card + Large Typography */
+.delta-card {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: stretch;
+  background: #FFFDF8;
+  border: 1.5px solid #DECBB0;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+@media (max-width: 720px) {
+  .delta-card { grid-template-columns: 1fr; }
+}
+.delta-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #FAF5EB;
+  border: 1px solid #E7D8C0;
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+.delta-col.used {
+  background: #F0FDF4;
+  border-color: #BBF7D0;
+}
+.delta-hdr {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+.delta-big {
+  font-family: var(--dev);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+}
+.delta-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 96px;
+  max-width: 150px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+.delta-flag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-bdr);
+}
+.delta-flag.same {
+  background: var(--green-bg);
+  color: var(--green);
+  border-color: var(--green-bdr);
+}
+.competing-box {
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.samasa-box {
+  background: #F5F3FF;
+  border: 1.5px solid #DDD6FE;
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+.drawer-suggest-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+}
+.drawer-suggest {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 310px;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border: 1.5px solid var(--accent);
+  border-radius: 9px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+  z-index: 60;
+  margin-top: 3px;
+}
+.drawer-suggest-item {
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid #F1E9DC;
+  background: #FFF;
+  padding: 6px 10px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.drawer-suggest-item:hover { background: var(--accent-soft); }
 </style>
 </head>
 <body>
@@ -830,15 +1018,49 @@ svg#karaka-svg {
     </nav>
   </header>
 
-  <!-- Compact Sentence Input + Multi-Kriyā Curated Samples -->
-  <section class="input-shell" aria-label="Sanskrit sentence input">
-    <div class="input-row">
-      <input id="vakya-input" class="vakya-input" type="text" placeholder="Enter any Sanskrit sentence (single or multi-kriyā with क्त्वा / ल्यप् / तुमुँन् / शतृँ / क्त)..." autocomplete="off">
-      <button id="btn-parse" class="btn primary" type="button">⚡ Parse Graph</button>
-      <button id="btn-shuffle" class="btn" type="button" title="Scramble word order — semantic graph & recompiled meaning stay invariant!">🔀 Shuffle Words</button>
+  <!-- Compact Sentence Input + Create Semantic Graph Studio Switcher -->
+  <section class="input-shell" aria-label="Sanskrit sentence input and semantic graph creator">
+    <div class="studio-mode-bar">
+      <div class="mode-tabs" role="tablist">
+        <button id="tab-mode-parse" class="mode-tab active" type="button">⚡ Parse Sanskrit Vākya</button>
+        <button id="tab-mode-create" class="mode-tab" type="button">🎨 Create Tree / Graph From Scratch</button>
+      </div>
       <span id="engine-badge" class="engine-badge loading">⏳ Loading Vidyut WASM…</span>
     </div>
-    <div class="samples-row" id="samples-row"></div>
+
+    <!-- Mode 1: Parse Existing Sanskrit Sentence -->
+    <div id="parse-mode-box">
+      <div class="input-row">
+        <input id="vakya-input" class="vakya-input" type="text" placeholder="Enter any Sanskrit sentence (single or multi-kriyā with क्त्वा / ल्यप् / तुमुँन् / शतृँ / क्त)..." autocomplete="off">
+        <button id="btn-parse" class="btn primary" type="button">⚡ Parse Graph</button>
+        <button id="btn-shuffle" class="btn" type="button" title="Scramble word order — semantic graph & recompiled meaning stay invariant!">🔀 Shuffle Words</button>
+      </div>
+      <div class="samples-row" id="samples-row" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- Mode 2: Create Semantic Graph From Scratch & Compile to Sanskrit Vākya -->
+    <div id="create-mode-box" class="create-panel hidden">
+      <div class="create-row">
+        <span class="bar-lbl">Starter Canvas:</span>
+        <button type="button" class="sample-chip" data-tpl="blank">📄 Blank Canvas</button>
+        <button type="button" class="sample-chip" data-tpl="simple">🌱 1-Kriyā (कर्ता + कर्म + क्रिया)</button>
+        <button type="button" class="sample-chip" data-tpl="multi_ktva">🧩 2-Kriyā (क्त्वा + मुख्य-क्रिया)</button>
+        <button type="button" class="sample-chip" data-tpl="vish_trch">🌿 विशेषण-कृदन्त (तृच् + षष्ठी कर्म)</button>
+        <span style="margin-left:auto; font-size:12px; color:var(--ink-muted);">Imagine semantics as a graph → Vidyut compiles every vibhakti live!</span>
+      </div>
+      <div class="create-row">
+        <span class="bar-lbl">Add Node:</span>
+        <button type="button" class="palette-btn" data-palette="primary">⚡ Primary Kriyā</button>
+        <button type="button" class="palette-btn" data-palette="entity">🏷️ Entity (Subanta)</button>
+        <button type="button" class="palette-btn" data-palette="subkriya">🧩 Sub-Kriyā (क्त्वा/ल्यप्/तुमुँन्/सति)</button>
+        <button type="button" class="palette-btn" data-palette="vishkriya">🌿 विशेषण-कृदन्त (तृच्/ण्वुल्/शतृँ)</button>
+        <button type="button" class="palette-btn" data-palette="avyaya">📌 Avyaya</button>
+        <span style="color:var(--border-strong);">|</span>
+        <button type="button" class="palette-btn" id="btn-connect-mode" title="Click Source node, then Target node to draw a semantic relation arrow">🔗 Connect Nodes</button>
+        <button type="button" class="palette-btn danger" id="btn-delete-selected" title="Delete currently selected node or arrow">🗑 Delete Selected</button>
+      </div>
+      <div id="connect-hint" class="hidden" style="font-size:12px; font-weight:700; color:var(--blue); background:var(--blue-bg); border:1px solid #BFDBFE; border-radius:8px; padding:6px 10px;"></div>
+    </div>
   </section>
 
   <!-- MAIN REAL-ESTATE: FULL-WIDTH SEMANTIC GRAPH & LIVE MANIFESTATION STUDIO -->
@@ -904,7 +1126,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261224g';
+} from '../panini/engine.js?v=20261225a';
 import {
   SAMPLE_VAKYAS,
   RELATIONS,
@@ -918,7 +1140,7 @@ import {
   parseVakyaToGraph,
   refreshInferredEdges,
   recompileGraphToVakya,
-} from './parser.js?v=20261224h';
+} from './parser.js?v=20261225a';
 
 (function () {
   'use strict';
@@ -940,99 +1162,20 @@ import {
     userModified: false,
     selectedType: 'node',
     selectedId: null,
-    addMode: '', // '' | 'entity' | 'subkriya'
+    studioMode: 'parse', // 'parse' | 'create'
+    addMode: '', // '' | 'primary' | 'entity' | 'subkriya' | 'vishkriya' | 'avyaya'
+    connectMode: false,
+    connectSourceId: null,
     inspectedSteps: null,
     krdPreviewLinga: null,
   };
 
-  const GANA_NAMES = ['', 'भ्वादि', 'अदादि', 'जुहोत्यादि', 'दिवादि', 'स्वादि', 'तुदादि', 'रुधादि', 'तनादि', 'क्र्यादि', 'चुरादि'];
-  const LINGA_FULL = { m: 'पुंल्लिङ्ग (m.)', f: 'स्त्रीलिङ्ग (f.)', n: 'नपुंसकलिङ्ग (n.)' };
-  const LINGA_SHORT = { m: 'पुं.', f: 'स्त्री.', n: 'नपुं.' };
+  const LINGA_FULL = { m: 'पुंल्लिङ्ग (Masc.)', f: 'स्त्रीलिङ्ग (Fem.)', n: 'नपुंसकलिङ्ग (Neut.)', t: 'त्रिलिङ्ग (All 3 Genders)' };
+  const LINGA_SHORT = { m: 'पुं.', f: 'स्त्री.', n: 'नपुं.', t: 'त्रि.' };
 
-  // Extract full Aupadeśika Dhātu metadata + every इत्-marker (१.३.२–१.३.५, ६.१.६४–६५) from SLP1 `d.a`
+  // Delegate to shared PaniniEngine.parseDhatuUpadesha so /vakya/ and /ashtadhyayi/ always agree 100%
   function parseDhatuUpadesha(d) {
-    if (!d) return null;
-    const raw = String(d.a || '');
-    const markers = [];
-    let body = raw;
-
-    // 1.3.5 आदेर्ञिटुडवः (initial ञि / टु / डु)
-    if (body.startsWith('Yi')) {
-      markers.push({ sa: 'ञि', sutra: '१.३.५', desc: 'आदि-इत् (क्त in present ३.२.१८७)' });
-      body = body.slice(2);
-    } else if (body.startsWith('wu')) {
-      markers.push({ sa: 'टु', sutra: '१.३.५', desc: 'आदि-इत् (अथुच् ३.३.८९)' });
-      body = body.slice(2);
-    } else if (body.startsWith('qu')) {
-      markers.push({ sa: 'डु', sutra: '१.३.५', desc: 'आदि-इत् (क्त्रि ३.३.८८)' });
-      body = body.slice(2);
-    }
-
-    // 6.1.64-65 initial ण→न / ष→स
-    if (body.startsWith('R') && d.r && d.r.startsWith('न')) {
-      markers.push({ sa: 'ण → न', sutra: '६.१.६५', desc: 'णो नः (initial ण becomes न)' });
-    } else if (body.startsWith('z') && d.r && d.r.startsWith('स')) {
-      markers.push({ sa: 'ष → स', sutra: '६.१.६४', desc: 'धात्वादेः षः सः (initial ष becomes स)' });
-    }
-
-    // Svara / accent markers in SLP1 (\ = अनुदात्त, ^ = स्वरित)
-    if (body.includes('\\')) {
-      markers.push({ sa: 'अनुदात्त (\\)', sutra: '७.२.१० / १.३.१२', desc: 'एकाच् अनिट् / अनुदात्तेत्' });
-    }
-    if (body.includes('^')) {
-      markers.push({ sa: 'स्वरित (^)', sutra: '१.३.७२', desc: 'स्वरितेत् → उभयपदी' });
-    }
-
-    // Strip accent marks for trailing it-detection
-    const clean = body.replace(/[\\^]/g, '');
-    // 1.3.2 उपदेशेऽजनुनासिक इत् (final nasal vowel e.g. a~, i~, I~, u~, U~, e~, o~)
-    const nasalM = clean.match(/([aAiIuUfFxXeEoO])~$/);
-    if (nasalM) {
-      const nv = nasalM[1];
-      const nvDeva = slp1ToDeva(nv) + 'ँ';
-      const nvNote = nv === 'i' ? 'नुम्-आगम (७.१.५८)'
-        : nv === 'I' ? 'निष्ठा-अनिट् (७.२.१४)'
-        : nv === 'u' ? 'क्त्वा-वेट् (७.२.५६)'
-        : nv === 'U' ? 'वेट् (७.२.४४)'
-        : nv === 'o' ? 'क्त त→न (८.२.४५)'
-        : nv === 'a' ? (d.p === 'A' ? 'अनुदात्तेत् → आत्मनेपदी' : 'उपदेशेऽजनुनासिक इत्')
-        : 'अजनुनासिक इत्';
-      markers.push({ sa: nvDeva, sutra: '१.३.२', desc: nvNote });
-    } else {
-      // 1.3.3 हलन्त्यम् (final consonant it-marker if it drops in d.r)
-      const rootSlp = devaToSlp1(d.r || '');
-      const lastCh = clean.slice(-1);
-      if (lastCh && /[kKgGNcCjJYwWqQRtTdDnpPbBmyrlvSzsh]/.test(lastCh) && clean.length > rootSlp.length) {
-        const halDeva = slp1ToDeva(lastCh) + '्';
-        const halNote = lastCh === 'Y' ? 'ञित् → उभयपदी (१.३.७२)'
-          : lastCh === 'N' ? 'ङित् → आत्मनेपदी (१.३.१२)'
-          : lastCh === 'p' ? 'पित् (हलन्त्यम्)'
-          : lastCh === 'R' ? 'णित् (हलन्त्यम्)'
-          : lastCh === 'k' ? 'कित् (हलन्त्यम्)'
-          : lastCh === 'r' ? 'रित् (इरिद् वा लुङि)'
-          : 'हलन्त्यम् इत्';
-        markers.push({ sa: halDeva, sutra: '१.३.३', desc: halNote });
-      }
-    }
-
-    const ganaName = GANA_NAMES[d.g] || '';
-    const padi = d.p === 'P' ? 'परस्मैपदी' : (d.p === 'A' ? 'आत्मनेपदी' : 'उभयपदी');
-    const karmaka = d.k === 'D' ? 'द्विकर्मक' : (d.k === 'A' ? 'अकर्मक' : 'सकर्मक');
-    const itStatus = d.it === 'S' ? 'सेट्' : (d.it === 'V' ? 'वेट्' : 'अनिट्');
-    return {
-      aupadeshika: d.ad || d.r,
-      aupSlp1: d.a || '',
-      root: d.r,
-      code: d.c,
-      gana: d.g,
-      ganaLabel: 'गण ' + d.g + (ganaName ? ' (' + ganaName + ')' : ''),
-      padi,
-      karmaka,
-      itStatus,
-      artha: d.ar || '',
-      en: d.en || '',
-      markers,
-    };
+    return PaniniEngine.parseDhatuUpadesha(d);
   }
 
   function getKrdantaLingaRule(modeKey, isBhave) {
@@ -1300,76 +1443,89 @@ import {
   function renderAddDrawer() {
     const el = document.getElementById('add-drawer');
     const g = state.graph;
+    document.querySelectorAll('[data-palette]').forEach(b => b.classList.toggle('active', b.getAttribute('data-palette') === state.addMode));
     if (!state.addMode || !g) { el.classList.add('hidden'); el.innerHTML = ''; return; }
     el.classList.remove('hidden');
 
     const kriyas = g.nodes.filter(n => n.role === 'kriya');
+    const entities = g.nodes.filter(n => n.role === 'entity');
+    const allAttachable = [...kriyas, ...entities];
 
-    if (state.addMode === 'entity') {
+    const bindDhatuAutocomplete = (inputId, suggestId, pickedState) => {
+      const inp = el.querySelector('#' + inputId);
+      const box = el.querySelector('#' + suggestId);
+      if (!inp || !box) return;
+      const updateList = () => {
+        const q = inp.value.trim();
+        const hits = q ? PaniniEngine.searchDhatus(q, { limit: 10 }) : (PaniniEngine.dhatus || []).filter(d => d.cm).slice(0, 10);
+        if (!hits.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+        box.classList.remove('hidden');
+        box.innerHTML = hits.map(dh => {
+          const u = parseDhatuUpadesha(dh);
+          return '<button type="button" class="drawer-suggest-item" data-pick-dc="' + esc(dh.c) + '">' +
+            '<span><strong class="dev" style="font-size:17px;">' + esc(u.aupadeshika) + '</strong> <span style="color:var(--ink-muted);">→ ' + esc(u.root) + ' (' + esc(u.code) + ')</span></span>' +
+            '<span style="color:var(--ink-muted); font-size:11px; text-align:right;">' + esc('ग.' + u.gana + ' ' + u.padi.slice(0, 4) + '. ' + u.karmaka.slice(0, 4) + '.') + '<br>' + esc((u.en || u.artha).slice(0, 32)) + '</span>' +
+          '</button>';
+        }).join('');
+        box.querySelectorAll('[data-pick-dc]').forEach(btn => btn.addEventListener('click', () => {
+          const d = PaniniEngine.getDhatuByCode(btn.getAttribute('data-pick-dc'));
+          if (d) {
+            pickedState.dhatu = d;
+            inp.value = d.ad + ' (' + d.r + ' • ' + d.c + ')';
+            box.classList.add('hidden');
+          }
+        }));
+      };
+      inp.addEventListener('input', () => { pickedState.dhatu = null; updateList(); });
+      inp.addEventListener('focus', updateList);
+    };
+
+    if (state.addMode === 'primary') {
+      const picked = { dhatu: PaniniEngine.getDhatuByCode('01.0381') || PaniniEngine.dhatus?.[0] };
       el.innerHTML =
-        '<strong>+ Add Semantic Entity:</strong>' +
-        '<input id="add-ent-stem" type="text" placeholder="Stem (e.g. हस्त, ग्राम, मित्र, बालक)" style="width:185px; font-family:var(--dev); font-size:17px; font-weight:700;">' +
-        '<select id="add-ent-lg"><option value="m">पुंल्लिङ्ग</option><option value="f">स्त्रीलिङ्ग</option><option value="n">नपुंसकलिङ्ग</option></select>' +
-        '<select id="add-ent-vac"><option value="0">एकवचन</option><option value="1">द्विवचन</option><option value="2">बहुवचन</option></select>' +
-        '<select id="add-ent-rel">' + RELATIONS.filter(r => r.karaka || r.key === 'sambandha').map(r => '<option value="' + r.key + '">' + r.sa + ' (' + r.en + ')</option>').join('') + '</select>' +
-        '<select id="add-ent-host">' + kriyas.map(k => '<option value="' + k.id + '">Attach to: ' + esc(k.surface) + '</option>').join('') + '</select>' +
-        '<button type="button" class="btn primary sm" id="btn-do-add-ent">Add &amp; Recompile</button>' +
+        '<strong>⚡ Add / Replace Primary Kriyā:</strong>' +
+        '<select id="add-pk-pfx">' + UPASARGA_LIST.map(u => '<option value="' + u.slp1 + '">' + u.deva + '</option>').join('') + '</select>' +
+        '<div class="drawer-suggest-wrap">' +
+          '<input id="add-pk-root" type="text" placeholder="Search 2,229 Dhātus (पठ्, कृ, दा, गम्, bow)..." style="width:240px; font-family:var(--dev); font-size:17px; font-weight:700;" autocomplete="off">' +
+          '<div id="add-pk-sug" class="drawer-suggest hidden"></div>' +
+        '</div>' +
+        '<select id="add-pk-mode">' + PRIMARY_MANIFEST_KEYS.map(mk => '<option value="' + mk + '">' + getManifestMeta(mk).sa + '</option>').join('') + '</select>' +
+        '<select id="add-pk-lak">' + LAKARA_LIST.filter(l => QUICK_LAKARA_KEYS.has(l.key)).map(l => '<option value="' + l.key + '">' + l.sa + '</option>').join('') + '</select>' +
+        '<button type="button" class="btn primary sm" id="btn-do-add-pk">Set Primary &amp; Compile</button>' +
         '<button type="button" class="btn sm" id="btn-cancel-add">✕</button>';
 
-      el.querySelector('#btn-do-add-ent').addEventListener('click', () => {
-        const raw = el.querySelector('#add-ent-stem').value.trim();
-        if (!raw) return;
-        const stem = isDevanagari(raw) ? raw : slp1ToDeva(raw);
-        const lg = el.querySelector('#add-ent-lg').value;
-        const vac = Number(el.querySelector('#add-ent-vac').value);
-        const rel = el.querySelector('#add-ent-rel').value;
-        const hostId = el.querySelector('#add-ent-host').value;
-        const nid = 'n_custom_' + Date.now();
-        g.nodes.push({
-          id: nid, surface: stem, norm: stem, role: 'entity',
-          candidates: [{ stem, linga: lg, vibhakti: 0, vacana: vac, verified: true, label: `${stem} (${lg==='m'?'पुं.':lg==='f'?'स्त्री.':'नपुं.'} ${VAC_SHORT[vac]})` }],
-          selectedCandidateIdx: 0, userOverriddenMorph: true,
-        });
-        g.edges.push({
-          id: 'e_' + nid, sourceId: hostId, targetId: nid, relation: rel, isAbhihita: false, source: 'override',
-          reason: 'User-added entity (' + getRelationMeta(rel).sa + ')',
-        });
-        state.addMode = '';
-        state.userModified = true;
-        computeCanonicalLayout(g);
-        renderAddDrawer();
-        renderAll();
-      });
-    } else {
-      el.innerHTML =
-        '<strong>+ Add Sub-Kriyā (Kṛdanta):</strong>' +
-        '<input id="add-sub-root" type="text" placeholder="Dhātu (e.g. गम्, नम्, कृ, पठ्, खाद्, दृश्)" style="width:190px; font-family:var(--dev); font-size:17px; font-weight:700;">' +
-        '<select id="add-sub-mode"><option value="sub_ktva">क्त्वा (पूर्वकाल — having done)</option><option value="sub_lyap">ल्यप् (प्र + पूर्वकाल)</option><option value="sub_tumun">तुमुँन् (प्रयोजन — in order to)</option></select>' +
-        '<button type="button" class="btn primary sm" id="btn-do-add-sub">Add &amp; Recompile</button>' +
-        '<button type="button" class="btn sm" id="btn-cancel-add">✕</button>';
-
-      el.querySelector('#btn-do-add-sub').addEventListener('click', () => {
-        const raw = el.querySelector('#add-sub-root').value.trim();
-        if (!raw) return;
-        const hits = PaniniEngine.searchDhatus(raw, { limit: 1 });
-        if (!hits.length) return;
-        const dh = hits[0];
-        const mode = el.querySelector('#add-sub-mode').value;
-        const nid = 'n_sub_' + Date.now();
-        g.nodes.push({
-          id: nid, surface: dh.r, norm: dh.r, role: 'kriya', kriyaRole: 'sub',
-          manifestMode: mode, dhatu: dh, lakara: 'Lat', prefix: mode === 'sub_lyap' ? 'pra' : '',
-          padaFilter: '', purusha: 0, vacana: 0, kriyaCandidates: [], selectedKriyaIdx: 0, candidates: [], selectedCandidateIdx: 0,
-        });
-        g.edges.push({
-          id: 'e_' + nid, sourceId: g.primaryKriyaId, targetId: nid,
-          relation: mode === 'sub_tumun' ? 'prayojana' : 'purvakala', isAbhihita: false, source: 'override',
-          reason: 'User-added sub-kriyā (' + getManifestMeta(mode).sa + ')',
-        });
-        // Share primary कर्ता if present
-        const pkEdge = g.edges.find(e => e.sourceId === g.primaryKriyaId && e.relation === 'karta');
-        if (pkEdge) {
-          g.edges.push({ id: 'e_k_' + nid, sourceId: nid, targetId: pkEdge.targetId, relation: 'karta', isAbhihita: false, source: 'inferred', reason: 'समानकर्तृकः (Shared कर्ता)' });
+      bindDhatuAutocomplete('add-pk-root', 'add-pk-sug', picked);
+      el.querySelector('#btn-do-add-pk').addEventListener('click', () => {
+        const raw = el.querySelector('#add-pk-root').value.trim();
+        const dh = picked.dhatu || (raw ? PaniniEngine.searchDhatus(raw.split(' ')[0], { limit: 1 })[0] : null);
+        if (!dh) return;
+        const pfx = el.querySelector('#add-pk-pfx').value;
+        const mode = el.querySelector('#add-pk-mode').value;
+        const lak = el.querySelector('#add-pk-lak').value;
+        const oldPrimary = g.nodes.find(n => n.id === g.primaryKriyaId);
+        if (oldPrimary) {
+          oldPrimary.dhatu = dh;
+          oldPrimary.prefix = pfx;
+          oldPrimary.manifestMode = mode;
+          oldPrimary.lakara = lak;
+          oldPrimary.surface = dh.r;
+          oldPrimary.norm = dh.r;
+        } else {
+          const nid = 'n_pk_' + Date.now();
+          g.nodes.push({
+            id: nid, surface: dh.r, norm: dh.r, role: 'kriya', kriyaRole: 'primary',
+            manifestMode: mode, dhatu: dh, lakara: lak, prefix: pfx,
+            padaFilter: '', purusha: 0, vacana: 0, kriyaCandidates: [], selectedKriyaIdx: 0, candidates: [], selectedCandidateIdx: 0,
+          });
+          g.primaryKriyaId = nid;
+          state.selectedType = 'node';
+          state.selectedId = nid;
+        }
+        const mm = getManifestMeta(mode);
+        for (const e of g.edges) {
+          if (e.sourceId === g.primaryKriyaId) {
+            e.isAbhihita = (mm.abhi === 'karta' && e.relation === 'karta') || (mm.abhi === 'karma' && e.relation === 'karma');
+          }
         }
         state.addMode = '';
         state.userModified = true;
@@ -1377,9 +1533,279 @@ import {
         renderAddDrawer();
         renderAll();
       });
+    } else if (state.addMode === 'entity') {
+      el.innerHTML =
+        '<strong>🏷️ Add Semantic Entity (Subanta):</strong>' +
+        '<div class="drawer-suggest-wrap">' +
+          '<input id="add-ent-stem" type="text" placeholder="Search Kosha / Stem (राम, नगर, शिला, महाराज, गुरु...)" style="width:240px; font-family:var(--dev); font-size:17px; font-weight:700;" autocomplete="off">' +
+          '<div id="add-ent-sug" class="drawer-suggest hidden"></div>' +
+        '</div>' +
+        '<select id="add-ent-lg"><option value="m">पुंल्लिङ्ग (m.)</option><option value="f">स्त्रीलिङ्ग (f.)</option><option value="n">नपुंसकलिङ्ग (n.)</option></select>' +
+        '<select id="add-ent-vac"><option value="0">एकवचन</option><option value="1">द्विवचन</option><option value="2">बहुवचन</option></select>' +
+        '<select id="add-ent-rel">' + RELATIONS.filter(r => r.karaka || r.key === 'sambandha' || r.key === 'visheshana' || r.key === 'sambodhana' || r.key === 'hetu').map(r => '<option value="' + r.key + '">' + r.sa + ' (' + r.en + ')</option>').join('') + '</select>' +
+        (allAttachable.length
+          ? '<select id="add-ent-host">' + allAttachable.map(k => '<option value="' + k.id + '">From: ' + esc(k.surface) + (k.role === 'kriya' ? ' (Kriyā)' : ' (Entity)') + '</option>').join('') + '</select>'
+          : '<span class="pill amber">Add Primary Kriyā to link</span>') +
+        '<button type="button" class="btn primary sm" id="btn-do-add-ent">Add &amp; Compile</button>' +
+        '<button type="button" class="btn sm" id="btn-cancel-add">✕</button>';
+
+      const entInp = el.querySelector('#add-ent-stem');
+      const entSug = el.querySelector('#add-ent-sug');
+      const lgSel = el.querySelector('#add-ent-lg');
+      const updateEntSug = () => {
+        const q = entInp.value.trim();
+        if (!q || !PaniniEngine.shabdas) { entSug.classList.add('hidden'); return; }
+        const hits = PaniniEngine.searchShabdas(q, { limit: 10 });
+        if (!hits.length) { entSug.classList.add('hidden'); return; }
+        entSug.classList.remove('hidden');
+        entSug.innerHTML = hits.map(sh =>
+          '<button type="button" class="drawer-suggest-item" data-pick-stem="' + esc(sh.w) + '" data-pick-lg="' + esc(sh.l || 'm') + '">' +
+            '<span><strong class="dev" style="font-size:17px;">' + esc(sh.w) + '</strong> <span class="pill blue" style="font-size:10px;">' + esc(LINGA_SHORT[sh.l] || sh.l || 'm') + '</span></span>' +
+            '<span style="color:var(--ink-muted); font-size:11px;">' + esc((sh.en || sh.ar || '').slice(0, 38)) + '</span>' +
+          '</button>'
+        ).join('');
+        entSug.querySelectorAll('[data-pick-stem]').forEach(btn => btn.addEventListener('click', () => {
+          entInp.value = btn.getAttribute('data-pick-stem');
+          const lg = btn.getAttribute('data-pick-lg');
+          if (['m', 'f', 'n'].includes(lg)) lgSel.value = lg;
+          entSug.classList.add('hidden');
+        }));
+      };
+      entInp.addEventListener('input', updateEntSug);
+
+      el.querySelector('#btn-do-add-ent').addEventListener('click', () => {
+        const raw = entInp.value.trim();
+        if (!raw) return;
+        const stem = isDevanagari(raw) ? raw : slp1ToDeva(raw);
+        const lg = lgSel.value;
+        const vac = Number(el.querySelector('#add-ent-vac').value);
+        const rel = el.querySelector('#add-ent-rel').value;
+        const hostId = el.querySelector('#add-ent-host')?.value || g.primaryKriyaId;
+        const nid = 'n_ent_' + Date.now();
+        g.nodes.push({
+          id: nid, surface: stem, norm: stem, role: 'entity',
+          candidates: [{ stem, linga: lg, vibhakti: 0, vacana: vac, verified: true, label: `${stem} (${LINGA_SHORT[lg]} ${VAC_SHORT[vac]})` }],
+          selectedCandidateIdx: 0, userOverriddenMorph: true,
+        });
+        if (hostId) {
+          const hostNode = g.nodes.find(x => x.id === hostId);
+          const hMM = hostNode?.role === 'kriya' ? getManifestMeta(hostNode.manifestMode) : null;
+          const isAbhi = !!(hostNode && hostNode.id === g.primaryKriyaId && hMM && ((hMM.abhi === 'karta' && rel === 'karta') || (hMM.abhi === 'karma' && rel === 'karma')));
+          g.edges.push({
+            id: 'e_' + nid, sourceId: hostId, targetId: nid, relation: rel, isAbhihita: isAbhi, source: 'override',
+            reason: 'User-created entity (' + getRelationMeta(rel).sa + (isAbhi ? ' ★' : '') + ')',
+          });
+        }
+        state.selectedType = 'node';
+        state.selectedId = nid;
+        state.addMode = '';
+        state.userModified = true;
+        computeCanonicalLayout(g);
+        renderAddDrawer();
+        renderAll();
+      });
+    } else if (state.addMode === 'subkriya') {
+      const picked = { dhatu: null };
+      el.innerHTML =
+        '<strong>🧩 Add Sub-Kriyā (Kṛdanta):</strong>' +
+        '<select id="add-sub-pfx">' + UPASARGA_LIST.map(u => '<option value="' + u.slp1 + '">' + u.deva + '</option>').join('') + '</select>' +
+        '<div class="drawer-suggest-wrap">' +
+          '<input id="add-sub-root" type="text" placeholder="Search Dhātu (गम्, नम्, कृ, पठ्, हन्, दृश्...)" style="width:230px; font-family:var(--dev); font-size:17px; font-weight:700;" autocomplete="off">' +
+          '<div id="add-sub-sug" class="drawer-suggest hidden"></div>' +
+        '</div>' +
+        '<select id="add-sub-mode"><option value="sub_ktva">क्त्वा (पूर्वकाल — having done)</option><option value="sub_lyap">ल्यप् (उपसर्ग + पूर्वकाल)</option><option value="sub_tumun">तुमुँन् (प्रयोजन — in order to)</option><option value="sati_kta_kartr">सति-सप्तमी क्त (कर्तरि २.३.३७)</option><option value="sati_kta_karma">सति-सप्तमी क्त (कर्मणि २.३.३७)</option></select>' +
+        '<button type="button" class="btn primary sm" id="btn-do-add-sub">Add &amp; Compile</button>' +
+        '<button type="button" class="btn sm" id="btn-cancel-add">✕</button>';
+
+      bindDhatuAutocomplete('add-sub-root', 'add-sub-sug', picked);
+      el.querySelector('#btn-do-add-sub').addEventListener('click', () => {
+        const raw = el.querySelector('#add-sub-root').value.trim();
+        const dh = picked.dhatu || (raw ? PaniniEngine.searchDhatus(raw.split(' ')[0], { limit: 1 })[0] : null);
+        if (!dh) return;
+        const mode = el.querySelector('#add-sub-mode').value;
+        let pfx = el.querySelector('#add-sub-pfx').value;
+        if (mode === 'sub_lyap' && !pfx) pfx = 'pra';
+        const nid = 'n_sub_' + Date.now();
+        g.nodes.push({
+          id: nid, surface: dh.r, norm: dh.r, role: 'kriya', kriyaRole: 'sub',
+          manifestMode: mode, dhatu: dh, lakara: 'Lat', prefix: pfx,
+          padaFilter: '', purusha: 0, vacana: 0, kriyaCandidates: [], selectedKriyaIdx: 0, candidates: [], selectedCandidateIdx: 0,
+        });
+        if (g.primaryKriyaId) {
+          g.edges.push({
+            id: 'e_' + nid, sourceId: g.primaryKriyaId, targetId: nid,
+            relation: mode === 'sub_tumun' ? 'prayojana' : (mode.startsWith('sati_') ? 'bhavalakshana' : 'purvakala'),
+            isAbhihita: false, source: 'override',
+            reason: 'User-created sub-kriyā (' + getManifestMeta(mode).sa + ')',
+          });
+          if (!mode.startsWith('sati_')) {
+            const pkEdge = g.edges.find(e => e.sourceId === g.primaryKriyaId && e.relation === 'karta');
+            if (pkEdge) {
+              g.edges.push({ id: 'e_k_' + nid, sourceId: nid, targetId: pkEdge.targetId, relation: 'karta', isAbhihita: false, source: 'inferred', reason: 'समानकर्तृकः (Shared कर्ता)' });
+            }
+          }
+        }
+        state.selectedType = 'node';
+        state.selectedId = nid;
+        state.addMode = '';
+        state.userModified = true;
+        computeCanonicalLayout(g);
+        renderAddDrawer();
+        renderAll();
+      });
+    } else if (state.addMode === 'vishkriya') {
+      const picked = { dhatu: null };
+      el.innerHTML =
+        '<strong>🌿 Add विशेषण-कृदन्त (Modifier Kriyā):</strong>' +
+        '<select id="add-vk-pfx">' + UPASARGA_LIST.map(u => '<option value="' + u.slp1 + '">' + u.deva + '</option>').join('') + '</select>' +
+        '<div class="drawer-suggest-wrap">' +
+          '<input id="add-vk-root" type="text" placeholder="Search Dhātu (दा, हृ, पठ्, लिख्...)" style="width:220px; font-family:var(--dev); font-size:17px; font-weight:700;" autocomplete="off">' +
+          '<div id="add-vk-sug" class="drawer-suggest hidden"></div>' +
+        '</div>' +
+        '<select id="add-vk-mode"><option value="vish_trch">तृच् (दोएर/agent — २.३.६५ षष्ठी कर्म)</option><option value="vish_nvul">ण्वुल् (agent -अक — २.३.६५ षष्ठी कर्म)</option><option value="vish_shatr">शतृँ (doing -अत् — २.३.६९ द्वितीया कर्म)</option><option value="vish_shanach">शानच् (doing -मान — २.३.६९ द्वितीया कर्म)</option></select>' +
+        (entities.length
+          ? '<select id="add-vk-host">' + entities.map(e => '<option value="' + e.id + '">Qualifies (समानाधिकरण): ' + esc(e.surface) + '</option>').join('') + '</select>'
+          : '<span class="pill amber">Add an Entity first to qualify</span>') +
+        '<button type="button" class="btn primary sm" id="btn-do-add-vk">Add &amp; Compile</button>' +
+        '<button type="button" class="btn sm" id="btn-cancel-add">✕</button>';
+
+      bindDhatuAutocomplete('add-vk-root', 'add-vk-sug', picked);
+      el.querySelector('#btn-do-add-vk').addEventListener('click', () => {
+        const raw = el.querySelector('#add-vk-root').value.trim();
+        const dh = picked.dhatu || (raw ? PaniniEngine.searchDhatus(raw.split(' ')[0], { limit: 1 })[0] : null);
+        if (!dh) return;
+        const mode = el.querySelector('#add-vk-mode').value;
+        const pfx = el.querySelector('#add-vk-pfx').value;
+        const hostEntId = el.querySelector('#add-vk-host')?.value;
+        const nid = 'n_vk_' + Date.now();
+        g.nodes.push({
+          id: nid, surface: dh.r, norm: dh.r, role: 'kriya', kriyaRole: 'visheshana',
+          manifestMode: mode, dhatu: dh, lakara: 'Lat', prefix: pfx,
+          padaFilter: '', purusha: 0, vacana: 0, kriyaCandidates: [], selectedKriyaIdx: 0, candidates: [], selectedCandidateIdx: 0,
+        });
+        if (hostEntId) {
+          g.edges.push({
+            id: 'e_sam_' + nid, sourceId: nid, targetId: hostEntId, relation: 'samanadhikarana', isAbhihita: true, source: 'override',
+            reason: getManifestMeta(mode).sa + ' अभिहित-कर्ता ★ → समानाधिकरणम्',
+          });
+        }
+        state.selectedType = 'node';
+        state.selectedId = nid;
+        state.addMode = '';
+        state.userModified = true;
+        computeCanonicalLayout(g);
+        renderAddDrawer();
+        renderAll();
+      });
+    } else if (state.addMode === 'avyaya') {
+      const QUICK_AVY = [
+        ['अत्र', 'Here (अधिकरण)'], ['तत्र', 'There (अधिकरण)'], ['अद्य', 'Today (काल)'], ['सदा', 'Always (काल)'],
+        ['शीघ्रम्', 'Quickly (क्रियाविशेषण)'], ['शनैः', 'Slowly (क्रियाविशेषण)'], ['न', 'Not (निषेध)'], ['अपि', 'Also / Even'],
+      ];
+      el.innerHTML =
+        '<strong>📌 Add Avyaya (Indeclinable):</strong>' +
+        '<input id="add-avy-in" type="text" placeholder="अत्र / तत्र / शीघ्रम् / न..." style="width:170px; font-family:var(--dev); font-size:17px; font-weight:700;">' +
+        QUICK_AVY.map(([w, gl]) => '<button type="button" class="f-pill" data-qavy="' + esc(w) + '" data-qavy-gl="' + esc(gl) + '">' + esc(w) + '</button>').join('') +
+        '<button type="button" class="btn primary sm" id="btn-do-add-avy">Add</button>' +
+        '<button type="button" class="btn sm" id="btn-cancel-add">✕</button>';
+
+      const addAvyNode = (w, gl) => {
+        if (!w) return;
+        const word = isDevanagari(w) ? w : slp1ToDeva(w);
+        const nid = 'n_avy_' + Date.now();
+        g.nodes.push({ id: nid, surface: word, norm: word, role: 'avyaya', avyayaGloss: gl || 'अव्ययम्', candidates: [], selectedCandidateIdx: 0 });
+        if (g.primaryKriyaId) {
+          const isLoc = /अधिकरण|काल/.test(gl || '');
+          const isMan = /क्रियाविशेषण/.test(gl || '');
+          g.edges.push({
+            id: 'e_' + nid, sourceId: g.primaryKriyaId, targetId: nid,
+            relation: isLoc ? 'adhikarana' : (isMan ? 'kriyavisheshana' : 'avyaya'),
+            isAbhihita: false, source: 'override', reason: 'User-added अव्ययम् (' + (gl || word) + ')',
+          });
+        }
+        state.selectedType = 'node';
+        state.selectedId = nid;
+        state.addMode = '';
+        state.userModified = true;
+        computeCanonicalLayout(g);
+        renderAddDrawer();
+        renderAll();
+      };
+      el.querySelectorAll('[data-qavy]').forEach(b => b.addEventListener('click', () => addAvyNode(b.getAttribute('data-qavy'), b.getAttribute('data-qavy-gl'))));
+      el.querySelector('#btn-do-add-avy').addEventListener('click', () => addAvyNode(el.querySelector('#add-avy-in').value.trim(), 'अव्ययम्'));
     }
 
     el.querySelector('#btn-cancel-add')?.addEventListener('click', () => { state.addMode = ''; renderAddDrawer(); });
+  }
+
+  // Starter Templates & Delete Helpers for Create Graph Mode
+  function loadStarterTemplate(tpl) {
+    state.connectMode = false;
+    state.connectSourceId = null;
+    updateConnectUI();
+    state.inspectedSteps = null;
+    state.krdPreviewLinga = null;
+    if (tpl === 'blank') {
+      state.graph = { primaryKriyaId: null, krtyaKartaVib: 2, nodes: [], edges: [] };
+      state.selectedId = null;
+      state.userModified = true;
+      state.addMode = 'primary';
+      renderAddDrawer();
+      renderAll();
+      return;
+    }
+    const map = {
+      simple: 'बालकः पुस्तकं पठति ।',
+      multi_ktva: 'बालकः भोजनं कृत्वा विद्यालयं गच्छति ।',
+      vish_trch: 'दातारं सम्पदां श्रीरामं नमामि ।',
+    };
+    state.graph = parseVakyaToGraph(map[tpl] || map.simple);
+    computeCanonicalLayout(state.graph);
+    state.selectedType = 'node';
+    state.selectedId = state.graph.primaryKriyaId;
+    state.userModified = true;
+    state.addMode = '';
+    renderAddDrawer();
+    renderAll();
+  }
+
+  function deleteSelectedGraphItem() {
+    const g = state.graph;
+    if (!g || !state.selectedId) return;
+    if (state.selectedType === 'edge') {
+      g.edges = g.edges.filter(e => e.id !== state.selectedId);
+      state.selectedType = 'node';
+      state.selectedId = g.primaryKriyaId || g.nodes[0]?.id || null;
+    } else {
+      const nid = state.selectedId;
+      g.nodes = g.nodes.filter(n => n.id !== nid);
+      g.edges = g.edges.filter(e => e.sourceId !== nid && e.targetId !== nid);
+      if (g.primaryKriyaId === nid) {
+        const nextK = g.nodes.find(n => n.role === 'kriya');
+        if (nextK) { nextK.kriyaRole = 'primary'; g.primaryKriyaId = nextK.id; }
+        else g.primaryKriyaId = null;
+      }
+      state.selectedId = g.primaryKriyaId || g.nodes[0]?.id || null;
+    }
+    state.inspectedSteps = null;
+    state.userModified = true;
+    computeCanonicalLayout(g);
+    renderAll();
+  }
+
+  function updateConnectUI() {
+    const btn = document.getElementById('btn-connect-mode');
+    const hint = document.getElementById('connect-hint');
+    if (btn) btn.classList.toggle('connect-on', state.connectMode);
+    if (!hint) return;
+    if (!state.connectMode) { hint.classList.add('hidden'); return; }
+    hint.classList.remove('hidden');
+    if (!state.connectSourceId) {
+      hint.textContent = '🔗 Connect Mode ON — Step 1: Click the SOURCE node on the graph (e.g. a Kriyā or Host Entity).';
+    } else {
+      const src = state.graph?.nodes.find(x => x.id === state.connectSourceId);
+      hint.textContent = '🔗 Connect Mode ON — Source selected: "' + (src?.surface || '') + '". Step 2: Click the TARGET node to connect them!';
+    }
   }
 
   function renderRecompiledBar() {
@@ -1551,8 +1977,10 @@ import {
         const sub = (n.dhatu ? n.dhatu.r + ' • ' : '') + mm.sa + (mm.kind === 'tinanta' ? ' • ' + (LAKARA_LIST.find(l => l.key === n.lakara)?.sa || n.lakara) : '');
         const w = isPrimary ? 248 : 216, h = 76;
 
+        const isConnSrc = state.connectMode && state.connectSourceId === n.id;
         return (
           '<g class="svg-node" data-node-id="' + n.id + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
+            (isConnSrc ? '<rect x="' + (-w / 2 - 5) + '" y="' + (-h / 2 - 5) + '" width="' + (w + 10) + '" height="' + (h + 10) + '" rx="20" fill="none" stroke="#1B428A" stroke-width="2.5" stroke-dasharray="6 4"/>' : '') +
             '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="16" ' +
               'fill="' + fill + '" stroke="' + col + '" stroke-width="' + (isSel ? 3.5 : (isPrimary ? 2.6 : 2)) + '"/>' +
             '<rect x="-78" y="' + (-h / 2 - 11) + '" width="156" height="20" rx="10" fill="' + col + '"/>' +
@@ -1574,8 +2002,10 @@ import {
       const w = Math.max(142, Math.max(dispWord.length * 14.5, sub.length * 7.2) + 30);
       const h = 66;
 
+      const isConnSrc = state.connectMode && state.connectSourceId === n.id;
       return (
         '<g class="svg-node" data-node-id="' + n.id + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
+          (isConnSrc ? '<rect x="' + (-w / 2 - 5) + '" y="' + (-h / 2 - 5) + '" width="' + (w + 10) + '" height="' + (h + 10) + '" rx="17" fill="none" stroke="#1B428A" stroke-width="2.5" stroke-dasharray="6 4"/>' : '') +
           '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="13" ' +
             'fill="' + (isSel ? rel.bg : (isUnexpectedDiff ? '#FFFBEB' : (changed ? '#F0FDF4' : '#FFFFFF'))) + '" stroke="' + (isSel ? rel.color : (isUnexpectedDiff ? '#D97706' : (changed ? '#166534' : '#CBBCA6'))) + '" stroke-width="' + (isSel ? 3 : 1.9) + '"/>' +
           '<text x="0" y="2" text-anchor="middle" font-family="Shobhika, serif" font-size="22" font-weight="700" fill="#1D1B18">' + esc(dispWord) + '</text>' +
@@ -1603,6 +2033,37 @@ import {
         const nid = el.getAttribute('data-node-id');
         const node = g.nodes.find(x => x.id === nid);
         if (!node) return;
+        // Connect Mode: 2-click edge creation!
+        if (state.connectMode) {
+          evt.stopPropagation();
+          if (!state.connectSourceId) {
+            state.connectSourceId = nid;
+            updateConnectUI();
+            renderGraph();
+            return;
+          }
+          if (state.connectSourceId !== nid) {
+            const srcNode = g.nodes.find(x => x.id === state.connectSourceId);
+            let defaultRel = 'karma';
+            if (srcNode?.role === 'kriya' && srcNode.kriyaRole === 'visheshana' && node.role === 'entity') defaultRel = 'samanadhikarana';
+            else if (srcNode?.role === 'entity' && node.role === 'entity') defaultRel = 'sambandha';
+            else if (srcNode?.role === 'kriya' && node.role === 'kriya') defaultRel = 'purvakala';
+            const eid = 'e_conn_' + Date.now();
+            g.edges.push({
+              id: eid, sourceId: state.connectSourceId, targetId: nid, relation: defaultRel,
+              isAbhihita: defaultRel === 'samanadhikarana', source: 'override',
+              reason: 'User-connected relation (' + getRelationMeta(defaultRel).sa + ')',
+            });
+            state.connectSourceId = null;
+            state.connectMode = false;
+            state.selectedType = 'edge';
+            state.selectedId = eid;
+            state.userModified = true;
+            updateConnectUI();
+            renderAll();
+            return;
+          }
+        }
         const p = svgPoint(evt);
         dragNode = node;
         dragOffset = { x: node.x - p.x, y: node.y - p.y };
@@ -1757,12 +2218,20 @@ import {
           '<label style="font-size:12px; font-weight:700; color:var(--ink-muted); cursor:pointer; display:inline-flex; align-items:center; gap:4px;">' +
             '<input type="checkbox" id="chk-abhihita"' + (edge.isAbhihita ? ' checked' : '') + '> ★ अभिहित' +
           '</label>' +
+          '<button type="button" class="f-pill" id="btn-del-edge" style="margin-left:auto; color:#B91C1C; border-color:#FECACA;">🗑 Delete Arrow</button>' +
         '</div>' +
       '</div>'
     );
   }
 
   function bindEdgeEditorEvents(bodyEl, edge, g) {
+    bodyEl.querySelector('#btn-del-edge')?.addEventListener('click', () => {
+      g.edges = g.edges.filter(e => e.id !== edge.id);
+      state.selectedType = 'node';
+      state.selectedId = g.primaryKriyaId || g.nodes[0]?.id || null;
+      state.userModified = true;
+      renderAll();
+    });
     bodyEl.querySelectorAll('[data-set-rel]').forEach(b => b.addEventListener('click', () => {
       edge.relation = b.getAttribute('data-set-rel');
       edge.source = 'override';
@@ -1929,24 +2398,106 @@ import {
         }
       }
 
-      const upaCardHTML = upa
-        ? '<div style="background:#FFFDF8; border:1px solid #E5D7BF; border-radius:8px; padding:7px 10px; font-size:12px; display:flex; flex-direction:column; gap:4px;">' +
-            '<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">' +
-              '<strong style="color:var(--accent-dark);">औपदेशिक धातुः:</strong> ' +
-              '<span class="dev" style="font-size:17px; font-weight:700; color:var(--ink);">' + esc(upa.aupadeshika) + '</span>' +
-              '<span style="font-family:monospace; font-size:11px; color:var(--blue); background:var(--blue-bg); padding:1px 5px; border-radius:4px;">' + esc(upa.code) + '</span>' +
-              '<span>→ मूल: <strong class="dev" style="font-size:15px;">' + esc(upa.root) + '</strong></span>' +
-              '<span style="color:var(--ink-muted);">• ' + esc(upa.ganaLabel + ' • ' + upa.padi + ' • ' + upa.karmaka + ' • ' + upa.itStatus) + '</span>' +
+      const upaCardHTML = (() => {
+        if (!upa) return '';
+        const manifestedWord = kTrace?.manifested || node.surface;
+        const isTin = mm.kind === 'tinanta';
+        const isAvyKrd = mm.kind === 'sub_kriya';
+        const isSarvaLak = ['Lat', 'Lot', 'Lan', 'VidhiLin'].includes(node.lakara || 'Lat');
+        const isPassiveTin = isTin && mm.prayoga !== 'Kartari';
+        const isSarvaKrd = !isTin && (mm.pratyayaId === 'shatr' || mm.pratyayaId === 'shanach');
+        const ganaUsed = (isTin && !isPassiveTin && isSarvaLak) || isSarvaKrd;
+        const deltaFlags = [];
+        if (isPassiveTin) {
+          deltaFlags.push({ warn: true, txt: '⚠ पदी → आत्मनेपदी (१.३.१३ यक्)' });
+          deltaFlags.push({ warn: true, txt: '⚠ गण ' + upa.gana + ' bypassed by यक् (३.१.६७)' });
+        } else if (isTin) {
+          const effPada = node.padaFilter || (upa.padiCode === 'A' ? 'Atmanepada' : 'Parasmaipada');
+          deltaFlags.push({ warn: false, txt: '✓ पदी kept (' + (effPada === 'Atmanepada' ? 'आत्मने.' : 'परस्मै.') + ')' });
+          deltaFlags.push(ganaUsed
+            ? { warn: false, txt: '✓ गण ' + upa.gana + ' विकरण applied (सार्वधातुक)' }
+            : { warn: true, txt: '⚠ गण ' + upa.gana + ' bypassed (आर्धधातुक)' });
+        } else if (isAvyKrd) {
+          deltaFlags.push({ warn: true, txt: '⚠ अव्ययम् (0 genders — frozen)' });
+          deltaFlags.push({ warn: true, txt: '⚠ गण ' + upa.gana + ' bypassed (आर्धधातुक)' });
+        } else {
+          const lgRule = getKrdantaLingaRule(node.manifestMode, kTrace?.isBhaveKrd);
+          const usedLg = kTrace?.linga || node.krdLinga || 'm';
+          deltaFlags.push({ warn: true, txt: '⚠ कृदन्त → ' + (LINGA_SHORT[usedLg] || usedLg) + ' (' + lgRule.short + ')' });
+          deltaFlags.push(ganaUsed
+            ? { warn: false, txt: '✓ गण ' + upa.gana + ' विकरण applied (शतृँ/शानच्)' }
+            : { warn: true, txt: '⚠ गण ' + upa.gana + ' bypassed (आर्धधातुक)' });
+        }
+
+        const usedBadges = isTin
+          ? '<span class="pill blue">' + esc(LAKARA_LIST.find(l => l.key === (node.lakara || 'Lat'))?.sa || node.lakara) + '</span>' +
+            '<span class="pill green">' + esc(mm.sa) + '</span>' +
+            (kTrace?.pur !== null && kTrace?.pur !== undefined ? '<span class="pill accent">' + esc(PUR_SHORT[kTrace.pur] + ' ' + VAC_SHORT[kTrace.vac ?? 0]) + '</span>' : '')
+          : (!isAvyKrd && kTrace?.linga
+              ? '<span class="pill green">' + esc(LINGA_FULL[kTrace.linga] || kTrace.linga) + '</span>' +
+                '<span class="pill blue">' + esc(kTrace.vibLabel) + '</span>' +
+                (kTrace?.krdStem ? '<span class="pill purple">प्रातिपदिक: ' + esc(kTrace.krdStem) + '</span>' : '')
+              : '<span class="pill purple">अव्ययम् (अलिङ्ग • Indeclinable)</span>');
+
+        return (
+          '<div class="delta-card">' +
+            '<div class="delta-col">' +
+              '<div class="delta-hdr">BASE DHĀTU (औपदेशिक) • NO LIṄGA</div>' +
+              '<div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">' +
+                '<span class="delta-big">' + esc(upa.aupadeshika) + '</span>' +
+                '<span class="dev" style="font-size:18px; color:var(--accent-dark); font-weight:700;">→ ' + esc(upa.root) + '</span>' +
+                '<span style="font-family:monospace; font-size:11px; color:var(--blue); background:var(--blue-bg); padding:1px 6px; border-radius:4px;">' + esc(upa.code) + '</span>' +
+              '</div>' +
+              '<div style="display:flex; flex-wrap:wrap; gap:4px;">' +
+                '<span class="pill blue">' + esc(upa.ganaLabel) + '</span>' +
+                '<span class="pill accent">' + esc(upa.padi) + '</span>' +
+                '<span class="pill purple">' + esc(upa.karmaka) + '</span>' +
+                '<span class="pill green">' + esc(upa.itStatus) + '</span>' +
+              '</div>' +
+              '<div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:2px;">' +
+                '<span style="font-size:11px; font-weight:700; color:var(--ink-muted);">इत्:</span>' +
+                (upa.markers.length
+                  ? upa.markers.map(m => '<span class="pill amber" style="font-size:10.5px;" title="' + esc(m.desc) + '"><span class="dev" style="font-weight:700;">' + esc(m.sa) + '</span> (' + esc(m.sutra) + ')</span>').join('')
+                  : '<span style="font-size:11px; color:var(--ink-muted);">None (pure root)</span>') +
+              '</div>' +
+              '<div style="font-size:12px; color:var(--ink-muted);"><span class="dev" style="color:var(--ink); font-weight:700;">' + esc(upa.artha) + '</span>' + (upa.en ? ' — ' + esc(upa.en) : '') + '</div>' +
             '</div>' +
-            '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">' +
-              '<strong style="color:var(--ink-muted);">इत्-संज्ञा / Markers:</strong> ' +
-              (upa.markers.length
-                ? upa.markers.map(m =>
-                    '<span class="pill amber" style="font-size:11px;" title="' + esc(m.desc) + '"><span class="dev" style="font-weight:700;">' + esc(m.sa) + '</span> (' + esc(m.sutra) + ' — ' + esc(m.desc) + ')</span>'
-                  ).join('')
-                : '<span style="color:var(--ink-muted);">No extra इत् markers (pure root)</span>') +
+            '<div class="delta-mid">' +
+              '<div style="font-size:18px;">➔</div>' +
+              deltaFlags.map(f => '<span class="delta-flag' + (f.warn ? '' : ' same') + '">' + esc(f.txt) + '</span>').join('') +
             '</div>' +
-            '<div style="color:var(--ink-muted);"><strong>अर्थः:</strong> <span class="dev" style="color:var(--ink);">' + esc(upa.artha) + '</span>' + (upa.en ? ' — ' + esc(upa.en) : '') + '</div>' +
+            '<div class="delta-col used">' +
+              '<div class="delta-hdr" style="color:var(--green);">USED PADA IN VĀKYA (प्रयुक्त-पद)</div>' +
+              '<div class="delta-big" style="color:var(--green);">' + esc(manifestedWord) + '</div>' +
+              '<div style="display:flex; flex-wrap:wrap; gap:4px;">' + usedBadges + '</div>' +
+              '<div style="font-size:11.5px; color:#166534; font-weight:700; margin-top:2px;">✓ Vidyut WASM Verified • ' + esc(kTrace?.sutra || '') + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      })();
+
+      // Competing / Homonym Root Verification Box (builds 100% confidence you aren't looking at a homonym root!)
+      const competingRoots = PaniniEngine.findCompetingRootsForForm(node.norm || node.surface, {
+        kind: mm.kind === 'tinanta' ? 'tinanta' : 'krdanta',
+        pratyayaId: mm.pratyayaId || '',
+        prefix: node.prefix || '',
+        selectedCode: node.dhatu?.c || '',
+        limit: 8,
+      });
+      const competingHTML = competingRoots.length > 1
+        ? '<div class="competing-box">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+              '<span class="sec-lbl" style="margin:0; color:#1E3A8A;">🛡️ Root Disambiguation — ' + competingRoots.length + ' Dhātupāṭha roots can form "' + esc(node.surface) + '" (click to verify/switch):</span>' +
+            '</div>' +
+            '<div class="f-row">' +
+              competingRoots.map(cr =>
+                '<button type="button" class="f-pill' + (cr.isSelected ? ' active' : '') + '" data-switch-dhatu="' + esc(cr.dhatu.c) + '" title="' + esc(cr.upadesha.artha + ' — ' + cr.upadesha.en) + '">' +
+                  '<span class="dev" style="font-size:15px; font-weight:700;">' + esc(cr.upadesha.aupadeshika) + '</span> ' +
+                  '(' + esc(cr.dhatu.c + ' • ग.' + cr.dhatu.g + ' • ' + cr.upadesha.padi.slice(0, 4) + '.') + ') — ' +
+                  esc((cr.dhatu.en || cr.dhatu.ar).slice(0, 26)) +
+                '</button>'
+              ).join('') +
+            '</div>' +
           '</div>'
         : '';
 
@@ -1967,10 +2518,11 @@ import {
             '<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">' +
               '<a href="' + esc(ashUrl) + '" target="_blank" rel="noopener" class="btn sm" style="text-decoration:none;" title="Open this Dhātu in Aṣṭādhyāyī Explorer">↗ अष्टाध्यायी</a>' +
               '<button type="button" class="btn primary sm" id="btn-open-pb-node">✨ Pada Builder</button>' +
+              '<button type="button" class="btn sm" id="btn-del-node" style="color:#B91C1C; border-color:#FECACA;" title="Remove this node from graph">🗑</button>' +
             '</div>' +
           '</div>' +
           upaCardHTML +
-          krdLingaHTML +
+          competingHTML +
           kChainHtml +
         '</div>' +
         '<div class="override-box">' +
@@ -1994,6 +2546,16 @@ import {
         renderStepsHTML(state.inspectedSteps);
 
       bodyEl.querySelector('#btn-open-pb-node')?.addEventListener('click', () => openPadaBuilder(node));
+      bodyEl.querySelector('#btn-del-node')?.addEventListener('click', () => deleteSelectedGraphItem());
+      bodyEl.querySelectorAll('[data-switch-dhatu]').forEach(b => b.addEventListener('click', () => {
+        const newD = PaniniEngine.getDhatuByCode(b.getAttribute('data-switch-dhatu'));
+        if (newD) {
+          node.dhatu = newD;
+          state.inspectedSteps = null;
+          state.userModified = true;
+          renderAll();
+        }
+      }));
       bodyEl.querySelectorAll('[data-kmode]').forEach(b => b.addEventListener('click', () => {
         node.manifestMode = b.getAttribute('data-kmode');
         state.krdPreviewLinga = null;
@@ -2070,6 +2632,64 @@ import {
 
     const entAshUrl = ashtadhyayiUrlForNode(node, mInfo);
     const usedEntLg = mInfo?.linga || cand?.linga || 'm';
+    const koshaMeta = cand ? PaniniEngine.getKoshaEntry(cand.stem) : null;
+    const samasaInfo = cand ? PaniniEngine.analyzeSamasaAndVyutpatti(cand.stem) : null;
+    const baseKoshaLg = samasaInfo?.baseLinga || koshaMeta?.l || cand?.linga || 'm';
+    const lingaChanged = (baseKoshaLg === 't') || (['m', 'f', 'n'].includes(baseKoshaLg) && baseKoshaLg !== usedEntLg);
+
+    const entDeltaHTML = cand
+      ? '<div class="delta-card">' +
+          '<div class="delta-col">' +
+            '<div class="delta-hdr">BASE PRĀTIPADIKA (प्रातिपदिक)</div>' +
+            '<div class="delta-big">' + esc(cand.stem) + '</div>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:4px;">' +
+              '<span class="pill blue">' + esc(samasaInfo?.baseLingaNote || LINGA_FULL[baseKoshaLg] || baseKoshaLg) + '</span>' +
+              (koshaMeta?.end ? '<span class="pill accent">' + esc(koshaMeta.end) + '</span>' : '') +
+            '</div>' +
+            (koshaMeta?.en ? '<div style="font-size:12px; color:var(--ink-muted);">' + esc(koshaMeta.en.slice(0, 75)) + '</div>' : '') +
+          '</div>' +
+          '<div class="delta-mid">' +
+            '<div style="font-size:18px;">➔</div>' +
+            '<span class="delta-flag' + (lingaChanged ? '' : ' same') + '">' +
+              (baseKoshaLg === 't'
+                ? '⚠ त्रिलिङ्ग → ' + LINGA_SHORT[usedEntLg]
+                : (lingaChanged ? '⚠ लिङ्ग changed: ' + (LINGA_SHORT[baseKoshaLg] || baseKoshaLg) + ' → ' + LINGA_SHORT[usedEntLg] : '✓ Base लिङ्ग unchanged')) +
+            '</span>' +
+            '<span class="pill blue" style="font-size:10px;">' + esc(mInfo?.sutra || 'सुप्') + '</span>' +
+          '</div>' +
+          '<div class="delta-col used">' +
+            '<div class="delta-hdr" style="color:var(--green);">USED PADA IN VĀKYA (प्रयुक्त-पद)</div>' +
+            '<div class="delta-big" style="color:var(--green);">' + esc(mInfo ? mInfo.manifested : node.surface) + '</div>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:4px;">' +
+              '<span class="pill green">' + esc(LINGA_FULL[usedEntLg] || usedEntLg) + '</span>' +
+              '<span class="pill blue">' + esc(mInfo ? mInfo.vibLabel : VAC_SHORT[cand.vacana]) + '</span>' +
+            '</div>' +
+            '<div style="font-size:11.5px; color:#166534; font-weight:700;">' + (cand.verified ? '✓ Vidyut WASM Verified' : 'Heuristic Stem') + '</div>' +
+          '</div>' +
+        '</div>'
+      : '<span class="pill purple">अव्ययम् (अलिङ्ग — 0 genders, never declines)</span>';
+
+    const samasaHTML = samasaInfo
+      ? '<div class="samasa-box">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+            '<strong style="color:var(--purple);">🧩 Compound / Vyutpatti Breakdown — ' + esc(samasaInfo.type) + '</strong>' +
+            (samasaInfo.vigraha ? '<span class="dev" style="font-size:15px; font-weight:700; color:var(--ink);">' + esc(samasaInfo.vigraha) + '</span>' : '') +
+          '</div>' +
+          (samasaInfo.parts && samasaInfo.parts.length
+            ? '<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">' +
+                samasaInfo.parts.map(pt =>
+                  '<div style="background:#FFF; border:1px solid #DDD6FE; border-radius:8px; padding:5px 8px;">' +
+                    '<div class="dev" style="font-size:16px; font-weight:700; color:var(--purple);">' + esc(pt.sa) + '</div>' +
+                    '<div style="font-size:11px; color:var(--ink-muted);"><strong>' + esc(pt.role) + '</strong>' + (pt.sutra ? ' (' + esc(pt.sutra) + ')' : '') + ' — ' + esc(pt.en) + '</div>' +
+                  '</div>'
+                ).join('<span style="font-weight:800; color:var(--purple);">+</span>') +
+              '</div>'
+            : '') +
+          (samasaInfo.samasantaRule ? '<div style="font-size:12px; color:#4C1D95;"><strong>Rule:</strong> ' + esc(samasaInfo.samasantaRule) + '</div>' : '') +
+          (samasaInfo.vyut ? '<div class="dev" style="font-size:13.5px; color:#5B21B6;">कोश-व्युत्पत्तिः: ' + esc(samasaInfo.vyut) + '</div>' : '') +
+        '</div>'
+      : '';
+
     bodyEl.innerHTML =
       '<div class="hero-card">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
@@ -2077,14 +2697,11 @@ import {
           '<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">' +
             '<a href="' + esc(entAshUrl) + '" target="_blank" rel="noopener" class="btn sm" style="text-decoration:none;" title="Open in Aṣṭādhyāyī Explorer">↗ अष्टाध्यायी</a>' +
             '<button type="button" class="btn primary sm" id="btn-open-pb-node">✨ Pada Builder</button>' +
+            '<button type="button" class="btn sm" id="btn-del-node" style="color:#B91C1C; border-color:#FECACA;" title="Remove this node from graph">🗑</button>' +
           '</div>' +
         '</div>' +
-        (cand
-          ? '<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">' +
-              '<span class="pill blue">प्रातिपदिक: <strong class="dev">' + esc(cand.stem) + '</strong> (' + esc(LINGA_FULL[cand.linga] || cand.linga) + ')</span>' +
-              '<span class="pill green">प्रयुक्त-पद (Used Pada): ' + esc((LINGA_FULL[usedEntLg] || usedEntLg) + ' • ' + (mInfo ? mInfo.vibLabel : VAC_SHORT[cand.vacana])) + '</span>' +
-            '</div>'
-          : '<span class="pill purple">अव्ययम् (अलिङ्ग)</span>') +
+        entDeltaHTML +
+        samasaHTML +
         eChainHtml +
         (mInfo ? '<div style="font-size:12px; color:var(--green);"><strong>Rule (' + esc(mInfo.sutra) + '):</strong> ' + esc(mInfo.rule) + '</div>' : '') +
       '</div>' +
@@ -2127,6 +2744,7 @@ import {
     if (edge) bindEdgeEditorEvents(bodyEl, edge, g);
 
     bodyEl.querySelector('#btn-open-pb-node')?.addEventListener('click', () => openPadaBuilder(node));
+    bodyEl.querySelector('#btn-del-node')?.addEventListener('click', () => deleteSelectedGraphItem());
     bodyEl.querySelectorAll('[data-cand-idx]').forEach(b => b.addEventListener('click', () => {
       node.selectedCandidateIdx = Number(b.getAttribute('data-cand-idx'));
       node.userOverriddenMorph = true;
@@ -3233,6 +3851,45 @@ import {
     runParse(inputEl.value);
   });
 
+  // Studio Mode Switcher (Parse Vākya ↔ Create Semantic Graph From Scratch)
+  function setStudioMode(mode) {
+    state.studioMode = mode;
+    document.getElementById('tab-mode-parse').classList.toggle('active', mode === 'parse');
+    document.getElementById('tab-mode-create').classList.toggle('active', mode === 'create');
+    document.getElementById('parse-mode-box').classList.toggle('hidden', mode !== 'parse');
+    document.getElementById('create-mode-box').classList.toggle('hidden', mode !== 'create');
+    if (mode !== 'create') {
+      state.connectMode = false;
+      state.connectSourceId = null;
+      updateConnectUI();
+    }
+  }
+  document.getElementById('tab-mode-parse').addEventListener('click', () => setStudioMode('parse'));
+  document.getElementById('tab-mode-create').addEventListener('click', () => setStudioMode('create'));
+
+  document.querySelectorAll('[data-tpl]').forEach(b => b.addEventListener('click', () => {
+    if (!state.ready) return;
+    loadStarterTemplate(b.getAttribute('data-tpl'));
+  }));
+  document.querySelectorAll('[data-palette]').forEach(b => b.addEventListener('click', () => {
+    if (!state.ready) return;
+    const p = b.getAttribute('data-palette');
+    state.connectMode = false;
+    state.connectSourceId = null;
+    updateConnectUI();
+    state.addMode = state.addMode === p ? '' : p;
+    renderAddDrawer();
+  }));
+  document.getElementById('btn-connect-mode').addEventListener('click', () => {
+    state.connectMode = !state.connectMode;
+    state.connectSourceId = null;
+    state.addMode = '';
+    renderAddDrawer();
+    updateConnectUI();
+    renderGraph();
+  });
+  document.getElementById('btn-delete-selected').addEventListener('click', () => deleteSelectedGraphItem());
+
   inputEl.value = SAMPLE_VAKYAS[0].text;
   renderSampleChips();
 
@@ -3256,7 +3913,56 @@ import {
       const cs = PaniniEngine.cacheStats;
       const cacheTag = cs.hits > 0 ? ' • ⚡ Local Cache' : (cs.persistent ? ' • 💾 Cached Locally' : '');
       badge.textContent = '✓ Vidyut WASM Ready' + cacheTag;
-      runParse(inputEl.value);
+
+      // Support deep-links FROM /ashtadhyayi/ into Create Graph Mode (?build_dhatu=03.0010 | ?build_stem=सम्पद्&linga=f | ?mode=create)
+      const up = new URLSearchParams(window.location.search);
+      const buildDhatu = (up.get('build_dhatu') || '').trim();
+      const buildStem = (up.get('build_stem') || '').trim();
+      const modeParam = (up.get('mode') || '').trim();
+      if (buildDhatu && PaniniEngine.getDhatuByCode(buildDhatu)) {
+        const d = PaniniEngine.getDhatuByCode(buildDhatu);
+        setStudioMode('create');
+        const nid = 'n_pk_0';
+        state.graph = {
+          primaryKriyaId: nid,
+          krtyaKartaVib: 2,
+          nodes: [{
+            id: nid, surface: d.r, norm: d.r, role: 'kriya', kriyaRole: 'primary',
+            manifestMode: up.get('kmode') || 'tin_kartari', dhatu: d, lakara: up.get('lakara') || 'Lat',
+            prefix: up.get('prefix') || '', padaFilter: '', purusha: 0, vacana: 0,
+            kriyaCandidates: [], selectedKriyaIdx: 0, candidates: [], selectedCandidateIdx: 0,
+          }],
+          edges: [],
+        };
+        state.selectedType = 'node';
+        state.selectedId = nid;
+        state.userModified = true;
+        computeCanonicalLayout(state.graph);
+        state.addMode = 'entity';
+        renderAddDrawer();
+        renderAll();
+      } else if (buildStem) {
+        const lg = up.get('linga') || 'm';
+        setStudioMode('create');
+        const d0 = PaniniEngine.getDhatuByCode('01.0001') || PaniniEngine.dhatus[0];
+        state.graph = {
+          primaryKriyaId: 'n_pk_0',
+          krtyaKartaVib: 2,
+          nodes: [
+            { id: 'n_pk_0', surface: d0.r, norm: d0.r, role: 'kriya', kriyaRole: 'primary', manifestMode: 'tin_kartari', dhatu: d0, lakara: 'Lat', prefix: '', padaFilter: '', purusha: 0, vacana: 0, kriyaCandidates: [], selectedKriyaIdx: 0, candidates: [], selectedCandidateIdx: 0 },
+            { id: 'n_ent_0', surface: buildStem, norm: buildStem, role: 'entity', candidates: [{ stem: buildStem, linga: lg, vibhakti: 0, vacana: 0, verified: true, label: `${buildStem} (${LINGA_SHORT[lg] || lg} एक.)` }], selectedCandidateIdx: 0, userOverriddenMorph: true },
+          ],
+          edges: [{ id: 'e_0', sourceId: 'n_pk_0', targetId: 'n_ent_0', relation: 'karta', isAbhihita: true, source: 'override', reason: 'From Aṣṭādhyāyī Explorer' }],
+        };
+        state.selectedType = 'node';
+        state.selectedId = 'n_ent_0';
+        state.userModified = true;
+        computeCanonicalLayout(state.graph);
+        renderAll();
+      } else {
+        if (modeParam === 'create') setStudioMode('create');
+        runParse(inputEl.value);
+      }
       // Lightweight sūtra text (110 KB TSV only — skip 2.2 MB sutras_kosh.json on /vakya/ to keep Safari RAM low!)
       setTimeout(() => { PaniniEngine.loadSutrapatha().catch(() => {}); }, 400);
     } catch (err) {

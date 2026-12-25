@@ -427,10 +427,41 @@ mark.hl {
 
 .wb-title {
   font-family: var(--dev);
-  font-size: 28px;
+  font-size: 34px;
   font-weight: 700;
   color: var(--accent-dark);
   line-height: 1.15;
+}
+.wb-delta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: #FFFDF8;
+  border: 1px solid #E3D3B8;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.wb-hom-box {
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 9px;
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+}
+.wb-samasa-box {
+  background: #F5F3FF;
+  border: 1.5px solid #DDD6FE;
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
 }
 
 .wb-tabs {
@@ -907,7 +938,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261224g';
+} from '../panini/engine.js?v=20261225a';
 
 (function () {
   'use strict';
@@ -1729,20 +1760,62 @@ import {
       badgeEl.className = 'etag dhatu';
       badgeEl.textContent = 'गण ' + d.g + ' • ' + padaLabel(d.p);
 
+      const upa = PaniniEngine.parseDhatuUpadesha(d);
+      const homonyms = (PaniniEngine.dhatus || []).filter(x => x.r === d.r);
+      const vakyaBuildUrl = '../vakya/?build_dhatu=' + encodeURIComponent(d.c) +
+        (state.wb.dhatuTab === 'tinanta'
+          ? '&kmode=' + (state.wb.prayoga === 'Karmani' ? 'tin_karmani' : (state.wb.prayoga === 'Bhave' ? 'tin_bhave' : 'tin_kartari')) + '&lakara=' + encodeURIComponent(state.wb.lakara || 'Lat')
+          : '') +
+        (state.wb.prefix ? '&prefix=' + encodeURIComponent(state.wb.prefix) : '');
+
+      const isSarvaLak = ['Lat', 'Lot', 'Lan', 'VidhiLin'].includes(state.wb.lakara || 'Lat');
+      const isPassiveNow = state.wb.dhatuTab === 'tinanta' && state.wb.prayoga !== 'Kartari';
+      const deltaNote = state.wb.dhatuTab === 'tinanta'
+        ? (isPassiveNow
+            ? '<span class="etag" style="background:#FFFBEB; color:#B45309; border:1px solid #FDE68A;">⚠ Base पदी (' + esc(upa.padi) + ') → Forced आत्मनेपदी (१.३.१३)</span>' +
+              '<span class="etag" style="background:#FFFBEB; color:#B45309; border:1px solid #FDE68A;">⚠ गण ' + d.g + ' bypassed by यक् (३.१.६७)</span>'
+            : '<span class="etag" style="background:#ECFDF5; color:#166534; border:1px solid #BBF7D0;">✓ Base पदी kept (' + esc(upa.padi) + ')</span>' +
+              (isSarvaLak
+                ? '<span class="etag" style="background:#ECFDF5; color:#166534; border:1px solid #BBF7D0;">✓ गण ' + d.g + ' विकरण applied (सार्वधातुक)</span>'
+                : '<span class="etag" style="background:#FFFBEB; color:#B45309; border:1px solid #FDE68A;">⚠ गण ' + d.g + ' bypassed (आर्धधातुक)</span>'))
+        : '<span class="etag" style="background:#F5F3FF; color:#6D28D9; border:1px solid #DDD6FE;">Base Dhātu has NO Liṅga → Kṛdanta pratyaya assigns त्रिलिङ्ग / नित्यलिङ्ग / अव्यय!</span>';
+
       let inner =
         '<div class="wb-hero">' +
           '<div class="wb-hero-top">' +
-            '<div class="wb-title">' + esc(d.r) + ' <span style="font-size:18px; color:var(--ink-muted); font-weight:400;">(' + esc(d.ad) + ')</span></div>' +
-            '<div style="display:flex; flex-wrap:wrap; gap:5px;">' +
+            '<div class="wb-title">' + esc(upa.aupadeshika) + ' <span style="font-size:24px; color:var(--ink-muted); font-weight:700;">→ ' + esc(d.r) + '</span></div>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">' +
               '<span class="etag dhatu">Code ' + d.c + '</span>' +
-              '<span class="etag kosha">गण ' + d.g + '</span>' +
-              (d.p ? '<span class="etag sutra">' + padaLabel(d.p) + '</span>' : '') +
-              (d.it ? '<span class="etag gana">' + itLabel(d.it) + '</span>' : '') +
-              (d.k ? '<span class="etag krd">' + (d.k === 'D' ? 'द्विकर्मक' : (d.k === 'S' ? 'सकर्मक' : 'अकर्मक')) + '</span>' : '') +
+              '<span class="etag kosha">' + esc(upa.ganaLabel) + '</span>' +
+              '<span class="etag sutra">' + esc(upa.padi) + '</span>' +
+              '<span class="etag gana">' + esc(upa.itStatus) + '</span>' +
+              '<span class="etag krd">' + esc(upa.karmaka) + '</span>' +
+              '<a href="' + esc(vakyaBuildUrl) + '" target="_blank" rel="noopener" class="f-pill active" style="text-decoration:none;" title="Drop this Dhātu directly into Vākya Semantic Graph Builder">↗ Use in Vākya Builder</a>' +
             '</div>' +
           '</div>' +
-          '<div class="dev" style="font-size:16px; color:#3E372F;">अर्थः — ' + esc(d.ar) + '</div>' +
-          (d.en ? '<div style="font-size:13px; color:var(--ink-muted);"><strong>Meaning:</strong> ' + esc(d.en) + '</div>' : '') +
+          '<div class="wb-delta-strip">' +
+            '<strong style="color:var(--ink-muted);">इत्-संज्ञा:</strong> ' +
+            (upa.markers.length
+              ? upa.markers.map(m => '<span class="etag" style="background:#FFFBEB; color:#92400E; border:1px solid #FDE68A;" title="' + esc(m.desc) + '"><span class="dev" style="font-size:14px; font-weight:700;">' + esc(m.sa) + '</span> (' + esc(m.sutra) + ' — ' + esc(m.desc) + ')</span>').join('')
+              : '<span style="color:var(--ink-muted);">None (pure root)</span>') +
+          '</div>' +
+          '<div class="wb-delta-strip">' +
+            '<strong style="color:var(--ink-muted);">Base → Form Delta:</strong> ' + deltaNote +
+          '</div>' +
+          '<div class="dev" style="font-size:17px; color:#3E372F;">अर्थः — ' + esc(d.ar) + '</div>' +
+          (d.en ? '<div style="font-size:13.5px; color:var(--green); font-weight:700;"><strong>English Meaning:</strong> ' + esc(d.en) + '</div>' : '') +
+          (homonyms.length > 1
+            ? '<div class="wb-hom-box">' +
+                '<div style="font-weight:800; color:#1E3A8A;">🛡️ Homonym Root Check — ' + homonyms.length + ' Dhātupāṭha roots share bare root "' + esc(d.r) + '" (verify you have the right meaning!):</div>' +
+                '<div class="chip-wrap">' +
+                  homonyms.map(h =>
+                    '<button type="button" class="f-pill' + (h.c === d.c ? ' active' : '') + '" data-hom-dhatu="' + esc(h.c) + '" title="' + esc(h.ar + (h.en ? ' — ' + h.en : '')) + '">' +
+                      '<span class="dev" style="font-size:15px; font-weight:700;">' + esc(h.ad) + '</span> (' + esc(h.c + ' • ग.' + h.g + ' • ' + padaLabel(h.p).slice(0, 4) + '.') + ') — ' + esc((h.en || h.ar).slice(0, 28)) +
+                    '</button>'
+                  ).join('') +
+                '</div>' +
+              '</div>'
+            : '') +
         '</div>' +
         '<div class="wb-tabs">' +
           '<button type="button" class="wb-tab' + (state.wb.dhatuTab === 'tinanta' ? ' active' : '') + '" data-dtab="tinanta">⏱️ लकारः (Tiṅanta • 10 Lakāras)</button>' +
@@ -1860,6 +1933,7 @@ import {
         inner += renderPrakriyaBox(state.wb.inspectedForm);
         wbEl.innerHTML = inner;
 
+        wbEl.querySelectorAll('[data-hom-dhatu]').forEach(b => b.addEventListener('click', () => selectDhatu(b.getAttribute('data-hom-dhatu'), { dhatuTab: state.wb.dhatuTab })));
         wbEl.querySelectorAll('[data-dtab]').forEach(b => b.addEventListener('click', () => { state.wb.dhatuTab = b.getAttribute('data-dtab'); state.wb.inspectedForm = null; renderWorkbench(); }));
         wbEl.querySelectorAll('[data-lak]').forEach(b => b.addEventListener('click', () => { state.wb.lakara = b.getAttribute('data-lak'); state.wb.inspectedForm = null; renderWorkbench(); }));
         wbEl.querySelectorAll('[data-pray]').forEach(b => b.addEventListener('click', () => { state.wb.prayoga = b.getAttribute('data-pray'); state.wb.inspectedForm = null; renderWorkbench(); }));
@@ -2000,6 +2074,7 @@ import {
       inner += renderPrakriyaBox(state.wb.inspectedForm);
       wbEl.innerHTML = inner;
 
+      wbEl.querySelectorAll('[data-hom-dhatu]').forEach(b => b.addEventListener('click', () => selectDhatu(b.getAttribute('data-hom-dhatu'), { dhatuTab: state.wb.dhatuTab })));
       wbEl.querySelectorAll('[data-dtab]').forEach(b => b.addEventListener('click', () => { state.wb.dhatuTab = b.getAttribute('data-dtab'); state.wb.inspectedForm = null; renderWorkbench(); }));
       wbEl.querySelectorAll('[data-pfx]').forEach(b => b.addEventListener('click', () => { state.wb.prefix = b.getAttribute('data-pfx'); state.wb.inspectedForm = null; renderWorkbench(); }));
       wbEl.querySelectorAll('[data-pick-krt]').forEach(b => b.addEventListener('click', () => { state.wb.pickedKrtId = b.getAttribute('data-pick-krt'); state.wb.inspectedForm = null; renderWorkbench(); }));
@@ -2031,16 +2106,48 @@ import {
       badgeEl.className = 'etag kosha';
       badgeEl.textContent = lingaLabel(state.wb.wordLinga);
 
+      const samasaInfo = PaniniEngine.analyzeSamasaAndVyutpatti(w);
+      const baseKoshaLg = samasaInfo?.baseLinga || meta?.l || '';
+      const vakyaStemUrl = '../vakya/?build_stem=' + encodeURIComponent(w) + '&linga=' + encodeURIComponent(state.wb.wordLinga || 'm');
+      const lgDeltaBadge = !baseKoshaLg
+        ? ''
+        : (baseKoshaLg === 't'
+            ? '<span class="etag" style="background:#FFFBEB; color:#B45309; border:1px solid #FDE68A;">⚠ Base is त्रिलिङ्ग (Adjective — adapts to host noun gender!) • Viewing ' + esc(lingaLabel(state.wb.wordLinga)) + '</span>'
+            : (baseKoshaLg === state.wb.wordLinga
+                ? '<span class="etag" style="background:#ECFDF5; color:#166534; border:1px solid #BBF7D0;">✓ Matches Kośa Base Liṅga (' + esc(lingaLabel(baseKoshaLg)) + ')</span>'
+                : '<span class="etag" style="background:#FFFBEB; color:#B45309; border:1px solid #FDE68A;">⚠ Kośa Base is ' + esc(lingaLabel(baseKoshaLg)) + ' • You are previewing ' + esc(lingaLabel(state.wb.wordLinga)) + '</span>'));
+
       let inner =
         '<div class="wb-hero">' +
           '<div class="wb-hero-top">' +
             '<div class="wb-title">' + esc(w) + '</div>' +
-            '<div style="display:flex; gap:5px; flex-wrap:wrap;">' +
+            '<div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">' +
               (meta && meta.end ? '<span class="etag kosha">' + esc(meta.end) + '</span>' : '') +
               ganas.map(g => '<button type="button" class="etag gana" style="cursor:pointer;" data-w-gana="' + g.idx + '">गण: ' + esc(g.name) + '</button>').join('') +
+              '<a href="' + esc(vakyaStemUrl) + '" target="_blank" rel="noopener" class="f-pill active" style="text-decoration:none;" title="Drop this Prātipadika into Vākya Semantic Graph Builder">↗ Use in Vākya Builder</a>' +
             '</div>' +
           '</div>' +
+          (lgDeltaBadge ? '<div class="wb-delta-strip"><strong style="color:var(--ink-muted);">Base → Table Liṅga:</strong> ' + lgDeltaBadge + '</div>' : '') +
           (wordEn ? '<div style="font-size:14px; color:#166534; font-weight:700;"><strong>English Meaning:</strong> ' + esc(wordEn) + '</div>' : '') +
+          (samasaInfo && (samasaInfo.parts?.length || samasaInfo.samasantaRule)
+            ? '<div class="wb-samasa-box">' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+                  '<strong style="color:var(--purple);">🧩 Compound / Samāsa Breakdown — ' + esc(samasaInfo.type) + '</strong>' +
+                  (samasaInfo.vigraha ? '<span class="dev" style="font-size:16px; font-weight:700; color:var(--ink);">' + esc(samasaInfo.vigraha) + '</span>' : '') +
+                '</div>' +
+                (samasaInfo.parts && samasaInfo.parts.length
+                  ? '<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">' +
+                      samasaInfo.parts.map(pt =>
+                        '<div style="background:#FFF; border:1px solid #DDD6FE; border-radius:8px; padding:5px 9px;">' +
+                          '<div class="dev" style="font-size:17px; font-weight:700; color:var(--purple);">' + esc(pt.sa) + '</div>' +
+                          '<div style="font-size:11px; color:var(--ink-muted);"><strong>' + esc(pt.role) + '</strong>' + (pt.sutra ? ' (' + esc(pt.sutra) + ')' : '') + ' — ' + esc(pt.en) + '</div>' +
+                        '</div>'
+                      ).join('<span style="font-weight:800; color:var(--purple);">+</span>') +
+                    '</div>'
+                  : '') +
+                (samasaInfo.samasantaRule ? '<div style="font-size:12px; color:#4C1D95;"><strong>Rule:</strong> ' + esc(samasaInfo.samasantaRule) + '</div>' : '') +
+              '</div>'
+            : '') +
           (meta && meta.vyut ? '<div class="dev" style="font-size:15px; color:var(--purple); font-weight:700;">व्युत्पत्तिः — ' + esc(meta.vyut) + '</div>' : '') +
           (meta && meta.ar ? '<div class="dev" style="font-size:15px; color:#3E372F;">संस्कृत-अर्थः — ' + esc(meta.ar) + '</div>' : '') +
           (meta && meta.syn
