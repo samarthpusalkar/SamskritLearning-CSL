@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>अच्-सन्धिः • Ac Sandhi Cheatsheet, Lab &amp; Adaptive Quiz</title>
+<style>
+@font-face {
+  font-family: 'Shobhika';
+  src: url('../portal/fonts/Shobhika-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Shobhika';
+  src: url('../portal/fonts/Shobhika-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #FAF7F0;
+  --surface: #FFFFFF;
+  --surface-warm: #F5EFE3;
+  --border: #E4DBC9;
+  --border-strong: #CEBE9E;
+  --ink: #1D1B18;
+  --ink-muted: #625A50;
+  --accent: #8C4A22;
+  --accent-dark: #693414;
+  --accent-soft: #F7ECE2;
+  --green: #166534;
+  --green-bg: #ECFDF5;
+  --green-bdr: #86EFAC;
+  --red: #B91C1C;
+  --red-bg: #FEF2F2;
+  --red-bdr: #FECACA;
+  --blue: #1D4ED8;
+  --blue-bg: #EFF6FF;
+  --amber: #B45309;
+  --amber-bg: #FFFBEB;
+  --amber-bdr: #FDE68A;
+  --purple: #6D28D9;
+  --purple-bg: #F5F3FF;
+  --dev: 'Shobhika', 'Devanagari Sangam MN', 'Noto Serif Devanagari', serif;
+  --ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--ui);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.dev { font-family: var(--dev); }
+.hidden { display: none !important; }
+
+.wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 16px 16px 60px;
+}
+
+/* Header */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid var(--border);
+}
+.brand h1 {
+  font-family: var(--dev);
+  font-size: clamp(26px, 4vw, 34px);
+  color: var(--accent-dark);
+  line-height: 1.12;
+}
+.brand-sub {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.nav-pill {
+  text-decoration: none;
+  font-family: var(--dev);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  padding: 5px 12px;
+  border-radius: 999px;
+  transition: all 0.14s;
+}
+.nav-pill:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+/* Top Tabs */
+.main-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 6px;
+}
+.main-tab {
+  flex: 1 1 200px;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 800;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.main-tab:hover { color: var(--ink); background: var(--surface-warm); }
+.main-tab.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(140, 74, 34, 0.25);
+}
+
+/* Panels & Shared Elements */
+.panel {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 14px rgba(45, 29, 10, 0.04);
+}
+.panel-head {
+  background: var(--surface-warm);
+  border-bottom: 1.5px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.panel-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--accent-dark);
+}
+.panel-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.pill.accent { background: var(--accent-soft); color: var(--accent-dark); border: 1px solid #DFC3A6; }
+.pill.blue { background: var(--blue-bg); color: var(--blue); border: 1px solid #BFDBFE; }
+.pill.green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bdr); }
+.pill.amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bdr); }
+.pill.purple { background: var(--purple-bg); color: var(--purple); border: 1px solid #DDD6FE; }
+.pill.red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bdr); }
+
+.btn {
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.13s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #FFF; }
+.btn.primary:hover { background: var(--accent-dark); color: #FFF; }
+.btn.green { background: var(--green); border-color: var(--green); color: #FFF; }
+.btn.sm { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
+
+.f-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.f-pill {
+  border: 1.5px solid var(--border-strong);
+  background: #FFFDF9;
+  color: var(--ink-muted);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.f-pill:hover { border-color: var(--accent); color: var(--accent-dark); }
+.f-pill.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+
+/* 2D Interactive Vowel Matrix */
+.tbl-scroll { overflow-x: auto; }
+.v-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 720px;
+}
+.v-matrix th, .v-matrix td {
+  border: 1px solid var(--border);
+  padding: 6px 5px;
+  text-align: center;
+}
+.v-matrix thead th {
+  background: var(--surface-warm);
+  font-family: var(--dev);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accent-dark);
+}
+.v-matrix .row-v1 {
+  background: var(--surface-warm);
+  font-family: var(--dev);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  width: 72px;
+}
+.mx-cell {
+  width: 100%;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  padding: 5px 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  transition: transform 0.1s, border-color 0.1s;
+}
+.mx-cell:hover { transform: scale(1.04); border-color: var(--ink); }
+.mx-cell.picked { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(29,27,24,0.18); }
+.mx-res { font-family: var(--dev); font-size: 17px; font-weight: 700; line-height: 1.1; }
+.mx-tag { font-size: 9.5px; font-weight: 800; opacity: 0.9; }
+
+.mx-detail {
+  background: #FFFDF8;
+  border: 1.5px solid #DFC39B;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Priority Ladder */
+.ladder {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+.ladder-step {
+  background: #FFFDF8;
+  border: 1.5px solid var(--border);
+  border-left: 5px solid var(--step-col, var(--accent));
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ladder-num {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--step-col, var(--accent));
+}
+
+/* Rule Cards */
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 14px;
+}
+.rule-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-top: 5px solid var(--rc-col, var(--accent));
+  border-radius: 14px;
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.rc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.rc-name {
+  font-family: var(--dev);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+}
+.rc-sutra {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--dev);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--rc-col, var(--accent));
+  background: var(--rc-bg, var(--accent-soft));
+  padding: 3px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.rc-sutra:hover { text-decoration: underline; }
+.rc-formula {
+  font-family: var(--dev);
+  font-size: 16.5px;
+  font-weight: 700;
+  background: #FAF6EE;
+  border: 1px solid #E5D7BF;
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--ink);
+}
+.rc-mnem {
+  font-size: 12.5px;
+  background: var(--green-bg);
+  border: 1px solid var(--green-bdr);
+  color: #14532D;
+  border-radius: 8px;
+  padding: 6px 9px;
+}
+.rc-trap {
+  font-size: 12px;
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-bdr);
+  color: #92400E;
+  border-radius: 8px;
+  padding: 6px 9px;
+}
+.ex-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ex-chip {
+  font-family: var(--dev);
+  font-size: 15px;
+  background: #FFFDF8;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.ex-chip:hover { border-color: var(--rc-col, var(--accent)); background: var(--rc-bg, var(--accent-soft)); }
+
+/* Live Sandhi Lab */
+.lab-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.lab-input {
+  flex: 1 1 200px;
+  font-family: var(--dev);
+  font-size: 24px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border: 2px solid var(--border-strong);
+  border-radius: 12px;
+  background: #FFFDF9;
+  color: var(--ink);
+}
+.lab-input:focus { outline: none; border-color: var(--accent); background: #FFF; }
+.lab-plus {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.lab-result-box {
+  background: linear-gradient(135deg, #F0FDF4 0%, #FFFDF8 100%);
+  border: 2px solid var(--green-bdr);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lab-big-ans {
+  font-family: var(--dev);
+  font-size: clamp(30px, 5vw, 42px);
+  font-weight: 700;
+  color: var(--green);
+  line-height: 1.15;
+}
+
+/* Quiz Studio */
+.quiz-stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-warm);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.stat-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.quiz-card {
+  background: #FFFDF9;
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.quiz-prompt-big {
+  font-family: var(--dev);
+  font-size: clamp(26px, 4.5vw, 38px);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+  text-align: center;
+  padding: 14px 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+}
+.hl-bracket {
+  background: #FEF3C7;
+  color: #92400E;
+  padding: 1px 8px;
+  border-radius: 8px;
+  border: 1.5px solid #F59E0B;
+}
+.mcq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+.mcq-btn {
+  text-align: left;
+  font-family: var(--dev);
+  font-size: 21px;
+  font-weight: 700;
+  padding: 12px 15px;
+  border: 2px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.13s;
+}
+.mcq-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+.mcq-btn:disabled { cursor: default; opacity: 0.92; }
+.mcq-btn.correct { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+.mcq-btn.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+.mcq-key {
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 800;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--surface-warm);
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.feedback-box {
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 2px solid;
+}
+.feedback-box.ok { background: var(--green-bg); border-color: var(--green-bdr); }
+.feedback-box.bad { background: var(--red-bg); border-color: var(--red-bdr); }
+
+.mastery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 9px;
+}
+.m-tile {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 11px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: all 0.12s;
+  text-align: left;
+}
+.m-tile:hover { border-color: var(--accent); background: #FFFDF8; }
+.m-bar-bg { height: 6px; background: #EAE2D3; border-radius: 999px; overflow: hidden; }
+.m-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>अच्-सन्धिः • Ac (Vowel) Sandhi Mastery Studio</h1>
+      <div class="brand-sub">Complete Pāṇinian Ac-Sandhi Cheatsheet, Interactive 2D Vowel Matrix, Live Combiner Lab &amp; Adaptive Per-Sūtra / Sentence Quiz</div>
+    </div>
+    <nav class="nav-links">
+      <a class="nav-pill" href="../index.html">← मुख्यपटलम्</a>
+      <a class="nav-pill" href="../vakya/">वाक्यम्</a>
+      <a class="nav-pill" href="../ashtadhyayi/">अष्टाध्यायी</a>
+      <a class="nav-pill" href="../kridanta/">कृदन्तम्</a>
+      <a class="nav-pill" href="../transliterate/">लिप्यन्तरणम्</a>
+    </nav>
+  </header>
+
+  <nav class="main-tabs" role="tablist">
+    <button id="tab-cheatsheet" class="main-tab active" type="button">📋 Cheatsheet &amp; 2D Vowel Matrix</button>
+    <button id="tab-lab" class="main-tab" type="button">🧪 Live Ac-Sandhi Lab</button>
+    <button id="tab-quiz" class="main-tab" type="button">🎯 Practice Quiz &amp; Mastery Tracker</button>
+  </nav>
+
+  <!-- =================================================================== -->
+  <!-- TAB 1: MASTER CHEATSHEET & 2D VOWEL MATRIX                          -->
+  <!-- =================================================================== -->
+  <section id="view-cheatsheet">
+    <!-- Priority Decision Ladder -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">🧭 Priority Decision Order — Which Ac-Sandhi Sūtra Wins? (Never Guess!)</span>
+        <span class="pill accent">Check top-to-bottom: Specific Apavāda ALWAYS beats General Rule!</span>
+      </div>
+      <div class="panel-body">
+        <div class="ladder">
+          <div class="ladder-step" style="--step-col:#475569;">
+            <span class="ladder-num">Step 1 • Check Freeze First!</span>
+            <strong class="dev" style="font-size:17px;">प्रगृह्य / प्रकृतिभाव (६.१.१२५)</strong>
+            <div style="font-size:12px; color:var(--ink-muted);">Is Word 1 a <strong>Dual ending in ई / ऊ / ए</strong> (१.१.११), <strong>अमी</strong>, or 1-vowel निपात? → <strong>STOP! Zero Sandhi!</strong></div>
+          </div>
+          <div class="ladder-step" style="--step-col:#9F1239;">
+            <span class="ladder-num">Step 2 • Check Specific Apavādas</span>
+            <strong class="dev" style="font-size:17px;">पूर्वरूप • पररूप • वृद्धि-अपवाद</strong>
+            <div style="font-size:12px; color:var(--ink-muted);">• Word-end <strong>ए/ओ + short अ</strong> → <strong>एऽ/ओऽ</strong> (६.१.१०९)<br>• Prefix <strong>अ + एति/एधते/ऋ-verb</strong> → <strong>वृद्धि</strong> (६.१.८९/९१)<br>• Prefix <strong>अ + other ए/ओ verb</strong> → <strong>पररूप</strong> (६.१.९४)</div>
+          </div>
+          <div class="ladder-step" style="--step-col:#0E7490;">
+            <span class="ladder-num">Step 3 • Same Vowel Family?</span>
+            <strong class="dev" style="font-size:17px;">सवर्णदीर्घ (६.१.१०१)</strong>
+            <div style="font-size:12px; color:var(--ink-muted);">अ/आ+अ/आ → <strong>आ</strong> • इ/ई+इ/ई → <strong>ई</strong> • उ/ऊ+उ/ऊ → <strong>ऊ</strong> • ऋ+ऋ → <strong>ॠ</strong></div>
+          </div>
+          <div class="ladder-step" style="--step-col:#1D4ED8;">
+            <span class="ladder-num">Step 4 • First Vowel is अ / आ?</span>
+            <strong class="dev" style="font-size:17px;">गुण (६.१.८७) vs वृद्धि (६.१.८८)</strong>
+            <div style="font-size:12px; color:var(--ink-muted);">+ <strong>इ/उ/ऋ/ऌ</strong> → <strong>ए/ओ/अर्/अल्</strong> (गुण)<br>+ <strong>ए/ऐ/ओ/औ</strong> → <strong>ऐ/औ</strong> (वृद्धि)</div>
+          </div>
+          <div class="ladder-step" style="--step-col:#15803D;">
+            <span class="ladder-num">Step 5 • First Vowel is इक् / एच्</span>
+            <strong class="dev" style="font-size:17px;">यण् (६.१.७७) &amp; अयादि (६.१.७८)</strong>
+            <div style="font-size:12px; color:var(--ink-muted);">• <strong>इ/उ/ऋ/ऌ</strong> + other vowel → <strong>य्/व्/र्/ल्</strong><br>• <strong>ए/ओ/ऐ/औ</strong> + vowel → <strong>अय्/अव्/आय्/आव्</strong> (+ opt. <strong>८.३.१९</strong> drop)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive 2D Vowel x Vowel Grid -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">🔢 Interactive 2D Vowel × Vowel Matrix (Click Any Cell to Inspect Sūtra &amp; Example)</span>
+        <span class="pill blue">Row = Last vowel of Word 1 (पूर्वस्वर) • Column = First vowel of Word 2 (परस्वर)</span>
+      </div>
+      <div class="panel-body">
+        <div class="tbl-scroll" id="vowel-matrix-wrap"></div>
+        <div class="mx-detail" id="matrix-detail"></div>
+      </div>
+    </div>
+
+    <!-- All 10 Rules Cards -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">📜 All 10 Pāṇinian Ac-Sandhi Rules (Cheatsheet Cards)</span>
+        <div class="f-row">
+          <button type="button" class="f-pill active" data-tier="all">All (10)</button>
+          <button type="button" class="f-pill" data-tier="core">Core 5 (दीर्घ/गुण/वृद्धि/यण्/अयादि)</button>
+          <button type="button" class="f-pill" data-tier="boundary">Word-Boundary &amp; प्रगृह्य (4)</button>
+          <button type="button" class="f-pill" data-tier="apavada">Special Vṛddhi Apavādas (1)</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input id="rule-search" type="text" placeholder="Filter rules by sutra, name, vowel, or example (e.g. 6.1.77, guna, अवग्रह, प्रगृह्य, देवालय)..." style="flex:1 1 280px; padding:8px 12px; border:1.5px solid var(--border-strong); border-radius:10px; font-size:13.5px;">
+          <span style="font-size:12px; color:var(--ink-muted);">Click any example chip to open it in the Live Lab, or click <strong>Practice This Sūtra</strong>!</span>
+        </div>
+        <div class="rules-grid" id="rules-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- TAB 2: LIVE AC-SANDHI LAB                                           -->
+  <!-- =================================================================== -->
+  <section id="view-lab" class="hidden">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">🧪 Live Ac-Sandhi Combiner &amp; Boundary Explainer</span>
+        <span class="pill green">Accepts Devanagari OR Roman / ITRANS (e.g. deva + alayaH, iti + adi)</span>
+      </div>
+      <div class="panel-body">
+        <div class="lab-inputs">
+          <input id="lab-w1" class="lab-input" type="text" value="इति" placeholder="Word 1 (e.g. इति / mahaa / hare)">
+          <span class="lab-plus">+</span>
+          <input id="lab-w2" class="lab-input" type="text" value="आदि" placeholder="Word 2 (e.g. आदि / ishaH / ava)">
+          <button id="btn-lab-run" class="btn primary" type="button" style="padding:12px 18px; font-size:15px;">⚡ Combine</button>
+        </div>
+
+        <div class="f-row" style="background:var(--surface-warm); padding:8px 12px; border-radius:10px;">
+          <strong style="font-size:12px; color:var(--ink-muted);">Context Flags (for Apavāda Rules):</strong>
+          <label style="font-size:12.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+            <input id="chk-padanta" type="checkbox" checked> Word Boundary (पदान्त — enables पूर्वरूप 6.1.109 &amp; शाकल्य 8.3.19)
+          </label>
+          <label style="font-size:12.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+            <input id="chk-dual" type="checkbox"> Word 1 is Dual (प्रगृह्य 1.1.11 — blocks sandhi on ई/ऊ/ए!)
+          </label>
+          <label style="font-size:12.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+            <input id="chk-upa" type="checkbox"> Upasarga + Dhātu (enables पररूप 6.1.94 &amp; वृद्धि 6.1.91)
+          </label>
+        </div>
+
+        <div id="lab-output"></div>
+
+        <div>
+          <div style="font-size:12px; font-weight:800; color:var(--ink-muted); margin-bottom:6px;">Quick Test Pairs (Covering All 10 Rules &amp; Classic Traps):</div>
+          <div class="f-row" id="lab-presets"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- TAB 3: ADAPTIVE QUIZ & MASTERY TRAINER                              -->
+  <!-- =================================================================== -->
+  <section id="view-quiz" class="hidden">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">🎯 Ac-Sandhi Adaptive Quiz &amp; Sūtra Mastery Trainer</span>
+        <div class="f-row">
+          <button type="button" class="f-pill active" id="ans-style-mcq">🔘 Multiple Choice (4 Smart Traps)</button>
+          <button type="button" class="f-pill" id="ans-style-type">⌨️ Type Answer (Devanagari / Roman)</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <!-- Scope & Mode Controls -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="f-row">
+            <strong style="font-size:12px; color:var(--ink-muted); min-width:92px;">Question Type:</strong>
+            <button type="button" class="f-pill active" data-qmode="mixed">🎲 All Mixed (4 Types)</button>
+            <button type="button" class="f-pill" data-qmode="combine">⚡ Combine (सन्धि)</button>
+            <button type="button" class="f-pill" data-qmode="split">✂️ Split (विच्छेद)</button>
+            <button type="button" class="f-pill" data-qmode="identify">📜 Identify Sūtra</button>
+            <button type="button" class="f-pill" data-qmode="sentence">📖 In-Sentence Vākya</button>
+          </div>
+          <div class="f-row" id="quiz-scope-row"></div>
+        </div>
+
+        <!-- Live Session Stats -->
+        <div class="quiz-stats-bar">
+          <div class="stat-group" id="quiz-stats-pills"></div>
+          <div class="stat-group">
+            <button type="button" class="btn sm" id="btn-drill-weak">🔥 Drill Weak Sūtras</button>
+            <button type="button" class="btn sm" id="btn-next-q">Next Question →</button>
+          </div>
+        </div>
+
+        <!-- Active Quiz Card -->
+        <div class="quiz-card" id="quiz-card"></div>
+
+        <!-- Per-Sutra Mastery Dashboard (localStorage persisted) -->
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+            <strong style="font-size:13.5px; color:var(--accent-dark);">📊 Your Per-Sūtra Mastery Progress (Saved Locally — Click Any Sūtra to Focus Drill!)</strong>
+            <button type="button" class="btn sm" id="btn-reset-stats" style="color:var(--red); border-color:var(--red-bdr);">↺ Reset Progress</button>
+          </div>
+          <div class="mastery-grid" id="mastery-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+import {
+  AC_RULES,
+  getRuleById,
+  romanToDevaSimple,
+  applyAcSandhi,
+  generateAcQuizQuestion,
+} from './ac_engine.js?v=20261225a';
+
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'samskrit_ac_sandhi_mastery_v1';
+
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function loadMastery() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return { streak: 0, bestStreak: 0, totalCorrect: 0, totalAttempts: 0, byRule: {} };
+  }
+
+  function saveMastery(m) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(m)); } catch (_) {}
+  }
+
+  const state = {
+    activeTab: 'cheatsheet',
+    tierFilter: 'all',
+    ruleQuery: '',
+    pickedCell: { r: 0, c: 2 }, // अ/आ + इ/ई -> ए
+    quizScope: 'all', // 'all' | 'weak' | ruleId
+    quizMode: 'mixed',
+    answerStyle: 'mcq', // 'mcq' | 'type'
+    currentQ: null,
+    answered: false,
+    lastWasCorrect: false,
+    lastChosenText: '',
+    lastWhyWrong: '',
+    recentKeys: [],
+    mastery: loadMastery(),
+  };
+
+  // =========================================================================
+  // TAB SWITCHING
+  // =========================================================================
+  function setTab(tab) {
+    state.activeTab = tab;
+    ['cheatsheet', 'lab', 'quiz'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+    });
+    if (tab === 'quiz' && !state.currentQ) nextQuestion();
+  }
+  document.getElementById('tab-cheatsheet').addEventListener('click', () => setTab('cheatsheet'));
+  document.getElementById('tab-lab').addEventListener('click', () => setTab('lab'));
+  document.getElementById('tab-quiz').addEventListener('click', () => setTab('quiz'));
+
+  // =========================================================================
+  // TAB 1A: 2D INTERACTIVE VOWEL x VOWEL MATRIX
+  // =========================================================================
+  const MX_ROWS = [
+    { lbl: 'अ / आ', sample: 'अ' },
+    { lbl: 'इ / ई', sample: 'इ' },
+    { lbl: 'उ / ऊ', sample: 'उ' },
+    { lbl: 'ऋ / ॠ', sample: 'ऋ' },
+    { lbl: 'ए',     sample: 'ए' },
+    { lbl: 'ओ',     sample: 'ओ' },
+    { lbl: 'ऐ',     sample: 'ऐ' },
+    { lbl: 'औ',     sample: 'औ' },
+  ];
+  const MX_COLS = [
+    { lbl: 'अ',     sample: 'अ' },
+    { lbl: 'आ',     sample: 'आ' },
+    { lbl: 'इ / ई', sample: 'इ' },
+    { lbl: 'उ / ऊ', sample: 'उ' },
+    { lbl: 'ऋ',     sample: 'ऋ' },
+    { lbl: 'ए / ऐ', sample: 'ए' },
+    { lbl: 'ओ / औ', sample: 'ओ' },
+  ];
+
+  function getMatrixCellInfo(ri, ci) {
+    const v1 = MX_ROWS[ri].sample;
+    const v2 = MX_COLS[ci].sample;
+    // Word-boundary default: ए/ओ + short अ shows पूर्वरूप (with अयादि note)
+    if ((v1 === 'ए' || v1 === 'ओ') && v2 === 'अ') {
+      return {
+        res: v1 + 'ऽ',
+        tag: 'पूर्वरूप',
+        ruleId: 'purvarupa',
+        formula: `पदान्त ${v1} + अ → ${v1}ऽ (6.1.109)  |  internal stem → ${v1 === 'ए' ? 'अय' : 'अव'} (6.1.78)`,
+        ex: v1 === 'ए' ? 'वने + अस्मिन् = वनेऽस्मिन् (internal: ने + अनम् = नयनम्)' : 'विष्णो + अव = विष्णोऽव (internal: भो + अति = भवति)',
+      };
+    }
+    // Use real sample pairs via applyAcSandhi
+    const w1Map = { 'अ': 'देव', 'इ': 'इति', 'उ': 'गुरु', 'ऋ': 'पितृ', 'ए': 'हरे', 'ओ': 'विष्णो', 'ऐ': 'नै', 'औ': 'पौ' };
+    const w2Map = { 'अ': 'अत्र', 'आ': 'आलयः', 'इ': 'इन्द्रः', 'उ': 'उदयः', 'ऋ': 'ऋषिः', 'ए': 'एव', 'ओ': 'ओघः' };
+    const solved = applyAcSandhi(w1Map[v1], w2Map[v2], { isPadanta: true });
+    const shortTag = { dirgha: 'दीर्घ', guna: 'गुण', vrddhi: 'वृद्धि', yan: 'यण्', ayadi: 'अयादि' }[solved.ruleId] || solved.ruleId;
+    let dispRes = '';
+    if (solved.ruleId === 'dirgha') dispRes = { 'अ': 'आ', 'इ': 'ई', 'उ': 'ऊ', 'ऋ': 'ॠ' }[v1];
+    else if (solved.ruleId === 'guna') dispRes = { 'इ': 'ए', 'उ': 'ओ', 'ऋ': 'अर्' }[v2];
+    else if (solved.ruleId === 'vrddhi') dispRes = v2 === 'ए' ? 'ऐ' : 'औ';
+    else if (solved.ruleId === 'yan') dispRes = ({ 'इ': 'य्', 'उ': 'व्', 'ऋ': 'र्' }[v1]) + '+' + MX_COLS[ci].lbl.split(' ')[0];
+    else if (solved.ruleId === 'ayadi') dispRes = ({ 'ए': 'अय्', 'ओ': 'अव्', 'ऐ': 'आय्', 'औ': 'आव्' }[v1]) + '+' + MX_COLS[ci].lbl.split(' ')[0];
+    return {
+      res: dispRes,
+      tag: shortTag,
+      ruleId: solved.ruleId,
+      formula: solved.formula,
+      ex: `${w1Map[v1]} + ${w2Map[v2]} = ${solved.result}` + (solved.alternates?.length ? ` (or ${solved.alternates[0].form} by 8.3.19)` : ''),
+    };
+  }
+
+  function renderMatrix() {
+    const wrap = document.getElementById('vowel-matrix-wrap');
+    const det = document.getElementById('matrix-detail');
+    let html = '<table class="v-matrix"><thead><tr><th>पूर्व ↓ \\ पर →</th>' +
+      MX_COLS.map(c => '<th>' + esc(c.lbl) + '</th>').join('') + '</tr></thead><tbody>';
+
+    MX_ROWS.forEach((row, ri) => {
+      html += '<tr><td class="row-v1">' + esc(row.lbl) + '</td>';
+      MX_COLS.forEach((col, ci) => {
+        const info = getMatrixCellInfo(ri, ci);
+        const r = getRuleById(info.ruleId);
+        const isPicked = state.pickedCell.r === ri && state.pickedCell.c === ci;
+        html += '<td><button type="button" class="mx-cell' + (isPicked ? ' picked' : '') + '" data-mx-r="' + ri + '" data-mx-c="' + ci + '" style="background:' + r.bg + '; color:' + r.color + ';">' +
+          '<span class="mx-res">' + esc(info.res) + '</span>' +
+          '<span class="mx-tag">' + esc(info.tag) + '</span>' +
+        '</button></td>';
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+
+    const pInfo = getMatrixCellInfo(state.pickedCell.r, state.pickedCell.c);
+    const pRule = getRuleById(pInfo.ruleId);
+    det.innerHTML =
+      '<div style="display:flex; flex-direction:column; gap:4px;">' +
+        '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">' +
+          '<span class="dev" style="font-size:22px; font-weight:700; color:' + pRule.color + ';">' + esc(MX_ROWS[state.pickedCell.r].lbl + ' + ' + MX_COLS[state.pickedCell.c].lbl + ' ⇒ ' + pInfo.res) + '</span>' +
+          '<a href="../ashtadhyayi/?sutra=' + encodeURIComponent(pRule.code) + '" target="_blank" rel="noopener" class="pill blue" style="text-decoration:none;">📜 ' + esc(pRule.code + ' ' + pRule.sutra.split('(')[0].trim()) + ' ↗</a>' +
+        '</div>' +
+        '<div class="dev" style="font-size:16px; color:var(--ink);"><strong>Example:</strong> ' + esc(pInfo.ex) + '</div>' +
+        '<div style="font-size:12.5px; color:var(--ink-muted);"><strong>Mnemonic:</strong> ' + esc(pRule.mnemonic) + '</div>' +
+      '</div>' +
+      '<button type="button" class="btn primary sm" id="btn-mx-practice">🎯 Practice ' + esc(pRule.nameSa) + ' →</button>';
+
+    wrap.querySelectorAll('[data-mx-r]').forEach(b => b.addEventListener('click', () => {
+      state.pickedCell = { r: Number(b.getAttribute('data-mx-r')), c: Number(b.getAttribute('data-mx-c')) };
+      renderMatrix();
+    }));
+    det.querySelector('#btn-mx-practice')?.addEventListener('click', () => {
+      state.quizScope = pRule.id;
+      setTab('quiz');
+      renderQuizScopeRow();
+      nextQuestion();
+    });
+  }
+
+  // =========================================================================
+  // TAB 1B: ALL 10 RULES CHEATSHEET CARDS
+  // =========================================================================
+  function renderRulesGrid() {
+    const el = document.getElementById('rules-grid');
+    const q = state.ruleQuery.trim().toLowerCase();
+    const filtered = AC_RULES.filter(r => {
+      if (state.tierFilter !== 'all' && r.tier !== state.tierFilter) return false;
+      if (!q) return true;
+      const hay = [r.nameSa, r.nameEn, r.sutra, r.code, r.formula, r.condition, r.mnemonic, r.trap, ...r.examples.map(e => `${e.w1} ${e.w2} ${e.res} ${e.en}`)].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (!filtered.length) {
+      el.innerHTML = '<div style="font-size:13px; color:var(--ink-muted);">No matching Ac-Sandhi rules found.</div>';
+      return;
+    }
+
+    el.innerHTML = filtered.map(r =>
+      '<article class="rule-card" style="--rc-col:' + r.color + '; --rc-bg:' + r.bg + ';">' +
+        '<div class="rc-head">' +
+          '<div>' +
+            '<div class="rc-name">' + esc(r.nameSa) + '</div>' +
+            '<div style="font-size:12px; font-weight:700; color:var(--ink-muted);">' + esc(r.nameEn) + '</div>' +
+          '</div>' +
+          '<a class="rc-sutra" href="../ashtadhyayi/?sutra=' + encodeURIComponent(r.code) + '" target="_blank" rel="noopener" title="Inspect Sūtra in Aṣṭādhyāyī Explorer">' + esc(r.code) + ' ↗</a>' +
+        '</div>' +
+        '<div class="dev" style="font-size:16.5px; font-weight:700; color:' + r.color + ';">सूत्रम्: ' + esc(r.sutra) + '</div>' +
+        '<div class="rc-formula">' + esc(r.formula) + '</div>' +
+        '<div style="font-size:12.5px; color:#3E372F;"><strong>When:</strong> ' + esc(r.condition) + '</div>' +
+        '<div class="rc-mnem"><strong>🧠 Remember:</strong> ' + esc(r.mnemonic) + '</div>' +
+        '<div class="rc-trap"><strong>⚠ Watch Out:</strong> ' + esc(r.trap) + '</div>' +
+        '<div class="ex-chips">' +
+          r.examples.map(ex =>
+            '<button type="button" class="ex-chip" data-try-w1="' + esc(ex.w1) + '" data-try-w2="' + esc(ex.w2) + '" data-try-rule="' + r.id + '" title="' + esc(ex.en) + ' — Click to test in Live Lab">' +
+              esc(ex.w1 + ' + ' + ex.w2 + ' = ') + '<strong>' + esc(ex.res) + '</strong>' +
+            '</button>'
+          ).join('') +
+        '</div>' +
+        '<div style="margin-top:auto; padding-top:6px; display:flex; justify-content:space-between; align-items:center;">' +
+          '<a href="../ashtadhyayi/?sutra=' + encodeURIComponent(r.code) + '" target="_blank" rel="noopener" class="btn sm">📜 Sūtra ' + esc(r.code) + '</a>' +
+          '<button type="button" class="btn primary sm" data-practice-rule="' + r.id + '">🎯 Practice This Sūtra →</button>' +
+        '</div>' +
+      '</article>'
+    ).join('');
+
+    el.querySelectorAll('[data-practice-rule]').forEach(b => b.addEventListener('click', () => {
+      state.quizScope = b.getAttribute('data-practice-rule');
+      setTab('quiz');
+      renderQuizScopeRow();
+      nextQuestion();
+    }));
+    el.querySelectorAll('[data-try-w1]').forEach(b => b.addEventListener('click', () => {
+      const rid = b.getAttribute('data-try-rule');
+      document.getElementById('lab-w1').value = b.getAttribute('data-try-w1');
+      document.getElementById('lab-w2').value = b.getAttribute('data-try-w2');
+      document.getElementById('chk-padanta').checked = rid !== 'ayadi';
+      document.getElementById('chk-dual').checked = rid === 'prakritibhava';
+      document.getElementById('chk-upa').checked = rid === 'pararupa' || rid === 'vrddhi_apavada';
+      setTab('lab');
+      runLab();
+    }));
+  }
+
+  document.querySelectorAll('[data-tier]').forEach(b => b.addEventListener('click', () => {
+    state.tierFilter = b.getAttribute('data-tier');
+    document.querySelectorAll('[data-tier]').forEach(x => x.classList.toggle('active', x === b));
+    renderRulesGrid();
+  }));
+  document.getElementById('rule-search').addEventListener('input', e => {
+    state.ruleQuery = e.target.value;
+    renderRulesGrid();
+  });
+
+  // =========================================================================
+  // TAB 2: LIVE AC-SANDHI LAB
+  // =========================================================================
+  const LAB_PRESETS = [
+    ['देव', 'आलयः', true, false, false, 'दीर्घ 6.1.101'],
+    ['महा', 'ईशः', true, false, false, 'गुण 6.1.87'],
+    ['देव', 'ऋषिः', true, false, false, 'गुण अर् 6.1.87'],
+    ['तथा', 'एव', true, false, false, 'वृद्धि 6.1.88'],
+    ['इति', 'आदि', true, false, false, 'यण् 6.1.77'],
+    ['सु', 'आगतम्', true, false, false, 'यण् 6.1.77'],
+    ['नै', 'अकः', false, false, false, 'अयादि 6.1.78'],
+    ['वने', 'अस्मिन्', true, false, false, 'पूर्वरूप 6.1.109'],
+    ['प्र', 'एजते', true, false, true, 'पररूप 6.1.94'],
+    ['उप', 'एति', true, false, true, 'अपवाद 6.1.89'],
+    ['प्र', 'ऋच्छति', true, false, true, 'अपवाद 6.1.91'],
+    ['हरी', 'एतौ', true, true, false, 'प्रगृह्य 1.1.11'],
+    ['फले', 'अत्र', true, true, false, 'प्रगृह्य 1.1.11'],
+    ['हरे', 'इह', true, false, false, 'शाकल्य 8.3.19'],
+  ];
+
+  function renderLabPresets() {
+    const el = document.getElementById('lab-presets');
+    el.innerHTML = LAB_PRESETS.map((p, idx) =>
+      '<button type="button" class="f-pill" data-preset="' + idx + '"><span class="dev" style="font-size:15px; font-weight:700;">' + esc(p[0] + ' + ' + p[1]) + '</span> (' + esc(p[5]) + ')</button>'
+    ).join('');
+    el.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+      const p = LAB_PRESETS[Number(b.getAttribute('data-preset'))];
+      document.getElementById('lab-w1').value = p[0];
+      document.getElementById('lab-w2').value = p[1];
+      document.getElementById('chk-padanta').checked = p[2];
+      document.getElementById('chk-dual').checked = p[3];
+      document.getElementById('chk-upa').checked = p[4];
+      runLab();
+    }));
+  }
+
+  function runLab() {
+    const out = document.getElementById('lab-output');
+    const w1 = document.getElementById('lab-w1').value;
+    const w2 = document.getElementById('lab-w2').value;
+    const res = applyAcSandhi(w1, w2, {
+      isPadanta: document.getElementById('chk-padanta').checked,
+      isDualPragrhya: document.getElementById('chk-dual').checked,
+      isUpasargaDhatu: document.getElementById('chk-upa').checked,
+    });
+    if (!res.ok) {
+      out.innerHTML = '<div class="rc-trap" style="font-size:13.5px;">⚠ ' + esc(res.error) + '</div>';
+      return;
+    }
+    const rule = getRuleById(res.ruleId);
+    out.innerHTML =
+      '<div class="lab-result-box">' +
+        '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">' +
+          '<div>' +
+            '<div style="font-size:12px; font-weight:800; color:var(--green); text-transform:uppercase;">Resulting Ac-Sandhi Form</div>' +
+            '<div class="lab-big-ans">' + esc(res.result) + '</div>' +
+          '</div>' +
+          '<div style="display:flex; flex-wrap:wrap; gap:6px;">' +
+            '<span class="pill accent">' + esc(rule.nameSa) + '</span>' +
+            '<a href="../ashtadhyayi/?sutra=' + encodeURIComponent(rule.code) + '" target="_blank" rel="noopener" class="pill blue" style="text-decoration:none;">📜 ' + esc(res.sutra) + ' ↗</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="rc-formula">Boundary Vowels: <span style="color:var(--accent-dark);">' + esc(res.w1) + '</span> (' + esc(res.v1) + ') + (' + esc(res.v2) + ') <span style="color:var(--accent-dark);">' + esc(res.w2) + '</span> &nbsp;⇒&nbsp; <strong style="color:var(--green);">' + esc(res.formula) + '</strong></div>' +
+        '<div style="font-size:13.5px; color:#2B2620;"><strong>Explanation:</strong> ' + esc(res.explanation) + '</div>' +
+        (res.overriddenRule ? '<div class="rc-trap"><strong>⚡ Priority / Apavāda Note:</strong> ' + esc(res.overriddenRule) + '</div>' : '') +
+        (res.alternates && res.alternates.length
+          ? '<div style="background:#FFF8EE; border:1px solid #DFC39B; border-radius:9px; padding:8px 11px; font-size:13px;">' +
+              '<strong>Optional Alternate Form:</strong> ' +
+              res.alternates.map(a => '<span class="dev" style="font-size:20px; font-weight:700; color:var(--accent-dark); margin:0 6px;">' + esc(a.form) + '</span> <span class="pill amber">' + esc(a.sutra) + '</span> — ' + esc(a.note)).join('<br>') +
+            '</div>'
+          : '') +
+      '</div>';
+  }
+
+  document.getElementById('btn-lab-run').addEventListener('click', runLab);
+  ['lab-w1', 'lab-w2'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') runLab(); }));
+  ['chk-padanta', 'chk-dual', 'chk-upa'].forEach(id => document.getElementById(id).addEventListener('change', runLab));
+
+  // =========================================================================
+  // TAB 3: ADAPTIVE QUIZ & PER-SUTRA MASTERY TRAINER
+  // =========================================================================
+  function getWeakRuleIds() {
+    const byR = state.mastery.byRule || {};
+    const weak = AC_RULES.filter(r => {
+      const s = byR[r.id];
+      if (!s || s.attempts === 0) return true; // unpracticed counts as needs work
+      return (s.correct / s.attempts) < 0.75;
+    }).map(r => r.id);
+    return weak.length ? weak : AC_RULES.map(r => r.id);
+  }
+
+  function renderQuizScopeRow() {
+    const el = document.getElementById('quiz-scope-row');
+    el.innerHTML =
+      '<strong style="font-size:12px; color:var(--ink-muted); min-width:92px;">Sūtra Scope:</strong>' +
+      '<button type="button" class="f-pill' + (state.quizScope === 'all' ? ' active' : '') + '" data-qscope="all">All 10 Sūtras</button>' +
+      '<button type="button" class="f-pill' + (state.quizScope === 'weak' ? ' active' : '') + '" data-qscope="weak">🎯 Weak Spots</button>' +
+      AC_RULES.map(r =>
+        '<button type="button" class="f-pill' + (state.quizScope === r.id ? ' active' : '') + '" data-qscope="' + r.id + '" title="' + esc(r.sutra) + '">' +
+          esc(r.nameSa.split('-')[0].split(' ')[0] + ' (' + r.code + ')') +
+        '</button>'
+      ).join('');
+
+    el.querySelectorAll('[data-qscope]').forEach(b => b.addEventListener('click', () => {
+      state.quizScope = b.getAttribute('data-qscope');
+      renderQuizScopeRow();
+      nextQuestion();
+    }));
+  }
+
+  function renderStatsBar() {
+    const m = state.mastery;
+    const acc = m.totalAttempts > 0 ? Math.round((m.totalCorrect / m.totalAttempts) * 100) : 0;
+    document.getElementById('quiz-stats-pills').innerHTML =
+      '<span class="pill accent">🔥 Streak: ' + m.streak + ' (Best: ' + m.bestStreak + ')</span>' +
+      '<span class="pill green">✓ Accuracy: ' + acc + '% (' + m.totalCorrect + '/' + m.totalAttempts + ')</span>' +
+      '<span class="pill blue">Scope: ' + esc(state.quizScope === 'all' ? 'All 10 Rules' : (state.quizScope === 'weak' ? 'Weak Spots (' + getWeakRuleIds().length + ')' : getRuleById(state.quizScope).nameSa)) + '</span>';
+  }
+
+  function renderMasteryGrid() {
+    const el = document.getElementById('mastery-grid');
+    const byR = state.mastery.byRule || {};
+    el.innerHTML = AC_RULES.map(r => {
+      const s = byR[r.id] || { correct: 0, attempts: 0 };
+      const pct = s.attempts > 0 ? Math.round((s.correct / s.attempts) * 100) : 0;
+      const statusCol = s.attempts === 0 ? '#94A3B8' : (pct >= 85 ? '#166534' : (pct >= 60 ? '#B45309' : '#B91C1C'));
+      const statusLbl = s.attempts === 0 ? 'Not started' : (pct >= 85 ? 'Mastered' : (pct >= 60 ? 'Practicing' : 'Needs Review'));
+      return (
+        '<button type="button" class="m-tile" data-m-rule="' + r.id + '">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
+            '<strong class="dev" style="font-size:16px; color:var(--ink);">' + esc(r.nameSa.split('(')[0].trim()) + '</strong>' +
+            '<span style="font-size:10.5px; font-weight:800; color:' + statusCol + ';">' + esc(statusLbl) + '</span>' +
+          '</div>' +
+          '<div style="font-size:11px; color:var(--ink-muted);">' + esc(r.code) + ' • ' + s.correct + '/' + s.attempts + ' (' + pct + '%)</div>' +
+          '<div class="m-bar-bg"><div class="m-bar-fill" style="width:' + pct + '%; background:' + statusCol + ';"></div></div>' +
+        '</button>'
+      );
+    }).join('');
+    el.querySelectorAll('[data-m-rule]').forEach(b => b.addEventListener('click', () => {
+      state.quizScope = b.getAttribute('data-m-rule');
+      renderQuizScopeRow();
+      nextQuestion();
+    }));
+  }
+
+  function recordResult(ruleId, isCorrect) {
+    const m = state.mastery;
+    m.totalAttempts += 1;
+    if (isCorrect) {
+      m.totalCorrect += 1;
+      m.streak += 1;
+      if (m.streak > m.bestStreak) m.bestStreak = m.streak;
+    } else {
+      m.streak = 0;
+    }
+    if (!m.byRule[ruleId]) m.byRule[ruleId] = { correct: 0, attempts: 0 };
+    m.byRule[ruleId].attempts += 1;
+    if (isCorrect) m.byRule[ruleId].correct += 1;
+    saveMastery(m);
+    renderStatsBar();
+    renderMasteryGrid();
+  }
+
+  function nextQuestion() {
+    const scope = state.quizScope === 'weak' ? getWeakRuleIds() : state.quizScope;
+    const q = generateAcQuizQuestion({
+      ruleScope: scope,
+      qMode: state.quizMode,
+      recentKeys: state.recentKeys,
+    });
+    state.currentQ = q;
+    state.answered = false;
+    state.lastWasCorrect = false;
+    state.lastChosenText = '';
+    state.lastWhyWrong = '';
+    state.recentKeys.push(q.key);
+    if (state.recentKeys.length > 14) state.recentKeys.shift();
+    renderQuizCard();
+    renderStatsBar();
+  }
+
+  function normalizeUserAnswer(raw) {
+    return romanToDevaSimple(raw)
+      .replace(/[।॥,.;!?]/g, '')
+      .replace(/\s*\+\s*/g, ' + ')
+      .replace(/\s+/g, ' ')
+      .replace(/ं(?=\s|$)/g, 'म्')
+      .trim();
+  }
+
+  function submitChoice(opt) {
+    if (state.answered || !state.currentQ) return;
+    state.answered = true;
+    state.lastWasCorrect = !!opt.isCorrect;
+    state.lastChosenText = opt.text;
+    state.lastWhyWrong = opt.whyWrong || '';
+    recordResult(state.currentQ.ruleId, state.lastWasCorrect);
+    renderQuizCard();
+  }
+
+  function submitTypedAnswer(rawVal) {
+    if (state.answered || !state.currentQ || !rawVal.trim()) return;
+    const normUser = normalizeUserAnswer(rawVal);
+    const q = state.currentQ;
+    const accepted = (q.acceptedAnswers || [q.correctAnswer]).map(a => normalizeUserAnswer(a));
+    const isOk = accepted.some(a => a === normUser || a.replace(/म्/g, 'ं') === normUser.replace(/म्/g, 'ं'));
+    state.answered = true;
+    state.lastWasCorrect = isOk;
+    state.lastChosenText = normUser;
+    state.lastWhyWrong = isOk ? '' : `Your answer "${normUser}" differs from Pāṇinian form "${q.correctAnswer}".`;
+    recordResult(q.ruleId, isOk);
+    renderQuizCard();
+  }
+
+  function renderQuizCard() {
+    const el = document.getElementById('quiz-card');
+    const q = state.currentQ;
+    if (!q) return;
+
+    let promptHTML = '';
+    if (q.mode === 'sentence') {
+      const hlSent = esc(q.sentence).replace(/\[([^\]]+)\]/g, '<span class="hl-bracket">$1</span>');
+      promptHTML =
+        '<div class="quiz-prompt-big">' + hlSent + '</div>' +
+        '<div style="text-align:center; font-size:13px; color:var(--ink-muted);"><em>“' + esc(q.sentenceEn) + '”</em></div>';
+    } else if (q.mode === 'combine') {
+      promptHTML =
+        '<div class="quiz-prompt-big">' + esc(q.w1) + ' <span style="color:var(--accent);">+</span> ' + esc(q.w2) + ' <span style="color:var(--accent);">= ?</span></div>' +
+        (q.contextHint ? '<div style="text-align:center;"><span class="pill amber">' + esc(q.contextHint) + '</span></div>' : '');
+    } else if (q.mode === 'split') {
+      promptHTML =
+        '<div class="quiz-prompt-big">' + esc(q.joined) + ' <span style="color:var(--accent);">= ? + ?</span></div>';
+    } else {
+      promptHTML =
+        '<div class="quiz-prompt-big">' + esc(q.w1) + ' <span style="color:var(--accent);">+</span> ' + esc(q.w2) + ' <span style="color:var(--accent);">=</span> <span style="color:var(--green);">' + esc(q.joined) + '</span></div>';
+    }
+
+    let answerAreaHTML = '';
+    if (state.answerStyle === 'mcq' || q.mode === 'identify') {
+      const keys = ['A', 'B', 'C', 'D'];
+      answerAreaHTML =
+        '<div class="mcq-grid">' +
+          q.options.map((opt, idx) => {
+            let cls = '';
+            if (state.answered) {
+              if (opt.isCorrect) cls = ' correct';
+              else if (opt.text === state.lastChosenText) cls = ' wrong';
+            }
+            return '<button type="button" class="mcq-btn' + cls + '" data-opt-idx="' + idx + '"' + (state.answered ? ' disabled' : '') + '>' +
+              '<span class="mcq-key">' + keys[idx] + '</span>' +
+              '<span>' + esc(opt.text) + '</span>' +
+            '</button>';
+          }).join('') +
+        '</div>';
+    } else {
+      const ph = q.mode === 'split' || q.subTask === 'split'
+        ? 'Type split: e.g. इति + आदि (or iti + adi)...'
+        : 'Type combined form: Devanagari or Roman/ITRANS...';
+      answerAreaHTML =
+        '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">' +
+          '<input id="quiz-type-in" class="lab-input" type="text" placeholder="' + esc(ph) + '" value="' + esc(state.answered ? state.lastChosenText : '') + '"' + (state.answered ? ' disabled' : '') + ' style="font-size:22px;">' +
+          '<button id="btn-submit-typed" class="btn primary" type="button"' + (state.answered ? ' disabled' : '') + ' style="padding:11px 18px;">Check Answer</button>' +
+        '</div>';
+    }
+
+    let feedbackHTML = '';
+    if (state.answered) {
+      feedbackHTML =
+        '<div class="feedback-box ' + (state.lastWasCorrect ? 'ok' : 'bad') + '">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+            '<strong style="font-size:15px; color:' + (state.lastWasCorrect ? 'var(--green)' : 'var(--red)') + ';">' +
+              (state.lastWasCorrect ? '✓ Correct! Excellent!' : '✗ Not quite — let\'s lock in the exact rule:') +
+            '</strong>' +
+            '<a href="../ashtadhyayi/?sutra=' + encodeURIComponent(q.rule.code) + '" target="_blank" rel="noopener" class="pill blue" style="text-decoration:none;">📜 ' + esc(q.sutra) + ' ↗</a>' +
+          '</div>' +
+          (!state.lastWasCorrect && state.lastWhyWrong ? '<div style="font-size:13px; color:#991B1B;"><strong>Why that trap was wrong:</strong> ' + esc(state.lastWhyWrong) + '</div>' : '') +
+          '<div class="dev" style="font-size:19px; font-weight:700; color:var(--ink);">' + esc(q.w1 + ' + ' + q.w2 + ' = ' + q.joined) + ' &nbsp;•&nbsp; <span style="color:var(--accent-dark);">' + esc(q.formula) + '</span></div>' +
+          '<div style="font-size:13px; color:#2B2620;"><strong>Explanation:</strong> ' + esc(q.explanation) + '</div>' +
+          '<div style="font-size:12.5px; color:#14532D;"><strong>🧠 Memory Tip:</strong> ' + esc(q.rule.mnemonic) + '</div>' +
+          '<div style="display:flex; gap:8px; margin-top:4px; flex-wrap:wrap;">' +
+            '<button type="button" class="btn primary" id="btn-fb-next">Next Question → (Enter)</button>' +
+            '<button type="button" class="btn sm" id="btn-fb-lab">🧪 Open in Live Lab</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    el.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+        '<strong style="font-size:14px; color:var(--accent-dark);">' + esc(q.promptTitle) + '</strong>' +
+        '<span class="pill purple">' + (state.answered ? esc(q.rule.nameSa + ' (' + q.rule.code + ')') : 'Solve to reveal sūtra') + '</span>' +
+      '</div>' +
+      promptHTML +
+      answerAreaHTML +
+      feedbackHTML;
+
+    el.querySelectorAll('[data-opt-idx]').forEach(b => b.addEventListener('click', () => {
+      submitChoice(q.options[Number(b.getAttribute('data-opt-idx'))]);
+    }));
+    const typeInp = el.querySelector('#quiz-type-in');
+    if (typeInp && !state.answered) {
+      typeInp.focus();
+      typeInp.addEventListener('keydown', e => { if (e.key === 'Enter') submitTypedAnswer(typeInp.value); });
+      el.querySelector('#btn-submit-typed')?.addEventListener('click', () => submitTypedAnswer(typeInp.value));
+    }
+    el.querySelector('#btn-fb-next')?.addEventListener('click', nextQuestion);
+    el.querySelector('#btn-fb-lab')?.addEventListener('click', () => {
+      document.getElementById('lab-w1').value = q.w1;
+      document.getElementById('lab-w2').value = q.w2;
+      document.getElementById('chk-padanta').checked = q.ruleId !== 'ayadi';
+      document.getElementById('chk-dual').checked = q.ruleId === 'prakritibhava';
+      document.getElementById('chk-upa').checked = q.ruleId === 'pararupa' || q.ruleId === 'vrddhi_apavada';
+      setTab('lab');
+      runLab();
+    });
+  }
+
+  document.querySelectorAll('[data-qmode]').forEach(b => b.addEventListener('click', () => {
+    state.quizMode = b.getAttribute('data-qmode');
+    document.querySelectorAll('[data-qmode]').forEach(x => x.classList.toggle('active', x === b));
+    nextQuestion();
+  }));
+  document.getElementById('ans-style-mcq').addEventListener('click', () => {
+    state.answerStyle = 'mcq';
+    document.getElementById('ans-style-mcq').classList.add('active');
+    document.getElementById('ans-style-type').classList.remove('active');
+    renderQuizCard();
+  });
+  document.getElementById('ans-style-type').addEventListener('click', () => {
+    state.answerStyle = 'type';
+    document.getElementById('ans-style-type').classList.add('active');
+    document.getElementById('ans-style-mcq').classList.remove('active');
+    renderQuizCard();
+  });
+  document.getElementById('btn-next-q').addEventListener('click', nextQuestion);
+  document.getElementById('btn-drill-weak').addEventListener('click', () => {
+    state.quizScope = 'weak';
+    renderQuizScopeRow();
+    nextQuestion();
+  });
+  document.getElementById('btn-reset-stats').addEventListener('click', () => {
+    state.mastery = { streak: 0, bestStreak: 0, totalCorrect: 0, totalAttempts: 0, byRule: {} };
+    saveMastery(state.mastery);
+    renderStatsBar();
+    renderMasteryGrid();
+  });
+
+  // Keyboard shortcuts in Quiz tab (A/B/C/D for MCQ, Enter for Next Question)
+  window.addEventListener('keydown', e => {
+    if (state.activeTab !== 'quiz') return;
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.key === 'Enter' && state.answered) { nextQuestion(); return; }
+    if (!state.answered && state.answerStyle === 'mcq' && state.currentQ) {
+      const idx = ['a', 'b', 'c', 'd'].indexOf(e.key.toLowerCase());
+      if (idx !== -1 && state.currentQ.options[idx]) submitChoice(state.currentQ.options[idx]);
+    }
+  });
+
+  // Initial renders
+  renderMatrix();
+  renderRulesGrid();
+  renderLabPresets();
+  runLab();
+  renderQuizScopeRow();
+  renderStatsBar();
+  renderMasteryGrid();
+
+  // Optional URL hash/param support (#quiz, #lab, ?sutra=yan)
+  const up = new URLSearchParams(window.location.search);
+  if (up.get('sutra') && AC_RULES.some(r => r.id === up.get('sutra'))) {
+    state.quizScope = up.get('sutra');
+    setTab('quiz');
+    renderQuizScopeRow();
+    nextQuestion();
+  } else if (window.location.hash === '#quiz') {
+    setTab('quiz');
+  } else if (window.location.hash === '#lab') {
+    setTab('lab');
+  }
+})();
+</script>
+</body>
+</html>
