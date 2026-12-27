@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>वाग्धेनुः • Vāgdhenu AI Sanskrit Chanting (100% Client-Side WebGPU)</title>
+<meta name="description" content="100% client-side WebGPU &amp; WASM SIMD Sanskrit śloka-to-chant neural synthesizer with persistent browser model caching, Pāṇinian Guru/Laghu scansion, and full prosodic controls.">
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.all.min.js" defer></script>
+<style>
+@font-face {
+  font-family: 'Shobhika';
+  src: url('../portal/fonts/Shobhika-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Shobhika';
+  src: url('../portal/fonts/Shobhika-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #FAF7F0;
+  --surface: #FFFFFF;
+  --surface-warm: #F6EFE3;
+  --surface-soft: #FDFBF7;
+  --border: #E4DBC9;
+  --border-strong: #CEBE9E;
+  --ink: #1D1B18;
+  --ink-muted: #5F574D;
+  --accent: #8C4A22;
+  --accent-dark: #693414;
+  --accent-soft: #F7ECE2;
+  --crimson: #8F2414;
+  --crimson-dark: #6E1A0D;
+  --crimson-soft: #FDF0ED;
+  --green: #166534;
+  --green-bg: #ECFDF5;
+  --green-bdr: #86EFAC;
+  --blue: #1D4ED8;
+  --blue-bg: #EFF6FF;
+  --blue-bdr: #93C5FD;
+  --amber: #B45309;
+  --amber-bg: #FFFBEB;
+  --amber-bdr: #FDE68A;
+  --teal: #0F766E;
+  --teal-bg: #F0FDFA;
+  --teal-bdr: #99F6E4;
+  --purple: #6D28D9;
+  --purple-bg: #F5F3FF;
+  --dev: 'Shobhika', 'Devanagari Sangam MN', 'Noto Serif Devanagari', serif;
+  --ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--ui);
+  background: radial-gradient(circle at 18% 0%, #FFFDF8 0%, var(--bg) 55%, #F3ECDD 100%);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dev { font-family: var(--dev); }
+.mono { font-family: var(--mono); }
+.hidden { display: none !important; }
+
+.wrap {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 16px 16px 56px;
+}
+
+/* Header */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid var(--border);
+}
+
+.brand h1 {
+  font-family: var(--dev);
+  font-size: clamp(26px, 4vw, 35px);
+  color: var(--crimson-dark);
+  line-height: 1.12;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand-badge {
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--crimson-soft);
+  color: var(--crimson);
+  border: 1px solid #F2C4BA;
+}
+
+.brand-sub {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.nav-pill {
+  text-decoration: none;
+  font-family: var(--dev);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  padding: 5px 12px;
+  border-radius: 999px;
+  transition: all 0.14s ease;
+}
+
+.nav-pill:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+/* Hardware & Persistent Cache Bar */
+.cache-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 10px rgba(45, 29, 10, 0.04);
+}
+
+.cache-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-warm);
+  color: var(--ink);
+}
+
+.status-pill.ok {
+  background: var(--green-bg);
+  border-color: var(--green-bdr);
+  color: var(--green);
+}
+
+.status-pill.gpu {
+  background: var(--blue-bg);
+  border-color: var(--blue-bdr);
+  color: var(--blue);
+}
+
+.status-pill.warn {
+  background: var(--amber-bg);
+  border-color: var(--amber-bdr);
+  color: var(--amber);
+}
+
+.cache-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.13s ease;
+  text-decoration: none;
+}
+
+.mini-btn:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+.mini-btn.primary {
+  background: var(--teal-bg);
+  border-color: var(--teal-bdr);
+  color: var(--teal);
+}
+
+.mini-btn.primary:hover:not(:disabled) {
+  background: #CCFBF1;
+  border-color: var(--teal);
+}
+
+.mini-btn.danger {
+  color: #B91C1C;
+  border-color: #FECACA;
+  background: #FEF2F2;
+}
+
+.mini-btn.danger:hover:not(:disabled) {
+  background: #FEE2E2;
+  border-color: #DC2626;
+}
+
+.mini-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.toggle-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Main Layout */
+.studio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 16px rgba(45, 29, 10, 0.045);
+}
+
+.card + .card {
+  margin-top: 14px;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--accent-dark);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.card-sub {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+/* Presets */
+.presets-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.chip-btn {
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.chip-btn:hover {
+  border-color: var(--crimson);
+  background: var(--crimson-soft);
+  color: var(--crimson-dark);
+}
+
+.chip-btn.active {
+  background: var(--crimson);
+  border-color: var(--crimson-dark);
+  color: #FFFFFF;
+}
+
+/* Verse Textarea */
+.verse-box {
+  width: 100%;
+  min-height: 112px;
+  resize: vertical;
+  font-family: var(--dev);
+  font-size: clamp(20px, 2.4vw, 24px);
+  line-height: 1.55;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border-strong);
+  background: #FFFDF9;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.14s, box-shadow 0.14s;
+}
+
+.verse-box:focus {
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 3px rgba(143, 36, 20, 0.12);
+}
+
+.input-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.notice-tip {
+  font-size: 11.8px;
+  color: var(--amber);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-bdr);
+  border-radius: 10px;
+  padding: 6px 10px;
+  margin-top: 9px;
+  line-height: 1.45;
+}
+
+/* Controls Grid */
+.controls-panel {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--border);
+}
+
+.ctrl-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ctrl-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .ctrl-grid-2, .ctrl-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ctrl-field {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 11px;
+}
+
+.ctrl-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.ctrl-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.ctrl-val {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--crimson-dark);
+  background: var(--crimson-soft);
+  padding: 1px 7px;
+  border-radius: 6px;
+}
+
+.ctrl-select, .ctrl-input {
+  width: 100%;
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--ink);
+  outline: none;
+}
+
+.ctrl-select:focus, .ctrl-input:focus {
+  border-color: var(--crimson);
+}
+
+.ctrl-range {
+  width: 100%;
+  accent-color: var(--crimson);
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.ctrl-hint {
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.seed-row {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.seed-row .ctrl-input {
+  width: 82px;
+  font-family: var(--mono);
+  text-align: center;
+}
+
+.advanced-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+}
+
+/* Primary Chant CTA + Progress */
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.chant-btn {
+  flex: 1 1 240px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-family: var(--ui);
+  font-size: 15.5px;
+  font-weight: 800;
+  padding: 13px 20px;
+  border-radius: 12px;
+  border: 2px solid var(--crimson-dark);
+  background: linear-gradient(135deg, #9A2917 0%, #7A1E0F 100%);
+  color: #FFFDF8;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(122, 30, 15, 0.22);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+.chant-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 22px rgba(122, 30, 15, 0.3);
+  filter: brightness(1.04);
+}
+
+.chant-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+  transform: none;
+}
+
+.stop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 800;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #F2B8B5;
+  background: #FEF2F2;
+  color: #B91C1C;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.stop-btn:hover:not(:disabled) {
+  background: #FEE2E2;
+  border-color: #DC2626;
+}
+
+.stop-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.progress-box {
+  margin-top: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+
+.progress-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.progress-timer {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--crimson);
+  white-space: nowrap;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: #EAE1D2;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8F2414, #C46A1A, #D99B26);
+  transition: width 0.2s ease;
+}
+
+/* Audio Player & Waveform */
+.player-card {
+  margin-top: 14px;
+  background: linear-gradient(180deg, #FFFDF9 0%, #FBF4E7 100%);
+  border: 2px solid #DEC8A8;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.waveform-canvas {
+  width: 100%;
+  height: 76px;
+  display: block;
+  border-radius: 9px;
+  background: rgba(143, 36, 20, 0.04);
+  border: 1px solid #EAE0CF;
+  margin-bottom: 10px;
+}
+
+.audio-el {
+  width: 100%;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.player-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.telemetry-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed #DFCFAF;
+}
+
+.tele-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+}
+
+/* Scansion & Chandas Inspector */
+.meter-hero {
+  background: linear-gradient(135deg, #FDF6EC 0%, #F8EBD8 100%);
+  border: 1.5px solid #DFC49D;
+  border-radius: 12px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+}
+
+.meter-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--crimson-dark);
+}
+
+.meter-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.scansion-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.scansion-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.scansion-pada {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 9px;
+}
+
+.scansion-pada-head {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.scansion-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.syl-pill {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 34px;
+  padding: 3px 6px 4px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: help;
+}
+
+.syl-pill.guru {
+  background: #FDF0ED;
+  border-color: #EDBFB5;
+  color: #7A1E0F;
+}
+
+.syl-pill.laghu {
+  background: #EFFAF7;
+  border-color: #A7E3D7;
+  color: #0F625B;
+}
+
+.syl-mark {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.syl-txt {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.routing-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+}
+
+.routing-piece {
+  font-size: 14px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #FFFFFF;
+  border: 1px solid #EAE1D2;
+  margin-top: 5px;
+  word-break: break-word;
+}
+
+.slp-box {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  background: #F6F1E7;
+  border-radius: 8px;
+  padding: 7px 10px;
+  word-break: break-word;
+}
+
+/* Cache Files Breakdown */
+.cache-files-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cache-file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.cache-badge-yes {
+  color: var(--green);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cache-badge-no {
+  color: var(--amber);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Session History */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.history-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.history-verse {
+  font-family: var(--dev);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.history-meta {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+/* Footer */
+footer {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1.5px solid var(--border);
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  line-height: 1.65;
+}
+
+footer a {
+  color: var(--accent-dark);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+details > summary {
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--accent-dark);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+details > summary::-webkit-details-marker { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>
+        <span>वाग्धेनुः · Vāgdhenu</span>
+        <span class="brand-badge">100% Client-Side WebGPU</span>
+      </h1>
+      <div class="brand-sub">Vṛtta-aware Sanskrit Śloka &amp; Sūtra Neural Chanting running directly in your browser · Persistent offline model cache · Zero server needed</div>
+    </div>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a class="nav-pill" href="../">← Main Hub</a>
+      <a class="nav-pill" href="../vakya/">वाक्यम्</a>
+      <a class="nav-pill" href="../ashtadhyayi/">अष्टाध्यायी</a>
+      <a class="nav-pill" href="../kridanta/">कृदन्तम्</a>
+      <a class="nav-pill" href="../sandhi/">अच्-सन्धिः</a>
+      <a class="nav-pill" href="../transliterate/">लिप्यन्तरणम्</a>
+    </nav>
+  </header>
+
+  <!-- Live Hardware & Persistent Browser Cache Bar -->
+  <section class="cache-bar" aria-label="WebGPU and Browser Model Cache Status">
+    <div class="cache-info">
+      <span class="status-pill gpu" id="hwBadge">Detecting WebGPU / WASM...</span>
+      <span class="status-pill" id="coiBadge">Threads: checking...</span>
+      <span class="status-pill warn" id="cacheSummaryBadge">Checking persistent cache...</span>
+    </div>
+    <div class="cache-actions">
+      <label class="toggle-inline" title="Automatically load cached weights and compile WebGPU shaders when this page opens">
+        <input type="checkbox" id="autoWarmToggle" checked>
+        Auto-warm on load
+      </label>
+      <button type="button" class="mini-btn primary" id="precacheBtn">⚡ Pre-Download &amp; Warm</button>
+      <button type="button" class="mini-btn danger" id="clearCacheBtn">🗑️ Clear Cache</button>
+    </div>
+  </section>
+
+  <main class="studio-grid">
+    <!-- LEFT COLUMN: Input, Full Feature Controls, Synthesize & Audio Player -->
+    <div>
+      <section class="card" aria-label="Sanskrit Verse Input and Synthesis Controls">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🎙️ Śloka &amp; Sūtra Chanting Studio</h2>
+            <div class="card-sub">Paste Devanagari, Kannada, Telugu, Malayalam, Tamil, Bengali, or Gujarati — or convert Roman/IAST below.</div>
+          </div>
+        </div>
+
+        <div class="presets-wrap" id="presetChips" aria-label="Preset Sanskrit verses"></div>
+
+        <textarea id="shlokaInput" class="verse-box" rows="4" spellcheck="false" aria-label="Sanskrit verse or sutra text">वागर्थाविव संपृक्तौ वागर्थप्रतिपत्तये ।
+जगतः पितरौ वन्दे पार्वतीपरमेश्वरौ ॥</textarea>
+
+        <div class="input-toolbar">
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="mini-btn" id="convertRomanBtn" title="Convert Roman / IAST / Harvard-Kyoto text in the box above into Devanagari">🔤 Roman/IAST → Devanagari</button>
+            <button type="button" class="mini-btn" id="cleanVerseBtn" title="Strip extra numerals, Vedic accent marks, and non-standard punctuation">✨ Clean Diacritics</button>
+            <button type="button" class="mini-btn" id="clearTextBtn">✕ Clear</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <a class="mini-btn" id="openTranslitBtn" href="../transliterate/">⌨️ Full Transliterator</a>
+            <a class="mini-btn" id="openVakyaBtn" href="../vakya/">🕸️ Open in Vākya</a>
+          </div>
+        </div>
+
+        <div class="notice-tip">
+          <strong>Tip:</strong> Vāgdhenu is trained for <strong>classical Sanskrit meters &amp; Pāṇinian sūtras</strong> (not Vedic <em>udātta/svarita</em> accent marks). For prose or grammar sūtras (like <em>Aṣṭādhyāyī</em>), select <strong>Gadya (Prose / Sūtra)</strong> below.
+        </div>
+
+        <!-- FULL FEATURE CONTROLS -->
+        <div class="controls-panel">
+          <div class="ctrl-grid-2">
+            <div class="ctrl-field">
+              <div class="ctrl-label-row">
+                <label class="ctrl-label" for="backendSelect">Execution Engine</label>
+                <span class="ctrl-val" id="backendTag">AUTO</span>
+              </div>
+              <select id="backendSelect" class="ctrl-select">
+                <option value="onnx">🚀 ONNX WebGPU (Desktop GPU · ~265 MB)</option>
+                <option value="wasm">⚡ WASM SIMD (CPU / Mobile · ~279 MB)</option>
+              </select>
+              <div class="ctrl-hint">Models cache permanently in Browser Cache API across reloads.</div>
+            </div>
+
+            <div class="ctrl-field">
+              <div class="ctrl-label-row">
+                <label class="ctrl-label" for="meterSelect">Vṛtta (Meter / Melody)</label>
+                <span class="ctrl-val" id="meterModeTag">AUTO</span>
+              </div>
+              <select id="meterSelect" class="ctrl-select">
+                <option value="auto">✨ Auto-Detect Chandas Meter</option>
+                <option value="anuṣṭubh">Anuṣṭubh (8 × 4 · Epic Śloka)</option>
+                <option value="vasantatilakā">Vasantatilakā (14 × 4)</option>
+                <option value="śārdūlavikrīḍita">Śārdūlavikrīḍita (19 × 4)</option>
+                <option value="sragdharā">Sragdharā (21 × 4)</option>
+                <option value="upajāti">Upajāti (11 × 4)</option>
+                <option value="indravajrā">Indravajrā (11 × 4)</option>
+                <option value="upendravajrā">Upendravajrā (11 × 4)</option>
+                <option value="vaṃśastha">Vaṃśastha (12 × 4)</option>
+                <option value="indravaṃśā">Indravaṃśā (12 × 4)</option>
+                <option value="mālinī">Mālinī (15 × 4)</option>
+                <option value="bhujaṅgaprayāta">Bhujaṅgaprayāta (12 × 4)</option>
+                <option value="drutavilambita">Drutavilambita (12 × 4)</option>
+                <option value="śālinī">Śālinī (11 × 4)</option>
+                <option value="rathoddhatā">Rathoddhatā (11 × 4)</option>
+                <option value="pramāṇikā">Pramāṇikā (8 × 4)</option>
+                <option value="vrutta-1">Vrutta-1 (General Stotra)</option>
+                <option value="gadya">Gadya (Prose / Pāṇini Sūtra)</option>
+                <option value="gadya_mbtn">Gadya MBTN (Epic Prose)</option>
+              </select>
+              <div class="ctrl-hint">Override to experiment chanting any verse in a different melody!</div>
+            </div>
+          </div>
+
+          <div class="ctrl-grid-2" style="margin-top:10px;">
+            <div class="ctrl-field">
+              <div class="ctrl-label-row">
+                <label class="ctrl-label" for="nfeRange">Quality Steps (NFE)</label>
+                <span class="ctrl-val" id="nfeVal">7</span>
+              </div>
+              <input type="range" id="nfeRange" class="ctrl-range" min="3" max="16" step="1" value="7">
+              <div class="ctrl-hint">3–4: ultra-fast preview · 7: balanced studio · 10–16: max fidelity</div>
+            </div>
+
+            <div class="ctrl-field">
+              <div class="ctrl-label-row">
+                <label class="ctrl-label" for="cfgRange">CFG Melody Strength</label>
+                <span class="ctrl-val" id="cfgVal">3.0</span>
+              </div>
+              <input type="range" id="cfgRange" class="ctrl-range" min="1.0" max="5.0" step="0.1" value="3.0">
+              <div class="ctrl-hint">Default 3.0 · Lower = freer voice · Higher = stricter meter contour</div>
+            </div>
+
+            <div class="ctrl-field">
+              <div class="ctrl-label-row">
+                <label class="ctrl-label" for="speedRange">Chant Tempo (Speed)</label>
+                <span class="ctrl-val" id="speedVal">0.90×</span>
+              </div>
+              <input type="range" id="speedRange" class="ctrl-range" min="0.60" max="1.35" step="0.05" value="0.90">
+              <div class="ctrl-hint">0.70× for slow syllable study · 0.90× canonical · 1.15× brisk</div>
+            </div>
+
+            <div class="ctrl-field">
+              <div class="ctrl-label-row">
+                <label class="ctrl-label" for="pauseRange">Pāda Pause Length</label>
+                <span class="ctrl-val" id="pauseVal">1.0×</span>
+              </div>
+              <input type="range" id="pauseRange" class="ctrl-range" min="0.4" max="2.5" step="0.1" value="1.0">
+              <div class="ctrl-hint">Increase to 1.8×–2.5× for repeat-after-me memorization pauses</div>
+            </div>
+          </div>
+
+          <div class="ctrl-grid-3" style="margin-top:10px;">
+            <div class="ctrl-field">
+              <div class="ctrl-label-row">
+                <label class="ctrl-label" for="seedInput">Noise Seed</label>
+                <span class="ctrl-val" id="seedTag">Baked</span>
+              </div>
+              <div class="seed-row">
+                <input type="number" id="seedInput" class="ctrl-input" value="60" min="0" max="999999" step="1">
+                <button type="button" class="mini-btn" id="randSeedBtn" title="Pick a random seed for vocal variation">🎲</button>
+                <button type="button" class="mini-btn" id="canonSeedBtn" title="Reset to canonical seed 60">60</button>
+              </div>
+              <div class="ctrl-hint">60 uses canonical baked latent; others vary vocal inflection.</div>
+            </div>
+
+            <div class="ctrl-field">
+              <div class="ctrl-label-row">
+                <label class="ctrl-label" for="chunkModeSelect">Streaming Split</label>
+              </div>
+              <select id="chunkModeSelect" class="ctrl-select">
+                <option value="auto">Auto (Device Optimal)</option>
+                <option value="hemistich">2 Hemistichs (Smoothest)</option>
+                <option value="pada">4 Pādas (Fastest Start)</option>
+              </select>
+              <div class="ctrl-hint">Pāda mode starts playing Part 1 sooner while rendering Part 2+.</div>
+            </div>
+
+            <div class="ctrl-field">
+              <div class="ctrl-label-row">
+                <label class="ctrl-label" for="refModeSelect">Reference Prompt</label>
+              </div>
+              <select id="refModeSelect" class="ctrl-select">
+                <option value="auto">Auto (Optimal)</option>
+                <option value="full">Full Reference (Richest)</option>
+                <option value="compact">Compact Tail (Faster)</option>
+              </select>
+              <div class="ctrl-hint">Full uses complete reference meter; Compact speeds up CPU.</div>
+            </div>
+          </div>
+
+          <div class="advanced-strip">
+            <label class="toggle-inline">
+              <input type="checkbox" id="sandhiToggle" checked>
+              Apply Chanting Phonetic Sandhi (Visarga echo, Satva, Homorganic Anusvāra)
+            </label>
+            <button type="button" class="mini-btn" id="resetControlsBtn">↺ Reset Defaults</button>
+          </div>
+        </div>
+
+        <!-- Synthesize / Stop Bar -->
+        <div class="action-bar">
+          <button type="button" class="chant-btn" id="chantBtn">
+            <span>🔊</span>
+            <span class="chant-btn-label">Chant Śloka in Browser</span>
+          </button>
+          <button type="button" class="stop-btn" id="stopBtn" disabled>⏹ Stop</button>
+        </div>
+
+        <div class="progress-box" aria-live="polite">
+          <div class="progress-head">
+            <span id="statusText">Ready — models run 100% locally in your browser &amp; cache across reloads.</span>
+            <span class="progress-timer" id="statusTimer">0.0s</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <!-- Live Audio Player & Waveform -->
+        <div class="player-card hidden" id="playerCard">
+          <canvas id="waveformCanvas" class="waveform-canvas" width="900" height="150"></canvas>
+          <audio id="audioPlayer" class="audio-el" controls preload="auto"></audio>
+          <div class="player-tools">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+              <label class="toggle-inline">
+                <input type="checkbox" id="loopToggle">
+                🔁 Loop Chant
+              </label>
+              <label class="toggle-inline">
+                Playback:
+                <select id="playbackRateSelect" class="ctrl-select" style="width:auto; padding:3px 7px; font-size:12px;">
+                  <option value="0.75">0.75×</option>
+                  <option value="0.85">0.85×</option>
+                  <option value="1" selected>1.0×</option>
+                  <option value="1.15">1.15×</option>
+                  <option value="1.25">1.25×</option>
+                </select>
+              </label>
+            </div>
+            <a id="downloadLink" class="mini-btn primary" download="vagdhenu_chant.wav" href="#">⬇️ Download 24 kHz WAV</a>
+          </div>
+          <div class="telemetry-strip" id="telemetryStrip"></div>
+        </div>
+      </section>
+
+      <!-- Session Chant History -->
+      <section class="card hidden" id="historyCard" aria-label="Session Chant History">
+        <div class="card-head">
+          <h2 class="card-title">🕒 Session Takes (A/B Compare)</h2>
+          <button type="button" class="mini-btn" id="clearHistoryBtn">Clear History</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: Live Pāṇinian Scansion, Phonetic Routing & Cache Inspector -->
+    <div>
+      <section class="card" aria-label="Live Paninian Chandas Scansion">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">📐 Live Chandas &amp; Akṣara Scansion</h2>
+            <div class="card-sub">Instant sub-millisecond Pāṇinian syllable &amp; Guru/Laghu analysis</div>
+          </div>
+          <span class="status-pill" id="scansionSpeedBadge">0.2 ms</span>
+        </div>
+
+        <div class="meter-hero">
+          <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--accent-dark);">Detected Vṛtta Meter</div>
+          <div class="meter-name" id="detectedMeterTitle">anuṣṭubh</div>
+          <div class="meter-meta">
+            <span class="tele-tag" id="scriptDetectedLabel">Script: Devanagari</span>
+            <span class="tele-tag" id="syllableCountLabel">32 syllables</span>
+            <span class="tele-tag" id="hemistichSyllsBadge">16 + 16 akṣaras</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+            <button type="button" class="mini-btn" id="useAutoMeterBtn">✨ Use Auto Meter</button>
+            <button type="button" class="mini-btn" id="useGadyaBtn">📖 Switch to Gadya (Sūtra/Prose)</button>
+          </div>
+        </div>
+
+        <div class="scansion-legend">
+          <span><span class="legend-dot" style="background:#8F2414;"></span><strong>ˉ Guru (Heavy):</strong> Long vowel, conjunct cluster, anusvāra, visarga, or pāda-final</span>
+          <span><span class="legend-dot" style="background:#0F766E;"></span><strong>˘ Laghu (Light):</strong> Short open syllable</span>
+        </div>
+
+        <div class="scansion-container" id="scansionContainer"></div>
+
+        <div class="routing-box">
+          <div style="font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:var(--accent-dark);">
+            Zero-Schwa-Deletion Phonetic Routing (Kannada Script Bridge)
+          </div>
+          <div style="font-size:11.5px; color:var(--ink-muted); margin-top:2px;">
+            Vāgdhenu routes Sanskrit phonetically through Kannada akṣaras so final inherent <em>'a'</em> vowels are never dropped (unlike Hindi TTS).
+          </div>
+          <div id="kannadaPiecesContainer"></div>
+        </div>
+
+        <div class="slp-box" id="slp1Preview">SLP1: —</div>
+      </section>
+
+      <!-- Persistent Browser Cache Inspector -->
+      <section class="card" aria-label="Browser Model Cache Inspector">
+        <details open>
+          <summary>
+            <span>💾 Persistent Browser Model Cache (vagdhenu-models-v10)</span>
+            <span class="ctrl-val" id="cacheTotalVal">0 MB</span>
+          </summary>
+          <p class="card-sub" style="margin-top:6px;">
+            All ONNX neural weights &amp; the FP16 reference melody bank download directly from Hugging Face once and remain cached in your browser across page reloads — zero server costs on GitHub Pages.
+          </p>
+          <div class="cache-files-list" id="cacheFilesList"></div>
+          <div style="margin-top:10px; font-size:11.5px; color:var(--ink-muted); line-height:1.5;">
+            <strong>Pipeline:</strong> Multi-Script Text → Pāṇinian Sandhi &amp; Chandas → Static Conditioner (1×) → 22-Block Flow-Matching DiT (EPSS Sway-ODE) → Formant Comb Restoration → Fourier-Hann Vocos Vocoder → 24 kHz WAV.
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div>
+      <strong>Vāgdhenu (वाग्धेनुः)</strong> Sanskrit Chanting Model by <strong>Prof. Prathosh A P</strong> (IISc Bengaluru ·
+      <a href="https://prathosh.in/vagdhenu" target="_blank" rel="noopener">prathosh.in/vagdhenu</a> ·
+      <a href="https://huggingface.co/prathoshap/vagdhenu" target="_blank" rel="noopener">Hugging Face</a>, Apache-2.0).
+    </div>
+    <div>
+      100% Client-Side ONNX WebGPU / WASM SIMD Browser Port &amp; Quantized Weights by <strong>Hemanth HM</strong> (
+      <a href="https://huggingface.co/gnumanth/sanskrit-tts-onnx" target="_blank" rel="noopener">gnumanth/sanskrit-tts-onnx</a> ·
+      <a href="https://huggingface.co/spaces/gnumanth/sanskrit-tts-web" target="_blank" rel="noopener">sanskrit-tts-web</a>, MIT License).
+    </div>
+  </footer>
+</div>
+
+<script type="module">
+import { analyzeVerse } from "./vagdhenu-text.js?v=1";
+import {
+  VagdhenuWebEngine,
+  isMobileDevice,
+  getVagdhenuCacheStatus,
+  clearVagdhenuCache,
+  requestPersistentStorage,
+} from "./vagdhenu-onnx.js?v=1";
+
+// ── Curated Sanskrit Presets (Diverse Meters, Course Verses, Sūtras & Scripts) ──
+const PRESETS = [
+  {
+    title: "Raghuvaṃśam 1.1 (Anuṣṭubh)",
+    meter: "auto",
+    sandhi: true,
+    text: "वागर्थाविव संपृक्तौ वागर्थप्रतिपत्तये ।\nजगतः पितरौ वन्दे पार्वतीपरमेश्वरौ ॥",
+  },
+  {
+    title: "Śrīrāma · Āpadām Apahartāram",
+    meter: "auto",
+    sandhi: true,
+    text: "आपदामपहर्तारं दातारं सर्वसम्पदाम् ।\nलोकाभिरामं श्रीरामं भूयो भूयो नमाम्यहम् ॥",
+  },
+  {
+    title: "Gītā 2.47 · Karmaṇyevādhikāraste",
+    meter: "auto",
+    sandhi: true,
+    text: "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥",
+  },
+  {
+    title: "Bhaja Govindam (Moha Mudgara)",
+    meter: "vrutta-1",
+    sandhi: true,
+    text: "भज गोविन्दं भज गोविन्दं गोविन्दं भज मूढमते ।\nसम्प्राप्ते सन्निहिते काले न हि न हि रक्षति डुकृञ् करणे ॥",
+  },
+  {
+    title: "Sarasvatī · Śārdūlavikrīḍita (19)",
+    meter: "auto",
+    sandhi: true,
+    text: "या कुन्देन्दुतुषारहारधवला या शुभ्रवस्त्रावृता\nया वीणावरदण्डमण्डितकरा या श्वेतपद्मासना ।\nया ब्रह्माच्युतशङ्करप्रभृतिभिर्देवैः सदा पूजिता\nसा मां पातु सरस्वती भगवती निःशेषजाड्यापहा ॥",
+  },
+  {
+    title: "Bhartṛhari · Vasantatilakā (14)",
+    meter: "auto",
+    sandhi: true,
+    text: "निन्दन्तु नीतिनिपुणा यदि वा स्तुवन्तु\nलक्ष्मीः समाविशतु गच्छतु वा यथेष्टम् ।\nअद्यैव वा मरणमस्तु युगान्तरे वा\nन्याय्यात्पथः प्रविचलन्ति पदं न धीराः ॥",
+  },
+  {
+    title: "Narasiṃha · Mālinī (15)",
+    meter: "mālinī",
+    sandhi: true,
+    text: "हठलुठ दल घिष्टोत्कण्ठदष्टोष्ठ विद्युत्\nसटशठ कठिनोरः पीठभित्सुष्ठुनिष्ठाम् ।\nपठतिनुतव कण्ठाधिष्ठ घोरान्त्रमाला\nदह दह नरसिंहासह्यवीर्याहितं मे ॥",
+  },
+  {
+    title: "Śuklāmbaradharaṃ (Anuṣṭubh)",
+    meter: "auto",
+    sandhi: true,
+    text: "शुक्लाम्बरधरं विष्णुं शशिवर्णं चतुर्भुजम् ।\nप्रसन्नवदनं ध्यायेत् सर्वविघ्नोपशान्तये ॥",
+  },
+  {
+    title: "Pāṇini Sūtras · Gadya (Prose)",
+    meter: "gadya",
+    sandhi: true,
+    text: "वृद्धिरादैच् । अदेङ् गुणः ।\nइको यणचि । आद्गुणः । अकः सवर्णे दीर्घः ॥",
+  },
+  {
+    title: "Gururbrahmā (Kannada Script)",
+    meter: "auto",
+    sandhi: true,
+    text: "ಗುರುರ್ಬ್ರಹ್ಮಾ ಗುರುರ್ವಿಷ್ಣುಃ ಗುರುರ್ದೇವೋ ಮಹೇಶ್ವರಃ ।\nಗುರುಃ ಸಾಕ್ಷಾತ್ ಪರಂ ಬ್ರಹ್ಮ ತಸ್ಮೈ ಶ್ರೀಗುರವೇ ನಮಃ ॥",
+  },
+  {
+    title: "Sarasvatī (Telugu Script)",
+    meter: "auto",
+    sandhi: true,
+    text: "సరస్వతి నమస్తుభ్యం వరదే కామరూపిణి ।\nవిద్యారంభం కరిష్యామి సిద్ధిర్భవతు మే సదా ॥",
+  },
+];
+
+// ── Lightweight Built-in Roman / IAST / HK -> Devanagari Helper ──
+function romanToDevanagari(input) {
+  const vowels = [
+    ["ai", "ऐ", "ै"], ["au", "औ", "ौ"],
+    ["aa", "आ", "ा"], ["A", "आ", "ा"], ["ā", "आ", "ा"], ["Ā", "आ", "ा"],
+    ["ii", "ई", "ी"], ["I", "ई", "ी"], ["ī", "ई", "ी"], ["Ī", "ई", "ी"],
+    ["uu", "ऊ", "ू"], ["U", "ऊ", "ू"], ["ū", "ऊ", "ू"], ["Ū", "ऊ", "ू"],
+    ["RR", "ॠ", "ॄ"], ["ṝ", "ॠ", "ॄ"], ["R", "ऋ", "ृ"], ["ṛ", "ऋ", "ृ"], ["Ṛ", "ऋ", "ृ"],
+    ["lR", "ऌ", "ॢ"], ["ḷ", "ऌ", "ॢ"],
+    ["e", "ए", "े"], ["E", "ए", "े"], ["ē", "ए", "े"],
+    ["o", "ओ", "ो"], ["O", "ओ", "ो"], ["ō", "ओ", "ो"],
+    ["a", "अ", ""], ["i", "इ", "ि"], ["u", "उ", "ु"],
+  ];
+  const cons = [
+    ["kh", "ख"], ["gh", "घ"], ["ch", "छ"], ["Ch", "छ"], ["jh", "झ"],
+    ["Th", "ठ"], ["ṭh", "ठ"], ["Dh", "ढ"], ["ḍh", "ढ"],
+    ["th", "थ"], ["dh", "ध"], ["ph", "फ"], ["bh", "भ"],
+    ["sh", "श"], ["Sh", "ष"], ["ś", "श"], ["Ś", "श"], ["ṣ", "ष"], ["Ṣ", "ष"],
+    ["ng", "ङ"], ["ṅ", "ङ"], ["G", "ङ"],
+    ["nj", "ञ"], ["ñ", "ञ"], ["J", "ञ"],
+    ["T", "ट"], ["ṭ", "ट"], ["D", "ड"], ["ḍ", "ड"], ["N", "ण"], ["ṇ", "ण"], ["Ṇ", "ण"],
+    ["k", "क"], ["g", "ग"], ["c", "च"], ["j", "ज"],
+    ["t", "त"], ["d", "द"], ["n", "न"],
+    ["p", "प"], ["b", "ब"], ["m", "म"],
+    ["y", "य"], ["r", "र"], ["l", "ल"], ["L", "ळ"], ["v", "व"], ["w", "व"],
+    ["S", "श"], ["z", "ष"], ["s", "स"], ["h", "ह"],
+  ];
+  const misc = [
+    ["||", "॥"], ["|", "।"], ["..", "॥"],
+    ["M", "ं"], ["ṁ", "ं"], ["ṃ", "ं"], ["Ṃ", "ं"],
+    ["H", "ः"], ["ḥ", "ः"], ["Ḥ", "ः"],
+    ["~", "ँ"], ["'", "ऽ"],
+  ];
+
+  let out = "";
+  let i = 0;
+  const n = input.length;
+  while (i < n) {
+    let matched = false;
+    // Check consonant
+    for (const [k, dev] of cons) {
+      if (input.startsWith(k, i)) {
+        i += k.length;
+        // Look ahead for vowel matra
+        let vMatch = null;
+        for (const [vk, , matra] of vowels) {
+          if (input.startsWith(vk, i)) {
+            vMatch = [vk, matra];
+            break;
+          }
+        }
+        if (vMatch) {
+          out += dev + vMatch[1];
+          i += vMatch[0].length;
+        } else {
+          out += dev + "्";
+        }
+        matched = true;
+        break;
+      }
+    }
+    if (matched) continue;
+    for (const [vk, indep] of vowels) {
+      if (input.startsWith(vk, i)) {
+        out += indep;
+        i += vk.length;
+        matched = true;
+        break;
+      }
+    }
+    if (matched) continue;
+    for (const [mk, mv] of misc) {
+      if (input.startsWith(mk, i)) {
+        out += mv;
+        i += mk.length;
+        matched = true;
+        break;
+      }
+    }
+    if (matched) continue;
+    out += input[i];
+    i++;
+  }
+  return out;
+}
+
+// ── Engine Instance ──
+const webEngine = new VagdhenuWebEngine(null, isMobileDevice() ? "wasm" : "onnx");
+window.vagdhenuEngine = webEngine;
+
+// ── DOM References ──
+const shlokaInput = document.getElementById("shlokaInput");
+const presetChips = document.getElementById("presetChips");
+const backendSelect = document.getElementById("backendSelect");
+const backendTag = document.getElementById("backendTag");
+const meterSelect = document.getElementById("meterSelect");
+const meterModeTag = document.getElementById("meterModeTag");
+const nfeRange = document.getElementById("nfeRange");
+const nfeVal = document.getElementById("nfeVal");
+const cfgRange = document.getElementById("cfgRange");
+const cfgVal = document.getElementById("cfgVal");
+const speedRange = document.getElementById("speedRange");
+const speedVal = document.getElementById("speedVal");
+const pauseRange = document.getElementById("pauseRange");
+const pauseVal = document.getElementById("pauseVal");
+const seedInput = document.getElementById("seedInput");
+const seedTag = document.getElementById("seedTag");
+const randSeedBtn = document.getElementById("randSeedBtn");
+const canonSeedBtn = document.getElementById("canonSeedBtn");
+const chunkModeSelect = document.getElementById("chunkModeSelect");
+const refModeSelect = document.getElementById("refModeSelect");
+const sandhiToggle = document.getElementById("sandhiToggle");
+const resetControlsBtn = document.getElementById("resetControlsBtn");
+
+const chantBtn = document.getElementById("chantBtn");
+const stopBtn = document.getElementById("stopBtn");
+const statusText = document.getElementById("statusText");
+const statusTimer = document.getElementById("statusTimer");
+const progressFill = document.getElementById("progressFill");
+
+const playerCard = document.getElementById("playerCard");
+const waveformCanvas = document.getElementById("waveformCanvas");
+const audioPlayer = document.getElementById("audioPlayer");
+const loopToggle = document.getElementById("loopToggle");
+const playbackRateSelect = document.getElementById("playbackRateSelect");
+const downloadLink = document.getElementById("downloadLink");
+const telemetryStrip = document.getElementById("telemetryStrip");
+
+const historyCard = document.getElementById("historyCard");
+const historyList = document.getElementById("historyList");
+const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+const hwBadge = document.getElementById("hwBadge");
+const coiBadge = document.getElementById("coiBadge");
+const cacheSummaryBadge = document.getElementById("cacheSummaryBadge");
+const autoWarmToggle = document.getElementById("autoWarmToggle");
+const precacheBtn = document.getElementById("precacheBtn");
+const clearCacheBtn = document.getElementById("clearCacheBtn");
+const cacheTotalVal = document.getElementById("cacheTotalVal");
+const cacheFilesList = document.getElementById("cacheFilesList");
+
+const scansionSpeedBadge = document.getElementById("scansionSpeedBadge");
+const scriptDetectedLabel = document.getElementById("scriptDetectedLabel");
+const syllableCountLabel = document.getElementById("syllableCountLabel");
+const detectedMeterTitle = document.getElementById("detectedMeterTitle");
+const hemistichSyllsBadge = document.getElementById("hemistichSyllsBadge");
+const scansionContainer = document.getElementById("scansionContainer");
+const kannadaPiecesContainer = document.getElementById("kannadaPiecesContainer");
+const slp1Preview = document.getElementById("slp1Preview");
+
+const convertRomanBtn = document.getElementById("convertRomanBtn");
+const cleanVerseBtn = document.getElementById("cleanVerseBtn");
+const clearTextBtn = document.getElementById("clearTextBtn");
+const useAutoMeterBtn = document.getElementById("useAutoMeterBtn");
+const useGadyaBtn = document.getElementById("useGadyaBtn");
+const openVakyaBtn = document.getElementById("openVakyaBtn");
+
+// ── State ──
+let activeStreamCtx = null;
+let activeStreamSources = [];
+let currentAudioObjectUrl = null;
+let activeAbortController = null;
+let isSynthesizing = false;
+let sessionHistory = [];
+let detectedWebGpu = false;
+
+// Restore Auto-Warm preference
+try {
+  const savedWarm = localStorage.getItem("vagdhenu_auto_warm");
+  if (savedWarm !== null) autoWarmToggle.checked = savedWarm === "1";
+} catch {}
+
+autoWarmToggle.addEventListener("change", () => {
+  try {
+    localStorage.setItem("vagdhenu_auto_warm", autoWarmToggle.checked ? "1" : "0");
+  } catch {}
+});
+
+// Check URL ?text= param for deep links from other pages
+try {
+  const params = new URLSearchParams(window.location.search);
+  const qText = params.get("text") || params.get("q");
+  if (qText && qText.trim()) {
+    shlokaInput.value = qText.trim();
+  }
+  const qMeter = params.get("meter");
+  if (qMeter && Array.from(meterSelect.options).some((o) => o.value === qMeter)) {
+    meterSelect.value = qMeter;
+  }
+} catch {}
+
+// ── Persistent Cache UI ──
+async function refreshCacheUI() {
+  const mode = backendSelect.value === "wasm" ? "wasm" : "onnx";
+  const st = await getVagdhenuCacheStatus(mode);
+  const mb = (st.cachedBytes / 1048576).toFixed(1);
+  cacheTotalVal.textContent = `${mb} MB`;
+
+  if (!st.supported) {
+    cacheSummaryBadge.className = "status-pill warn";
+    cacheSummaryBadge.textContent = "Cache API unavailable (Private Mode)";
+  } else if (st.allCached) {
+    cacheSummaryBadge.className = "status-pill ok";
+    cacheSummaryBadge.textContent = `Cached Offline: ${st.cachedCount}/${st.totalCount} (${mb} MB)${st.persisted ? " · Persistent" : ""}`;
+  } else if (st.cachedCount > 0) {
+    cacheSummaryBadge.className = "status-pill warn";
+    cacheSummaryBadge.textContent = `Partial Cache: ${st.cachedCount}/${st.totalCount} (${mb} MB)`;
+  } else {
+    cacheSummaryBadge.className = "status-pill warn";
+    cacheSummaryBadge.textContent = "Not cached yet · 1-time ~265 MB download";
+  }
+
+  cacheFilesList.innerHTML = "";
+  st.files.forEach((f) => {
+    const row = document.createElement("div");
+    row.className = "cache-file-row";
+    const sizeTxt = f.cached ? `${(f.bytes / 1048576).toFixed(1)} MB` : `~${f.approxMB.toFixed(1)} MB`;
+    row.innerHTML = `
+      <div>
+        <strong>${f.name}</strong>
+        <span style="color:var(--ink-muted); font-family:var(--mono); font-size:11px; margin-left:6px;">(${sizeTxt})</span>
+      </div>
+      <span class="${f.cached ? "cache-badge-yes" : "cache-badge-no"}">${f.cached ? "✅ Cached" : "⏳ Not Cached"}</span>
+    `;
+    cacheFilesList.appendChild(row);
+  });
+  return st;
+}
+
+function updateHardwareUI() {
+  const hc = (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 4;
+  const isMob = isMobileDevice();
+  const threads = window.crossOriginIsolated
+    ? (isMob ? Math.min(6, hc) : hc <= 12 ? Math.min(4, hc) : 6)
+    : 1;
+  const mode = backendSelect.value;
+
+  if (mode === "onnx" && detectedWebGpu) {
+    hwBadge.className = "status-pill gpu";
+    hwBadge.textContent = "🚀 WebGPU GPU Ready";
+    backendTag.textContent = "WEBGPU";
+  } else if (mode === "onnx") {
+    hwBadge.className = "status-pill warn";
+    hwBadge.textContent = "⚡ WebGPU unavailable · Auto WASM SIMD";
+    backendTag.textContent = "WASM FALLBACK";
+  } else {
+    hwBadge.className = "status-pill";
+    hwBadge.textContent = "⚡ WASM SIMD CPU Mode";
+    backendTag.textContent = "WASM SIMD";
+  }
+
+  coiBadge.className = window.crossOriginIsolated ? "status-pill ok" : "status-pill";
+  coiBadge.textContent = window.crossOriginIsolated
+    ? `Multi-Thread SIMD: ${threads}T (COI ON)`
+    : `WASM Threads: 1T`;
+}
+
+// ── Presets ──
+function renderPresets() {
+  presetChips.innerHTML = "";
+  PRESETS.forEach((p, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip-btn" + (idx === 0 ? " active" : "");
+    btn.textContent = p.title;
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".chip-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      shlokaInput.value = p.text;
+      meterSelect.value = p.meter;
+      sandhiToggle.checked = p.sandhi;
+      updateControlLabels();
+      updateLiveAnalysis();
+    });
+    presetChips.appendChild(btn);
+  });
+}
+
+// ── Live Scansion Inspector (<1 ms) ──
+function updateLiveAnalysis() {
+  const t0 = performance.now();
+  const text = shlokaInput.value;
+  const noSandhi = !sandhiToggle.checked;
+  const info = analyzeVerse(text, noSandhi);
+  const dtMs = (performance.now() - t0).toFixed(2);
+
+  const scriptName = info.script ? info.script.charAt(0).toUpperCase() + info.script.slice(1) : "Devanagari";
+  scansionSpeedBadge.textContent = `${dtMs} ms`;
+  scriptDetectedLabel.textContent = `Script: ${scriptName}`;
+  syllableCountLabel.textContent = `${info.syllables.length} syllables`;
+  hemistichSyllsBadge.textContent = `${info.nSylls.join(" + ") || 0} akṣaras`;
+
+  if (info.isFallbackMeter) {
+    detectedMeterTitle.textContent = `${info.detectedMeterKey} (general fit · custom/partial verse)`;
+  } else {
+    detectedMeterTitle.textContent = `${info.meter.name} (${info.meter.pada_length} syl × ${info.meter.num_padas} pādas)`;
+  }
+
+  // Group syllables by pada
+  scansionContainer.innerHTML = "";
+  const padaGroups = [];
+  let curGroup = [];
+  info.syllables.forEach((s) => {
+    curGroup.push(s);
+    if (s.is_pada_final) {
+      padaGroups.push(curGroup);
+      curGroup = [];
+    }
+  });
+  if (curGroup.length > 0) padaGroups.push(curGroup);
+
+  padaGroups.forEach((group, gIdx) => {
+    const box = document.createElement("div");
+    box.className = "scansion-pada";
+    const patternStr = group.map((s) => (s.weight === "G" ? "ˉ" : "˘")).join("");
+    const head = document.createElement("div");
+    head.className = "scansion-pada-head";
+    head.innerHTML = `<span>Pāda / Line ${gIdx + 1} (${group.length} syl)</span><span class="mono">${patternStr}</span>`;
+    box.appendChild(head);
+
+    const row = document.createElement("div");
+    row.className = "scansion-row";
+    group.forEach((s) => {
+      const isGuru = s.weight === "G";
+      const pill = document.createElement("div");
+      pill.className = `syl-pill ${isGuru ? "guru" : "laghu"}`;
+      pill.title = `${s.text} · ${isGuru ? "Guru (Heavy)" : "Laghu (Light)"} — cause: ${s.weight_cause}`;
+      pill.innerHTML = `<span class="syl-mark">${isGuru ? "ˉ" : "˘"}</span><span class="syl-txt"></span>`;
+      pill.querySelector(".syl-txt").textContent = s.text;
+      row.appendChild(pill);
+    });
+    box.appendChild(row);
+    scansionContainer.appendChild(box);
+  });
+
+  kannadaPiecesContainer.innerHTML = "";
+  info.kannadaPieces.forEach((kp, i) => {
+    const div = document.createElement("div");
+    div.className = "routing-piece";
+    div.textContent = `[Piece ${i + 1} · ${info.nSylls[i]} akṣaras]  ${kp}`;
+    kannadaPiecesContainer.appendChild(div);
+  });
+
+  slp1Preview.textContent = `SLP1: ${info.slp1 || "—"}`;
+
+  // Update Vakya cross-link
+  const firstLine = (text || "").trim().replace(/\n+/g, " ").slice(0, 180);
+  openVakyaBtn.href = firstLine ? `../vakya/?q=${encodeURIComponent(firstLine)}` : "../vakya/";
+}
+
+function updateControlLabels() {
+  nfeVal.textContent = nfeRange.value;
+  cfgVal.textContent = Number(cfgRange.value).toFixed(1);
+  speedVal.textContent = `${Number(speedRange.value).toFixed(2)}×`;
+  pauseVal.textContent = `${Number(pauseRange.value).toFixed(1)}×`;
+  const seedNum = Math.max(0, Math.floor(Number(seedInput.value) || 0));
+  seedTag.textContent = seedNum === 60 ? "Baked" : `#${seedNum}`;
+  meterModeTag.textContent = meterSelect.value === "auto" ? "AUTO" : "MANUAL";
+}
+
+// ── Waveform Renderer ──
+function drawWaveform(data, fractionComplete = 1.0) {
+  try {
+    const ctx = waveformCanvas.getContext("2d");
+    const W = waveformCanvas.width;
+    const H = waveformCanvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const totalBars = 128;
+    const activeBars = Math.max(1, Math.round(totalBars * Math.min(1, Math.max(0.08, fractionComplete))));
+    const step = Math.max(1, Math.floor(data.length / activeBars));
+    const barW = W / totalBars;
+
+    for (let i = 0; i < totalBars; i++) {
+      const x = i * barW;
+      if (i < activeBars) {
+        let peak = 0;
+        const start = i * step;
+        for (let j = 0; j < step && start + j < data.length; j++) {
+          const a = Math.abs(data[start + j]);
+          if (a > peak) peak = a;
+        }
+        const h = Math.max(4, peak * (H * 0.86));
+        const y = (H - h) / 2;
+        const grad = ctx.createLinearGradient(0, y, 0, y + h);
+        grad.addColorStop(0, "#7A1E0F");
+        grad.addColorStop(0.55, "#B03B14");
+        grad.addColorStop(1, "#C98D26");
+        ctx.fillStyle = grad;
+        ctx.fillRect(x + 1, y, Math.max(2, barW - 2), h);
+      } else {
+        const h = 4;
+        const y = (H - h) / 2;
+        ctx.fillStyle = "rgba(143, 36, 20, 0.16)";
+        ctx.fillRect(x + 1, y, Math.max(2, barW - 2), h);
+      }
+    }
+  } catch {}
+}
+
+// ── Streaming Audio Helpers ──
+function stopActiveStream() {
+  for (const src of activeStreamSources) {
+    try { src.stop(); } catch {}
+  }
+  activeStreamSources = [];
+}
+
+function unlockAudioContextSilently(ctx) {
+  try {
+    const buf = ctx.createBuffer(1, 1, 24000);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.start(0);
+  } catch {}
+}
+
+// ── Session History ──
+function addSessionTake(take) {
+  sessionHistory.unshift(take);
+  if (sessionHistory.length > 6) {
+    const dropped = sessionHistory.pop();
+    if (dropped?.url && dropped.url !== currentAudioObjectUrl) {
+      try { URL.revokeObjectURL(dropped.url); } catch {}
+    }
+  }
+  renderSessionHistory();
+}
+
+function renderSessionHistory() {
+  if (!sessionHistory.length) {
+    historyCard.classList.add("hidden");
+    return;
+  }
+  historyCard.classList.remove("hidden");
+  historyList.innerHTML = "";
+  sessionHistory.forEach((t, idx) => {
+    const item = document.createElement("div");
+    item.className = "history-item";
+    const snippet = t.text.replace(/\s+/g, " ").slice(0, 48) + (t.text.length > 48 ? "…" : "");
+    item.innerHTML = `
+      <div>
+        <div class="history-verse"></div>
+        <div class="history-meta">Meter: <strong>${t.meter}</strong> · ${t.durationSec.toFixed(1)}s · NFE ${t.nfe} · CFG ${t.cfg.toFixed(1)} · Speed ${t.speed.toFixed(2)}× · Seed ${t.seed} · ${t.provider.toUpperCase()}</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="mini-btn primary" data-play="${idx}">▶ Play</button>
+        <a class="mini-btn" href="${t.url}" download="${t.filename}">⬇️ WAV</a>
+      </div>
+    `;
+    item.querySelector(".history-verse").textContent = snippet;
+    item.querySelector("[data-play]").addEventListener("click", () => {
+      stopActiveStream();
+      playerCard.classList.remove("hidden");
+      audioPlayer.src = t.url;
+      audioPlayer.playbackRate = Number(playbackRateSelect.value) || 1.0;
+      audioPlayer.loop = loopToggle.checked;
+      downloadLink.href = t.url;
+      downloadLink.download = t.filename;
+      drawWaveform(t.samples, 1.0);
+      audioPlayer.play().catch(() => {});
+    });
+    historyList.appendChild(item);
+  });
+}
+
+clearHistoryBtn.addEventListener("click", () => {
+  sessionHistory.forEach((t) => {
+    if (t.url && t.url !== currentAudioObjectUrl) {
+      try { URL.revokeObjectURL(t.url); } catch {}
+    }
+  });
+  sessionHistory = [];
+  renderSessionHistory();
+});
+
+// ── Event Wiring ──
+nfeRange.addEventListener("input", updateControlLabels);
+cfgRange.addEventListener("input", updateControlLabels);
+speedRange.addEventListener("input", updateControlLabels);
+pauseRange.addEventListener("input", updateControlLabels);
+seedInput.addEventListener("input", updateControlLabels);
+meterSelect.addEventListener("change", updateControlLabels);
+shlokaInput.addEventListener("input", updateLiveAnalysis);
+sandhiToggle.addEventListener("change", updateLiveAnalysis);
+
+randSeedBtn.addEventListener("click", () => {
+  seedInput.value = String(Math.floor(Math.random() * 99999) + 1);
+  updateControlLabels();
+});
+canonSeedBtn.addEventListener("click", () => {
+  seedInput.value = "60";
+  updateControlLabels();
+});
+
+useAutoMeterBtn.addEventListener("click", () => {
+  meterSelect.value = "auto";
+  updateControlLabels();
+});
+useGadyaBtn.addEventListener("click", () => {
+  meterSelect.value = "gadya";
+  updateControlLabels();
+});
+
+convertRomanBtn.addEventListener("click", () => {
+  const raw = shlokaInput.value;
+  if (!raw.trim()) return;
+  shlokaInput.value = romanToDevanagari(raw);
+  updateLiveAnalysis();
+});
+
+cleanVerseBtn.addEventListener("click", () => {
+  // Remove Vedic accent marks (U+0951..U+0954, U+1CD0..U+1CFF), digits, brackets
+  shlokaInput.value = shlokaInput.value
+    .replace(/[\u0951-\u0954\u1CD0-\u1CFF]/g, "")
+    .replace(/[0-9०-९\[\]\(\)\{\}]/g, "")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+  updateLiveAnalysis();
+});
+
+clearTextBtn.addEventListener("click", () => {
+  shlokaInput.value = "";
+  updateLiveAnalysis();
+  shlokaInput.focus();
+});
+
+resetControlsBtn.addEventListener("click", () => {
+  meterSelect.value = "auto";
+  nfeRange.value = isMobileDevice() ? "4" : "7";
+  cfgRange.value = "3.0";
+  speedRange.value = "0.90";
+  pauseRange.value = "1.0";
+  seedInput.value = "60";
+  chunkModeSelect.value = "auto";
+  refModeSelect.value = "auto";
+  sandhiToggle.checked = true;
+  updateControlLabels();
+  updateLiveAnalysis();
+});
+
+loopToggle.addEventListener("change", () => {
+  audioPlayer.loop = loopToggle.checked;
+});
+
+playbackRateSelect.addEventListener("change", () => {
+  audioPlayer.playbackRate = Number(playbackRateSelect.value) || 1.0;
+});
+
+audioPlayer.addEventListener("play", () => {
+  stopActiveStream();
+  audioPlayer.playbackRate = Number(playbackRateSelect.value) || 1.0;
+  audioPlayer.loop = loopToggle.checked;
+});
+
+backendSelect.addEventListener("change", async () => {
+  const mode = backendSelect.value === "wasm" ? "wasm" : "onnx";
+  updateHardwareUI();
+  webEngine.setBackendMode(mode);
+  await refreshCacheUI();
+  if (!isSynthesizing) {
+    statusText.textContent = `Switched backend to ${mode === "wasm" ? "WASM SIMD (CPU)" : "ONNX WebGPU"} — ready to warm or chant.`;
+    progressFill.style.width = "0%";
+  }
+});
+
+// ── Pre-Download & Warm Cache Button ──
+async function warmModelsNow({ userTriggered = false } = {}) {
+  if (isSynthesizing) return;
+  precacheBtn.disabled = true;
+  try {
+    await requestPersistentStorage();
+    const mode = backendSelect.value === "wasm" ? "wasm" : "onnx";
+    if (webEngine.backendMode !== mode) webEngine.setBackendMode(mode);
+
+    await webEngine.initOnnxSessions((st) => {
+      if (!isSynthesizing) {
+        statusText.textContent = st.message;
+        progressFill.style.width = `${Math.max(4, Math.min(100, st.progress))}%`;
+      }
+    });
+    updateHardwareUI();
+    await refreshCacheUI();
+    if (!isSynthesizing && userTriggered) {
+      statusText.textContent = `All models cached & warm (${webEngine.provider.toUpperCase()}) — instant chanting ready!`;
+      progressFill.style.width = "100%";
+    }
+  } catch (err) {
+    if (!isSynthesizing) {
+      statusText.textContent = `Pre-warm deferred: ${err.message || err}`;
+      progressFill.style.width = "0%";
+    }
+  } finally {
+    precacheBtn.disabled = false;
+  }
+}
+
+precacheBtn.addEventListener("click", () => warmModelsNow({ userTriggered: true }));
+
+clearCacheBtn.addEventListener("click", async () => {
+  if (isSynthesizing) return;
+  clearCacheBtn.disabled = true;
+  try {
+    await clearVagdhenuCache();
+    webEngine.resetSessions();
+    await refreshCacheUI();
+    statusText.textContent = "Cleared browser model cache (vagdhenu-models-v10). Models will re-download on next chant.";
+    progressFill.style.width = "0%";
+  } finally {
+    clearCacheBtn.disabled = false;
+  }
+});
+
+// ── Stop / Cancel Button ──
+stopBtn.addEventListener("click", () => {
+  stopActiveStream();
+  audioPlayer.pause();
+  if (activeAbortController) {
+    activeAbortController.abort();
+    activeAbortController = null;
+  }
+  statusText.textContent = "Stopped playback / cancelled synthesis.";
+  stopBtn.disabled = !isSynthesizing;
+});
+
+// ── Main Chant Synthesis Handler ──
+chantBtn.addEventListener("click", async () => {
+  const text = shlokaInput.value.trim();
+  if (!text) {
+    statusText.textContent = "Please enter a Sanskrit verse or sūtra first.";
+    shlokaInput.focus();
+    return;
+  }
+
+  stopActiveStream();
+  audioPlayer.pause();
+
+  if (typeof navigator !== "undefined" && "audioSession" in navigator && navigator.audioSession) {
+    try { navigator.audioSession.type = "playback"; } catch {}
+  }
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!activeStreamCtx && AudioCtx) {
+    try {
+      activeStreamCtx = new AudioCtx({ latencyHint: "playback" });
+    } catch {
+      activeStreamCtx = new AudioCtx();
+    }
+  }
+  if (activeStreamCtx) {
+    if (activeStreamCtx.state !== "running") {
+      activeStreamCtx.resume().catch(() => {});
+    }
+    unlockAudioContextSilently(activeStreamCtx);
+  }
+
+  isSynthesizing = true;
+  chantBtn.disabled = true;
+  precacheBtn.disabled = true;
+  clearCacheBtn.disabled = true;
+  stopBtn.disabled = false;
+  progressFill.style.width = "6%";
+
+  activeAbortController = new AbortController();
+  const signal = activeAbortController.signal;
+
+  let startTime = performance.now();
+  let firstAudioSec = null;
+  let nextPlayTime = 0;
+  let streamedLive = true;
+  let wakeLockSentinel = null;
+  const chantBtnLabel = chantBtn.querySelector(".chant-btn-label");
+  if (chantBtnLabel) chantBtnLabel.textContent = "Loading / Synthesizing...";
+
+  if (typeof navigator !== "undefined" && navigator.wakeLock?.request) {
+    navigator.wakeLock.request("screen").then((s) => { wakeLockSentinel = s; }).catch(() => {});
+  }
+
+  const timerInterval = setInterval(() => {
+    if (firstAudioSec === null) {
+      statusTimer.textContent = `${((performance.now() - startTime) / 1000).toFixed(1)}s`;
+    }
+  }, 100);
+
+  try {
+    const meterChoice = meterSelect.value;
+    const noSandhi = !sandhiToggle.checked;
+    const nfe = Number(nfeRange.value);
+    const cfg = Number(cfgRange.value);
+    const speed = Number(speedRange.value);
+    const pauseScale = Number(pauseRange.value);
+    const seed = Math.max(0, Math.floor(Number(seedInput.value) || 60));
+    const chunkMode = chunkModeSelect.value;
+    const refMode = refModeSelect.value;
+
+    if (webEngine.backendMode !== backendSelect.value) {
+      webEngine.setBackendMode(backendSelect.value);
+    }
+
+    await webEngine.initOnnxSessions((st) => {
+      statusText.textContent = st.message;
+      progressFill.style.width = `${Math.max(5, Math.min(100, st.progress))}%`;
+    });
+    refreshCacheUI();
+    updateHardwareUI();
+
+    startTime = performance.now();
+
+    const res = await webEngine.synthesizeInBrowser(
+      text,
+      {
+        meter: meterChoice,
+        noSandhi,
+        nfe,
+        cfg,
+        speed,
+        seed,
+        pauseScale,
+        chunkMode,
+        refMode,
+        signal,
+        onChunk: async (chunk) => {
+          if (signal.aborted) return;
+          const chunkElapsedMs = performance.now() - startTime;
+          if (firstAudioSec === null) {
+            firstAudioSec = (chunkElapsedMs / 1000).toFixed(2);
+            statusTimer.textContent = `${firstAudioSec}s`;
+          }
+          if (chantBtnLabel && chunk.chunkIndex + 1 < chunk.totalChunks) {
+            chantBtnLabel.textContent = `Playing Part ${chunk.chunkIndex + 1}/${chunk.totalChunks} · Rendering Part ${chunk.chunkIndex + 2}...`;
+          }
+          playerCard.classList.remove("hidden");
+          drawWaveform(chunk.samplesSoFar, (chunk.chunkIndex + 1) / chunk.totalChunks);
+
+          if (activeStreamCtx) {
+            if (activeStreamCtx.state === "suspended" || activeStreamCtx.state === "interrupted") {
+              activeStreamCtx.resume().catch(() => {});
+            }
+            const totalChunkLen = chunk.gatedSamples.length + chunk.gapSamples.length;
+            const audioBuf = activeStreamCtx.createBuffer(1, totalChunkLen, chunk.sampleRate);
+            const ch = audioBuf.getChannelData(0);
+            ch.set(chunk.gatedSamples, 0);
+            if (chunk.gapSamples.length > 0) {
+              ch.set(chunk.gapSamples, chunk.gatedSamples.length);
+            }
+            const src = activeStreamCtx.createBufferSource();
+            src.buffer = audioBuf;
+            src.playbackRate.value = Number(playbackRateSelect.value) || 1.0;
+            src.connect(activeStreamCtx.destination);
+            src.onended = () => {
+              const idx = activeStreamSources.indexOf(src);
+              if (idx >= 0) activeStreamSources.splice(idx, 1);
+            };
+            const startAt = Math.max(activeStreamCtx.currentTime + 0.025, nextPlayTime);
+            src.start(startAt);
+            nextPlayTime = startAt + audioBuf.duration / (src.playbackRate.value || 1.0);
+            activeStreamSources.push(src);
+          } else {
+            streamedLive = false;
+          }
+        },
+      },
+      (st) => {
+        const prefix = firstAudioSec && streamedLive ? `🔊 Playing Part 1 (${firstAudioSec}s) · ` : "";
+        statusText.textContent = prefix + st.message;
+        progressFill.style.width = `${Math.max(5, Math.min(100, st.progress))}%`;
+      }
+    );
+
+    const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+    const ttfa = firstAudioSec || elapsed;
+    statusTimer.textContent = `${ttfa}s`;
+    progressFill.style.width = "100%";
+    statusText.textContent = `Done (${res.provider.toUpperCase()}) · First audio ${ttfa}s (Total ${elapsed}s) · Meter: ${res.meter} (${res.durationSec.toFixed(1)}s)`;
+
+    playerCard.classList.remove("hidden");
+    drawWaveform(res.audio, 1.0);
+
+    const safeMeter = (res.meter || "chant").replace(/[^a-z0-9_-]/gi, "");
+    const filename = `vagdhenu_${safeMeter}_seed${seed}.wav`;
+
+    currentAudioObjectUrl = res.url;
+    audioPlayer.src = res.url;
+    audioPlayer.loop = loopToggle.checked;
+    audioPlayer.playbackRate = Number(playbackRateSelect.value) || 1.0;
+    downloadLink.href = res.url;
+    downloadLink.download = filename;
+
+    telemetryStrip.innerHTML = `
+      <span class="tele-tag">Engine: ${res.provider.toUpperCase()}</span>
+      <span class="tele-tag">Meter: ${res.meter} (${res.refKey})</span>
+      <span class="tele-tag">Duration: ${res.durationSec.toFixed(2)}s @ 24 kHz</span>
+      <span class="tele-tag">TTFA: ${ttfa}s · Total: ${elapsed}s</span>
+      <span class="tele-tag">NFE ${res.nfe} · CFG ${res.cfg.toFixed(1)} · Speed ${res.speed.toFixed(2)}× · Seed ${res.seed}</span>
+    `;
+
+    addSessionTake({
+      text,
+      url: res.url,
+      samples: res.audio,
+      filename,
+      meter: res.meter,
+      durationSec: res.durationSec,
+      nfe: res.nfe,
+      cfg: res.cfg,
+      speed: res.speed,
+      seed: res.seed,
+      provider: res.provider,
+    });
+
+    if (!streamedLive) {
+      audioPlayer.play().catch(() => {});
+    }
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      statusText.textContent = "Synthesis cancelled.";
+      progressFill.style.width = "0%";
+    } else {
+      statusText.textContent = `Synthesis error: ${err.message || err}`;
+      progressFill.style.width = "0%";
+    }
+  } finally {
+    clearInterval(timerInterval);
+    isSynthesizing = false;
+    activeAbortController = null;
+    if (wakeLockSentinel) {
+      wakeLockSentinel.release().catch(() => {});
+      wakeLockSentinel = null;
+    }
+    if (chantBtnLabel) chantBtnLabel.textContent = "Chant Śloka in Browser";
+    chantBtn.disabled = false;
+    precacheBtn.disabled = false;
+    clearCacheBtn.disabled = false;
+    stopBtn.disabled = activeStreamSources.length === 0;
+  }
+});
+
+// ── Boot & Scoped COI Service Worker for Multi-Threaded WASM SIMD ──
+async function boot() {
+  renderPresets();
+  updateControlLabels();
+  updateLiveAnalysis();
+
+  // Register scoped COI SW strictly inside /vagdhenu/ for SharedArrayBuffer multi-threading on GitHub Pages
+  if (!window.crossOriginIsolated && "serviceWorker" in navigator && window.isSecureContext) {
+    try {
+      const reg = await navigator.serviceWorker.register("./coi-sw.js", { scope: "./" });
+      if (reg && !sessionStorage.getItem("vagdhenu_coi_reloaded")) {
+        sessionStorage.setItem("vagdhenu_coi_reloaded", "1");
+        if (navigator.serviceWorker.controller) {
+          window.location.reload();
+          return;
+        }
+        await new Promise((resolve) => {
+          const onCtrl = () => {
+            navigator.serviceWorker.removeEventListener("controllerchange", onCtrl);
+            resolve();
+          };
+          navigator.serviceWorker.addEventListener("controllerchange", onCtrl);
+          setTimeout(() => {
+            navigator.serviceWorker.removeEventListener("controllerchange", onCtrl);
+            resolve();
+          }, 1200);
+        });
+        window.location.reload();
+        return;
+      }
+    } catch {
+      // Ignore if SW blocked
+    }
+  }
+
+  const isMob = isMobileDevice();
+  if (!isMob && typeof navigator !== "undefined" && navigator.gpu) {
+    try {
+      const adapter = await navigator.gpu.requestAdapter();
+      if (adapter) {
+        const device = await adapter.requestDevice();
+        detectedWebGpu = Boolean(device);
+        device?.destroy?.();
+      }
+    } catch {
+      detectedWebGpu = false;
+    }
+  }
+
+  if (isMob || !detectedWebGpu) {
+    backendSelect.value = "wasm";
+    const onnxOpt = backendSelect.querySelector('option[value="onnx"]');
+    if (onnxOpt && !detectedWebGpu && !isMob) {
+      onnxOpt.textContent = "🚀 ONNX WebGPU (No GPU detected · auto WASM fallback)";
+    }
+    webEngine.setBackendMode("wasm");
+  }
+  if (isMob) {
+    nfeRange.value = "4";
+    updateControlLabels();
+  }
+
+  updateHardwareUI();
+  const cacheSt = await refreshCacheUI();
+
+  // Auto-warm models in background (always when already cached or when auto-warm toggle is enabled)
+  if (!window.location.search.includes("noprewarm=1") && (cacheSt.allCached || autoWarmToggle.checked)) {
+    const waitForOrt = () => {
+      if (!window.ort) {
+        setTimeout(waitForOrt, 60);
+        return;
+      }
+      warmModelsNow({ userTriggered: false });
+    };
+    waitForOrt();
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
