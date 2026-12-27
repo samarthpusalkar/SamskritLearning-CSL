@@ -1535,24 +1535,40 @@ import {
         renderAll();
       });
     } else if (state.addMode === 'entity') {
+      const defHostId = (state.selectedType === 'node' && allAttachable.some(x => x.id === state.selectedId))
+        ? state.selectedId
+        : (g.primaryKriyaId || allAttachable[0]?.id || '');
       el.innerHTML =
         '<strong>🏷️ Add Semantic Entity (Subanta):</strong>' +
         '<div class="drawer-suggest-wrap">' +
-          '<input id="add-ent-stem" type="text" placeholder="Search Kosha / Stem (राम, नगर, शिला, महाराज, गुरु...)" style="width:240px; font-family:var(--dev); font-size:17px; font-weight:700;" autocomplete="off">' +
+          '<input id="add-ent-stem" type="text" placeholder="Search Kosha / Stem (राम, नगर, शिला, महाराज, गुरु...)" style="width:230px; font-family:var(--dev); font-size:17px; font-weight:700;" autocomplete="off">' +
           '<div id="add-ent-sug" class="drawer-suggest hidden"></div>' +
         '</div>' +
         '<select id="add-ent-lg"><option value="m">पुंल्लिङ्ग (m.)</option><option value="f">स्त्रीलिङ्ग (f.)</option><option value="n">नपुंसकलिङ्ग (n.)</option></select>' +
         '<select id="add-ent-vac"><option value="0">एकवचन</option><option value="1">द्विवचन</option><option value="2">बहुवचन</option></select>' +
-        '<select id="add-ent-rel">' + RELATIONS.filter(r => r.karaka || r.key === 'sambandha' || r.key === 'visheshana' || r.key === 'sambodhana' || r.key === 'hetu').map(r => '<option value="' + r.key + '">' + r.sa + ' (' + r.en + ')</option>').join('') + '</select>' +
+        '<select id="add-ent-rel">' + RELATIONS.filter(r => r.karaka || r.key === 'prayojana' || r.key === 'sambandha' || r.key === 'visheshana' || r.key === 'sambodhana' || r.key === 'hetu').map(r => '<option value="' + r.key + '">' + r.sa + ' (' + r.en + ')</option>').join('') + '</select>' +
         (allAttachable.length
-          ? '<select id="add-ent-host">' + allAttachable.map(k => '<option value="' + k.id + '">From: ' + esc(k.surface) + (k.role === 'kriya' ? ' (Kriyā)' : ' (Entity)') + '</option>').join('') + '</select>'
+          ? '<select id="add-ent-host">' + allAttachable.map(k => '<option value="' + k.id + '"' + (k.id === defHostId ? ' selected' : '') + '>From: ' + esc(k.surface) + (k.role === 'kriya' ? (k.id === g.primaryKriyaId ? ' (Primary)' : ' (Kriyā)') : ' (Entity)') + '</option>').join('') + '</select>'
           : '<span class="pill amber">Add Primary Kriyā to link</span>') +
+        '<span id="add-ent-vib-preview" class="pill green" style="font-size:11.5px;"></span>' +
         '<button type="button" class="btn primary sm" id="btn-do-add-ent">Add &amp; Compile</button>' +
         '<button type="button" class="btn sm" id="btn-cancel-add">✕</button>';
 
       const entInp = el.querySelector('#add-ent-stem');
       const entSug = el.querySelector('#add-ent-sug');
       const lgSel = el.querySelector('#add-ent-lg');
+      const relSel = el.querySelector('#add-ent-rel');
+      const hostSel = el.querySelector('#add-ent-host');
+      const vibPrev = el.querySelector('#add-ent-vib-preview');
+      const updateDrawerVibPreview = () => {
+        if (!vibPrev) return;
+        const auto = resolveAutoVibhaktiForParent(g, hostSel?.value || g.primaryKriyaId, relSel.value);
+        vibPrev.textContent = '⚡ Auto: ' + VIB_SHORT[auto.vib] + (auto.isAbhihita ? ' ★' : '') + ' (' + auto.sutra + ')';
+        vibPrev.title = auto.rule;
+      };
+      relSel.addEventListener('change', updateDrawerVibPreview);
+      hostSel?.addEventListener('change', updateDrawerVibPreview);
+      updateDrawerVibPreview();
       const updateEntSug = () => {
         const q = entInp.value.trim();
         if (!q || !PaniniEngine.shabdas) { entSug.classList.add('hidden'); return; }
@@ -2915,10 +2931,108 @@ import {
     selectedAltIdx: 0,
     vivaranaOpen: false,
     vivaranaTab: 'steps', // 'steps' | 'table'
+    parentNodeId: '', // Arrow Root (Parent Node in graph — ANY Kriyā or Entity!)
     newRel: 'karma',
+    autoVibhakti: true, // Auto-compute exact Pāṇinian Vibhakti from (parentNode + newRel)!
     showDhatuSuggest: false,
     showStemSuggest: false,
   };
+
+  const VIB_KARAKA_MAP_HINTS = [
+    'अभिहित ★ (1st)',
+    'कर्म (2nd)',
+    'करण / अनुक्त कर्ता (3rd)',
+    'सम्प्रदान / प्रयोजन (4th)',
+    'अपादान (5th)',
+    'सम्बन्ध / कृत् २.३.६५ (6th)',
+    'अधिकरण / सति (7th)',
+    'सम्बोधनम् (Voc.)',
+  ];
+
+  // Live Pāṇinian Kāraka → Vibhakti Auto-Resolver for ANY Parent Node (Primary Kriyā, Sub-Kriyā, Viśeṣaṇa-Kṛdanta, or Entity!)
+  function resolveAutoVibhaktiForParent(g, parentId, relKey) {
+    const fallback = { vib: 1, isAbhihita: false, sutra: '२.३.२', rule: 'कर्मणि द्वितीया', copyLinga: null, copyVac: null };
+    if (!g) return fallback;
+    const parent = g.nodes.find(n => n.id === parentId) || g.nodes.find(n => n.id === g.primaryKriyaId);
+    const rel = relKey || 'karma';
+    if (!parent) return fallback;
+
+    const pTrace = state.recompiled?.trace?.find(t => t.nodeId === parent.id);
+    if (parent.role === 'entity') {
+      const pCand = parent.candidates?.[parent.selectedCandidateIdx] || parent.candidates?.[0];
+      const pVib = pTrace?.vib ?? pCand?.vibhakti ?? 0;
+      const pVac = pTrace?.vac ?? pCand?.vacana ?? 0;
+      const pLg = pTrace?.linga || pCand?.linga || 'm';
+      if (rel === 'visheshana' || rel === 'samanadhikarana') {
+        return {
+          vib: pVib, isAbhihita: rel === 'samanadhikarana',
+          sutra: 'समानाधिकरणम्',
+          rule: `Copies host "${parent.surface}" (${LINGA_SHORT[pLg]} ${VIB_SHORT[pVib]} ${VAC_SHORT[pVac]})`,
+          copyLinga: pLg, copyVac: pVac,
+        };
+      }
+      if (rel === 'sambandha') {
+        return { vib: 5, isAbhihita: false, sutra: '२.३.५०', rule: `षष्ठी शेषे — possessor / modifier of "${parent.surface}"`, copyLinga: null, copyVac: null };
+      }
+    }
+
+    const mm = parent.role === 'kriya' ? getManifestMeta(parent.manifestMode) : getManifestMeta('tin_kartari');
+    const isPrimary = (parent.id === g.primaryKriyaId);
+    const SHASTHI_KRT = new Set(['krt_lyut', 'vish_trch', 'vish_nvul']);
+    const KRTYA = new Set(['krt_tavyat', 'krt_aniyar']);
+    const NO_SHASTHI = new Set(['krt_ktavatu', 'krt_kta', 'krt_kta_kartr', 'sati_kta_kartr', 'sati_kta_karma', 'sub_ktva', 'sub_lyap', 'sub_tumun', 'vish_shatr', 'vish_shanach']);
+
+    if (parent.role === 'kriya' && mm.kind === 'sati_saptami' && ((mm.abhi === 'karta' && rel === 'karta') || (mm.abhi === 'karma' && rel === 'karma'))) {
+      return { vib: 6, isAbhihita: true, sutra: '२.३.३७', rule: `सति-सप्तमी अभिहित ★ of "${parent.surface}" → सप्तमी`, copyLinga: null, copyVac: null };
+    }
+    if (isPrimary && ((mm.abhi === 'karta' && rel === 'karta') || (mm.abhi === 'karma' && rel === 'karma'))) {
+      return { vib: 0, isAbhihita: true, sutra: '२.३.४६', rule: `अभिहित ${getRelationMeta(rel).sa} ★ under ${mm.sa} ("${parent.surface}") → प्रथमा`, copyLinga: null, copyVac: null };
+    }
+    if (rel === 'karta') {
+      if (SHASTHI_KRT.has(parent.manifestMode)) {
+        const hasKarma = g.edges.some(e => e.sourceId === parent.id && e.relation === 'karma');
+        return hasKarma
+          ? { vib: 2, isAbhihita: false, sutra: '२.३.६६', rule: `उभयप्राप्तौ कर्मणि — कर्ता+कर्म with ${mm.sa} → कर्ता takes तृतीया`, copyLinga: null, copyVac: null }
+          : { vib: 5, isAbhihita: false, sutra: '२.३.६५', rule: `कर्तृकर्मणोः कृति — अनुक्त कर्ता with ${mm.sa} → षष्ठी`, copyLinga: null, copyVac: null };
+      }
+      if (KRTYA.has(parent.manifestMode)) {
+        const v = g.krtyaKartaVib === 5 ? 5 : 2;
+        return { vib: v, isAbhihita: false, sutra: '२.३.७१', rule: `कृत्यानां कर्तरि वा — optional तृतीया/षष्ठी with ${mm.sa}`, copyLinga: null, copyVac: null };
+      }
+      return { vib: 2, isAbhihita: false, sutra: '२.३.१८', rule: `कर्तृकरणयोस्तृतीया — अनुक्त कर्ता under ${mm.sa} ("${parent.surface}") → तृतीया`, copyLinga: null, copyVac: null };
+    }
+    if (rel === 'karma') {
+      if (SHASTHI_KRT.has(parent.manifestMode)) {
+        return { vib: 5, isAbhihita: false, sutra: '२.३.६५', rule: `कर्तृकर्मणोः कृति — कर्म of ${mm.sa} ("${parent.surface}") → षष्ठी!`, copyLinga: null, copyVac: null };
+      }
+      if (NO_SHASTHI.has(parent.manifestMode)) {
+        return { vib: 1, isAbhihita: false, sutra: '२.३.६९ + २.३.२', rule: `न लोकाव्यय… (${mm.sa} blocks षष्ठी!) → द्वितीया`, copyLinga: null, copyVac: null };
+      }
+      return { vib: 1, isAbhihita: false, sutra: '२.३.२', rule: `कर्मणि द्वितीया — अनुक्त कर्म of "${parent.surface}" → द्वितीया`, copyLinga: null, copyVac: null };
+    }
+    if (rel === 'karana') return { vib: 2, isAbhihita: false, sutra: '२.३.१८', rule: 'कर्तृकरणयोस्तृतीया — करणम् (instrument) → तृतीया', copyLinga: null, copyVac: null };
+    if (rel === 'sampradana') return { vib: 3, isAbhihita: false, sutra: '२.३.१३', rule: 'चतुर्थी सम्प्रदाने — सम्प्रदानम् (recipient) → चतुर्थी', copyLinga: null, copyVac: null };
+    if (rel === 'prayojana') return { vib: 3, isAbhihita: false, sutra: '२.३.१५ / तादर्थ्य', rule: 'तुमर्थाच्च भाववचनात् / तादर्थ्ये चतुर्थी — purpose → चतुर्थी', copyLinga: null, copyVac: null };
+    if (rel === 'apadana') return { vib: 4, isAbhihita: false, sutra: '२.३.२८', rule: 'अपादाने पञ्चमी — अपादानम् (source) → पञ्चमी', copyLinga: null, copyVac: null };
+    if (rel === 'sambandha') return { vib: 5, isAbhihita: false, sutra: '२.३.५०', rule: 'षष्ठी शेषे — सम्बन्धः (genitive) → षष्ठी', copyLinga: null, copyVac: null };
+    if (rel === 'adhikarana') return { vib: 6, isAbhihita: false, sutra: '२.३.३६', rule: 'सप्तम्यधिकरणे च — अधिकरणम् (location) → सप्तमी', copyLinga: null, copyVac: null };
+    if (rel === 'sambodhana') return { vib: 7, isAbhihita: false, sutra: '२.३.४७', rule: 'सम्बोधने च — vocative → सम्बोधनम्', copyLinga: null, copyVac: null };
+    if (rel === 'hetu') return { vib: 2, isAbhihita: false, sutra: '२.३.२३', rule: 'हेतौ — हेतुः (cause) → तृतीया', copyLinga: null, copyVac: null };
+    return fallback;
+  }
+
+  function syncPbAutoVibhakti() {
+    if (!pbState.autoVibhakti || pbState.mode !== 'subanta' || pbState.isAvyaya || !state.graph) return null;
+    const isVishKrd = pbState.isKrdanta && ['trch', 'nvul', 'shatr', 'shanach'].includes(pbState.krtId);
+    const effRel = isVishKrd ? 'samanadhikarana' : pbState.newRel;
+    const auto = resolveAutoVibhaktiForParent(state.graph, pbState.parentNodeId, effRel);
+    pbState.vibhakti = auto.vib;
+    if (auto.copyVac !== null && auto.copyVac !== undefined) pbState.vacana = auto.copyVac;
+    if (auto.copyLinga && (pbState.isKrdanta || pbState.newRel === 'visheshana' || isVishKrd)) {
+      pbState.padaLinga = auto.copyLinga;
+    }
+    return auto;
+  }
 
   function getPbDhatu() {
     return PaniniEngine.getDhatuByCode(pbState.dhatuCode)
@@ -2934,8 +3048,29 @@ import {
     pbState.vivaranaOpen = false;
     pbState.showDhatuSuggest = false;
     pbState.showStemSuggest = false;
+    pbState.autoVibhakti = true;
 
+    const g = state.graph;
     const mInfo = node ? state.recompiled.trace.find(t => t.nodeId === node.id) : null;
+    // Initialize Arrow Root (parentNodeId) & Semantic Kāraka (newRel) from existing edge or current selection!
+    if (node && g) {
+      const inE = g.edges.find(e => e.targetId === node.id && e.relation !== 'samanadhikarana')
+        || g.edges.find(e => e.sourceId === node.id && e.relation === 'samanadhikarana');
+      if (inE && inE.relation === 'samanadhikarana') {
+        pbState.parentNodeId = inE.targetId;
+        pbState.newRel = 'samanadhikarana';
+      } else if (inE) {
+        pbState.parentNodeId = inE.sourceId;
+        pbState.newRel = inE.relation || 'karma';
+      } else {
+        pbState.parentNodeId = (node.role === 'kriya' ? node.id : g.primaryKriyaId) || '';
+        pbState.newRel = 'karma';
+      }
+    } else if (g) {
+      const selNode = state.selectedType === 'node' ? g.nodes.find(x => x.id === state.selectedId) : null;
+      pbState.parentNodeId = selNode?.id || g.primaryKriyaId || g.nodes[0]?.id || '';
+      pbState.newRel = selNode?.role === 'entity' ? 'visheshana' : 'karma';
+    }
 
     if (node && node.role === 'kriya') {
       const mm = getManifestMeta(node.manifestMode);
@@ -3177,6 +3312,7 @@ import {
   function renderPadaBuilder() {
     if (!pbState.open) return;
     const card = document.getElementById('pb-card');
+    const autoVibInfo = syncPbAutoVibhakti();
     const derived = computePbDerivation();
     const d = getPbDhatu();
     const manifestedWord = derived.activeForm?.deva || pbState.stem || '—';
@@ -3353,10 +3489,10 @@ import {
                   LINGA_OPTS.map(([k, l]) => '<option value="' + k + '"' + (pbState.padaLinga === k ? ' selected' : '') + '>' + l + '</option>').join('') +
                 '</select>' +
               '</div>' +
-              '<div class="pb-field" style="min-width:130px;">' +
-                '<span class="pb-lbl">पद-विभक्ति</span>' +
+              '<div class="pb-field" style="min-width:175px;">' +
+                '<span class="pb-lbl">पद-विभक्ति' + (pbState.autoVibhakti ? ' <span style="color:var(--green); font-size:10.5px;">(⚡ Auto)</span>' : '') + '</span>' +
                 '<select id="pb-vib" class="pb-select">' +
-                  VIBHAKTI_CONTEXT_GLOSS.map((v, vi) => '<option value="' + vi + '"' + (pbState.vibhakti === vi ? ' selected' : '') + '>' + v.sa + (v.prep ? ' (' + v.prep + ')' : '') + '</option>').join('') +
+                  VIBHAKTI_CONTEXT_GLOSS.map((v, vi) => '<option value="' + vi + '"' + (pbState.vibhakti === vi ? ' selected' : '') + '>' + v.sa + ' — ' + (VIB_KARAKA_MAP_HINTS[vi] || v.prep || '') + '</option>').join('') +
                 '</select>' +
               '</div>' +
               '<div class="pb-field" style="min-width:88px;">' +
@@ -3556,18 +3692,75 @@ import {
         '</div>';
     }
 
+    // Graph Attachment (Arrow Root) & Semantic Kāraka → Auto-Vibhakti Bar (inside Pada Builder!)
+    const gNow = state.graph;
+    const isVishKrdNow = pbState.mode === 'subanta' && pbState.isKrdanta && ['trch', 'nvul', 'shatr', 'shanach'].includes(pbState.krtId);
+    const isSubKrdNow = pbState.mode === 'subanta' && pbState.isKrdanta && ['ktva', 'lyap', 'tumun'].includes(pbState.krtId);
+    const attachNodes = (gNow?.nodes || []).filter(n => n.id !== pbState.targetNodeId || !pbState.targetNodeId);
+    const parentOptions = isVishKrdNow
+      ? attachNodes.filter(n => n.role === 'entity').concat(attachNodes.filter(n => n.role !== 'entity'))
+      : (isSubKrdNow || pbState.mode === 'tinanta'
+          ? attachNodes.filter(n => n.role === 'kriya').concat(attachNodes.filter(n => n.role !== 'kriya'))
+          : attachNodes);
+    if (parentOptions.length && !parentOptions.some(n => n.id === pbState.parentNodeId)) {
+      pbState.parentNodeId = parentOptions[0].id;
+    }
+    const parentNodeObj = gNow?.nodes?.find(n => n.id === pbState.parentNodeId) || null;
+    const nodeRoleTag = (n) => n.role === 'kriya'
+      ? (n.id === gNow?.primaryKriyaId ? '⚡ Primary Kriyā' : (n.kriyaRole === 'visheshana' ? '🌿 विशेषण-कृदन्त' : '🧩 Sub-Kriyā'))
+      : (n.role === 'avyaya' ? '📌 Avyaya' : '🏷️ Entity');
+    const relChoices = RELATIONS.filter(r =>
+      r.karaka || r.key === 'prayojana' || r.key === 'sambandha' || r.key === 'visheshana' || r.key === 'samanadhikarana' || r.key === 'sambodhana' || r.key === 'hetu'
+    );
+
+    const attachBarHTML = gNow && gNow.nodes.length
+      ? '<div class="pb-subbox" style="background:#F0FDF4; border-color:#86EFAC;">' +
+          '<div class="pb-row" style="align-items:flex-end;">' +
+            '<div class="pb-field" style="flex:1.2 1 220px;">' +
+              '<span class="pb-lbl" style="color:#166534;">🕸️ ' + (isVishKrdNow ? 'Qualifies Host Entity (समानाधिकरण)' : 'Arrow Root (Attach From Node)') + '</span>' +
+              '<select id="pb-parent-node" class="pb-select" style="border-color:#86EFAC; background:#FFFFFF;">' +
+                parentOptions.map(n =>
+                  '<option value="' + n.id + '"' + (n.id === pbState.parentNodeId ? ' selected' : '') + '>' + esc(n.surface + '  [' + nodeRoleTag(n) + ']') + '</option>'
+                ).join('') +
+              '</select>' +
+            '</div>' +
+            (pbState.mode === 'subanta' && !pbState.isAvyaya && !isSubKrdNow
+              ? '<div class="pb-field" style="flex:1.1 1 200px;">' +
+                  '<span class="pb-lbl" style="color:#166534;">🎯 Semantic Kāraka / Relation</span>' +
+                  '<select id="pb-new-rel" class="pb-select" style="border-color:#86EFAC; background:#FFFFFF;">' +
+                    relChoices.map(r =>
+                      '<option value="' + r.key + '"' + ((isVishKrdNow ? 'samanadhikarana' : pbState.newRel) === r.key ? ' selected' : '') + '>' + r.sa + ' — ' + r.en + '</option>'
+                    ).join('') +
+                  '</select>' +
+                '</div>' +
+                '<div class="pb-field" style="justify-content:center;">' +
+                  '<label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:800; color:#166534; cursor:pointer; background:#FFF; border:1.5px solid #86EFAC; border-radius:9px; padding:8px 11px;">' +
+                    '<input type="checkbox" id="pb-auto-vib"' + (pbState.autoVibhakti ? ' checked' : '') + '> ⚡ Auto-Vibhakti by Kāraka' +
+                  '</label>' +
+                '</div>'
+              : '') +
+          '</div>' +
+          (pbState.mode === 'subanta' && !pbState.isAvyaya && !isSubKrdNow
+            ? (pbState.autoVibhakti && autoVibInfo
+                ? '<div style="font-size:12.5px; color:#14532D; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">' +
+                    '<span class="pill green">⚡ Auto-Selected: ' + esc(VIB_SHORT[autoVibInfo.vib]) + (autoVibInfo.isAbhihita ? ' ★ अभिहित' : '') + '</span>' +
+                    '<span class="pill blue">' + esc(autoVibInfo.sutra) + '</span>' +
+                    '<span>' + esc(autoVibInfo.rule) + '</span>' +
+                  '</div>'
+                : '<div style="font-size:12px; color:#92400E; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                    '<span>Manual Vibhakti override active.</span>' +
+                    '<button type="button" class="f-pill active" id="pb-reauto-vib" style="padding:2px 9px; font-size:11px;">↺ Re-enable Auto-Vibhakti by Kāraka</button>' +
+                  '</div>')
+            : (parentNodeObj ? '<div style="font-size:12px; color:#14532D;">New arrow will connect from <strong class="dev">' + esc(parentNodeObj.surface) + '</strong>.</div>' : '')) +
+        '</div>'
+      : '';
+
     // Footer Actions
     const footerHTML =
       '<div class="pb-footer">' +
         '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
           '<button type="button" class="btn sm" id="pb-copy-word">📋 Copy "' + esc(manifestedWord) + '"</button>' +
-          '<label style="font-size:12px; font-weight:700; color:#5A4329; display:inline-flex; align-items:center; gap:5px;">New Node Role:' +
-            '<select id="pb-new-rel" style="font-size:12px; padding:4px 7px; border-radius:7px; border:1px solid #C8B085; background:#FFFDF8;">' +
-              RELATIONS.filter(r => r.karaka || r.key === 'sambandha' || r.key === 'visheshana').map(r =>
-                '<option value="' + r.key + '"' + (pbState.newRel === r.key ? ' selected' : '') + '>' + r.sa + ' (' + r.en + ')</option>'
-              ).join('') +
-            '</select>' +
-          '</label>' +
+          (parentNodeObj ? '<span style="font-size:12px; color:#5A4329;">Arrow: <strong class="dev">' + esc(parentNodeObj.surface) + '</strong> —[' + esc(getRelationMeta(isVishKrdNow ? 'samanadhikarana' : pbState.newRel).sa) + ']→ <strong class="dev">' + esc(manifestedWord) + '</strong></span>' : '') +
         '</div>' +
         '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
           '<button type="button" class="btn sm" id="pb-btn-add-new">＋ Add as New Node</button>' +
@@ -3577,7 +3770,7 @@ import {
         '</div>' +
       '</div>';
 
-    card.innerHTML = headerHTML + '<div class="pb-body">' + mainFormHTML + resultStripHTML + vivaranaHTML + '</div>' + footerHTML;
+    card.innerHTML = headerHTML + '<div class="pb-body">' + attachBarHTML + mainFormHTML + resultStripHTML + vivaranaHTML + '</div>' + footerHTML;
 
     // Bind events cleanly!
     card.querySelector('#pb-close-btn')?.addEventListener('click', closePadaBuilder);
@@ -3662,7 +3855,7 @@ import {
 
     card.querySelector('#pb-stem-lg')?.addEventListener('change', e => { pbState.stemLinga = e.target.value; pbState.padaLinga = e.target.value; pbState.selectedAltIdx = 0; renderPadaBuilder(); });
     card.querySelector('#pb-pada-lg')?.addEventListener('change', e => { pbState.padaLinga = e.target.value; pbState.selectedAltIdx = 0; renderPadaBuilder(); });
-    card.querySelector('#pb-vib')?.addEventListener('change', e => { pbState.vibhakti = Number(e.target.value); pbState.selectedAltIdx = 0; renderPadaBuilder(); });
+    card.querySelector('#pb-vib')?.addEventListener('change', e => { pbState.vibhakti = Number(e.target.value); pbState.autoVibhakti = false; pbState.selectedAltIdx = 0; renderPadaBuilder(); });
     card.querySelector('#pb-vac')?.addEventListener('change', e => { pbState.vacana = Number(e.target.value); pbState.selectedAltIdx = 0; renderPadaBuilder(); });
     card.querySelector('#pb-stem-en')?.addEventListener('input', e => { pbState.stemEn = e.target.value; });
     card.querySelector('#pb-stem-en')?.addEventListener('blur', () => renderPadaBuilder());
@@ -3692,7 +3885,31 @@ import {
     card.querySelector('#pb-lakara')?.addEventListener('change', e => { pbState.lakara = e.target.value; pbState.selectedAltIdx = 0; renderPadaBuilder(); });
     card.querySelector('#pb-pur')?.addEventListener('change', e => { pbState.purusha = Number(e.target.value); pbState.selectedAltIdx = 0; renderPadaBuilder(); });
     card.querySelector('#pb-tvac')?.addEventListener('change', e => { pbState.tinVacana = Number(e.target.value); pbState.selectedAltIdx = 0; renderPadaBuilder(); });
-    card.querySelector('#pb-new-rel')?.addEventListener('change', e => { pbState.newRel = e.target.value; });
+    card.querySelector('#pb-parent-node')?.addEventListener('change', e => {
+      pbState.parentNodeId = e.target.value;
+      const pNode = state.graph?.nodes?.find(x => x.id === pbState.parentNodeId);
+      if (pNode?.role === 'entity' && pbState.newRel !== 'sambandha' && pbState.newRel !== 'visheshana' && pbState.newRel !== 'samanadhikarana') {
+        pbState.newRel = 'visheshana';
+      }
+      pbState.selectedAltIdx = 0;
+      renderPadaBuilder();
+    });
+    card.querySelector('#pb-new-rel')?.addEventListener('change', e => {
+      pbState.newRel = e.target.value;
+      pbState.autoVibhakti = true;
+      pbState.selectedAltIdx = 0;
+      renderPadaBuilder();
+    });
+    card.querySelector('#pb-auto-vib')?.addEventListener('change', e => {
+      pbState.autoVibhakti = e.target.checked;
+      pbState.selectedAltIdx = 0;
+      renderPadaBuilder();
+    });
+    card.querySelector('#pb-reauto-vib')?.addEventListener('click', () => {
+      pbState.autoVibhakti = true;
+      pbState.selectedAltIdx = 0;
+      renderPadaBuilder();
+    });
 
     card.querySelectorAll('[data-pb-alt]').forEach(b => b.addEventListener('click', () => {
       pbState.selectedAltIdx = Number(b.getAttribute('data-pb-alt'));
@@ -3704,7 +3921,7 @@ import {
       const r = Number(b.getAttribute('data-pb-grid-r'));
       const c = Number(b.getAttribute('data-pb-grid-c'));
       if (pbState.mode === 'tinanta') { pbState.purusha = r; pbState.tinVacana = c; }
-      else { pbState.vibhakti = r; pbState.vacana = c; }
+      else { pbState.vibhakti = r; pbState.vacana = c; pbState.autoVibhakti = false; }
       pbState.selectedAltIdx = 0;
       renderPadaBuilder();
     }));
@@ -3786,9 +4003,28 @@ import {
       }];
       node.selectedCandidateIdx = 0;
       node.userOverriddenMorph = true;
+      // Also update incoming edge if user changed Arrow Root (parentNodeId) or Semantic Kāraka inside Pada Builder!
+      if (pbState.parentNodeId && pbState.parentNodeId !== node.id) {
+        const auto = resolveAutoVibhaktiForParent(g, pbState.parentNodeId, pbState.newRel);
+        const existingEdge = g.edges.find(e => e.targetId === node.id && e.relation !== 'samanadhikarana');
+        if (existingEdge) {
+          existingEdge.sourceId = pbState.parentNodeId;
+          existingEdge.relation = pbState.newRel;
+          existingEdge.isAbhihita = auto.isAbhihita;
+          existingEdge.source = 'override';
+          existingEdge.reason = 'Updated via Pada Builder (' + getRelationMeta(pbState.newRel).sa + ' • ' + auto.sutra + ')';
+        } else {
+          g.edges.push({
+            id: 'e_pb_' + Date.now(), sourceId: pbState.parentNodeId, targetId: node.id,
+            relation: pbState.newRel, isAbhihita: auto.isAbhihita, source: 'override',
+            reason: 'Connected via Pada Builder (' + getRelationMeta(pbState.newRel).sa + ' • ' + auto.sutra + ')',
+          });
+        }
+      }
     }
 
     state.userModified = true;
+    computeCanonicalLayout(g);
     closePadaBuilder();
     renderAll();
   }
@@ -3799,6 +4035,7 @@ import {
     const word = derived.activeForm?.deva || pbState.stem;
     if (!word) return;
     const nid = 'n_pb_' + Date.now();
+    const chosenParentId = pbState.parentNodeId || g.primaryKriyaId || '';
 
     if (pbState.mode === 'tinanta' || (pbState.isKrdanta && ['ktva', 'lyap', 'tumun', 'trch', 'nvul', 'shatr', 'shanach'].includes(pbState.krtId))) {
       const d = getPbDhatu();
@@ -3808,25 +4045,30 @@ import {
       const sanSpec = SANADI_GLOSS.find(s => s.key === pbState.sanadiKey) || SANADI_GLOSS[0];
       g.nodes.push({
         id: nid, surface: word, norm: word, role: 'kriya',
-        kriyaRole: isVish ? 'visheshana' : 'sub',
+        kriyaRole: isVish ? 'visheshana' : (g.primaryKriyaId ? 'sub' : 'primary'),
         manifestMode: pbState.mode === 'tinanta' ? (sanSpec.prayoga === 'Karmani' ? 'tin_karmani' : 'tin_kartari') : (mMap[pbState.krtId] || 'sub_ktva'),
         dhatu: d, lakara: pbState.lakara, prefix: pbState.prefix, sanadiKey: pbState.sanadiKey,
         padaFilter: pbState.padaFilter, purusha: pbState.purusha, vacana: pbState.tinVacana,
         kriyaCandidates: [], selectedKriyaIdx: 0, candidates: [], selectedCandidateIdx: 0,
         customEn: pbState.mode === 'tinanta' ? pbState.dhatuEn : pbState.stemEn,
       });
+      if (!g.primaryKriyaId && !isVish) g.primaryKriyaId = nid;
       if (isVish) {
-        const firstEnt = g.nodes.find(n => n.role === 'entity');
-        if (firstEnt) {
-          g.edges.push({ id: 'e_' + nid, sourceId: nid, targetId: firstEnt.id, relation: 'samanadhikarana', isAbhihita: true, source: 'override', reason: 'Added via Pada Builder' });
+        const chosenEnt = g.nodes.find(n => n.id === chosenParentId && n.role === 'entity') || g.nodes.find(n => n.role === 'entity');
+        if (chosenEnt) {
+          g.edges.push({ id: 'e_' + nid, sourceId: nid, targetId: chosenEnt.id, relation: 'samanadhikarana', isAbhihita: true, source: 'override', reason: 'Added via Pada Builder (समानाधिकरणम् → ' + chosenEnt.surface + ')' });
         }
-      } else if (g.primaryKriyaId) {
-        g.edges.push({ id: 'e_' + nid, sourceId: g.primaryKriyaId, targetId: nid, relation: pbState.krtId === 'tumun' ? 'prayojana' : 'purvakala', isAbhihita: false, source: 'override', reason: 'Added via Pada Builder' });
+      } else if (chosenParentId && chosenParentId !== nid) {
+        g.edges.push({ id: 'e_' + nid, sourceId: chosenParentId, targetId: nid, relation: pbState.krtId === 'tumun' ? 'prayojana' : 'purvakala', isAbhihita: false, source: 'override', reason: 'Added via Pada Builder' });
+        if (isSub) {
+          const pkEdge = g.edges.find(e => e.sourceId === g.primaryKriyaId && e.relation === 'karta');
+          if (pkEdge) g.edges.push({ id: 'e_k_' + nid, sourceId: nid, targetId: pkEdge.targetId, relation: 'karta', isAbhihita: false, source: 'inferred', reason: 'समानकर्तृकः (Shared कर्ता)' });
+        }
       }
     } else if (pbState.isAvyaya) {
       g.nodes.push({ id: nid, surface: word, norm: word, role: 'avyaya', avyayaGloss: pbState.stemEn, customEn: pbState.stemEn, candidates: [], selectedCandidateIdx: 0 });
-      if (g.primaryKriyaId) {
-        g.edges.push({ id: 'e_' + nid, sourceId: g.primaryKriyaId, targetId: nid, relation: 'avyaya', isAbhihita: false, source: 'override', reason: 'Added via Pada Builder' });
+      if (chosenParentId) {
+        g.edges.push({ id: 'e_' + nid, sourceId: chosenParentId, targetId: nid, relation: 'avyaya', isAbhihita: false, source: 'override', reason: 'Added via Pada Builder' });
       }
     } else {
       const stem = derived.effectiveStem || (isDevanagari(pbState.stem) ? pbState.stem : slp1ToDeva(pbState.stem));
@@ -3842,8 +4084,13 @@ import {
         }],
         selectedCandidateIdx: 0, userOverriddenMorph: true,
       });
-      if (g.primaryKriyaId) {
-        g.edges.push({ id: 'e_' + nid, sourceId: g.primaryKriyaId, targetId: nid, relation: pbState.newRel || 'karma', isAbhihita: false, source: 'override', reason: 'Added via Pada Builder (' + getRelationMeta(pbState.newRel || 'karma').sa + ')' });
+      if (chosenParentId) {
+        const rel = pbState.newRel || 'karma';
+        const auto = resolveAutoVibhaktiForParent(g, chosenParentId, rel);
+        g.edges.push({
+          id: 'e_' + nid, sourceId: chosenParentId, targetId: nid, relation: rel, isAbhihita: auto.isAbhihita, source: 'override',
+          reason: 'Added via Pada Builder (' + getRelationMeta(rel).sa + (auto.isAbhihita ? ' ★' : '') + ' • ' + auto.sutra + ')',
+        });
       }
     }
 
