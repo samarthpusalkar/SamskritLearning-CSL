@@ -140,7 +140,7 @@ export const AI_LABEL_TO_VAKYA_REL = {
   SHESHA_SHASHTHI_JANYAJANAKA: 'sambandha',
   SHESHA_SHASHTHI_VIKARA: 'sambandha',
   SHESHA_SHASHTHI_OTHER: 'sambandha',
-  UPAPADA_VIBHAKTI: 'avyaya',
+  UPAPADA_VIBHAKTI: 'upapada',
   HETU: 'hetu',
   TADARTHYA_PRAYOJANA: 'prayojana',
   KRIYA_VISHESHANA: 'kriyavisheshana',
@@ -259,7 +259,7 @@ function mapKrtClassFromMode(mode, pratyayaId) {
  * Convert a /vakya/ parsed graph (with Vidyut candidate lattices) into a canonical VakyaSampleRecord.
  */
 export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
-  const nodes = (graph?.nodes || []).slice(0, MAX_TOKS);
+  const nodes = (graph?.nodes || []).filter(n => !n.isVirtual).slice(0, MAX_TOKS);
   const tokens = nodes.map((n, idx) => {
     const surfSlp1 = toSlp1Safe(n.surface || n.norm || '');
     const cands = [];

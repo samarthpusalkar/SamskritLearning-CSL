@@ -1216,11 +1216,11 @@ import {
   splitInputIntoVakyas,
   refreshInferredEdges,
   recompileGraphToVakya,
-} from './parser.js?v=20261228i';
+} from './parser.js?v=20261228j';
 import {
   PaniniGraphClient,
   applyAIPredictionToGraph,
-} from './paninigraph_client.js?v=20261228v5rc1c';
+} from './paninigraph_client.js?v=20261228v5rc1d';
 
 (function () {
   'use strict';
@@ -2117,24 +2117,35 @@ import {
       if (n.role === 'kriya') {
         const isPrimary = n.id === g.primaryKriyaId;
         const isVish = n.kriyaRole === 'visheshana';
+        const isIti = !!n.isItiClause;
+        const isVirt = !!n.isVirtual;
         const mm = getManifestMeta(n.manifestMode);
         const isSati = mm.kind === 'sati_saptami';
-        const col = isPrimary ? '#8C4A22' : (isSati ? '#0F766E' : (isVish ? '#047857' : '#6D28D9'));
-        const fill = isPrimary ? (isSel ? '#F7ECE3' : '#FFF8EE') : (isSati ? '#F0FDFA' : (isVish ? '#ECFDF5' : '#F5F3FF'));
-        const badgeLbl = isPrimary ? 'मुख्य-क्रिया (PRIMARY)' : (isSati ? 'सति-सप्तमी (२.३.३७)' : (isVish ? 'विशेषण-कृदन्त' : 'उप-क्रिया (SUB)'));
-        const sub = (n.dhatu ? n.dhatu.r + ' • ' : '') + mm.sa + (mm.kind === 'tinanta' ? ' • ' + (LAKARA_LIST.find(l => l.key === n.lakara)?.sa || n.lakara) : '');
+        const col = isVirt ? '#475569' : (isPrimary ? '#8C4A22' : (isIti ? '#1D4ED8' : (isSati ? '#0F766E' : (isVish ? '#047857' : '#6D28D9'))));
+        const fill = isVirt ? '#F8FAFC' : (isPrimary ? (isSel ? '#F7ECE3' : '#FFF8EE') : (isIti ? '#EFF6FF' : (isSati ? '#F0FDFA' : (isVish ? '#ECFDF5' : '#F5F3FF'))));
+        const badgeLbl = isVirt ? 'अध्याहारः (IMPLIED COPULA)' : (isPrimary ? 'मुख्य-क्रिया (PRIMARY)' : (isIti ? 'इति-उपवाक्यम् (CLAUSE)' : (isSati ? 'सति-सप्तमी (२.३.३७)' : (isVish ? 'विशेषण-कृदन्त' : 'उप-क्रिया (SUB)'))));
+        const sub = isVirt ? 'अस् • implied verb (अध्याहारः)' : ((n.dhatu ? n.dhatu.r + ' • ' : '') + mm.sa + (mm.kind === 'tinanta' ? ' • ' + (LAKARA_LIST.find(l => l.key === n.lakara)?.sa || n.lakara) : ''));
         const w = isPrimary ? 248 : 216, h = 76;
+        const adhBadge = (isPrimary && !isVirt)
+          ? (g.grammarWarnings || []).find(gw => gw.badge && (gw.code === 'ADHYAHARA_DROPPED_KARTA' || gw.code === 'ADHYAHARA_DROPPED_KARMA'))?.badge
+          : null;
 
         const isConnSrc = connMode && connSrcId === n.id;
         return (
           '<g class="svg-node" data-node-id="' + n.id + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
             (isConnSrc ? '<rect x="' + (-w / 2 - 5) + '" y="' + (-h / 2 - 5) + '" width="' + (w + 10) + '" height="' + (h + 10) + '" rx="20" fill="none" stroke="#1B428A" stroke-width="2.5" stroke-dasharray="6 4"/>' : '') +
             '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="16" ' +
-              'fill="' + fill + '" stroke="' + col + '" stroke-width="' + (isSel ? 3.5 : (isPrimary ? 2.6 : 2)) + '"/>' +
-            '<rect x="-78" y="' + (-h / 2 - 11) + '" width="156" height="20" rx="10" fill="' + col + '"/>' +
+              'fill="' + fill + '" stroke="' + col + '" stroke-width="' + (isSel ? 3.5 : (isPrimary ? 2.6 : 2)) + '"' + (isVirt ? ' stroke-dasharray="6,4"' : '') + '/>' +
+            '<rect x="-86" y="' + (-h / 2 - 11) + '" width="172" height="20" rx="10" fill="' + col + '"/>' +
             '<text x="0" y="' + (-h / 2 + 2.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF" letter-spacing="0.4">' + badgeLbl + '</text>' +
             '<text x="0" y="6" text-anchor="middle" font-family="Shobhika, serif" font-size="25" font-weight="700" fill="#1D1B18">' + esc(dispWord) + '</text>' +
             '<text x="0" y="26" text-anchor="middle" font-family="Shobhika, serif" font-size="12.5" font-weight="700" fill="' + col + '">' + esc(sub) + '</text>' +
+            (adhBadge
+              ? '<g transform="translate(0,' + (h / 2 + 12) + ')">' +
+                  '<rect x="-68" y="-10" width="136" height="20" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.3" stroke-dasharray="4,2"/>' +
+                  '<text x="0" y="3.5" text-anchor="middle" font-family="Shobhika, serif" font-size="11.5" font-weight="700" fill="#1E40AF">' + esc(adhBadge) + '</text>' +
+                '</g>'
+              : '') +
           '</g>'
         );
       }
