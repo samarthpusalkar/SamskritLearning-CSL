@@ -211,7 +211,9 @@ export function inferOntologyClasses(stemSlp1, enGloss = '') {
 function toSlp1Safe(str) {
   if (!str) return '';
   const s = String(str).replace(/[।॥,.;:!?'"“”‘’()]/g, '').trim();
-  return isDevanagari(s) ? devaToSlp1(s) : s;
+  const slp = isDevanagari(s) ? devaToSlp1(s) : s;
+  // Canonicalize word-final Devanagari anusvara 'M' -> 'm' (matches Vidyut/DCS/PaniniGraph CharCNN training!)
+  return slp.replace(/M$/g, 'm');
 }
 
 function encodeChars(s, maxLen = MAX_CHARS) {
@@ -265,7 +267,10 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
     if (n.role === 'kriya') {
       const dh = n.dhatu;
       const dhatuId = dh?.c ? `DHATU:${dh.c}` : 'DHATU:01.0001';
-      const upas = (n.prefix || '').split(',').map(s => s.trim()).filter(Boolean);
+      const upas = (n.prefix || '').split(',').map(s => {
+        const u = s.trim();
+        return u === 'AN' ? 'A' : u;
+      }).filter(Boolean);
       const karm = dh?.k === 'A' ? 'AKARMAKA' : (dh?.k === 'D' ? 'DVIKARMAKA' : 'SAKARMAKA');
       const isTin = (n.manifestMode || '').startsWith('tin_');
 
@@ -303,7 +308,8 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
         // Kridanta Kriya (ktva, lyap, tumun, kta, ktavatu, tavyat, aniyar, shatr, shanach, trch, nvul, sati-saptami)
         const isAvy = n.manifestMode === 'sub_ktva' || n.manifestMode === 'sub_lyap' || n.manifestMode === 'sub_tumun';
         const kcls = mapKrtClassFromMode(n.manifestMode, n.krdPratyayaId);
-        const stemSlp1 = toSlp1Safe(n.krdPratipadika || n.surface || dh?.r || '');
+        let stemSlp1 = toSlp1Safe(n.krdPratipadika || n.surface || dh?.r || '');
+        if (kcls === 'KTAVATU') stemSlp1 = stemSlp1.replace(/(vAn|vatI|vantaH|vantam)$/g, 'vat');
         const lgUsed = isAvy ? 'AVY' : mapLingaCanon(n.krdLinga || 'm');
         const vib = isAvy ? 0 : ((n.krdVib ?? 0) + 1);
         const vac = isAvy ? 0 : ((n.krdVac ?? 0) + 1);
