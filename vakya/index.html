@@ -1195,7 +1195,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261225f';
+} from '../panini/engine.js?v=20261228g';
 import {
   SAMPLE_VAKYAS,
   RELATIONS,
@@ -1209,11 +1209,11 @@ import {
   parseVakyaToGraph,
   refreshInferredEdges,
   recompileGraphToVakya,
-} from './parser.js?v=20261225f';
+} from './parser.js?v=20261228g';
 import {
   PaniniGraphClient,
   applyAIPredictionToGraph,
-} from './paninigraph_client.js?v=20261228v5rc1';
+} from './paninigraph_client.js?v=20261228v5rc1b';
 
 (function () {
   'use strict';
@@ -1707,7 +1707,7 @@ import {
           '<input id="add-sub-root" type="text" placeholder="Search Dhātu (गम्, नम्, कृ, पठ्, हन्, दृश्...)" style="width:230px; font-family:var(--dev); font-size:17px; font-weight:700;" autocomplete="off">' +
           '<div id="add-sub-sug" class="drawer-suggest hidden"></div>' +
         '</div>' +
-        '<select id="add-sub-mode"><option value="sub_ktva">क्त्वा (पूर्वकाल — having done)</option><option value="sub_lyap">ल्यप् (उपसर्ग + पूर्वकाल)</option><option value="sub_tumun">तुमुँन् (प्रयोजन — in order to)</option><option value="sati_kta_kartr">सति-सप्तमी क्त (कर्तरि २.३.३७)</option><option value="sati_kta_karma">सति-सप्तमी क्त (कर्मणि २.३.३७)</option></select>' +
+        '<select id="add-sub-mode"><option value="sub_ktva">क्त्वा (पूर्वकाल — having done)</option><option value="sub_lyap">ल्यप् (उपसर्ग + पूर्वकाल)</option><option value="sub_tumun">तुमुँन् (प्रयोजन — in order to)</option><option value="sati_kta_kartr">सति-सप्तमी क्त (कर्तरि २.३.३७)</option><option value="sati_kta_karma">सति-सप्तमी क्त (कर्मणि २.३.३७)</option><option value="sati_shatr">सति-सप्तमी शतृँ (सति, गच्छति… २.३.३७)</option><option value="sati_shanach">सति-सप्तमी शानच् (२.३.३७)</option></select>' +
         '<button type="button" class="btn primary sm" id="btn-do-add-sub">Add &amp; Compile</button>' +
         '<button type="button" class="btn sm" id="btn-cancel-add">✕</button>';
 
@@ -1912,7 +1912,30 @@ import {
     const val = rec.validation || { total: rec.trace.length, matched: rec.trace.length, isExact: true, diffs: [] };
     const isMismatch = !state.userModified && !val.isExact;
 
-    el.className = 'recompiled-bar' + (isMismatch ? ' warn' : (state.userModified ? ' modified' : ''));
+    const gWarnings = state.graph?.grammarWarnings || [];
+    const hasGramErr = gWarnings.some(w => w.severity === 'error');
+    const warnHTML = gWarnings.length
+      ? '<div style="display:flex; flex-direction:column; gap:6px; margin-top:7px;">' +
+        gWarnings.map((w, wi) => {
+          const isErr = w.severity === 'error';
+          const bg = isErr ? '#FEF2F2' : '#EFF6FF';
+          const bdr = isErr ? '#FCA5A5' : '#93C5FD';
+          const clr = isErr ? '#991B1B' : '#1E3A8A';
+          return '<div style="background:' + bg + '; border:1px solid ' + bdr + '; border-radius:9px; padding:7px 10px; font-size:12px; color:' + clr + '; line-height:1.45;">' +
+            '<div style="font-weight:800;">' + (isErr ? '⚠ Grammar Issue' : 'ℹ Pāṇinian Note') + ' [' + esc(w.sutra || '') + '] — ' + esc(w.title) + '</div>' +
+            '<div style="margin-top:2px;">' + esc(w.message) + '</div>' +
+            (w.suggestedSentence || w.altSentence
+              ? '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; align-items:center;">' +
+                (w.suggestedSentence ? '<button type="button" class="btn sm" data-apply-fix="' + esc(w.suggestedSentence) + '" style="background:#fff; border-color:' + bdr + '; color:' + clr + '; font-weight:700;">✓ Apply Corrected: <span class="dev">' + esc(w.suggestedSentence) + '</span></button>' : '') +
+                (w.altSentence ? '<button type="button" class="btn sm" data-apply-fix="' + esc(w.altSentence) + '" style="background:#fff; border-color:' + bdr + '; color:' + clr + ';">Or Quote (इति): <span class="dev">' + esc(w.altSentence) + '</span></button>' : '') +
+                '</div>'
+              : '') +
+          '</div>';
+        }).join('') +
+        '</div>'
+      : '';
+
+    el.className = 'recompiled-bar' + ((isMismatch || hasGramErr) ? ' warn' : (state.userModified ? ' modified' : ''));
 
     let verifyHTML = '';
     if (isMismatch) {
@@ -1947,6 +1970,7 @@ import {
         '<div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:' + (isMismatch ? 'var(--amber)' : (state.userModified ? 'var(--blue)' : 'var(--green)')) + ';">⚡ Manifested Vākya (Recompiled Live via Vidyut WASM • ' + esc(pMM?.sa || '') + ')</div>' +
         '<div class="recompiled-text" style="color:' + (isMismatch ? '#92400E' : (state.userModified ? 'var(--blue)' : 'var(--green)')) + ';">' + esc(rec.sentence) + '</div>' +
         verifyHTML +
+        warnHTML +
         (glossStrip ? '<div style="font-size:12px; color:#4A433A; margin-top:4px; line-height:1.45;">' + glossStrip + '</div>' : '') +
       '</div>' +
       '<div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">' +
@@ -1962,6 +1986,13 @@ import {
       renderGraph();
       renderTraceTable();
       renderInspector();
+    }));
+    el.querySelectorAll('[data-apply-fix]').forEach(b => b.addEventListener('click', () => {
+      const fixed = b.getAttribute('data-apply-fix');
+      if (fixed) {
+        document.getElementById('vakya-input').value = fixed;
+        runParse(fixed);
+      }
     }));
     el.querySelector('#btn-reset-orig')?.addEventListener('click', () => {
       runParse(inputEl.value);
@@ -3057,7 +3088,7 @@ import {
     const isPrimary = (parent.id === g.primaryKriyaId);
     const SHASTHI_KRT = new Set(['krt_lyut', 'vish_trch', 'vish_nvul']);
     const KRTYA = new Set(['krt_tavyat', 'krt_aniyar']);
-    const NO_SHASTHI = new Set(['krt_ktavatu', 'krt_kta', 'krt_kta_kartr', 'sati_kta_kartr', 'sati_kta_karma', 'sub_ktva', 'sub_lyap', 'sub_tumun', 'vish_shatr', 'vish_shanach']);
+    const NO_SHASTHI = new Set(['krt_ktavatu', 'krt_kta', 'krt_kta_kartr', 'sati_kta_kartr', 'sati_kta_karma', 'sati_shatr', 'sati_shanach', 'sub_ktva', 'sub_lyap', 'sub_tumun', 'vish_shatr', 'vish_shanach']);
 
     if (parent.role === 'kriya' && mm.kind === 'sati_saptami' && ((mm.abhi === 'karta' && rel === 'karta') || (mm.abhi === 'karma' && rel === 'karma'))) {
       return { vib: 6, isAbhihita: true, sutra: '२.३.३७', rule: `सति-सप्तमी अभिहित ★ of "${parent.surface}" → सप्तमी`, copyLinga: null, copyVac: null };
@@ -4512,6 +4543,7 @@ import {
       await Promise.all([
         PaniniEngine.loadShabdaKosh(),
         PaniniEngine.loadSubantaReverse().catch(() => {}),
+        PaniniEngine.loadFullKosha().catch(() => {}),
         PaniniEngine.loadEnglishGloss().catch(() => {}),
       ]);
       state.ready = true;

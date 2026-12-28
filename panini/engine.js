@@ -513,8 +513,10 @@ const SUBANTA_STRIPS = [
   ['Ani', ['a']], ['ARi', ['a']], ['AH', ['a', 'A']], ['An', ['a']], ['O', ['a']],
   ['AyE', ['A']], ['AyAH', ['A']], ['AyAm', ['A']], ['ayA', ['A']], ['Am', ['A']],
   ['vAn', ['vat']], ['vantO', ['vat']], ['vantaH', ['vat']], ['vantam', ['vat']], ['vatI', ['vat']], ['vatIm', ['vat']],
+  ['vati', ['vat']], ['vatA', ['vat']], ['vate', ['vat']], ['vataH', ['vat']], ['vatsu', ['vat']],
   ['ntO', ['t']], ['ntaH', ['t']], ['ntam', ['t']], ['ntI', ['t']], ['nti', ['t']], ['n', ['t']],
-  ['tA', ['tf']], ['tArO', ['tf']], ['tAraH', ['tf']], ['tAram', ['tf']], ['trI', ['tf']], ['trA', ['tf']], ['tre', ['tf']],
+  ['tsu', ['t']], ['tyAm', ['t']], ['tIm', ['t']], ['ti', ['t']], ['taH', ['t']], ['te', ['t']],
+  ['tA', ['tf', 't']], ['tArO', ['tf']], ['tAraH', ['tf']], ['tAram', ['tf']], ['trI', ['tf']], ['trA', ['tf']], ['tre', ['tf']],
   ['inAm', ['in']], ['iRAm', ['in']], ['inam', ['in']], ['iRam', ['in']], ['inA', ['in']], ['iRA', ['in']],
   ['inaH', ['in']], ['iRaH', ['in']], ['inI', ['in']], ['iRI', ['in']], ['I', ['in', 'a', 'f']],
   ['am', ['a', '']], ['im', ['i']], ['Im', ['I']], ['iH', ['i']], ['aH', ['a', 'as', '']],
@@ -1459,14 +1461,35 @@ class PaniniEngineImpl {
     const norm = slp.replace(/M$/, 'm');
 
     const ENDINGS = [
+      // Passive / Impersonal (यक् — कर्मणि / भावे) across लट्, लोट्, विधिलिङ्
+      ['yate', 'Lat', 'Karmani', 0, 0], ['yete', 'Lat', 'Karmani', 0, 1], ['yante', 'Lat', 'Karmani', 0, 2],
+      ['yase', 'Lat', 'Karmani', 1, 0], ['yeTe', 'Lat', 'Karmani', 1, 1], ['yaDve', 'Lat', 'Karmani', 1, 2],
+      ['ye', 'Lat', 'Karmani', 2, 0], ['yAvahe', 'Lat', 'Karmani', 2, 1], ['yAmahe', 'Lat', 'Karmani', 2, 2],
+      ['yatAm', 'Lot', 'Karmani', 0, 0], ['yetAm', 'Lot', 'Karmani', 0, 1], ['yantAm', 'Lot', 'Karmani', 0, 2],
+      ['yasva', 'Lot', 'Karmani', 1, 0], ['yaDvam', 'Lot', 'Karmani', 1, 2],
+      ['yE', 'Lot', 'Karmani', 2, 0], ['yAvahE', 'Lot', 'Karmani', 2, 1], ['yAmahE', 'Lot', 'Karmani', 2, 2],
+      ['yeta', 'Vidhilin', 'Karmani', 0, 0], ['yeyAtAm', 'Vidhilin', 'Karmani', 0, 1], ['yeran', 'Vidhilin', 'Karmani', 0, 2],
+      ['yeTAH', 'Vidhilin', 'Karmani', 1, 0],
+      // Active (कर्तरि) — लट्, लोट्, लृट्, विधिलिङ् (परस्मैपद + आत्मनेपद)
       ['anti', 'Lat', 'Kartari', 0, 2], ['ati', 'Lat', 'Kartari', 0, 0], ['ataH', 'Lat', 'Kartari', 0, 1],
       ['asi', 'Lat', 'Kartari', 1, 0], ['aTaH', 'Lat', 'Kartari', 1, 1], ['aTa', 'Lat', 'Kartari', 1, 2],
       ['Ami', 'Lat', 'Kartari', 2, 0], ['AvaH', 'Lat', 'Kartari', 2, 1], ['AmaH', 'Lat', 'Kartari', 2, 2],
-      ['ante', 'Lat', 'Kartari', 0, 2], ['ate', 'Lat', 'Kartari', 0, 0], ['yate', 'Lat', 'Karmani', 0, 0], ['yante', 'Lat', 'Karmani', 0, 2],
+      ['ante', 'Lat', 'Kartari', 0, 2], ['ate', 'Lat', 'Kartari', 0, 0],
       ['atu', 'Lot', 'Kartari', 0, 0], ['antu', 'Lot', 'Kartari', 0, 2],
+      ['atAm', 'Lot', 'Kartari', 0, 0], ['antAm', 'Lot', 'Kartari', 0, 2], ['asva', 'Lot', 'Kartari', 1, 0], ['aDvam', 'Lot', 'Kartari', 1, 2],
+      ['et', 'Vidhilin', 'Kartari', 0, 0], ['eyuH', 'Vidhilin', 'Kartari', 0, 2], ['eta', 'Vidhilin', 'Kartari', 0, 0], ['eran', 'Vidhilin', 'Kartari', 0, 2],
       ['syati', 'Lrt', 'Kartari', 0, 0], ['zyati', 'Lrt', 'Kartari', 0, 0], ['isyati', 'Lrt', 'Kartari', 0, 0], ['izyati', 'Lrt', 'Kartari', 0, 0],
       ['ti', 'Lat', 'Kartari', 0, 0], ['nti', 'Lat', 'Kartari', 0, 2], ['te', 'Lat', 'Kartari', 0, 0], ['nte', 'Lat', 'Kartari', 0, 2],
+      ['tAm', 'Lot', 'Kartari', 0, 0], ['ntAm', 'Lot', 'Kartari', 0, 2],
     ];
+
+    // Passive यक् stem transformations (७.४.२८ रिङ् शयग्लिङ्क्षु, ६.४.६६ घुमास्थागापाजहातिसां हलि, ६.४.२, णिच्+यक्)
+    const YAK_STEM_ALIASES = {
+      'kri': ['kf'], 'sTI': ['sTA'], 'dI': ['dA'], 'DI': ['DA'], 'pI': ['pA'], 'gI': ['gE'],
+      'hU': ['hu', 'hve'], 'SrU': ['Sru'], 'nI': ['nI'], 'jI': ['ji'], 'mI': ['mA'], 'hI': ['hA'],
+      'uc': ['vac'], 'ij': ['yaj'], 'up': ['vap'], 'su': ['svap'], 'gf': ['grah'], 'pf': ['pracC'],
+      'jYAp': ['jYA'], 'sTAp': ['sTA'], 'dAp': ['dA'],
+    };
 
     const canonPrefix = (u) => {
       if (u === 'saM' || u === 'saN') return 'sam';
@@ -1490,28 +1513,60 @@ class PaniniEngineImpl {
       for (const [end, lakara, prayoga, purusha, vacana] of ENDINGS) {
         if (sp.rest.length <= end.length + 1 || !sp.rest.endsWith(end)) continue;
         const rawStem = sp.rest.slice(0, -end.length).replace(/R/g, 'n');
-        const stemDeva = slp1ToDeva(rawStem);
-        const candDhatus = this.dhatus.filter(d => {
-          const rClean = d.r.replace(/्$/, '');
+        const stemSlps = [rawStem];
+        if (prayoga === 'Karmani' && YAK_STEM_ALIASES[rawStem]) {
+          for (const al of YAK_STEM_ALIASES[rawStem]) stemSlps.push(al);
+        }
+        const candMap = new Map();
+        for (const stSlp of stemSlps) {
+          const stemDeva = slp1ToDeva(stSlp);
           const sClean = stemDeva.replace(/्$/, '');
-          return d.r === stemDeva || rClean === sClean || d._aClean.startsWith(rawStem.toLowerCase());
-        }).slice(0, 6);
-        for (const d of candDhatus) {
-          const key = `${d.c}|${lakara}|${prayoga}|${purusha}|${vacana}|${sp.prefix}`;
-          if (seen.has(key)) continue;
-          try {
-            const tbl = this.deriveTinantaTable(d, {
-              lakara,
-              prayoga,
-              prefixes: sp.prefix ? [sp.prefix] : [],
-              pada: prayoga !== 'Kartari' ? 'Atmanepada' : null,
-            });
-            const cell = tbl?.[purusha]?.[vacana] || [];
-            if (cell.some(c => c.slp1 === norm || c.deva === word)) {
-              seen.add(key);
-              out.push({ dhatu: d, lakara, prayoga, purusha, vacana, prefix: sp.prefix, prefixDeva: sp.prefixDeva });
+          const stLow = stSlp.toLowerCase();
+          for (const d of this.dhatus) {
+            const rClean = d.r.replace(/्$/, '');
+            let pri = 0;
+            if (d.r === stemDeva) pri = 3;
+            else if (rClean === sClean) pri = 2;
+            else if (d._aClean.startsWith(stLow)) pri = 1;
+            if (pri > 0) {
+              const prev = candMap.get(d.c);
+              if (!prev || pri > prev.pri) candMap.set(d.c, { d, pri: pri + (d.cm ? 0.5 : 0) });
             }
-          } catch (_) {}
+          }
+        }
+        const candDhatus = [...candMap.values()]
+          .sort((a, b) => b.pri - a.pri)
+          .slice(0, 8)
+          .map(x => x.d);
+
+        for (const d of candDhatus) {
+          // Under 3.4.69, Akarmaka roots with यक् take भावे प्रयोग (3sg); Sakarmaka take कर्मणि!
+          const prayogasToTry = prayoga === 'Karmani'
+            ? (d.k === 'A' ? ['Bhave', 'Karmani'] : ['Karmani', 'Bhave'])
+            : [prayoga];
+          const sanadisToTry = (prayoga === 'Karmani' && rawStem.endsWith('p') && YAK_STEM_ALIASES[rawStem])
+            ? [['Nic'], []]
+            : [[]];
+          for (const prTry of prayogasToTry) {
+            for (const sanTry of sanadisToTry) {
+              const key = `${d.c}|${lakara}|${prTry}|${purusha}|${vacana}|${sp.prefix}|${sanTry.join(',')}`;
+              if (seen.has(key)) continue;
+              try {
+                const tbl = this.deriveTinantaTable(d, {
+                  lakara,
+                  prayoga: prTry,
+                  sanadi: sanTry,
+                  prefixes: sp.prefix ? [sp.prefix] : [],
+                  pada: prTry !== 'Kartari' ? 'Atmanepada' : null,
+                });
+                const cell = tbl?.[purusha]?.[vacana] || [];
+                if (cell.some(c => c.slp1 === norm || c.deva === word)) {
+                  seen.add(key);
+                  out.push({ dhatu: d, lakara, prayoga: prTry, sanadi: sanTry, purusha, vacana, prefix: sp.prefix, prefixDeva: sp.prefixDeva });
+                }
+              } catch (_) {}
+            }
+          }
         }
         if (out.length) return out;
       }
@@ -2102,6 +2157,7 @@ class PaniniEngineImpl {
     const results = [];
     const seen = new Set();
 
+    const CANONICAL_DHATU_BOOST = new Set(['04.0089', '02.0060', '09.0043', '08.0010', '01.1137', '04.0001']);
     const pushHit = (dIdx, pId, formSlp, matchType, score, extra = {}) => {
       const d = this.dhatus[dIdx];
       if (!d) return;
@@ -2122,7 +2178,7 @@ class PaniniEngineImpl {
         upapada: extra.upapada || '',
         upapadaDeva: extra.upapadaDeva || '',
         upapadaNote: extra.upapadaNote || '',
-        score: score + (d.cm ? 40 : 0) + (spec.course ? 25 : 0),
+        score: score + (d.cm ? 40 : 0) + (CANONICAL_DHATU_BOOST.has(d.c) ? 20 : 0) + (spec.course ? 25 : 0),
       });
     };
 
@@ -2558,6 +2614,37 @@ class PaniniEngineImpl {
       parts.push({ sa: head, role: 'पूर्वपद', sutra: '', en: this.getWordEnglish(head) || head });
       parts.push({ sa: 'पुत्र', role: 'उत्तरपद (पुं.)', sutra: '२.४.२६', en: 'son' });
       samasantaRule = '२.४.२६: Inherits पुंल्लिङ्ग from पुत्र.';
+    } else if (!meta && w.length >= 5 && (this.koshaFull || this.shabdas)) {
+      // General 2-part Kośa Samāsa splitter (e.g. रात्रिभोजन → रात्रि + भोजन, जलपात्र → जल + पात्र)
+      let bestSplit = null;
+      for (let k = 2; k <= w.length - 2; k++) {
+        const head = w.slice(0, k);
+        const tail = w.slice(k);
+        if (/[्ािीुूृेैोौ]$/.test(tail[0])) continue;
+        const hEntry = this.getKoshaEntry(head);
+        const tEntry = this.getKoshaEntry(tail);
+        if (hEntry && tEntry && tail.length >= 2 && head.length >= 2) {
+          const score = (hEntry.en ? 10 : 0) + (tEntry.en ? 10 : 0) + Math.min(head.length, tail.length) * 3;
+          if (!bestSplit || score > bestSplit.score) bestSplit = { head, tail, hEntry, tEntry, score };
+        }
+      }
+      if (bestSplit) {
+        const { head, tail, hEntry, tEntry } = bestSplit;
+        const tLg = (tEntry.l === 't' && (tEntry.vyut || '').includes('ल्युट्')) ? 'n' : (tEntry.l || '');
+        const tLgDeva = tLg === 'm' ? 'पुं.' : tLg === 'f' ? 'स्त्री.' : tLg === 'n' ? 'नपुं.' : '';
+        type = 'तत्पुरुष / कर्मधारय-समासः (Kośa Split)';
+        vigraha = `${head} + ${tail}`;
+        parts.push({ sa: head, role: 'पूर्वपद', sutra: '', en: hEntry.en || this.getWordEnglish(head) || head });
+        parts.push({ sa: tail, role: `उत्तरपद${tLgDeva ? ' (' + tLgDeva + ')' : ''}`, sutra: '२.४.२६', en: tEntry.en || this.getWordEnglish(tail) || tail });
+        samasantaRule = `२.४.२६ परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः: Inherits ${tLgDeva || 'उत्तरपद'} gender from ${tail}.`;
+        return {
+          isSamasa: true, type, vigraha, parts, samasantaRule,
+          baseLinga: tLg,
+          baseLingaNote: tLgDeva ? `${tLgDeva} (from उत्तरपद ${tail} — २.४.२६)` : '',
+          vyut: '',
+          koshaEn: `${(hEntry.en || head).split(/[;,]/)[0].trim()} + ${(tEntry.en || tail).split(/[;,]/)[0].trim()}`,
+        };
+      }
     }
 
     if (parts.length || (meta && meta.vyut)) {

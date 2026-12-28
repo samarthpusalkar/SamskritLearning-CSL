@@ -12,7 +12,7 @@
  *     Samasa Macro->Case INV-20..22 mask, 1.4.105 Adhyahara, Ambiguity Chips)
  */
 
-import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261225f';
+import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261228g';
 
 export const HF_REPO_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/main';
 export const MODEL_VERSION = 'v5.0-rc1';
@@ -248,8 +248,8 @@ function mapKrtClassFromMode(mode, pratyayaId) {
   if (mode === 'krt_ktavatu' || pid === 'ktavatu') return 'KTAVATU';
   if (mode === 'krt_kta' || mode === 'krt_kta_kartr' || mode === 'sati_kta_kartr' || mode === 'sati_kta_karma' || pid === 'kta') return 'KTA';
   if (mode === 'krt_tavyat' || mode === 'krt_aniyar' || pid === 'tavyat' || pid === 'aniyar' || pid === 'yat' || pid === 'nyat' || pid === 'kyap') return 'KRITYA_TAVYAT_ANIYAR_YAT';
-  if (mode === 'vish_shatr' || pid === 'shatr') return 'SHATRI';
-  if (mode === 'vish_shanach' || pid === 'shanach') return 'SHANAC';
+  if (mode === 'vish_shatr' || mode === 'sati_shatr' || pid === 'shatr') return 'SHATRI';
+  if (mode === 'vish_shanach' || mode === 'sati_shanach' || pid === 'shanach') return 'SHANAC';
   if (mode === 'vish_trch' || mode === 'vish_nvul' || pid === 'trch' || pid === 'nvul') return 'TRIN_NVUL';
   if (mode === 'krt_lyut' || pid === 'lyut' || pid === 'ghan' || pid === 'ktin') return 'LYUT_GHAN_KTIN';
   return 'OTHER_KRIT';

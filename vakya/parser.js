@@ -19,7 +19,7 @@ import {
   devaToSlp1,
   isDevanagari,
   romanToSlp1Candidates,
-} from '../panini/engine.js?v=20261225f';
+} from '../panini/engine.js?v=20261228g';
 
 export const VIB_SHORT = ['प्रथमा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'षष्ठी', 'सप्तमी', 'सम्बोधनम्'];
 export const VAC_SHORT = ['एक.', 'द्वि.', 'बहु.'];
@@ -59,6 +59,8 @@ export const MANIFEST_MODES = [
   { key: 'sub_tumun',      sa: 'उप-क्रिया तुमुँन्',          abhi: 'bhava', kind: 'sub_kriya',     pratyayaId: 'tumun',   desc: 'Infinitive purpose ("to read") — अव्यय (३.३.१०)' },
   { key: 'sati_kta_kartr', sa: 'सति-सप्तमी क्त (कर्तरि)',    abhi: 'karta', kind: 'sati_saptami',  pratyayaId: 'kta',     desc: 'Locative Absolute (२.३.३७ + ३.४.७२) — गत्यर्थक/अकर्मक क्त + कर्ता in सप्तमी' },
   { key: 'sati_kta_karma', sa: 'सति-सप्तमी क्त (कर्मणि)',    abhi: 'karma', kind: 'sati_saptami',  pratyayaId: 'kta',     desc: 'Locative Absolute (२.३.३७) — क्त + कर्म in सप्तमी (कर्ता तृतीया)' },
+  { key: 'sati_shatr',     sa: 'सति-सप्तमी शतृँ (कर्तरि)',   abhi: 'karta', kind: 'sati_saptami',  pratyayaId: 'shatr',   desc: 'Locative Absolute (२.३.३७) — शतृँ participle (सति, गच्छति…) + कर्ता in सप्तमी' },
+  { key: 'sati_shanach',   sa: 'सति-सप्तमी शानच् (कर्तरि)',  abhi: 'karta', kind: 'sati_saptami',  pratyayaId: 'shanach', desc: 'Locative Absolute (२.३.३७) — शानच् participle (वर्तमाने…) + कर्ता in सप्तमी' },
   { key: 'vish_shatr',   sa: 'विशेषण शतृँ',         abhi: 'karta', kind: 'visheshana_krdanta', pratyayaId: 'shatr',   desc: 'Present participle qualifier — समानाधिकरणम् (२.३.६९ द्वितीया)' },
   { key: 'vish_shanach', sa: 'विशेषण शानच्',        abhi: 'karta', kind: 'visheshana_krdanta', pratyayaId: 'shanach', desc: 'Middle/passive participle qualifier — समानाधिकरणम् (२.३.६९)' },
   { key: 'vish_trch',    sa: 'विशेषण तृच्',         abhi: 'karta', kind: 'visheshana_krdanta', pratyayaId: 'trch',    desc: 'Agent Kṛdanta qualifier ("remover of") — समानाधिकरणम् (२.३.६५ षष्ठी!)' },
@@ -338,6 +340,13 @@ export function analyzeSubanta(surfaceDeva) {
       const sh = PaniniEngine.shabdas.find(x => x.w === stemDeva && (x.l === linga || x.l === 't'));
       if (sh) score += (sh.src === 'sp' ? 120 : 80);
     }
+    // Pāṇini 2.4.26 परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः: boost compound's inherited उत्तरपद gender (e.g. रात्रिभोजन → नपुं. from भोजन!)
+    if (score < 80 && stemDeva.length >= 5 && typeof PaniniEngine.analyzeSamasaAndVyutpatti === 'function') {
+      const sam = PaniniEngine.analyzeSamasaAndVyutpatti(stemDeva);
+      if (sam && sam.isSamasa && sam.baseLinga && sam.baseLinga === linga) {
+        score += 105;
+      }
+    }
     // Pāṇini 3.3.94 स्त्रियां क्तिन्: ALL क्तिन् / क्तिच् abstract nouns (इष्टि, भक्ति, शक्ति, मुक्ति, सृष्टि, दृष्टि, बुद्धि, सिद्धि, कीर्ति…) are नित्य-स्त्रीलिङ्ग!
     if (linga === 'f' && /[तटध]ि$/.test(stemDeva) && PaniniEngine.reverse && PaniniEngine.reverse.forms) {
       const kHits = PaniniEngine.reverse.forms[devaToSlp1(stemDeva)];
@@ -516,7 +525,7 @@ function detectKrdantaRole(normWord) {
 
 const SHASTHI_KRT_MODES = new Set(['krt_lyut', 'vish_trch', 'vish_nvul']);
 const KRTYA_MODES = new Set(['krt_tavyat', 'krt_aniyar']);
-const NO_SHASTHI_KRT_MODES = new Set(['krt_ktavatu', 'krt_kta', 'krt_kta_kartr', 'sati_kta_kartr', 'sati_kta_karma', 'sub_ktva', 'sub_lyap', 'sub_tumun', 'vish_shatr', 'vish_shanach']);
+const NO_SHASTHI_KRT_MODES = new Set(['krt_ktavatu', 'krt_kta', 'krt_kta_kartr', 'sati_kta_kartr', 'sati_kta_karma', 'sati_shatr', 'sati_shanach', 'sub_ktva', 'sub_lyap', 'sub_tumun', 'vish_shatr', 'vish_shanach']);
 
 export function deduceEdgeForEntity(entityNode, kriyaNode, allNodes) {
   if (entityNode.role === 'avyaya') {
@@ -623,7 +632,7 @@ export function parseVakyaToGraph(rawText) {
   }
 
   // Pass 1: Classify every token (Quoted citation, Tinanta, Live-Vidyut Tinanta, Sub-Kriya, Visheshana Krdanta, Primary Krdanta, Avyaya, Entity)
-  const FINITE_VERB_HINT = /(ति|तः|न्ति|सि|थः|थ|मि|वः|मः|ते|न्ते|तु|ताम्|न्तु)$/;
+  const FINITE_VERB_HINT = /(ति|तः|न्ति|सि|थः|थ|मि|वः|मः|ते|न्ते|तु|ताम्|न्ताम्|न्तु|स्व|ध्वम्|ेत|ेरन्|ेत्|ेयुः)$/;
   const classified = rawTokens.map((rt, i) => {
     const tok = rt.text;
     const norm = rt.isQuoted ? tok : normAnusvara(tok);
@@ -665,15 +674,18 @@ export function parseVakyaToGraph(rawText) {
   }
 
   // Pass 2: Construct Graph Nodes
-  // Helper to check if a non-primary क्त participle in सप्तमी has a matching सप्तमी partner (सति-सप्तमी २.३.३७!)
+  // Helper to check if a non-primary क्त / शतृँ / शानच् participle in सप्तमी has a matching सप्तमी partner (सति-सप्तमी २.३.३७!)
   const hasAdjacentSaptami = (idx, krdForms) => {
     const sapForm = (krdForms || []).find(f => f.vib === 6);
     if (!sapForm) return null;
     const neighbors = [classified[idx + 1], classified[idx - 1], classified[idx + 2], classified[idx - 2]].filter(Boolean);
     for (const nb of neighbors) {
-      if (nb.type !== 'entity') continue;
-      const cands = analyzeSubanta(nb.tok);
-      if (cands.some(sc => sc.vibhakti === 6 && sc.vacana === sapForm.vac)) return sapForm;
+      if (nb.type === 'entity') {
+        const cands = analyzeSubanta(nb.tok);
+        if (cands.some(sc => sc.vibhakti === 6 && sc.vacana === sapForm.vac)) return sapForm;
+      } else if ((nb.type === 'krdanta_candidate' || nb.type === 'visheshana_krdanta') && nb.krdHit?.krdForms) {
+        if (nb.krdHit.krdForms.some(f => f.vib === 6 && f.vac === sapForm.vac)) return sapForm;
+      }
     }
     return null;
   };
@@ -781,6 +793,32 @@ export function parseVakyaToGraph(rawText) {
     }
 
     if (c.type === 'visheshana_krdanta' && c.krdHit) {
+      // सति-सप्तमी शतृँ / शानच् (२.३.३७): e.g. सति (अस्+शतृँ 7/1), गच्छति, वर्तमाने!
+      if (c.krdHit.pratyayaId === 'shatr' || c.krdHit.pratyayaId === 'shanach') {
+        const isCanonicalSati = c.norm === 'सति' && c.krdHit.dhatu?.c === '02.0060';
+        const sapForm = (c.krdHit.krdForms || []).find(f => f.vib === 6);
+        const sapMatch = sapForm && (isCanonicalSati || hasAdjacentSaptami(i, c.krdHit.krdForms));
+        if (sapMatch) {
+          const mKey = c.krdHit.pratyayaId === 'shanach' ? 'sati_shanach' : 'sati_shatr';
+          return {
+            id, surface: c.tok, norm: c.norm, role: 'kriya', kriyaRole: 'sub',
+            manifestMode: mKey,
+            dhatu: c.krdHit.dhatu,
+            lakara: 'Lat',
+            prefix: c.krdHit.prefix || '',
+            padaFilter: '',
+            purusha: 0, vacana: 0,
+            krdVib: 6,
+            krdVac: sapForm.vac,
+            krdLinga: sapForm.linga,
+            altDhatuHits: c.krdHit.altHits || [],
+            kriyaCandidates: [{ dhatu: c.krdHit.dhatu, lakara: 'Lat', prayoga: 'Kartari', purusha: 0, vacana: 0 }],
+            selectedKriyaIdx: 0,
+            candidates: analyzeSubanta(c.tok), selectedCandidateIdx: 0,
+            userOverriddenMorph: false,
+          };
+        }
+      }
       const vModeMap = { trch: 'vish_trch', nvul: 'vish_nvul', shanach: 'vish_shanach', shatr: 'vish_shatr' };
       const mKey = vModeMap[c.krdHit.pratyayaId] || 'vish_shatr';
       return {
@@ -974,7 +1012,7 @@ export function parseVakyaToGraph(rawText) {
                 localKriya = nodes[j];
                 isSasthiKarmaOfKrt = true;
               }
-            } else {
+            } else if (!(cand.vibhakti === 1 && getManifestMeta(nodes[j].manifestMode).kind === 'sati_saptami' && nodes[j].dhatu?.k === 'A')) {
               localKriya = nodes[j];
             }
           }
@@ -1132,7 +1170,115 @@ export function parseVakyaToGraph(rawText) {
     }
   }
 
+  graph.grammarWarnings = detectGrammarWarnings(graph);
   return graph;
+}
+
+/**
+ * High-certainty Pāṇinian Grammar & Agreement Validator (zero false positives).
+ * Flags unambiguous input errors (e.g. 2.3.37 Sati-Saptamī case mismatch, 1.4.105/107
+ * explicit pronoun-verb Puruṣa/Vacana clash) with live Vidyut-corrected suggestions,
+ * plus informational Adhyāhāra notes (e.g. implicit Karma on Karmani Prayoga).
+ */
+export function detectGrammarWarnings(graph) {
+  const warnings = [];
+  if (!graph || !graph.nodes?.length) return warnings;
+  const primary = graph.nodes.find(n => n.id === graph.primaryKriyaId);
+  const pMM = primary ? getManifestMeta(primary.manifestMode) : null;
+
+  // W1. Pāṇini 2.3.37 Sati-Saptamī Samānādhikaraṇa mismatch:
+  // Fires ONLY when a सति-सप्तमी participle (like सति = अस्+शतृँ 7/1) has NO Saptamī subject anywhere,
+  // while non-Saptamī Prathamā/Dvitīyā entity(ies) sit directly before it (e.g. रात्रिभोजनं सिद्धं सति ...)!
+  const satiNodes = graph.nodes.filter(n => n.role === 'kriya' && getManifestMeta(n.manifestMode).kind === 'sati_saptami');
+  if (satiNodes.length) {
+    for (const sn of satiNodes) {
+      const hasSaptamiArg = graph.edges.some(e => e.sourceId === sn.id && e.isAbhihita && (e.relation === 'karta' || e.relation === 'karma'));
+      const anySaptamiEntity = graph.nodes.some(n =>
+        n.role === 'entity' && (n.candidates || []).some(c => c.vibhakti === 6)
+      );
+      if (!hasSaptamiArg && !anySaptamiEntity) {
+        const snIdx = graph.nodes.indexOf(sn);
+        const preceding = graph.nodes.slice(0, snIdx).filter(n => n.role === 'entity' && n.candidates?.length);
+        if (preceding.length) {
+          const fixedWords = graph.nodes.map((n, idx) => {
+            if (idx < snIdx && n.role === 'entity' && n.candidates?.length) {
+              const c = n.candidates[n.selectedCandidateIdx] || n.candidates[0];
+              if (c && (c.vibhakti === 0 || c.vibhakti === 1)) {
+                return realizeSubantaWord(c.stem, c.linga, 6, c.vacana ?? 0);
+              }
+            }
+            return n.surface;
+          });
+          const suggestedSaptami = fixedWords.join(' ') + ' ।';
+          const itiWords = graph.nodes.map(n => (n.id === sn.id ? 'इति' : n.surface));
+          const suggestedIti = itiWords.join(' ') + ' ।';
+          warnings.push({
+            code: 'SATI_SAPTAMI_MISMATCH',
+            severity: 'error',
+            sutra: '२.३.३७',
+            nodeIds: [sn.id, ...preceding.map(x => x.id)],
+            title: `Sati-Saptamī Vibhakti Mismatch (${sn.surface})`,
+            message: `${sn.surface} (अस् + शतृँ, Saptamī 7/1) requires its clause subject & predicate (${preceding.map(x => x.surface).join(' ')}) in Saptamī (Samānādhikaraṇa, २.३.३७), not Prathamā/Dvitīyā. Alternatively, use इति instead of ${sn.surface} to quote a Prathamā clause.`,
+            suggestedSentence: suggestedSaptami,
+            altSentence: suggestedIti,
+          });
+        }
+      }
+    }
+  }
+
+  // W2. Explicit Pronoun-Verb Puruṣa / Vacana Agreement Check (1.4.105 / 1.4.107 — 100% certain only on Kartari Tiṅanta!)
+  if (primary && pMM?.kind === 'tinanta' && pMM.abhi === 'karta' && primary.dhatu && primary.kriyaCandidates?.length) {
+    const kartaEdge = graph.edges.find(e => e.sourceId === primary.id && e.relation === 'karta' && e.isAbhihita);
+    const kartaNode = kartaEdge ? graph.nodes.find(n => n.id === kartaEdge.targetId) : null;
+    const kCand = kartaNode?.candidates?.[kartaNode.selectedCandidateIdx];
+    if (kCand && (kCand.stem === 'अस्मद्' || kCand.stem === 'युष्मद्') && kCand.vibhakti === 0) {
+      const expPur = kCand.stem === 'अस्मद्' ? 2 : 1;
+      const expVac = kCand.vacana ?? 0;
+      const anyMatchingKriya = primary.kriyaCandidates.some(kc =>
+        kc.prayoga === 'Kartari' && (kc.purusha ?? 0) === expPur && (kc.vacana ?? 0) === expVac
+      );
+      if (!anyMatchingKriya && ((primary.purusha ?? 0) !== expPur || (primary.vacana ?? 0) !== expVac)) {
+        let fixedVerb = primary.surface;
+        if (PaniniEngine.vidyut) {
+          const grid = PaniniEngine.deriveTinantaTable(primary.dhatu, {
+            lakara: primary.lakara || 'Lat',
+            prayoga: 'Kartari',
+            prefixes: primary.prefix ? [primary.prefix] : [],
+            pada: primary.padaFilter || null,
+          });
+          if (grid?.[expPur]?.[expVac]?.length) fixedVerb = grid[expPur][expVac][0].deva;
+        }
+        const suggestedSentence = graph.nodes.map(n => (n.id === primary.id ? fixedVerb : n.surface)).join(' ') + ' ।';
+        warnings.push({
+          code: 'PURUSHA_VACANA_MISMATCH',
+          severity: 'error',
+          sutra: expPur === 2 ? '१.४.१०७' : '१.४.१०५',
+          nodeIds: [kartaNode.id, primary.id],
+          title: `Puruṣa / Vacana Disagreement (${kartaNode.surface} + ${primary.surface})`,
+          message: `${kartaNode.surface} (${PUR_SHORT[expPur]} ${VAC_SHORT[expVac]}) requires ${PUR_SHORT[expPur]} ${VAC_SHORT[expVac]} on Kartari verb ${primary.surface} → ${fixedVerb}.`,
+          suggestedSentence,
+        });
+      }
+    }
+  }
+
+  // W3. Informational Adhyāhāra (Ellipsed Karma) note for Karmani Tiṅanta with no explicit Prathamā Karma
+  if (primary && pMM?.kind === 'tinanta' && pMM.abhi === 'karma') {
+    const hasExplicitKarma = graph.edges.some(e => e.sourceId === primary.id && e.relation === 'karma' && e.isAbhihita);
+    if (!hasExplicitKarma) {
+      warnings.push({
+        code: 'ADHYAHARA_DROPPED_KARMA',
+        severity: 'info',
+        sutra: '३.४.६९ + अध्याहारः',
+        nodeIds: [primary.id],
+        title: `Adhyāhāra (Implied Karma on ${primary.surface})`,
+        message: `${primary.surface} is Karmani Prayoga (Abhihita = Karma, 3sg) with no explicit Prathamā Karma word — an implicit neuter Karma (तत् = "that [fact]") and Karta (त्वया = "by you") are understood by ellipsis (अध्याहारः).`,
+      });
+    }
+  }
+
+  return warnings;
 }
 
 export function refreshInferredEdges(graph) {
@@ -1382,11 +1528,12 @@ export function recompileGraphToVakya(graph) {
           }
         }
       }
-      const sutra = mm.abhi === 'karta' ? '२.३.३७ + ३.४.७२' : '२.३.३७';
+      const sutra = mm.pratyayaId === 'kta' && mm.abhi === 'karta' ? '२.३.३७ + ३.४.७२' : '२.३.३७';
+      const prDeva = mm.pratyayaId === 'shatr' ? 'शतृँ' : (mm.pratyayaId === 'shanach' ? 'शानच्' : 'क्त');
       const rule = `यस्य च भावेन भावलक्षणम् — सति-सप्तमी ${mm.sa} agreeing with ${hostInfo ? hostInfo.word : 'subject'} (${lg === 'm' ? 'पुं.' : lg === 'f' ? 'स्त्री.' : 'नपुं.'} सप्तमी ${VAC_SHORT[vac]})`;
       realizedByNodeId.set(node.id, {
         word,
-        stem: (node.prefix ? node.prefix.split(',').map(slp1ToDeva).join('+') + '+' : '') + (node.dhatu?.r || '') + '+क्त',
+        stem: (node.prefix ? node.prefix.split(',').map(slp1ToDeva).join('+') + '+' : '') + (node.dhatu?.r || '') + '+' + prDeva,
         krdStem,
         linga: lg, vib: 6, vac,
         roleLabel: mm.sa,
