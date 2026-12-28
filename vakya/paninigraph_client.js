@@ -346,7 +346,7 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
       let compSplitSlp1 = null;
       const firstStem = rawCands[0]?.stem || n.surface;
       const samInfo = PaniniEngine?.analyzeSamasaAndVyutpatti ? PaniniEngine.analyzeSamasaAndVyutpatti(firstStem) : null;
-      if (samInfo?.parts?.length >= 2) {
+      if (samInfo?.isSamasa && samInfo.parts?.length >= 2) {
         compSplitSlp1 = samInfo.parts
           .map(p => {
             const raw = (typeof p === 'string') ? p : (p.sa || p.stem || p.text || '');
