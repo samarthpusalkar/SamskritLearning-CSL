@@ -1209,7 +1209,7 @@ import {
   parseVakyaToGraph,
   refreshInferredEdges,
   recompileGraphToVakya,
-} from './parser.js?v=20261228g';
+} from './parser.js?v=20261228h';
 import {
   PaniniGraphClient,
   applyAIPredictionToGraph,
@@ -4443,6 +4443,7 @@ import {
     if (PaniniGraphClient.loading) return;
     if (!PaniniGraphClient.ready) {
       state.aiEnabled = true;
+      try { localStorage.setItem('paninigraph_ai_enabled', '1'); } catch (_) {}
       updateAIButton();
       try {
         await PaniniGraphClient.load(msg => {
@@ -4454,11 +4455,13 @@ import {
         await runPaniniGraphAI();
       } catch (_) {
         state.aiEnabled = false;
+        try { localStorage.setItem('paninigraph_ai_enabled', '0'); } catch (_) {}
         updateAIButton();
         renderAIBar();
       }
     } else {
       state.aiEnabled = !state.aiEnabled;
+      try { localStorage.setItem('paninigraph_ai_enabled', state.aiEnabled ? '1' : '0'); } catch (_) {}
       updateAIButton();
       if (state.aiEnabled) await runPaniniGraphAI();
       else renderAIBar();
@@ -4604,7 +4607,28 @@ import {
       // Lightweight sūtra text (110 KB TSV only — skip 2.2 MB sutras_kosh.json on /vakya/ to keep Safari RAM low!)
       setTimeout(() => {
         PaniniEngine.loadSutrapatha().catch(() => {});
-        PaniniGraphClient.checkCached().then(() => updateAIButton()).catch(() => {});
+        PaniniGraphClient.checkCached().then(async (isCached) => {
+          updateAIButton();
+          let wantAuto = false;
+          try { wantAuto = localStorage.getItem('paninigraph_ai_enabled') === '1'; } catch (_) {}
+          if (isCached && wantAuto && !PaniniGraphClient.ready && !PaniniGraphClient.loading) {
+            state.aiEnabled = true;
+            updateAIButton();
+            try {
+              await PaniniGraphClient.load(msg => {
+                state.aiStatus = msg;
+                updateAIButton();
+                renderAIBar();
+              });
+              updateAIButton();
+              await runPaniniGraphAI();
+            } catch (_) {
+              state.aiEnabled = false;
+              updateAIButton();
+              renderAIBar();
+            }
+          }
+        }).catch(() => {});
       }, 400);
     } catch (err) {
       console.error('Failed to boot Vākya-Decomposer v2:', err);

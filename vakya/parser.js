@@ -1013,7 +1013,18 @@ export function parseVakyaToGraph(rawText) {
                 isSasthiKarmaOfKrt = true;
               }
             } else if (!(cand.vibhakti === 1 && getManifestMeta(nodes[j].manifestMode).kind === 'sati_saptami' && nodes[j].dhatu?.k === 'A')) {
-              localKriya = nodes[j];
+              // If a non-Dvikarmaka sub-kriyā already has a closer Dvitīyā object between i and j
+              // (e.g. ऋषीन् इष्टिं कर्तुं आहूतवान्), let the closer Dvitīyā (इष्टिं) attach to the sub-kriyā
+              // and keep the outer Dvitīyā (ऋषीन्) on the Sakarmaka primary kriyā!
+              const hasCloserDvitiya = cand.vibhakti === 1
+                && nodes[j].dhatu?.k !== 'D'
+                && primaryKriya.dhatu?.k !== 'A'
+                && nodes.slice(i + 1, j).some(mid =>
+                  mid.role === 'entity' && mid.candidates[mid.selectedCandidateIdx]?.vibhakti === 1
+                );
+              if (!hasCloserDvitiya) {
+                localKriya = nodes[j];
+              }
             }
           }
           break;
