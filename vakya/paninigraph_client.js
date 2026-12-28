@@ -15,8 +15,8 @@
 import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261225f';
 
 export const HF_REPO_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/main';
-export const MODEL_VERSION = 'v4.0';
-const CACHE_NAME = 'paninigraph-70m-v4';
+export const MODEL_VERSION = 'v5.0-rc1';
+const CACHE_NAME = 'paninigraph-70m-v5rc1';
 const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.mjs';
 const ORT_WASM_DIR = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 
@@ -674,15 +674,28 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
 
   const headProbs = Array.from({ length: T + 1 }, () => new Float64Array(T));
   const headLogProbs = Array.from({ length: T + 1 }, () => new Float64Array(T));
+  // V5 REQ-2d (LIVE-5): Non-Kriya oblique Subantas (V3/V4/V5/V7) CANNOT head a V1 noun when a finite Tinanta exists!
+  const hasFiniteTin = selCands.some(sc => sc.cand.pada_kind === 'TINANTA');
+  const nonKriyaObliques = new Set();
+  if (!isArsha && hasFiniteTin) {
+    for (let sI = 0; sI < T; sI++) {
+      const cs = selCands[sI].cand;
+      if (cs.pada_kind === 'SUBANTA' && cs.subanta && !cs.subanta.vritti_flags?.is_kridanta && [3, 4, 5, 7].includes(cs.subanta.pada_vibhakti)) {
+        nonKriyaObliques.add(sI);
+      }
+    }
+  }
   for (let d = 0; d < T; d++) {
     const col = new Float64Array(T + 1);
     const cd = selCands[d].cand;
     const isObliqueNonPred = hasLegalRoot && cd.pada_kind === 'SUBANTA' && cd.subanta
       && !(cd.subanta.vritti_flags?.is_kridanta && LIVE_PRED_KRT.has(cd.subanta.kridanta_spec?.kridanta_class))
       && [2, 3, 4, 5, 6].includes(cd.subanta.pada_vibhakti);
+    const depIsV1 = cd.pada_kind === 'SUBANTA' && cd.subanta?.pada_vibhakti === 1;
     for (let h = 0; h <= T; h++) {
       if (h === d + 1) col[h] = -1e4;
       else if (h === 0 && isObliqueNonPred) col[h] = -1e4;
+      else if (h > 0 && depIsV1 && nonKriyaObliques.has(h - 1)) col[h] = -1e4;
       else col[h] = ahData[h * T + d];
     }
     const p = softmax1D(col);
@@ -733,7 +746,7 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
       const surf = (tokens[d].surface_slp1 || '').trim();
       if (vf.is_kridanta && ks.kridanta_class === 'TUMUN') {
         for (const k of Array.from(allowed)) if (k !== 'KRIYA_SUBORDINATION_HETU_TUMUN' && k !== 'TADARTHYA_PRAYOJANA') allowed.delete(k);
-      } else if (vf.is_kridanta && ks.kridanta_class === 'KTVA_LYAP') {
+      } else if ((vf.is_kridanta && ks.kridanta_class === 'KTVA_LYAP') || (vf.is_avyaya && /(tvA|wvA|DvA)$/.test(surf))) {
         for (const k of Array.from(allowed)) if (k !== 'KRIYA_SUBORDINATION_PURVAKALA') allowed.delete(k);
       } else if (vf.is_avyaya && ['na', 'mA', 'no', 'naHi'].includes(surf)) {
         for (const k of Array.from(allowed)) if (k !== 'NEGATION_PRASAJYA' && k !== 'NEGATION_PARYUDASA') allowed.delete(k);
@@ -742,6 +755,10 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
       if (overriddenTokens.has(d) && depVib === 7 && srcC.pada_kind === 'TINANTA') {
         const sapSet = new Set(['ADHIKARANA_AUPASHLESHIKA', 'ADHIKARANA_VAISHAYIKA', 'ADHIKARANA_ABHIVYAPAKA', 'SATI_SAPTAMI_FRAME']);
         for (const k of Array.from(allowed)) if (!sapSet.has(k)) allowed.delete(k);
+      }
+      // SUTRA:2.3.37 Sati-Saptami subject (V7 Subanta attaching to V7 live Kridanta)
+      if (depVib === 7 && srcC.pada_kind === 'SUBANTA' && srcC.subanta?.pada_vibhakti === 7 && srcC.subanta?.vritti_flags?.is_kridanta) {
+        allowed.add('KARTA');
       }
     }
 
@@ -775,6 +792,8 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
     let bestR = 1;
     for (let r = 2; r < R; r++) if (masked[r] > masked[bestR]) bestR = r;
     const lbl = EDGE_LABELS[bestR];
+    // Prevent bidirectional 2-cycles on secondary DAG edges
+    if (isSecondary && predEdges.some(pe => pe.src === d && pe.dst === s)) continue;
     if (isSecondary && (lbl === 'KARMA' || lbl === 'PRADHANA_KARMA' || lbl === 'GAUNA_KARMA') && karmaAssigned.has(s)) {
       const srcIsDvik = srcC.pada_kind === 'TINANTA' && srcC.tinanta?.karmakatva === 'DVIKARMAKA';
       if (!srcIsDvik) continue;
@@ -893,6 +912,47 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
               predEdges[ei].rel_prob = Number(rpNew.toFixed(4));
             }
           }
+        }
+      }
+    }
+  }
+
+  // 2c. V5 REQ-2a: AMB-14 (SUTRA:2.3.5) ATYANTASAMYOGA_KALA_ADHVA vs V2 KARMA Guard (0 params)
+  if (!isArsha && !hasCoordParticle && predEdges.length >= 2) {
+    const karmaBySrc = new Map();
+    predEdges.forEach((e, ei) => {
+      if (e.label === 'KARMA' || e.label === 'PRADHANA_KARMA') {
+        const scK = selCands[e.src].cand;
+        const isDvik = scK.pada_kind === 'TINANTA' && scK.tinanta?.karmakatva === 'DVIKARMAKA';
+        if (!isDvik) {
+          const dcK = selCands[e.dst].cand;
+          if (dcK.pada_kind === 'SUBANTA' && dcK.subanta?.pada_vibhakti === 2) {
+            if (!karmaBySrc.has(e.src)) karmaBySrc.set(e.src, []);
+            karmaBySrc.get(e.src).push(ei);
+          }
+        }
+      }
+    });
+    const atyRid = EDGE_LABEL_TO_ID.ATYANTASAMYOGA_KALA_ADHVA;
+    for (const [, eIdxs] of karmaBySrc.entries()) {
+      if (eIdxs.length < 2) continue;
+      const tpIdxs = [];
+      const objIdxs = [];
+      for (const ei of eIdxs) {
+        const onts = selCands[predEdges[ei].dst].cand.subanta?.ontology_classes || [];
+        if (onts.includes('O7_TIME_KALA') || onts.includes('O8_PATH_ADHVA')) tpIdxs.push(ei);
+        else objIdxs.push(ei);
+      }
+      if (tpIdxs.length && objIdxs.length) {
+        for (const ei of tpIdxs) {
+          const sE = predEdges[ei].src;
+          const dE = predEdges[ei].dst;
+          const rOff = (sE * T + dE) * R;
+          const rSlice = new Float64Array(R);
+          for (let r = 0; r < R; r++) rSlice[r] = rData[rOff + r];
+          predEdges[ei].label = 'ATYANTASAMYOGA_KALA_ADHVA';
+          predEdges[ei].vakya_rel = AI_LABEL_TO_VAKYA_REL.ATYANTASAMYOGA_KALA_ADHVA;
+          predEdges[ei].rel_prob = Number(softmax1D(rSlice)[atyRid].toFixed(4));
         }
       }
     }
@@ -1036,24 +1096,23 @@ export const PaniniGraphClient = {
       ort.env.wasm.numThreads = (typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated) ? 4 : 1;
       this.ort = ort;
 
-      onStatus('Loading PaniniGraph-70M v4.0 vocabularies…');
-      const [dBytes, pBytes] = await Promise.all([
+      onStatus('Loading PaniniGraph-70M v5.0-rc1 vocabularies & Amarakosha (55.9k stems)…');
+      const [dBytes, pBytes, oBytes] = await Promise.all([
         fetchCachedBytes(`${HF_REPO_BASE}/dhatu_vocab.json`),
         fetchCachedBytes(`${HF_REPO_BASE}/prat_vocab.json`),
+        fetchCachedBytes(`${HF_REPO_BASE}/amarakosha_ontology.json`).catch(() => null),
       ]);
       const td = new TextDecoder();
       this.dVocab = JSON.parse(td.decode(dBytes));
       this.pVocab = JSON.parse(td.decode(pBytes));
+      if (oBytes) {
+        try { this.amarakoshaMap = JSON.parse(td.decode(oBytes)); } catch (_) {}
+      }
 
-      // Future-ready: auto-load amarakosha_ontology.json once v5 uploads it (silently optional in v4)
-      fetchCachedBytes(`${HF_REPO_BASE}/amarakosha_ontology.json`)
-        .then(b => { this.amarakoshaMap = JSON.parse(td.decode(b)); })
-        .catch(() => {});
-
-      onStatus('Fetching PaniniGraph-70M v4.0 INT8 ONNX (83 MB)…');
+      onStatus('Fetching PaniniGraph-70M v5.0-rc1 INT8 ONNX (83 MB)…');
       const modelBytes = await fetchCachedBytes(`${HF_REPO_BASE}/paninigraph_70m_int8.onnx`, (pct, fromCache, loaded, total) => {
-        if (fromCache) onStatus('Loading PaniniGraph-70M v4.0 from local cache…');
-        else if (total) onStatus(`Downloading PaniniGraph-70M v4.0… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
+        if (fromCache) onStatus('Loading PaniniGraph-70M v5.0-rc1 from local cache…');
+        else if (total) onStatus(`Downloading PaniniGraph-70M v5.0-rc1… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
       });
 
       onStatus('Initializing ONNX Runtime session…');
@@ -1078,7 +1137,7 @@ export const PaniniGraphClient = {
       }
       this.ready = true;
       this.cachedLocally = true;
-      onStatus(`✓ PaniniGraph-70M v4.0 Ready (${this.activeVariant === 'web_int8' ? 'Web-INT8' : '83 MB INT8'} • Cached)`);
+      onStatus(`✓ PaniniGraph-70M v5.0-rc1 Ready (${this.activeVariant === 'web_int8' ? 'Web-INT8' : '83 MB INT8'} • Cached)`);
       // Auto-load Samasa companion if already cached locally
       if (this.samasaCachedLocally && !this.samasaReady) {
         this.loadSamasa(() => {}).catch(() => {});

@@ -1089,7 +1089,7 @@ svg#karaka-svg {
         <button id="tab-mode-create" class="mode-tab" type="button">🎨 Create Tree / Graph From Scratch</button>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <button id="btn-ai-model" class="ai-btn" type="button" title="Load client-side PaniniGraph-70M v4.0 (83 MB INT8 ONNX from HuggingFace, cached locally in browser)">🧠 AI: PaniniGraph-70M v4 (83 MB)</button>
+        <button id="btn-ai-model" class="ai-btn" type="button" title="Load client-side PaniniGraph-70M v5.0-rc1 (83 MB INT8 ONNX + 55.9k Amarakosha Ontology from HuggingFace, cached locally)">🧠 AI: PaniniGraph-70M v5 (83 MB)</button>
         <span id="engine-badge" class="engine-badge loading">⏳ Loading Vidyut WASM…</span>
       </div>
     </div>
@@ -1213,7 +1213,7 @@ import {
 import {
   PaniniGraphClient,
   applyAIPredictionToGraph,
-} from './paninigraph_client.js?v=20261228v4b';
+} from './paninigraph_client.js?v=20261228v5rc1';
 
 (function () {
   'use strict';
@@ -4246,16 +4246,16 @@ import {
     aiBtn.classList.remove('active', 'loading');
     if (PaniniGraphClient.loading) {
       aiBtn.classList.add('loading');
-      aiBtn.textContent = '⏳ Loading PaniniGraph v4…';
+      aiBtn.textContent = '⏳ Loading PaniniGraph v5…';
     } else if (state.aiEnabled && PaniniGraphClient.ready) {
       aiBtn.classList.add('active');
-      aiBtn.textContent = '🧠 AI Active: PaniniGraph v4 ✓';
+      aiBtn.textContent = '🧠 AI Active: PaniniGraph v5 ✓';
     } else if (PaniniGraphClient.ready) {
-      aiBtn.textContent = '🧠 Enable PaniniGraph v4 (Ready)';
+      aiBtn.textContent = '🧠 Enable PaniniGraph v5 (Ready)';
     } else if (PaniniGraphClient.cachedLocally) {
-      aiBtn.textContent = '🧠 Enable PaniniGraph v4 (Cached)';
+      aiBtn.textContent = '🧠 Enable PaniniGraph v5 (Cached)';
     } else {
-      aiBtn.textContent = '🧠 AI: PaniniGraph-70M v4 (83 MB)';
+      aiBtn.textContent = '🧠 AI: PaniniGraph-70M v5 (83 MB)';
     }
   }
 
@@ -4329,10 +4329,15 @@ import {
         '</button>'
       : '<span class="pill green" style="font-size:11px;">🧩 Samasa ONNX ✓</span>';
 
+    const ontBadge = PaniniGraphClient.amarakoshaMap
+      ? '<span class="pill blue" style="font-size:11px;">📚 Amarakosha ' + (Object.keys(PaniniGraphClient.amarakoshaMap).length / 1000).toFixed(1) + 'k</span>'
+      : '';
+
     aiBar.innerHTML =
       '<div class="ai-bar-row">' +
-        '<strong style="color:#6D28D9;">🧠 PaniniGraph-70M v4.0 (' + (PaniniGraphClient.activeVariant === 'web_int8' ? 'Web-INT8' : 'INT8 ONNX') + ')</strong>' +
+        '<strong style="color:#6D28D9;">🧠 PaniniGraph-70M v5.0-rc1 (' + (PaniniGraphClient.activeVariant === 'web_int8' ? 'Web-INT8' : 'INT8 ONNX') + ')</strong>' +
         '<span class="pill green" style="font-size:11px;">⚡ ' + res.latency_ms + ' ms • 0% INV violations</span>' +
+        ontBadge +
         fusionBadge +
         adhPills +
         samasaBtnHtml +
@@ -4342,7 +4347,7 @@ import {
         '<button type="button" class="btn primary sm" id="btn-apply-ai-graph">✨ Apply Verified AI Fixes</button>' +
       '</div>' +
       '<div class="ai-bar-row">' + edgePills + '</div>' +
-      (samasaPills ? '<div class="ai-bar-row"><span class="bar-lbl">Samāsa CKY v4:</span>' + samasaPills + '</div>' : '') +
+      (samasaPills ? '<div class="ai-bar-row"><span class="bar-lbl">Samāsa CKY v5:</span>' + samasaPills + '</div>' : '') +
       (chipBtns ? '<div class="ai-bar-row"><span class="bar-lbl">Ambiguity Chips:</span>' + chipBtns + '</div>' : '');
 
     aiBar.querySelector('#btn-load-samasa-onnx')?.addEventListener('click', async () => {
