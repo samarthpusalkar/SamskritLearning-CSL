@@ -1016,66 +1016,156 @@ export const PaniniGraphClient = {
 };
 
 /**
- * Apply PaniniGraph-70M disambiguated candidates & Karaka edges cleanly onto a /vakya/ graph.
+ * Recompilation-Verified Surgical Hybrid Fusion:
+ * Uses PaniniGraph-70M ONLY to resolve semantic ambiguities (same-vibhakti Karta vs Karana,
+ * syncretic candidate selection, Karmani vs Bhave, scrambled attachments) while using
+ * Vidyut reverse-path sentence recompilation (recompileFn) as a strict non-degradation guard!
+ *
+ * Guarantees:
+ *   1. Never overwrites a round-trip-verified rule edge with a low-confidence AI edge (rel < 0.55).
+ *   2. Never accepts any AI mutation that lowers recompiled exact surface-match score.
+ *   3. Breaks genuine same-surface semantic ties (where BOTH parses compile to the exact same
+ *      Sanskrit sentence, e.g. 3rd-case 'ramena' Karta vs 'banena' Karana) using high-confidence AI!
  */
-export function applyAIPredictionToGraph(graph, aiRes) {
-  if (!graph || !aiRes) return 0;
+export function applyAIPredictionToGraph(graph, aiRes, recompileFn = null) {
+  if (!graph || !aiRes) return { applied: 0, guarded: 0, beforeExact: true, afterExact: true, log: [] };
   const nodeById = new Map(graph.nodes.map(n => [n.id, n]));
-  let changes = 0;
+  const scoreGraph = (g) => {
+    if (!recompileFn) return { matched: 0, total: 0, isExact: true };
+    const r = recompileFn(g);
+    const v = r?.validation || { matched: 0, total: 0, isExact: true };
+    return { matched: v.matched ?? 0, total: v.total ?? 0, isExact: !!v.isExact };
+  };
 
-  // 1. Update selected candidate index on entities (disambiguates nagare, apadam, phalam, etc.)
-  aiRes.record.tokens.forEach((tok, idx) => {
+  let curScore = scoreGraph(graph);
+  const beforeExact = curScore.isExact;
+  let applied = 0;
+  let guarded = 0;
+  const log = [];
+
+  // 1. Surgical Unary Candidate Disambiguation (only when AI is confident & round-trip does not degrade)
+  (aiRes.record?.tokens || []).forEach((tok, idx) => {
     const node = nodeById.get(tok.node_id);
     if (!node || node.userOverriddenMorph) return;
-    if (node.role === 'entity' && node.candidates?.length > 1) {
+    const sc = aiRes.selected_cands?.[idx];
+    const topProb = sc?.probs?.[sc.bestK] ?? 1.0;
+
+    if (node.role === 'entity' && node.candidates?.length > 1 && topProb >= 0.55) {
       const targetIdx = aiRes.selected_vakya_indices[idx];
       if (targetIdx >= 0 && targetIdx < node.candidates.length && node.selectedCandidateIdx !== targetIdx) {
+        const prevIdx = node.selectedCandidateIdx;
         node.selectedCandidateIdx = targetIdx;
-        changes++;
+        const nextScore = scoreGraph(graph);
+        if (nextScore.matched >= curScore.matched) {
+          curScore = nextScore;
+          applied++;
+          log.push(`Unary disambiguated ${node.surface} -> candidate #${targetIdx + 1} (${Math.round(topProb * 100)}%)`);
+        } else {
+          node.selectedCandidateIdx = prevIdx;
+          guarded++;
+          log.push(`Recompile guard kept rule reading for ${node.surface}`);
+        }
       }
-    } else if (node.role === 'kriya' && (node.manifestMode === 'tin_karmani' || node.manifestMode === 'tin_bhave')) {
-      const selC = aiRes.selected_cands[idx]?.cand;
+    } else if (node.role === 'kriya' && (node.manifestMode === 'tin_karmani' || node.manifestMode === 'tin_bhave') && topProb >= 0.60) {
+      const selC = sc?.cand;
       if (selC?.pada_kind === 'TINANTA' && selC.tinanta) {
         const nextMode = selC.tinanta.abhihita_slot === 'BHAVA' ? 'tin_bhave' : 'tin_karmani';
         if (node.manifestMode !== nextMode) {
+          const prevMode = node.manifestMode;
           node.manifestMode = nextMode;
-          changes++;
+          const nextScore = scoreGraph(graph);
+          if (nextScore.matched >= curScore.matched) {
+            curScore = nextScore;
+            applied++;
+            log.push(`Voice disambiguated ${node.surface} -> ${nextMode}`);
+          } else {
+            node.manifestMode = prevMode;
+            guarded++;
+          }
         }
       }
     }
   });
 
-  // 2. Replace non-override edges with PaniniGraph-70M's Paninian-constraint-decoded edges
-  const userEdges = graph.edges.filter(e => e.source === 'override');
-  const userTargets = new Set(userEdges.map(e => `${e.sourceId}->${e.targetId}`));
-  const nextEdges = [...userEdges];
-  let eid = 0;
+  // 2. Surgical Semantic Edge Fusion (target-by-target with Recompile Guard!)
+  // Protect round-trip-verified Visheshana-Kridanta subgraphs (e.g. ApadAm -> apahartAram -> SrIrAmam)
+  // when AI confidence is low or when changing them degrades round-trip match.
+  const aiEdgesByDst = new Map();
+  for (const e of (aiRes.edges || [])) {
+    if (!aiEdgesByDst.has(e.dst_node_id)) aiEdgesByDst.set(e.dst_node_id, []);
+    aiEdgesByDst.get(e.dst_node_id).push(e);
+  }
 
-  for (const e of aiRes.edges) {
-    const key = `${e.src_node_id}->${e.dst_node_id}`;
-    if (userTargets.has(key)) continue;
-    const srcN = nodeById.get(e.src_node_id);
+  for (const [dstId, candAiEdges] of aiEdgesByDst.entries()) {
+    // Pick highest-confidence AI edge into dstId
+    candAiEdges.sort((a, b) => (b.arc_prob * b.rel_prob) - (a.arc_prob * a.rel_prob));
+    const bestAi = candAiEdges[0];
+
+    // Confidence gate: NEVER overwrite an existing rule edge with a low-confidence AI guess!
+    if (bestAi.rel_prob < 0.55 || bestAi.arc_prob < 0.70) {
+      guarded++;
+      log.push(`Kept rule edge for ${bestAi.dst_deva} (AI low conf: ${bestAi.label} ${Math.round(bestAi.rel_prob * 100)}%)`);
+      continue;
+    }
+
+    const existingEdges = graph.edges.filter(e => e.targetId === dstId);
+    // Respect manual user overrides
+    if (existingEdges.some(e => e.source === 'override')) continue;
+
+    // If rule edge already matches AI (same source + same relation), just annotate AI agreement
+    const exactMatch = existingEdges.find(e => e.sourceId === bestAi.src_node_id && e.relation === bestAi.vakya_rel);
+    if (exactMatch) {
+      exactMatch.aiBacked = true;
+      continue;
+    }
+
+    // Protect verified 2.3.65 Kridanta-Visheshana attachments when rule graph is already 100% exact
+    const hasVerifiedKrtSubgraph = curScore.isExact && existingEdges.some(e => {
+      const sNode = nodeById.get(e.sourceId);
+      return sNode?.role === 'kriya' && sNode.kriyaRole === 'visheshana';
+    });
+    if (hasVerifiedKrtSubgraph) {
+      guarded++;
+      log.push(`Protected verified Kṛdanta subgraph for ${bestAi.dst_deva}`);
+      continue;
+    }
+
+    // Speculatively apply this single AI edge and test via reverse-path recompilation!
+    const prevEdges = graph.edges.slice();
+    const srcN = nodeById.get(bestAi.src_node_id);
     const isAbhi = !!(
       srcN && srcN.id === graph.primaryKriyaId && (
-        (srcN.manifestMode === 'tin_kartari' && e.vakya_rel === 'karta') ||
-        (srcN.manifestMode === 'tin_karmani' && e.vakya_rel === 'karma') ||
-        (srcN.manifestMode === 'krt_ktavatu' && e.vakya_rel === 'karta') ||
-        (srcN.manifestMode === 'krt_kta' && e.vakya_rel === 'karma')
+        (srcN.manifestMode === 'tin_kartari' && bestAi.vakya_rel === 'karta') ||
+        (srcN.manifestMode === 'tin_karmani' && bestAi.vakya_rel === 'karma') ||
+        (srcN.manifestMode === 'krt_ktavatu' && bestAi.vakya_rel === 'karta') ||
+        (srcN.manifestMode === 'krt_kta' && bestAi.vakya_rel === 'karma')
       )
     );
-    nextEdges.push({
-      id: `e_ai_${eid++}`,
-      sourceId: e.src_node_id,
-      targetId: e.dst_node_id,
-      relation: e.vakya_rel,
+    const filtered = graph.edges.filter(e => !(e.targetId === dstId && e.source !== 'override'));
+    filtered.push({
+      id: `e_ai_${dstId}`,
+      sourceId: bestAi.src_node_id,
+      targetId: dstId,
+      relation: bestAi.vakya_rel,
       isAbhihita: isAbhi,
       source: 'inferred',
       aiBacked: true,
-      reason: `PaniniGraph-70M: ${e.label} (arc=${Math.round(e.arc_prob * 100)}%, rel=${Math.round(e.rel_prob * 100)}%)`,
+      reason: `PaniniGraph-70M Verified: ${bestAi.label} (arc=${Math.round(bestAi.arc_prob * 100)}%, rel=${Math.round(bestAi.rel_prob * 100)}%)`,
     });
-    changes++;
+    graph.edges = filtered;
+
+    const nextScore = scoreGraph(graph);
+    if (nextScore.matched >= curScore.matched) {
+      curScore = nextScore;
+      applied++;
+      log.push(`Semantic fix: ${bestAi.src_deva} --[${bestAi.vakya_rel}]--> ${bestAi.dst_deva} (${Math.round(bestAi.rel_prob * 100)}%)`);
+    } else {
+      // Revert! Reverse-path recompilation caught a grammatical mismatch!
+      graph.edges = prevEdges;
+      guarded++;
+      log.push(`Recompile guard reverted ${bestAi.src_deva} -> ${bestAi.dst_deva} (${bestAi.label})`);
+    }
   }
 
-  graph.edges = nextEdges;
-  return changes;
+  return { applied, guarded, beforeExact, afterExact: curScore.isExact, log };
 }

@@ -1212,7 +1212,7 @@ import {
 import {
   PaniniGraphClient,
   applyAIPredictionToGraph,
-} from './paninigraph_client.js?v=20261228a';
+} from './paninigraph_client.js?v=20261228b';
 
 (function () {
   'use strict';
@@ -1241,9 +1241,10 @@ import {
     inspectedSteps: null,
     krdPreviewLinga: null,
     aiEnabled: false,
-    aiAutoApply: false,
+    aiAutoApply: true,
     aiStatus: '',
     aiResult: null,
+    aiFusionSummary: null,
   };
 
   const LINGA_FULL = { m: 'पुंल्लिङ्ग (Masc.)', f: 'स्त्रीलिङ्ग (Fem.)', n: 'नपुंसकलिङ्ग (Neut.)', t: 'त्रिलिङ्ग (All 3 Genders)' };
@@ -4313,15 +4314,21 @@ import {
       '</button>';
     }).join('');
 
+    const fSum = state.aiFusionSummary;
+    const fusionBadge = fSum
+      ? '<span class="pill blue" style="font-size:11px;" title="' + esc((fSum.log || []).join(' | ')) + '">🛡 Hybrid Fusion: ' + fSum.applied + ' AI fix' + (fSum.applied === 1 ? '' : 'es') + ' • ' + fSum.guarded + ' guarded by Recompile</span>'
+      : '';
+
     aiBar.innerHTML =
       '<div class="ai-bar-row">' +
         '<strong style="color:#6D28D9;">🧠 PaniniGraph-70M (INT8 ONNX)</strong>' +
         '<span class="pill green" style="font-size:11px;">⚡ ' + res.latency_ms + ' ms • 0% INV violations</span>' +
+        fusionBadge +
         adhPills +
         '<label style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; color:var(--ink-muted); margin-left:auto; cursor:pointer;">' +
-          '<input type="checkbox" id="chk-ai-auto"' + (state.aiAutoApply ? ' checked' : '') + '> Auto-Apply to Graph' +
+          '<input type="checkbox" id="chk-ai-auto"' + (state.aiAutoApply ? ' checked' : '') + '> Auto-Merge Verified Fixes' +
         '</label>' +
-        '<button type="button" class="btn primary sm" id="btn-apply-ai-graph">✨ Apply AI Graph</button>' +
+        '<button type="button" class="btn primary sm" id="btn-apply-ai-graph">✨ Apply Verified AI Fixes</button>' +
       '</div>' +
       '<div class="ai-bar-row">' + edgePills + '</div>' +
       (chipBtns ? '<div class="ai-bar-row"><span class="bar-lbl">Ambiguity Chips:</span>' + chipBtns + '</div>' : '');
@@ -4329,16 +4336,18 @@ import {
     aiBar.querySelector('#chk-ai-auto')?.addEventListener('change', e => {
       state.aiAutoApply = e.target.checked;
       if (state.aiAutoApply && state.aiResult && state.graph) {
-        applyAIPredictionToGraph(state.graph, state.aiResult);
+        state.aiFusionSummary = applyAIPredictionToGraph(state.graph, state.aiResult, recompileGraphToVakya);
         computeCanonicalLayout(state.graph);
         renderAll();
+        renderAIBar();
       }
     });
     aiBar.querySelector('#btn-apply-ai-graph')?.addEventListener('click', () => {
       if (!state.aiResult || !state.graph) return;
-      applyAIPredictionToGraph(state.graph, state.aiResult);
+      state.aiFusionSummary = applyAIPredictionToGraph(state.graph, state.aiResult, recompileGraphToVakya);
       computeCanonicalLayout(state.graph);
       renderAll();
+      renderAIBar();
     });
     aiBar.querySelectorAll('[data-ai-node]').forEach(btn => btn.addEventListener('click', () => {
       const nid = btn.getAttribute('data-ai-node');
@@ -4357,8 +4366,9 @@ import {
     try {
       const res = await PaniniGraphClient.runOnGraph(state.graph, PaniniEngine);
       state.aiResult = res;
+      state.aiFusionSummary = null;
       if (state.aiAutoApply && res) {
-        applyAIPredictionToGraph(state.graph, res);
+        state.aiFusionSummary = applyAIPredictionToGraph(state.graph, res, recompileGraphToVakya);
         computeCanonicalLayout(state.graph);
         renderAll();
       }
