@@ -347,7 +347,12 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
       const firstStem = rawCands[0]?.stem || n.surface;
       const samInfo = PaniniEngine?.analyzeSamasaAndVyutpatti ? PaniniEngine.analyzeSamasaAndVyutpatti(firstStem) : null;
       if (samInfo?.parts?.length >= 2) {
-        compSplitSlp1 = samInfo.parts.map(p => toSlp1Safe(p.stem || p.text || p)).filter(Boolean);
+        compSplitSlp1 = samInfo.parts
+          .map(p => {
+            const raw = (typeof p === 'string') ? p : (p.sa || p.stem || p.text || '');
+            return toSlp1Safe(raw.split('→')[0].trim());
+          })
+          .filter(Boolean);
         if (compSplitSlp1.length < 2) compSplitSlp1 = null;
       }
       rawCands.forEach((sc, ki) => {
