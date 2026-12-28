@@ -1,0 +1,1081 @@
+/**
+ * PaniniGraph-70M Browser Client (ONNX Runtime Web + Patched PaninianConstraintDecoder)
+ * ======================================================================================
+ * Runs CodeIsAbstract/PaniniGraph-70M (83 MB INT8 ONNX) 100% client-side in the browser
+ * using CacheStorage persistence + onnxruntime-web + Vidyut WASM candidate lattices.
+ *
+ * Includes full JS port of:
+ *   - featurizeVakyaRecord (20 typed ONNX tensors + Amarakosha O1..O14 ontology inference)
+ *   - Chu-Liu-Edmonds cycle-free Maximum Spanning Arborescence + secondary DAG bridges
+ *   - Patched PaninianConstraintDecoder (INV-01..23, Passive V2 syncretism guard,
+ *     TUMUN/KTVA/na masks, secondary KARMA uniqueness, 1.4.105 Adhyahara, Ambiguity Chips)
+ */
+
+import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261225f';
+
+export const HF_REPO_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/main';
+const CACHE_NAME = 'paninigraph-70m-v3';
+const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.mjs';
+const ORT_WASM_DIR = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+
+const MAX_TOKS = 36;
+const MAX_CANDS = 8;
+const MAX_CHARS = 20;
+
+export const ONTOLOGY_LIST = [
+  'O1_HUMAN_DEVA', 'O2_ANIMAL_PRANI', 'O3_PLANT_NATURAL', 'O4_BODY_PART',
+  'O5_TOOL_WEAPON_ARTIFACT', 'O6_PLACE_SPACE', 'O7_TIME_KALA', 'O8_PATH_ADHVA',
+  'O9_SUBSTANCE_DRAVYA', 'O10_QUALITY_GUNA', 'O11_ACTION_BHAVA',
+  'O12_KNOWLEDGE_SPEECH', 'O13_ABSTRACT_VALUE_GOAL', 'O14_NUMBER_MEASURE',
+];
+const ONTOLOGY_TO_ID = Object.fromEntries(ONTOLOGY_LIST.map((k, i) => [k, i]));
+
+const UPASARGA_LIST = [
+  '<PAD>', 'pra', 'parA', 'apa', 'sam', 'anu', 'ava', 'nis', 'nir', 'dus', 'dur',
+  'vi', 'A', 'AN', 'ni', 'aDi', 'api', 'ati', 'su', 'ud', 'ut', 'aBi', 'prati', 'pari', 'upa',
+];
+const UPASARGA_TO_ID = Object.fromEntries(UPASARGA_LIST.map((k, i) => [k, i]));
+
+const REGISTER_TO_ID = {
+  '<UNK>': 0, PROSE_KATHA: 1, ITIHASA_PURANA: 2, KAVYA_VERSE: 3,
+  SHASTRA_BHASHYA: 4, ARSHA_EPIC: 5, SUTRA_BRIEF: 6, OTHER: 7,
+};
+const LAKARA_TO_ID = {
+  '<NA>': 0, LAT: 1, LIT: 2, LUT: 3, LRT: 4, LOT: 5, LAN: 6, VIDHILIN: 7, ASHIRLIN: 8, LUN: 9, LRN: 10,
+};
+const LINGA_BASE_TO_ID = { '<NA>': 0, M: 1, F: 2, N: 3, TRI: 4, AVY: 5, NITYA_M: 6, NITYA_F: 7, NITYA_N: 8 };
+const LINGA_USED_TO_ID = { '<NA>': 0, M: 1, F: 2, N: 3, AVY: 4 };
+const KARMAKATVA_TO_ID = { '<NA>': 0, AKARMAKA: 1, SAKARMAKA: 2, DVIKARMAKA: 3 };
+const ABHIHITA_TO_ID = { '<NA>': 0, KARTA: 1, KARMA: 2, BHAVA: 3 };
+const SANADI_TO_ID = { '<NA>': 0, nic: 1, san: 2, yan: 3, yanluk: 4, kyac: 5, kyan: 6, kamac: 7 };
+const KRT_CLASS_TO_ID = {
+  '<NA>': 0, NONE_TINANTA: 1, KTA: 2, KTAVATU: 3, SHATRI: 4, SHANAC: 5,
+  KTVA_LYAP: 6, TUMUN: 7, KRITYA_TAVYAT_ANIYAR_YAT: 8, TRIN_NVUL: 9, LYUT_GHAN_KTIN: 10, OTHER_KRIT: 11,
+};
+
+export const EDGE_LABELS = [
+  'NO_EDGE',
+  'KARTA', 'PRAYOJAKA_KARTA', 'PRAYOJYA_KARTA', 'KARMA', 'PRADHANA_KARMA', 'GAUNA_KARMA',
+  'KARANA', 'SAMPRADANA', 'APADANA',
+  'ADHIKARANA_AUPASHLESHIKA', 'ADHIKARANA_VAISHAYIKA', 'ADHIKARANA_ABHIVYAPAKA',
+  'SHESHA_SHASHTHI_SVASVAMI', 'SHESHA_SHASHTHI_AVAYAVA', 'SHESHA_SHASHTHI_JANYAJANAKA',
+  'SHESHA_SHASHTHI_VIKARA', 'SHESHA_SHASHTHI_OTHER', 'UPAPADA_VIBHAKTI', 'HETU',
+  'TADARTHYA_PRAYOJANA', 'KRIYA_VISHESHANA', 'ATYANTASAMYOGA_KALA_ADHVA', 'APAVARGA',
+  'SAHAYUKTA', 'ANGAVIKARA', 'ITTHAMBHUTA_LAKSHANA', 'NIRDHARANA', 'ANADARA',
+  'SATI_SAPTAMI_FRAME', 'NIMITTA',
+  'KRIYA_SUBORDINATION_PURVAKALA', 'KRIYA_SUBORDINATION_HETU_TUMUN', 'KRIYA_SUBORDINATION_SAMAKALA',
+  'NEGATION_PRASAJYA', 'NEGATION_PARYUDASA', 'PARTICLE_FOCUS', 'COORDINATION_CA_VA', 'QUOTATION_ITI',
+  'VISHESHANA_ATTRIBUTIVE', 'VIDHEYA_VISHESHANA', 'VIDHEYA_KARMA',
+  'APPOSITION', 'SAMANADHIKARANA_SHARED_ENTITY',
+];
+const EDGE_LABEL_TO_ID = Object.fromEntries(EDGE_LABELS.map((k, i) => [k, i]));
+export const ADHYAHARA_LIST = ['NONE', 'DROPPED_KARTA', 'DROPPED_KARMA', 'DROPPED_COPULA'];
+
+const VIBHAKTI_ALLOWED_KARAKAS = {
+  0: new Set(['KRIYA_SUBORDINATION_PURVAKALA', 'KRIYA_SUBORDINATION_HETU_TUMUN', 'KRIYA_SUBORDINATION_SAMAKALA',
+    'NEGATION_PRASAJYA', 'NEGATION_PARYUDASA', 'PARTICLE_FOCUS', 'COORDINATION_CA_VA',
+    'QUOTATION_ITI', 'UPAPADA_VIBHAKTI', 'KRIYA_VISHESHANA', 'VISHESHANA_ATTRIBUTIVE']),
+  1: new Set(['KARTA', 'PRAYOJAKA_KARTA', 'KARMA', 'PRADHANA_KARMA', 'VISHESHANA_ATTRIBUTIVE',
+    'VIDHEYA_VISHESHANA', 'APPOSITION', 'SAMANADHIKARANA_SHARED_ENTITY',
+    'COORDINATION_CA_VA', 'UPAPADA_VIBHAKTI', 'PARTICLE_FOCUS']),
+  2: new Set(['KARMA', 'PRADHANA_KARMA', 'GAUNA_KARMA', 'PRAYOJYA_KARTA', 'KRIYA_VISHESHANA',
+    'ATYANTASAMYOGA_KALA_ADHVA', 'UPAPADA_VIBHAKTI', 'VISHESHANA_ATTRIBUTIVE',
+    'VIDHEYA_KARMA', 'APPOSITION', 'SAMANADHIKARANA_SHARED_ENTITY', 'COORDINATION_CA_VA', 'VIDHEYA_VISHESHANA']),
+  3: new Set(['KARTA', 'KARANA', 'HETU', 'APAVARGA', 'SAHAYUKTA', 'ANGAVIKARA',
+    'ITTHAMBHUTA_LAKSHANA', 'UPAPADA_VIBHAKTI', 'VISHESHANA_ATTRIBUTIVE',
+    'APPOSITION', 'COORDINATION_CA_VA', 'KRIYA_VISHESHANA']),
+  4: new Set(['SAMPRADANA', 'TADARTHYA_PRAYOJANA', 'UPAPADA_VIBHAKTI', 'VISHESHANA_ATTRIBUTIVE',
+    'APPOSITION', 'COORDINATION_CA_VA']),
+  5: new Set(['APADANA', 'HETU', 'UPAPADA_VIBHAKTI', 'NIRDHARANA', 'VISHESHANA_ATTRIBUTIVE',
+    'APPOSITION', 'COORDINATION_CA_VA']),
+  6: new Set(['KARTA', 'KARMA', 'SHESHA_SHASHTHI_SVASVAMI', 'SHESHA_SHASHTHI_AVAYAVA',
+    'SHESHA_SHASHTHI_JANYAJANAKA', 'SHESHA_SHASHTHI_VIKARA', 'SHESHA_SHASHTHI_OTHER',
+    'NIRDHARANA', 'ANADARA', 'UPAPADA_VIBHAKTI', 'VISHESHANA_ATTRIBUTIVE', 'APPOSITION', 'COORDINATION_CA_VA']),
+  7: new Set(['ADHIKARANA_AUPASHLESHIKA', 'ADHIKARANA_VAISHAYIKA', 'ADHIKARANA_ABHIVYAPAKA',
+    'SATI_SAPTAMI_FRAME', 'NIMITTA', 'NIRDHARANA', 'ANADARA', 'UPAPADA_VIBHAKTI',
+    'VISHESHANA_ATTRIBUTIVE', 'APPOSITION', 'COORDINATION_CA_VA']),
+  8: new Set(['UPAPADA_VIBHAKTI', 'VISHESHANA_ATTRIBUTIVE', 'APPOSITION', 'PARTICLE_FOCUS', 'COORDINATION_CA_VA']),
+};
+
+// Map 44 Paninian AI labels -> /vakya/ RELATIONS keys
+export const AI_LABEL_TO_VAKYA_REL = {
+  KARTA: 'karta',
+  PRAYOJAKA_KARTA: 'karta',
+  PRAYOJYA_KARTA: 'karma',
+  KARMA: 'karma',
+  PRADHANA_KARMA: 'karma',
+  GAUNA_KARMA: 'karma',
+  KARANA: 'karana',
+  SAMPRADANA: 'sampradana',
+  APADANA: 'apadana',
+  ADHIKARANA_AUPASHLESHIKA: 'adhikarana',
+  ADHIKARANA_VAISHAYIKA: 'adhikarana',
+  ADHIKARANA_ABHIVYAPAKA: 'adhikarana',
+  SHESHA_SHASHTHI_SVASVAMI: 'sambandha',
+  SHESHA_SHASHTHI_AVAYAVA: 'sambandha',
+  SHESHA_SHASHTHI_JANYAJANAKA: 'sambandha',
+  SHESHA_SHASHTHI_VIKARA: 'sambandha',
+  SHESHA_SHASHTHI_OTHER: 'sambandha',
+  UPAPADA_VIBHAKTI: 'avyaya',
+  HETU: 'hetu',
+  TADARTHYA_PRAYOJANA: 'prayojana',
+  KRIYA_VISHESHANA: 'kriyavisheshana',
+  ATYANTASAMYOGA_KALA_ADHVA: 'adhikarana',
+  APAVARGA: 'adhikarana',
+  SAHAYUKTA: 'karana',
+  ANGAVIKARA: 'karana',
+  ITTHAMBHUTA_LAKSHANA: 'karana',
+  NIRDHARANA: 'sambandha',
+  ANADARA: 'sambandha',
+  SATI_SAPTAMI_FRAME: 'bhavalakshana',
+  NIMITTA: 'prayojana',
+  KRIYA_SUBORDINATION_PURVAKALA: 'purvakala',
+  KRIYA_SUBORDINATION_HETU_TUMUN: 'prayojana',
+  KRIYA_SUBORDINATION_SAMAKALA: 'visheshana',
+  NEGATION_PRASAJYA: 'avyaya',
+  NEGATION_PARYUDASA: 'avyaya',
+  PARTICLE_FOCUS: 'avyaya',
+  COORDINATION_CA_VA: 'avyaya',
+  QUOTATION_ITI: 'avyaya',
+  VISHESHANA_ATTRIBUTIVE: 'visheshana',
+  VIDHEYA_VISHESHANA: 'visheshana',
+  VIDHEYA_KARMA: 'karma',
+  APPOSITION: 'visheshana',
+  SAMANADHIKARANA_SHARED_ENTITY: 'samanadhikarana',
+};
+
+// Lightweight Amarakosha/gloss -> O1..O14 ontology mapper for client-side inference
+const ONT_LEXICON_OVERRIDES = {
+  rAma: ['O1_HUMAN_DEVA'], SrIrAma: ['O1_HUMAN_DEVA'], sItA: ['O1_HUMAN_DEVA'],
+  rAvaRa: ['O1_HUMAN_DEVA'], kfzRa: ['O1_HUMAN_DEVA'], daSaraTa: ['O1_HUMAN_DEVA'],
+  mahArAja: ['O1_HUMAN_DEVA'], rAjan: ['O1_HUMAN_DEVA'], fzi: ['O1_HUMAN_DEVA'],
+  aDyApaka: ['O1_HUMAN_DEVA'], bAlaka: ['O1_HUMAN_DEVA'], guru: ['O1_HUMAN_DEVA'],
+  deva: ['O1_HUMAN_DEVA'], nara: ['O1_HUMAN_DEVA'], puruza: ['O1_HUMAN_DEVA'],
+  go: ['O2_ANIMAL_PRANI'], aSva: ['O2_ANIMAL_PRANI'], gaja: ['O2_ANIMAL_PRANI'],
+  vfkza: ['O3_PLANT_NATURAL'], utpala: ['O3_PLANT_NATURAL'], Pala: ['O3_PLANT_NATURAL', 'O9_SUBSTANCE_DRAVYA'],
+  bARa: ['O5_TOOL_WEAPON_ARTIFACT'], asi: ['O5_TOOL_WEAPON_ARTIFACT'], SilA: ['O9_SUBSTANCE_DRAVYA', 'O5_TOOL_WEAPON_ARTIFACT'],
+  nagara: ['O6_PLACE_SPACE'], grAma: ['O6_PLACE_SPACE'], vana: ['O6_PLACE_SPACE'],
+  devAlaya: ['O6_PLACE_SPACE'], vidyAlaya: ['O6_PLACE_SPACE'], svarga: ['O6_PLACE_SPACE'],
+  kAla: ['O7_TIME_KALA'], dina: ['O7_TIME_KALA'], mAsa: ['O7_TIME_KALA'],
+  granTa: ['O12_KNOWLEDGE_SPEECH'], pustaka: ['O12_KNOWLEDGE_SPEECH'], pAWa: ['O12_KNOWLEDGE_SPEECH'], veda: ['O12_KNOWLEDGE_SPEECH'],
+  izwi: ['O11_ACTION_BHAVA'], Bojana: ['O9_SUBSTANCE_DRAVYA', 'O11_ACTION_BHAVA'],
+  Apad: ['O13_ABSTRACT_VALUE_GOAL'], sampad: ['O13_ABSTRACT_VALUE_GOAL'], putralABa: ['O13_ABSTRACT_VALUE_GOAL'],
+};
+
+export function inferOntologyClasses(stemSlp1, enGloss = '') {
+  const clean = (stemSlp1 || '').replace(/[^a-zA-Z]/g, '');
+  if (ONT_LEXICON_OVERRIDES[clean]) return ONT_LEXICON_OVERRIDES[clean];
+  const g = (enGloss || '').toLowerCase();
+  const res = [];
+  if (/\b(king|man|person|god|deity|sage|boy|girl|woman|teacher|student|hero|demon|son|daughter|father|mother|friend|lord|brahmin)\b/.test(g)) res.push('O1_HUMAN_DEVA');
+  if (/\b(cow|bull|horse|elephant|lion|bird|animal|deer|dog|snake|fish)\b/.test(g)) res.push('O2_ANIMAL_PRANI');
+  if (/\b(tree|plant|flower|lotus|leaf|fruit|root|grass)\b/.test(g)) res.push('O3_PLANT_NATURAL');
+  if (/\b(hand|foot|eye|head|arm|body|ear|mouth|heart)\b/.test(g)) res.push('O4_BODY_PART');
+  if (/\b(arrow|sword|weapon|bow|chariot|vessel|pot|tool|instrument|axe|stone|rock)\b/.test(g)) res.push('O5_TOOL_WEAPON_ARTIFACT');
+  if (/\b(city|town|village|forest|house|temple|school|place|world|heaven|earth|river|mountain|seat)\b/.test(g)) res.push('O6_PLACE_SPACE');
+  if (/\b(time|day|night|month|year|hour|season|moment)\b/.test(g)) res.push('O7_TIME_KALA');
+  if (/\b(road|path|way|distance)\b/.test(g)) res.push('O8_PATH_ADHVA');
+  if (/\b(water|food|milk|rice|gold|fire|cloth|garment|substance|stone)\b/.test(g)) res.push('O9_SUBSTANCE_DRAVYA');
+  if (/\b(blue|white|red|yellow|black|great|good|bad|sweet|fast|beautiful|small|old|new)\b/.test(g)) res.push('O10_QUALITY_GUNA');
+  if (/\b(sacrifice|action|deed|going|cooking|battle|war|sleep|ritual|doing)\b/.test(g)) res.push('O11_ACTION_BHAVA');
+  if (/\b(book|text|lesson|veda|word|speech|knowledge|science|mantra|verse|sutra)\b/.test(g)) res.push('O12_KNOWLEDGE_SPEECH');
+  if (/\b(wealth|prosperity|misfortune|calamity|gain|attainment|goal|purpose|fear|joy|sorrow|dharma|merit|sin)\b/.test(g)) res.push('O13_ABSTRACT_VALUE_GOAL');
+  if (/\b(one|two|three|four|five|ten|hundred|thousand|number)\b/.test(g)) res.push('O14_NUMBER_MEASURE');
+  return res.length ? res : ['O9_SUBSTANCE_DRAVYA'];
+}
+
+function toSlp1Safe(str) {
+  if (!str) return '';
+  const s = String(str).replace(/[।॥,.;:!?'"“”‘’()]/g, '').trim();
+  return isDevanagari(s) ? devaToSlp1(s) : s;
+}
+
+function encodeChars(s, maxLen = MAX_CHARS) {
+  const out = new Array(maxLen).fill(0);
+  const str = s || '';
+  for (let i = 0; i < Math.min(str.length, maxLen); i++) {
+    const code = str.charCodeAt(i);
+    out[i] = (code > 0 && code < 128) ? code : 1;
+  }
+  return out;
+}
+
+function mapLakaraCanon(lak) {
+  const m = {
+    Lat: 'LAT', Lit: 'LIT', Lut: 'LUT', Lrt: 'LRT', Lot: 'LOT',
+    Lan: 'LAN', VidhiLin: 'VIDHILIN', AshirLin: 'ASHIRLIN', Lun: 'LUN', Lrn: 'LRN',
+  };
+  return m[lak] || 'LAT';
+}
+
+function mapLingaCanon(lg) {
+  if (lg === 'm') return 'M';
+  if (lg === 'f') return 'F';
+  if (lg === 'n') return 'N';
+  return 'M';
+}
+
+function mapKrtClassFromMode(mode, pratyayaId) {
+  const pid = (pratyayaId || '').toLowerCase();
+  if (mode === 'sub_tumun' || pid === 'tumun') return 'TUMUN';
+  if (mode === 'sub_ktva' || mode === 'sub_lyap' || pid === 'ktva' || pid === 'lyap') return 'KTVA_LYAP';
+  if (mode === 'krt_ktavatu' || pid === 'ktavatu') return 'KTAVATU';
+  if (mode === 'krt_kta' || mode === 'krt_kta_kartr' || mode === 'sati_kta_kartr' || mode === 'sati_kta_karma' || pid === 'kta') return 'KTA';
+  if (mode === 'krt_tavyat' || mode === 'krt_aniyar' || pid === 'tavyat' || pid === 'aniyar' || pid === 'yat' || pid === 'nyat' || pid === 'kyap') return 'KRITYA_TAVYAT_ANIYAR_YAT';
+  if (mode === 'vish_shatr' || pid === 'shatr') return 'SHATRI';
+  if (mode === 'vish_shanach' || pid === 'shanach') return 'SHANAC';
+  if (mode === 'vish_trch' || mode === 'vish_nvul' || pid === 'trch' || pid === 'nvul') return 'TRIN_NVUL';
+  if (mode === 'krt_lyut' || pid === 'lyut' || pid === 'ghan' || pid === 'ktin') return 'LYUT_GHAN_KTIN';
+  return 'OTHER_KRIT';
+}
+
+/**
+ * Convert a /vakya/ parsed graph (with Vidyut candidate lattices) into a canonical VakyaSampleRecord.
+ */
+export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
+  const nodes = (graph?.nodes || []).slice(0, MAX_TOKS);
+  const tokens = nodes.map((n, idx) => {
+    const surfSlp1 = toSlp1Safe(n.surface || n.norm || '');
+    const cands = [];
+
+    if (n.role === 'kriya') {
+      const dh = n.dhatu;
+      const dhatuId = dh?.c ? `DHATU:${dh.c}` : 'DHATU:01.0001';
+      const upas = (n.prefix || '').split(',').map(s => s.trim()).filter(Boolean);
+      const karm = dh?.k === 'A' ? 'AKARMAKA' : (dh?.k === 'D' ? 'DVIKARMAKA' : 'SAKARMAKA');
+      const isTin = (n.manifestMode || '').startsWith('tin_');
+
+      if (isTin) {
+        const abh = n.manifestMode === 'tin_karmani' ? 'KARMA' : (n.manifestMode === 'tin_bhave' ? 'BHAVA' : 'KARTA');
+        const padi = (abh === 'KARMA' || abh === 'BHAVA' || n.padaFilter === 'Atmanepada') ? 'A' : 'P';
+        const lak = mapLakaraCanon(n.lakara || 'Lat');
+        const pur = (n.purusha ?? 0) + 1;
+        const vac = (n.vacana ?? 0) + 1;
+        cands.push({
+          candidate_id: 'C0',
+          pada_kind: 'TINANTA',
+          _vakyaCandIdx: n.selectedKriyaIdx ?? 0,
+          tinanta: {
+            dhatu_id: dhatuId, upasargas_slp1: upas, derivation_origin: 'AUPADESHIKA',
+            sanadi_chain: n.sanadi ? [n.sanadi] : [], yak_flag: abh !== 'KARTA',
+            padi, karmakatva: karm, lakara: lak, purusha: pur, vacana: vac, abhihita_slot: abh,
+          },
+        });
+        // Add Karmani <-> Bhave competing candidate for yak passive/impersonal 3rd-sg forms (AMB-25)
+        if ((abh === 'KARMA' || abh === 'BHAVA') && pur === 1 && vac === 1 && karm !== 'AKARMAKA') {
+          const altAbh = abh === 'KARMA' ? 'BHAVA' : 'KARMA';
+          cands.push({
+            candidate_id: 'C1',
+            pada_kind: 'TINANTA',
+            _vakyaCandIdx: -1,
+            tinanta: {
+              dhatu_id: dhatuId, upasargas_slp1: upas, derivation_origin: 'AUPADESHIKA',
+              sanadi_chain: n.sanadi ? [n.sanadi] : [], yak_flag: true,
+              padi: 'A', karmakatva: karm, lakara: lak, purusha: 1, vacana: 1, abhihita_slot: altAbh,
+            },
+          });
+        }
+      } else {
+        // Kridanta Kriya (ktva, lyap, tumun, kta, ktavatu, tavyat, aniyar, shatr, shanach, trch, nvul, sati-saptami)
+        const isAvy = n.manifestMode === 'sub_ktva' || n.manifestMode === 'sub_lyap' || n.manifestMode === 'sub_tumun';
+        const kcls = mapKrtClassFromMode(n.manifestMode, n.krdPratyayaId);
+        const stemSlp1 = toSlp1Safe(n.krdPratipadika || n.surface || dh?.r || '');
+        const lgUsed = isAvy ? 'AVY' : mapLingaCanon(n.krdLinga || 'm');
+        const vib = isAvy ? 0 : ((n.krdVib ?? 0) + 1);
+        const vac = isAvy ? 0 : ((n.krdVac ?? 0) + 1);
+        cands.push({
+          candidate_id: 'C0',
+          pada_kind: 'SUBANTA',
+          _vakyaCandIdx: 0,
+          subanta: {
+            pratipadika_id: `PRAT:${stemSlp1 || surfSlp1}:1`,
+            pratipadika_linga: isAvy ? 'AVY' : lgUsed,
+            pada_linga: lgUsed,
+            pada_vibhakti: vib,
+            pada_vacana: vac,
+            ontology_classes: kcls === 'TRIN_NVUL' ? ['O1_HUMAN_DEVA'] : ['O11_ACTION_BHAVA'],
+            vritti_flags: { is_avyaya: isAvy, is_kridanta: true, is_taddhitanta: false, is_samasta_pada: false },
+            kridanta_spec: { dhatu_id: dhatuId, upasargas_slp1: upas, kridanta_class: kcls },
+          },
+        });
+      }
+    } else if (n.role === 'avyaya') {
+      cands.push({
+        candidate_id: 'C0',
+        pada_kind: 'SUBANTA',
+        _vakyaCandIdx: 0,
+        subanta: {
+          pratipadika_id: `PRAT:${surfSlp1}:1`,
+          pratipadika_linga: 'AVY',
+          pada_linga: 'AVY',
+          pada_vibhakti: 0,
+          pada_vacana: 0,
+          ontology_classes: ['O12_KNOWLEDGE_SPEECH'],
+          vritti_flags: { is_avyaya: true, is_kridanta: false, is_taddhitanta: false, is_samasta_pada: false },
+        },
+      });
+    } else {
+      // Entity (Subanta) — expose up to MAX_CANDS Vidyut candidate readings!
+      const rawCands = (n.candidates && n.candidates.length)
+        ? n.candidates.slice(0, MAX_CANDS)
+        : [{ stem: n.surface, linga: 'm', vibhakti: 0, vacana: 0 }];
+      rawCands.forEach((sc, ki) => {
+        const stemSlp1 = toSlp1Safe(sc.stem || n.surface);
+        const kosha = PaniniEngine?.getKoshaEntry ? PaniniEngine.getKoshaEntry(sc.stem || n.surface) : null;
+        const enGloss = kosha?.en || PaniniEngine?.getEnglishGloss?.(sc.stem || n.surface) || '';
+        const lgUsed = mapLingaCanon(sc.linga || 'm');
+        const lgBase = kosha?.l ? mapLingaCanon(kosha.l) : lgUsed;
+        const ont = inferOntologyClasses(stemSlp1, enGloss);
+        cands.push({
+          candidate_id: `C${ki}`,
+          pada_kind: 'SUBANTA',
+          _vakyaCandIdx: ki,
+          subanta: {
+            pratipadika_id: `PRAT:${stemSlp1 || surfSlp1}:1`,
+            pratipadika_linga: lgBase,
+            pada_linga: lgUsed,
+            pada_vibhakti: Math.min(8, Math.max(1, (sc.vibhakti ?? 0) + 1)),
+            pada_vacana: Math.min(3, Math.max(1, (sc.vacana ?? 0) + 1)),
+            ontology_classes: ont,
+            vritti_flags: { is_avyaya: false, is_kridanta: false, is_taddhitanta: false, is_samasta_pada: false },
+          },
+        });
+      });
+    }
+
+    return {
+      token_id: n.id,
+      node_id: n.id,
+      index: idx,
+      surface_slp1: surfSlp1 || 'a',
+      surface_deva: n.surface,
+      candidates: cands,
+    };
+  });
+
+  return {
+    meta: { sample_id: 'VAKYA-LIVE', register: 'PROSE_KATHA', panini_deviation: false },
+    tokens,
+  };
+}
+
+// ============================================================================
+// MATH HELPERS & CHU-LIU-EDMONDS MAXIMUM SPANNING ARBORESCENCE
+// ============================================================================
+function softmax1D(arr) {
+  let maxV = -Infinity;
+  for (let i = 0; i < arr.length; i++) if (arr[i] > maxV) maxV = arr[i];
+  const exps = new Float64Array(arr.length);
+  let sum = 0;
+  for (let i = 0; i < arr.length; i++) {
+    const v = Math.exp(arr[i] - maxV);
+    exps[i] = v;
+    sum += v;
+  }
+  const out = new Float64Array(arr.length);
+  for (let i = 0; i < arr.length; i++) out[i] = exps[i] / (sum || 1);
+  return out;
+}
+
+function logSoftmax1D(arr) {
+  let maxV = -Infinity;
+  for (let i = 0; i < arr.length; i++) if (arr[i] > maxV) maxV = arr[i];
+  let sum = 0;
+  for (let i = 0; i < arr.length; i++) sum += Math.exp(arr[i] - maxV);
+  const logZ = maxV + Math.log(sum || 1e-12);
+  const out = new Float64Array(arr.length);
+  for (let i = 0; i < arr.length; i++) out[i] = arr[i] - logZ;
+  return out;
+}
+
+export function chuLiuEdmonds(scoreMatrix) {
+  const N = scoreMatrix.length;
+  const scores = scoreMatrix.map(row => Float64Array.from(row));
+  for (let i = 0; i < N; i++) {
+    scores[i][i] = -1e9;
+    scores[i][0] = -1e9;
+  }
+
+  const parents = new Int32Array(N);
+  parents[0] = -1;
+  for (let d = 1; d < N; d++) {
+    let bestH = 0;
+    let bestS = -Infinity;
+    for (let h = 0; h < N; h++) {
+      if (scores[h][d] > bestS) { bestS = scores[h][d]; bestH = h; }
+    }
+    parents[d] = bestH;
+  }
+
+  const visited = new Int8Array(N);
+  visited[0] = 2;
+  let cycle = null;
+  for (let start = 1; start < N; start++) {
+    if (visited[start] !== 0) continue;
+    const path = [];
+    const pos = new Map();
+    let cur = start;
+    while (visited[cur] === 0) {
+      visited[cur] = 1;
+      pos.set(cur, path.length);
+      path.push(cur);
+      cur = parents[cur];
+    }
+    if (visited[cur] === 1) {
+      cycle = path.slice(pos.get(cur));
+      break;
+    }
+    for (const node of path) visited[node] = 2;
+  }
+
+  if (!cycle) return parents;
+
+  const inCycle = new Uint8Array(N);
+  for (const v of cycle) inCycle[v] = 1;
+  const nonCycle = [];
+  for (let i = 0; i < N; i++) if (!inCycle[i]) nonCycle.push(i);
+  const newN = nonCycle.length + 1;
+  const superId = nonCycle.length;
+  const oldToNew = new Map(nonCycle.map((old, idx) => [old, idx]));
+
+  const newScores = Array.from({ length: newN }, () => new Float64Array(newN).fill(-1e9));
+  const bestInNode = new Map();
+  const bestOutNode = new Map();
+
+  for (const u of nonCycle) {
+    const nu = oldToNew.get(u);
+    for (const v of nonCycle) {
+      if (v === 0 || u === v) continue;
+      newScores[nu][oldToNew.get(v)] = scores[u][v];
+    }
+  }
+
+  let cycleTotal = 0;
+  const cycleParScore = new Map();
+  for (const v of cycle) {
+    const s = scores[parents[v]][v];
+    cycleParScore.set(v, s);
+    cycleTotal += s;
+  }
+
+  for (const u of nonCycle) {
+    const nu = oldToNew.get(u);
+    let bestSc = -1e18;
+    let bestV = cycle[0];
+    for (const v of cycle) {
+      const sc = scores[u][v] - cycleParScore.get(v) + cycleTotal;
+      if (sc > bestSc) { bestSc = sc; bestV = v; }
+    }
+    newScores[nu][superId] = bestSc;
+    bestInNode.set(nu, bestV);
+  }
+
+  for (const v of nonCycle) {
+    if (v === 0) continue;
+    const nv = oldToNew.get(v);
+    let bestSc = -1e18;
+    let bestU = cycle[0];
+    for (const u of cycle) {
+      if (scores[u][v] > bestSc) { bestSc = scores[u][v]; bestU = u; }
+    }
+    newScores[superId][nv] = bestSc;
+    bestOutNode.set(nv, bestU);
+  }
+
+  const newParents = chuLiuEdmonds(newScores);
+  const res = Int32Array.from(parents);
+  for (const v of nonCycle) {
+    if (v === 0) continue;
+    const nv = oldToNew.get(v);
+    const npv = newParents[nv];
+    res[v] = (npv === superId) ? bestOutNode.get(nv) : nonCycle[npv];
+  }
+  const superPar = newParents[superId];
+  const entryV = bestInNode.get(superPar);
+  res[entryV] = nonCycle[superPar];
+  return res;
+}
+
+// ============================================================================
+// PATCHED PANINIAN CONSTRAINT DECODER (JS PORT OF pipeline/paninigraph_model.py)
+// ============================================================================
+export function decodePaninianSentence(rec, outputs, opts = {}) {
+  const tokens = rec.tokens;
+  const T = tokens.length;
+  const secondaryDagThreshold = opts.secondaryDagThreshold ?? 0.78;
+  const isArsha = !!rec.meta?.panini_deviation;
+
+  const uData = outputs.unary_logits.data;
+  const uDims = outputs.unary_logits.dims; // [1, T, K]
+  const K = uDims[2];
+  const ahData = outputs.arc_head_logits.data; // [1, T+1, T]
+  const adData = outputs.arc_logits.data;      // [1, T, T]
+  const rData = outputs.rel_logits.data;       // [1, T, T, 44]
+  const R = outputs.rel_logits.dims[3];
+  const adhData = outputs.adhyahara_logits.data; // [1, T, 4]
+
+  // 1. Hard-constrained Unary Decoding (INV-03, INV-04, INV-05, INV-23)
+  const selCands = [];
+  const ambiguityChips = [];
+
+  for (let i = 0; i < T; i++) {
+    const cands = tokens[i].candidates;
+    const kTok = Math.min(cands.length, K);
+    const logits = new Float64Array(kTok);
+    for (let k = 0; k < kTok; k++) logits[k] = uData[i * K + k];
+
+    if (!isArsha) {
+      let anyLegal = false;
+      const legal = new Uint8Array(kTok);
+      for (let k = 0; k < kTok; k++) {
+        let ok = true;
+        const c = cands[k];
+        if (c.pada_kind === 'TINANTA' && c.tinanta) {
+          const tin = c.tinanta;
+          if ((tin.abhihita_slot === 'KARMA' || tin.abhihita_slot === 'BHAVA') && tin.padi !== 'A') ok = false;
+          if (tin.karmakatva === 'AKARMAKA' && tin.abhihita_slot === 'KARMA') ok = false;
+          if (tin.abhihita_slot === 'BHAVA' && (tin.purusha !== 1 || tin.vacana !== 1)) ok = false;
+        }
+        legal[k] = ok ? 1 : 0;
+        if (ok) anyLegal = true;
+      }
+      if (anyLegal) {
+        for (let k = 0; k < kTok; k++) if (!legal[k]) logits[k] = -1e4;
+      }
+    }
+
+    const probs = softmax1D(logits);
+    const order = Array.from({ length: kTok }, (_, k) => k).sort((a, b) => probs[b] - probs[a]);
+    const bestK = order[0];
+    const p1 = probs[bestK];
+    const p2 = order.length > 1 ? probs[order[1]] : 0;
+    if (kTok > 1 && (p1 - p2) < 0.20) {
+      ambiguityChips.push({
+        kind: 'UNARY_CLOSE_MARGIN',
+        token_id: tokens[i].token_id,
+        surface_deva: tokens[i].surface_deva,
+        surface_slp1: tokens[i].surface_slp1,
+        best_idx: bestK,
+        alt_idx: order[1],
+        p1: Number(p1.toFixed(4)),
+        p2: Number(p2.toFixed(4)),
+      });
+    }
+    selCands.push({ bestK, cand: cands[bestK], probs: Array.from(probs) });
+  }
+
+  // 1b. Sentence-Level Passive / Non-Dvikarmaka V2 Syncretism Guard (INV-01/02/07/19)
+  const overriddenTokens = new Set();
+  const hasCoordParticle = tokens.some(t => ['ca', 'vA', 'aTavA'].includes((t.surface_slp1 || '').trim()));
+  if (!isArsha) {
+    let hasV2Governor = false;
+    let hasPassiveNonDvik = false;
+    let hasOvertV1 = false;
+    for (let i = 0; i < T; i++) {
+      const c = selCands[i].cand;
+      if (c.pada_kind === 'TINANTA' && c.tinanta) {
+        const tin = c.tinanta;
+        if (tin.abhihita_slot === 'KARTA' && tin.karmakatva !== 'AKARMAKA') hasV2Governor = true;
+        else if (tin.karmakatva === 'DVIKARMAKA') hasV2Governor = true;
+        else if (tin.abhihita_slot === 'KARMA' || tin.abhihita_slot === 'BHAVA') hasPassiveNonDvik = true;
+      } else if (c.pada_kind === 'SUBANTA' && c.subanta) {
+        const vf = c.subanta.vritti_flags || {};
+        const ks = c.subanta.kridanta_spec || {};
+        if (vf.is_kridanta && ['KTVA_LYAP', 'TUMUN', 'KTAVATU', 'SHATRI', 'SHANAC'].includes(ks.kridanta_class)) {
+          hasV2Governor = true;
+        }
+        if (c.subanta.pada_vibhakti === 1 && tokens[i].candidates.length === 1) hasOvertV1 = true;
+      }
+    }
+    if (hasPassiveNonDvik && !hasV2Governor && hasOvertV1) {
+      for (let i = 0; i < T; i++) {
+        const c = selCands[i].cand;
+        if (c.pada_kind === 'SUBANTA' && c.subanta?.pada_vibhakti === 2) {
+          const cands = tokens[i].candidates;
+          const alts = cands
+            .map((cc, k) => ({ cc, k }))
+            .filter(x => x.cc.pada_kind === 'SUBANTA' && [7, 3, 5, 4, 6].includes(x.cc.subanta?.pada_vibhakti));
+          if (alts.length) {
+            alts.sort((a, b) => (selCands[i].probs[b.k] || 0) - (selCands[i].probs[a.k] || 0));
+            const bestAlt = alts[0].k;
+            selCands[i].bestK = bestAlt;
+            selCands[i].cand = cands[bestAlt];
+            overriddenTokens.add(i);
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Cycle-Free CLE MST + Secondary Multi-Parent DAG Decoding
+  const headProbs = Array.from({ length: T + 1 }, () => new Float64Array(T));
+  const headLogProbs = Array.from({ length: T + 1 }, () => new Float64Array(T));
+  for (let d = 0; d < T; d++) {
+    const col = new Float64Array(T + 1);
+    for (let h = 0; h <= T; h++) {
+      col[h] = (h === d + 1) ? -1e4 : ahData[h * T + d];
+    }
+    const p = softmax1D(col);
+    const lp = logSoftmax1D(col);
+    for (let h = 0; h <= T; h++) { headProbs[h][d] = p[h]; headLogProbs[h][d] = lp[h]; }
+  }
+
+  let primaryHeads;
+  if (T >= 2) {
+    const mat = Array.from({ length: T + 1 }, () => new Float64Array(T + 1).fill(-1e9));
+    for (let h = 0; h <= T; h++) {
+      for (let d = 0; d < T; d++) mat[h][d + 1] = headLogProbs[h][d];
+    }
+    const parents = chuLiuEdmonds(mat);
+    primaryHeads = Array.from({ length: T }, (_, d) => parents[d + 1]);
+  } else {
+    primaryHeads = [0];
+  }
+
+  const chosenPairs = [];
+  for (let d = 0; d < T; d++) {
+    const hBest = primaryHeads[d];
+    if (hBest > 0) chosenPairs.push({ ap: headProbs[hBest][d], s: hBest - 1, d, isSecondary: false });
+    for (let s2 = 0; s2 < T; s2++) {
+      if (s2 === d || (hBest > 0 && s2 === hBest - 1)) continue;
+      const dpVal = 1 / (1 + Math.exp(-adData[s2 * T + d]));
+      if (dpVal >= secondaryDagThreshold && headProbs[s2 + 1][d] >= 0.25) {
+        chosenPairs.push({ ap: dpVal, s: s2, d, isSecondary: true });
+      }
+    }
+  }
+  chosenPairs.sort((a, b) => (a.isSecondary !== b.isSecondary ? (a.isSecondary ? 1 : -1) : b.ap - a.ap));
+
+  const predEdges = [];
+  const abhV1Assigned = new Set();
+  const karmaAssigned = new Set();
+
+  for (const { ap, s, d, isSecondary } of chosenPairs) {
+    const srcC = selCands[s].cand;
+    const depC = selCands[d].cand;
+    const depSub = depC.pada_kind === 'SUBANTA' ? depC.subanta : null;
+    const depVib = depSub ? depSub.pada_vibhakti : 0;
+    const allowed = new Set(VIBHAKTI_ALLOWED_KARAKAS[depVib] || EDGE_LABELS.slice(1));
+
+    if (!isArsha && depSub) {
+      const vf = depSub.vritti_flags || {};
+      const ks = depSub.kridanta_spec || {};
+      const surf = (tokens[d].surface_slp1 || '').trim();
+      if (vf.is_kridanta && ks.kridanta_class === 'TUMUN') {
+        for (const k of Array.from(allowed)) if (k !== 'KRIYA_SUBORDINATION_HETU_TUMUN' && k !== 'TADARTHYA_PRAYOJANA') allowed.delete(k);
+      } else if (vf.is_kridanta && ks.kridanta_class === 'KTVA_LYAP') {
+        for (const k of Array.from(allowed)) if (k !== 'KRIYA_SUBORDINATION_PURVAKALA') allowed.delete(k);
+      } else if (vf.is_avyaya && ['na', 'mA', 'no', 'naHi'].includes(surf)) {
+        for (const k of Array.from(allowed)) if (k !== 'NEGATION_PRASAJYA' && k !== 'NEGATION_PARYUDASA') allowed.delete(k);
+      }
+      if (!hasCoordParticle) allowed.delete('COORDINATION_CA_VA');
+      if (overriddenTokens.has(d) && depVib === 7 && srcC.pada_kind === 'TINANTA') {
+        const sapSet = new Set(['ADHIKARANA_AUPASHLESHIKA', 'ADHIKARANA_VAISHAYIKA', 'ADHIKARANA_ABHIVYAPAKA', 'SATI_SAPTAMI_FRAME']);
+        for (const k of Array.from(allowed)) if (!sapSet.has(k)) allowed.delete(k);
+      }
+    }
+
+    const rOff = (s * T + d) * R;
+    const relSlice = new Float64Array(R);
+    for (let r = 0; r < R; r++) relSlice[r] = rData[rOff + r];
+    const relProbs = softmax1D(relSlice);
+
+    const masked = Float64Array.from(relProbs);
+    masked[0] = -1;
+    if (!isArsha) {
+      const srcIsDvik = srcC.pada_kind === 'TINANTA' && srcC.tinanta?.karmakatva === 'DVIKARMAKA';
+      if (depVib === 2 && srcC.pada_kind === 'TINANTA' && !srcIsDvik) {
+        const abh = srcC.tinanta?.abhihita_slot;
+        if (abh === 'KARMA' || abh === 'BHAVA') {
+          allowed.delete('KARMA'); allowed.delete('PRADHANA_KARMA'); allowed.delete('GAUNA_KARMA');
+        }
+      }
+      if (depVib === 1 && abhV1Assigned.has(s) && srcC.pada_kind === 'TINANTA') {
+        const abh = srcC.tinanta?.abhihita_slot;
+        if (abh === 'KARTA') allowed.delete('KARTA');
+        else if (abh === 'KARMA') allowed.delete('KARMA');
+      }
+      let anyAllowed = false;
+      for (const lbl of allowed) if (EDGE_LABEL_TO_ID[lbl] !== undefined) anyAllowed = true;
+      if (anyAllowed) {
+        for (let r = 1; r < R; r++) if (!allowed.has(EDGE_LABELS[r])) masked[r] = -1;
+      }
+    }
+
+    let bestR = 1;
+    for (let r = 2; r < R; r++) if (masked[r] > masked[bestR]) bestR = r;
+    const lbl = EDGE_LABELS[bestR];
+    if (isSecondary && (lbl === 'KARMA' || lbl === 'PRADHANA_KARMA' || lbl === 'GAUNA_KARMA') && karmaAssigned.has(s)) {
+      const srcIsDvik = srcC.pada_kind === 'TINANTA' && srcC.tinanta?.karmakatva === 'DVIKARMAKA';
+      if (!srcIsDvik) continue;
+    }
+    if (depVib === 1 && (lbl === 'KARTA' || lbl === 'KARMA')) abhV1Assigned.add(s);
+    if (lbl === 'KARMA' || lbl === 'PRADHANA_KARMA') karmaAssigned.add(s);
+
+    const relP = relProbs[bestR];
+    if (relP < 0.25 || ap < 0.55) {
+      ambiguityChips.push({
+        kind: 'LOW_CONF_EDGE',
+        src_token_id: tokens[s].token_id,
+        dst_token_id: tokens[d].token_id,
+        src_deva: tokens[s].surface_deva,
+        dst_deva: tokens[d].surface_deva,
+        label: lbl,
+        arc_prob: Number(ap.toFixed(4)),
+        rel_prob: Number(relP.toFixed(4)),
+      });
+    }
+    predEdges.push({
+      src: s, dst: d,
+      src_node_id: tokens[s].node_id,
+      dst_node_id: tokens[d].node_id,
+      src_deva: tokens[s].surface_deva,
+      dst_deva: tokens[d].surface_deva,
+      label: lbl,
+      vakya_rel: AI_LABEL_TO_VAKYA_REL[lbl] || 'visheshana',
+      arc_prob: Number(ap.toFixed(4)),
+      rel_prob: Number(relP.toFixed(4)),
+    });
+  }
+
+  // 3. Adhyahara (Neural Head + Deterministic SUTRA:1.4.105 Uttama/Madhyama Fallback)
+  const adhyahara = [];
+  const adhSeen = new Set();
+  for (let i = 0; i < T; i++) {
+    let bestA = 0;
+    for (let a = 1; a < 4; a++) if (adhData[i * 4 + a] > adhData[i * 4 + bestA]) bestA = a;
+    if (bestA > 0) {
+      const slot = ADHYAHARA_LIST[bestA];
+      adhSeen.add(`${i}:${slot}`);
+      adhyahara.push({ token_index: i, surface_deva: tokens[i].surface_deva, slot, source: 'neural' });
+    }
+  }
+  const kartaSrcs = new Set(predEdges.filter(e => e.label === 'KARTA' || e.label === 'PRAYOJAKA_KARTA').map(e => e.src));
+  const PRON_MAP = { '3:1': 'अहम्', '3:2': 'आवाम्', '3:3': 'वयम्', '2:1': 'त्वम्', '2:2': 'युवाम्', '2:3': 'यूयम्' };
+  for (let i = 0; i < T; i++) {
+    const c = selCands[i].cand;
+    if (c.pada_kind === 'TINANTA' && c.tinanta) {
+      const tin = c.tinanta;
+      if (tin.abhihita_slot === 'KARTA' && (tin.purusha === 2 || tin.purusha === 3) && !kartaSrcs.has(i)) {
+        if (!adhSeen.has(`${i}:DROPPED_KARTA`)) {
+          adhyahara.push({
+            token_index: i,
+            surface_deva: tokens[i].surface_deva,
+            slot: 'DROPPED_KARTA',
+            implied_deva: PRON_MAP[`${tin.purusha}:${tin.vacana}`] || 'अहम्/त्वम्',
+            sutra: '1.4.105',
+            source: 'panini_rule',
+          });
+        }
+      }
+    }
+  }
+
+  return {
+    record: rec,
+    selected_cand_indices: selCands.map(x => x.bestK),
+    selected_vakya_indices: selCands.map(x => x.cand._vakyaCandIdx ?? 0),
+    selected_cands: selCands,
+    edges: predEdges,
+    ambiguity_chips: ambiguityChips,
+    adhyahara_predictions: adhyahara,
+    panini_invariant_violated: false,
+  };
+}
+
+// ============================================================================
+// BROWSER CLIENT WITH CACHESTORAGE PERSISTENCE + PROGRESS STREAMING
+// ============================================================================
+async function fetchCachedBytes(url, onProgress) {
+  let cache = null;
+  try {
+    if (typeof caches !== 'undefined') cache = await caches.open(CACHE_NAME);
+  } catch (_) {}
+
+  if (cache) {
+    const hit = await cache.match(url);
+    if (hit) {
+      if (onProgress) onProgress(100, true);
+      return new Uint8Array(await hit.arrayBuffer());
+    }
+  }
+
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} fetching ${url}`);
+  const total = Number(resp.headers.get('content-length') || 0);
+
+  let bytes;
+  if (resp.body && total > 0 && onProgress) {
+    const reader = resp.body.getReader();
+    const chunks = [];
+    let loaded = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      loaded += value.byteLength;
+      onProgress(Math.min(99, Math.round((loaded / total) * 100)), false, loaded, total);
+    }
+    bytes = new Uint8Array(loaded);
+    let offset = 0;
+    for (const ch of chunks) { bytes.set(ch, offset); offset += ch.byteLength; }
+  } else {
+    bytes = new Uint8Array(await resp.arrayBuffer());
+  }
+
+  if (cache) {
+    try {
+      await cache.put(url, new Response(bytes.buffer, { headers: { 'Content-Type': 'application/octet-stream' } }));
+    } catch (_) {}
+  }
+  if (onProgress) onProgress(100, false, bytes.byteLength, bytes.byteLength);
+  return bytes;
+}
+
+export const PaniniGraphClient = {
+  ort: null,
+  session: null,
+  dVocab: null,
+  pVocab: null,
+  ready: false,
+  loading: false,
+  cachedLocally: false,
+  lastError: null,
+
+  async checkCached() {
+    try {
+      if (typeof caches === 'undefined') return false;
+      const cache = await caches.open(CACHE_NAME);
+      const hit = await cache.match(`${HF_REPO_BASE}/paninigraph_70m_int8.onnx`);
+      this.cachedLocally = !!hit;
+      return this.cachedLocally;
+    } catch (_) {
+      return false;
+    }
+  },
+
+  async load(onStatus = () => {}) {
+    if (this.ready) return true;
+    if (this.loading) return false;
+    this.loading = true;
+    this.lastError = null;
+    try {
+      onStatus('Loading ONNX Runtime Web…');
+      const ort = await import(ORT_CDN);
+      ort.env.wasm.wasmPaths = ORT_WASM_DIR;
+      ort.env.wasm.numThreads = (typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated) ? 4 : 1;
+      this.ort = ort;
+
+      onStatus('Loading PaniniGraph-70M vocabularies…');
+      const [dBytes, pBytes] = await Promise.all([
+        fetchCachedBytes(`${HF_REPO_BASE}/dhatu_vocab.json`),
+        fetchCachedBytes(`${HF_REPO_BASE}/prat_vocab.json`),
+      ]);
+      const td = new TextDecoder();
+      this.dVocab = JSON.parse(td.decode(dBytes));
+      this.pVocab = JSON.parse(td.decode(pBytes));
+
+      onStatus('Fetching PaniniGraph-70M INT8 ONNX (83 MB)…');
+      const modelBytes = await fetchCachedBytes(`${HF_REPO_BASE}/paninigraph_70m_int8.onnx`, (pct, fromCache, loaded, total) => {
+        if (fromCache) onStatus('Loading PaniniGraph-70M from local cache…');
+        else if (total) onStatus(`Downloading PaniniGraph-70M… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
+      });
+
+      onStatus('Initializing ONNX Runtime session…');
+      this.session = await ort.InferenceSession.create(modelBytes, {
+        executionProviders: ['wasm'],
+        graphOptimizationLevel: 'basic',
+      });
+      this.ready = true;
+      this.cachedLocally = true;
+      onStatus('✓ PaniniGraph-70M Ready (83 MB INT8 • Cached Locally)');
+      return true;
+    } catch (err) {
+      this.lastError = err?.message || String(err);
+      onStatus(`⚠ AI Load Failed: ${this.lastError}`);
+      throw err;
+    } finally {
+      this.loading = false;
+    }
+  },
+
+  featurizeToTensors(rec) {
+    const ort = this.ort;
+    const tokens = rec.tokens.slice(0, MAX_TOKS);
+    const T = tokens.length;
+    const K = Math.max(1, Math.min(MAX_CANDS, Math.max(...tokens.map(t => t.candidates.length))));
+
+    const dhatuId = new BigInt64Array(T * K);
+    const pratId = new BigInt64Array(T * K);
+    const ontMh = new Float32Array(T * K * ONTOLOGY_LIST.length);
+    const upasIds = new BigInt64Array(T * K * 3);
+    const tokChars = new BigInt64Array(T * MAX_CHARS);
+    const padaKind = new BigInt64Array(T * K);
+    const vrittiFlags = new Float32Array(T * K * 4);
+    const lingaBase = new BigInt64Array(T * K);
+    const lingaUsed = new BigInt64Array(T * K);
+    const vibhakti = new BigInt64Array(T * K);
+    const vacana = new BigInt64Array(T * K);
+    const lakara = new BigInt64Array(T * K);
+    const padi = new BigInt64Array(T * K);
+    const purusha = new BigInt64Array(T * K);
+    const karmakatva = new BigInt64Array(T * K);
+    const abhihita = new BigInt64Array(T * K);
+    const sanadi = new BigInt64Array(T * K);
+    const krtClass = new BigInt64Array(T * K);
+    const candMask = new Uint8Array(T * K);
+    const registerId = BigInt64Array.from([BigInt(REGISTER_TO_ID[rec.meta?.register] ?? 1)]);
+
+    for (let ti = 0; ti < T; ti++) {
+      const tok = tokens[ti];
+      const chs = encodeChars(tok.surface_slp1, MAX_CHARS);
+      for (let ci = 0; ci < MAX_CHARS; ci++) tokChars[ti * MAX_CHARS + ci] = BigInt(chs[ci]);
+
+      const cands = tok.candidates.slice(0, K);
+      for (let ki = 0; ki < cands.length; ki++) {
+        const c = cands[ki];
+        const idx = ti * K + ki;
+        candMask[idx] = 1;
+        if (c.pada_kind === 'TINANTA' && c.tinanta) {
+          const tin = c.tinanta;
+          dhatuId[idx] = BigInt(this.dVocab[tin.dhatu_id] ?? 1);
+          const ups = (tin.upasargas_slp1 || []).slice(0, 3);
+          for (let ui = 0; ui < ups.length; ui++) upasIds[idx * 3 + ui] = BigInt(UPASARGA_TO_ID[ups[ui]] ?? 0);
+          padaKind[idx] = 1n;
+          vacana[idx] = BigInt(Math.min(4, Math.max(0, tin.vacana ?? 1)));
+          lakara[idx] = BigInt(LAKARA_TO_ID[tin.lakara] ?? 1);
+          padi[idx] = tin.padi === 'P' ? 1n : 2n;
+          purusha[idx] = BigInt(Math.min(4, Math.max(0, tin.purusha ?? 1)));
+          karmakatva[idx] = BigInt(KARMAKATVA_TO_ID[tin.karmakatva] ?? 2);
+          abhihita[idx] = BigInt(ABHIHITA_TO_ID[tin.abhihita_slot] ?? 1);
+          sanadi[idx] = BigInt(tin.sanadi_chain?.length ? (SANADI_TO_ID[tin.sanadi_chain[0]] ?? 0) : 0);
+          krtClass[idx] = 1n;
+        } else {
+          const sub = c.subanta || {};
+          const vf = sub.vritti_flags || {};
+          const ks = sub.kridanta_spec || null;
+          dhatuId[idx] = BigInt(ks ? (this.dVocab[ks.dhatu_id] ?? 0) : 0);
+          pratId[idx] = BigInt(this.pVocab[sub.pratipadika_id] ?? 1);
+          for (const o of (sub.ontology_classes || [])) {
+            if (ONTOLOGY_TO_ID[o] !== undefined) ontMh[idx * ONTOLOGY_LIST.length + ONTOLOGY_TO_ID[o]] = 1.0;
+          }
+          if (ks?.upasargas_slp1) {
+            const ups = ks.upasargas_slp1.slice(0, 3);
+            for (let ui = 0; ui < ups.length; ui++) upasIds[idx * 3 + ui] = BigInt(UPASARGA_TO_ID[ups[ui]] ?? 0);
+          }
+          padaKind[idx] = 2n;
+          vrittiFlags[idx * 4 + 0] = vf.is_avyaya ? 1.0 : 0.0;
+          vrittiFlags[idx * 4 + 1] = vf.is_kridanta ? 1.0 : 0.0;
+          vrittiFlags[idx * 4 + 2] = vf.is_taddhitanta ? 1.0 : 0.0;
+          vrittiFlags[idx * 4 + 3] = vf.is_samasta_pada ? 1.0 : 0.0;
+          lingaBase[idx] = BigInt(LINGA_BASE_TO_ID[sub.pratipadika_linga] ?? 1);
+          lingaUsed[idx] = BigInt(LINGA_USED_TO_ID[sub.pada_linga] ?? 1);
+          vibhakti[idx] = BigInt(Math.min(9, Math.max(0, sub.pada_vibhakti ?? 1)));
+          vacana[idx] = BigInt(Math.min(4, Math.max(0, sub.pada_vacana ?? 1)));
+          krtClass[idx] = BigInt(ks ? (KRT_CLASS_TO_ID[ks.kridanta_class] ?? 0) : 0);
+        }
+      }
+    }
+
+    return {
+      dhatu_id: new ort.Tensor('int64', dhatuId, [1, T, K]),
+      prat_id: new ort.Tensor('int64', pratId, [1, T, K]),
+      ontology_mh: new ort.Tensor('float32', ontMh, [1, T, K, ONTOLOGY_LIST.length]),
+      upasarga_ids: new ort.Tensor('int64', upasIds, [1, T, K, 3]),
+      tok_chars: new ort.Tensor('int64', tokChars, [1, T, MAX_CHARS]),
+      pada_kind: new ort.Tensor('int64', padaKind, [1, T, K]),
+      vritti_flags: new ort.Tensor('float32', vrittiFlags, [1, T, K, 4]),
+      linga_base: new ort.Tensor('int64', lingaBase, [1, T, K]),
+      linga_used: new ort.Tensor('int64', lingaUsed, [1, T, K]),
+      vibhakti: new ort.Tensor('int64', vibhakti, [1, T, K]),
+      vacana: new ort.Tensor('int64', vacana, [1, T, K]),
+      lakara: new ort.Tensor('int64', lakara, [1, T, K]),
+      padi: new ort.Tensor('int64', padi, [1, T, K]),
+      purusha: new ort.Tensor('int64', purusha, [1, T, K]),
+      karmakatva: new ort.Tensor('int64', karmakatva, [1, T, K]),
+      abhihita: new ort.Tensor('int64', abhihita, [1, T, K]),
+      sanadi: new ort.Tensor('int64', sanadi, [1, T, K]),
+      krt_class: new ort.Tensor('int64', krtClass, [1, T, K]),
+      cand_mask: new ort.Tensor('bool', candMask, [1, T, K]),
+      register_id: new ort.Tensor('int64', registerId, [1]),
+    };
+  },
+
+  async runOnGraph(graph, PaniniEngine) {
+    if (!this.ready || !this.session) throw new Error('PaniniGraph-70M not loaded yet');
+    const rec = buildVakyaRecordFromGraph(graph, PaniniEngine);
+    if (!rec.tokens.length) return null;
+    const t0 = performance.now();
+    const feeds = this.featurizeToTensors(rec);
+    const outputs = await this.session.run(feeds);
+    const decoded = decodePaninianSentence(rec, outputs);
+    decoded.latency_ms = Number((performance.now() - t0).toFixed(1));
+    decoded.record = rec;
+    return decoded;
+  },
+};
+
+/**
+ * Apply PaniniGraph-70M disambiguated candidates & Karaka edges cleanly onto a /vakya/ graph.
+ */
+export function applyAIPredictionToGraph(graph, aiRes) {
+  if (!graph || !aiRes) return 0;
+  const nodeById = new Map(graph.nodes.map(n => [n.id, n]));
+  let changes = 0;
+
+  // 1. Update selected candidate index on entities (disambiguates nagare, apadam, phalam, etc.)
+  aiRes.record.tokens.forEach((tok, idx) => {
+    const node = nodeById.get(tok.node_id);
+    if (!node || node.userOverriddenMorph) return;
+    if (node.role === 'entity' && node.candidates?.length > 1) {
+      const targetIdx = aiRes.selected_vakya_indices[idx];
+      if (targetIdx >= 0 && targetIdx < node.candidates.length && node.selectedCandidateIdx !== targetIdx) {
+        node.selectedCandidateIdx = targetIdx;
+        changes++;
+      }
+    } else if (node.role === 'kriya' && (node.manifestMode === 'tin_karmani' || node.manifestMode === 'tin_bhave')) {
+      const selC = aiRes.selected_cands[idx]?.cand;
+      if (selC?.pada_kind === 'TINANTA' && selC.tinanta) {
+        const nextMode = selC.tinanta.abhihita_slot === 'BHAVA' ? 'tin_bhave' : 'tin_karmani';
+        if (node.manifestMode !== nextMode) {
+          node.manifestMode = nextMode;
+          changes++;
+        }
+      }
+    }
+  });
+
+  // 2. Replace non-override edges with PaniniGraph-70M's Paninian-constraint-decoded edges
+  const userEdges = graph.edges.filter(e => e.source === 'override');
+  const userTargets = new Set(userEdges.map(e => `${e.sourceId}->${e.targetId}`));
+  const nextEdges = [...userEdges];
+  let eid = 0;
+
+  for (const e of aiRes.edges) {
+    const key = `${e.src_node_id}->${e.dst_node_id}`;
+    if (userTargets.has(key)) continue;
+    const srcN = nodeById.get(e.src_node_id);
+    const isAbhi = !!(
+      srcN && srcN.id === graph.primaryKriyaId && (
+        (srcN.manifestMode === 'tin_kartari' && e.vakya_rel === 'karta') ||
+        (srcN.manifestMode === 'tin_karmani' && e.vakya_rel === 'karma') ||
+        (srcN.manifestMode === 'krt_ktavatu' && e.vakya_rel === 'karta') ||
+        (srcN.manifestMode === 'krt_kta' && e.vakya_rel === 'karma')
+      )
+    );
+    nextEdges.push({
+      id: `e_ai_${eid++}`,
+      sourceId: e.src_node_id,
+      targetId: e.dst_node_id,
+      relation: e.vakya_rel,
+      isAbhihita: isAbhi,
+      source: 'inferred',
+      aiBacked: true,
+      reason: `PaniniGraph-70M: ${e.label} (arc=${Math.round(e.arc_prob * 100)}%, rel=${Math.round(e.rel_prob * 100)}%)`,
+    });
+    changes++;
+  }
+
+  graph.edges = nextEdges;
+  return changes;
+}

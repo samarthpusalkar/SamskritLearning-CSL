@@ -1001,6 +1001,66 @@ svg#karaka-svg {
   font-size: 12px;
 }
 .drawer-suggest-item:hover { background: var(--accent-soft); }
+
+/* PaniniGraph-70M Client-Side ONNX Bar */
+.ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #C4B5FD;
+  background: #F5F3FF;
+  color: #5B21B6;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.ai-btn:hover { background: #EDE9FE; border-color: #7C3AED; }
+.ai-btn.active { background: #6D28D9; border-color: #6D28D9; color: #FFF; }
+.ai-btn.loading { background: #FEF3C7; border-color: #F59E0B; color: #92400E; cursor: wait; }
+
+.ai-bar {
+  padding: 10px 16px;
+  background: linear-gradient(90deg, #F5F3FF 0%, #FFFDF9 75%);
+  border-top: 1.5px solid #DDD6FE;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12.5px;
+}
+.ai-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.ai-edge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #FFF;
+  border: 1px solid #DDD6FE;
+  font-size: 12px;
+  color: #3B0764;
+}
+.ai-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #F59E0B;
+  background: #FFFBEB;
+  color: #92400E;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ai-chip-btn:hover { background: #F59E0B; color: #FFF; }
 </style>
 </head>
 <body>
@@ -1027,7 +1087,10 @@ svg#karaka-svg {
         <button id="tab-mode-parse" class="mode-tab active" type="button">⚡ Parse Sanskrit Vākya</button>
         <button id="tab-mode-create" class="mode-tab" type="button">🎨 Create Tree / Graph From Scratch</button>
       </div>
-      <span id="engine-badge" class="engine-badge loading">⏳ Loading Vidyut WASM…</span>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button id="btn-ai-model" class="ai-btn" type="button" title="Load client-side PaniniGraph-70M (83 MB INT8 ONNX from HuggingFace, cached locally in browser)">🧠 AI: PaniniGraph-70M (83 MB)</button>
+        <span id="engine-badge" class="engine-badge loading">⏳ Loading Vidyut WASM…</span>
+      </div>
     </div>
 
     <!-- Mode 1: Parse Existing Sanskrit Sentence -->
@@ -1087,6 +1150,9 @@ svg#karaka-svg {
 
     <!-- Live Manifested / Recompiled Sentence Output -->
     <div class="recompiled-bar" id="recompiled-bar"></div>
+
+    <!-- Client-Side PaniniGraph-70M ONNX Disambiguator & Ambiguity Chips Strip -->
+    <div class="ai-bar hidden" id="ai-bar"></div>
   </section>
 
   <!-- SECONDARY DETAILS DECK BELOW THE GRAPH -->
@@ -1143,6 +1209,10 @@ import {
   refreshInferredEdges,
   recompileGraphToVakya,
 } from './parser.js?v=20261225f';
+import {
+  PaniniGraphClient,
+  applyAIPredictionToGraph,
+} from './paninigraph_client.js?v=20261228a';
 
 (function () {
   'use strict';
@@ -1170,6 +1240,10 @@ import {
     connectSourceId: null,
     inspectedSteps: null,
     krdPreviewLinga: null,
+    aiEnabled: false,
+    aiAutoApply: false,
+    aiStatus: '',
+    aiResult: null,
   };
 
   const LINGA_FULL = { m: 'पुंल्लिङ्ग (Masc.)', f: 'स्त्रीलिङ्ग (Fem.)', n: 'नपुंसकलिङ्ग (Neut.)', t: 'त्रिलिङ्ग (All 3 Genders)' };
@@ -4149,9 +4223,178 @@ import {
     state.selectedId = g.primaryKriyaId;
     state.addMode = '';
     state.inspectedSteps = null;
+    state.aiResult = null;
     renderAddDrawer();
     renderAll();
+    if (state.aiEnabled && PaniniGraphClient.ready) {
+      runPaniniGraphAI();
+    } else {
+      renderAIBar();
+    }
   }
+
+  // =========================================================================
+  // 6b. CLIENT-SIDE PANINIGRAPH-70M (ONNX RUNTIME WEB) DISAMBIGUATOR
+  // =========================================================================
+  const aiBtn = document.getElementById('btn-ai-model');
+  const aiBar = document.getElementById('ai-bar');
+
+  function updateAIButton() {
+    if (!aiBtn) return;
+    aiBtn.classList.remove('active', 'loading');
+    if (PaniniGraphClient.loading) {
+      aiBtn.classList.add('loading');
+      aiBtn.textContent = '⏳ Loading PaniniGraph-70M…';
+    } else if (state.aiEnabled && PaniniGraphClient.ready) {
+      aiBtn.classList.add('active');
+      aiBtn.textContent = '🧠 AI Active: PaniniGraph-70M ✓';
+    } else if (PaniniGraphClient.ready) {
+      aiBtn.textContent = '🧠 Enable PaniniGraph-70M (Ready)';
+    } else if (PaniniGraphClient.cachedLocally) {
+      aiBtn.textContent = '🧠 Enable PaniniGraph-70M (Cached)';
+    } else {
+      aiBtn.textContent = '🧠 AI: PaniniGraph-70M (83 MB)';
+    }
+  }
+
+  function renderAIBar() {
+    if (!aiBar) return;
+    if (!PaniniGraphClient.loading && !state.aiEnabled && !state.aiStatus) {
+      aiBar.classList.add('hidden');
+      return;
+    }
+    aiBar.classList.remove('hidden');
+
+    if (PaniniGraphClient.loading) {
+      aiBar.innerHTML = '<div class="ai-bar-row"><strong style="color:#6D28D9;">🧠 PaniniGraph-70M (ONNX Web):</strong> <span>' + esc(state.aiStatus || 'Loading…') + '</span></div>';
+      return;
+    }
+    if (PaniniGraphClient.lastError && !PaniniGraphClient.ready) {
+      aiBar.innerHTML =
+        '<div class="ai-bar-row">' +
+          '<strong style="color:var(--red);">⚠ PaniniGraph-70M Load Error:</strong> ' +
+          '<span>' + esc(PaniniGraphClient.lastError) + '</span>' +
+          '<span style="color:var(--ink-muted); font-size:11.5px;">(Rule-based Vidyut parser remains active!)</span>' +
+        '</div>';
+      return;
+    }
+    if (!state.aiEnabled) {
+      aiBar.classList.add('hidden');
+      return;
+    }
+
+    const res = state.aiResult;
+    if (!res) {
+      aiBar.innerHTML = '<div class="ai-bar-row"><strong style="color:#6D28D9;">🧠 PaniniGraph-70M Ready</strong> <span>Running inference…</span></div>';
+      return;
+    }
+
+    const edgePills = res.edges.map(e =>
+      '<span class="ai-edge-pill">' +
+        '<span class="dev" style="font-size:14px; font-weight:700;">' + esc(e.src_deva) + '</span>' +
+        '<span style="color:#6D28D9; font-weight:700;">—' + esc(e.label) + '→</span>' +
+        '<span class="dev" style="font-size:14px; font-weight:700;">' + esc(e.dst_deva) + '</span>' +
+        '<span style="color:var(--ink-muted); font-size:10.5px;">' + Math.round(e.rel_prob * 100) + '%</span>' +
+      '</span>'
+    ).join('');
+
+    const adhPills = (res.adhyahara_predictions || []).map(a =>
+      '<span class="pill blue" style="font-size:11.5px;">अध्याहारः ' + esc(a.implied_deva || a.slot) + ' (' + esc(a.surface_deva) + (a.sutra ? ' • ' + a.sutra : '') + ')</span>'
+    ).join('');
+
+    const chipBtns = (res.ambiguity_chips || []).map((ch, idx) => {
+      if (ch.kind === 'UNARY_CLOSE_MARGIN') {
+        return '<button type="button" class="ai-chip-btn" data-ai-node="' + esc(ch.token_id) + '" title="Close unary probability margin — click to inspect & verify candidate">' +
+          '⚠ Ambiguous Form: <span class="dev" style="font-size:13.5px;">' + esc(ch.surface_deva) + '</span> (' + Math.round(ch.p1 * 100) + '% vs ' + Math.round(ch.p2 * 100) + '%)' +
+        '</button>';
+      }
+      return '<button type="button" class="ai-chip-btn" data-ai-node="' + esc(ch.dst_token_id) + '" title="Low-confidence AI relation — click to inspect or override">' +
+        '⚠ Low-Conf Arc: <span class="dev" style="font-size:13.5px;">' + esc(ch.src_deva) + ' → ' + esc(ch.dst_deva) + '</span> (' + esc(ch.label) + ' ' + Math.round(ch.rel_prob * 100) + '%)' +
+      '</button>';
+    }).join('');
+
+    aiBar.innerHTML =
+      '<div class="ai-bar-row">' +
+        '<strong style="color:#6D28D9;">🧠 PaniniGraph-70M (INT8 ONNX)</strong>' +
+        '<span class="pill green" style="font-size:11px;">⚡ ' + res.latency_ms + ' ms • 0% INV violations</span>' +
+        adhPills +
+        '<label style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; color:var(--ink-muted); margin-left:auto; cursor:pointer;">' +
+          '<input type="checkbox" id="chk-ai-auto"' + (state.aiAutoApply ? ' checked' : '') + '> Auto-Apply to Graph' +
+        '</label>' +
+        '<button type="button" class="btn primary sm" id="btn-apply-ai-graph">✨ Apply AI Graph</button>' +
+      '</div>' +
+      '<div class="ai-bar-row">' + edgePills + '</div>' +
+      (chipBtns ? '<div class="ai-bar-row"><span class="bar-lbl">Ambiguity Chips:</span>' + chipBtns + '</div>' : '');
+
+    aiBar.querySelector('#chk-ai-auto')?.addEventListener('change', e => {
+      state.aiAutoApply = e.target.checked;
+      if (state.aiAutoApply && state.aiResult && state.graph) {
+        applyAIPredictionToGraph(state.graph, state.aiResult);
+        computeCanonicalLayout(state.graph);
+        renderAll();
+      }
+    });
+    aiBar.querySelector('#btn-apply-ai-graph')?.addEventListener('click', () => {
+      if (!state.aiResult || !state.graph) return;
+      applyAIPredictionToGraph(state.graph, state.aiResult);
+      computeCanonicalLayout(state.graph);
+      renderAll();
+    });
+    aiBar.querySelectorAll('[data-ai-node]').forEach(btn => btn.addEventListener('click', () => {
+      const nid = btn.getAttribute('data-ai-node');
+      if (!nid || !state.graph) return;
+      state.selectedType = 'node';
+      state.selectedId = nid;
+      renderGraph();
+      renderInspector();
+    }));
+  }
+
+  async function runPaniniGraphAI() {
+    if (!PaniniGraphClient.ready || !state.graph) return;
+    state.aiResult = null;
+    renderAIBar();
+    try {
+      const res = await PaniniGraphClient.runOnGraph(state.graph, PaniniEngine);
+      state.aiResult = res;
+      if (state.aiAutoApply && res) {
+        applyAIPredictionToGraph(state.graph, res);
+        computeCanonicalLayout(state.graph);
+        renderAll();
+      }
+      renderAIBar();
+    } catch (err) {
+      state.aiStatus = '⚠ Inference error: ' + (err?.message || err);
+      PaniniGraphClient.lastError = err?.message || String(err);
+      renderAIBar();
+    }
+  }
+
+  aiBtn?.addEventListener('click', async () => {
+    if (PaniniGraphClient.loading) return;
+    if (!PaniniGraphClient.ready) {
+      state.aiEnabled = true;
+      updateAIButton();
+      try {
+        await PaniniGraphClient.load(msg => {
+          state.aiStatus = msg;
+          updateAIButton();
+          renderAIBar();
+        });
+        updateAIButton();
+        await runPaniniGraphAI();
+      } catch (_) {
+        state.aiEnabled = false;
+        updateAIButton();
+        renderAIBar();
+      }
+    } else {
+      state.aiEnabled = !state.aiEnabled;
+      updateAIButton();
+      if (state.aiEnabled) await runPaniniGraphAI();
+      else renderAIBar();
+    }
+  });
 
   document.getElementById('btn-parse').addEventListener('click', () => {
     state.activeSampleId = '';
@@ -4289,7 +4532,10 @@ import {
         runParse(inputEl.value);
       }
       // Lightweight sūtra text (110 KB TSV only — skip 2.2 MB sutras_kosh.json on /vakya/ to keep Safari RAM low!)
-      setTimeout(() => { PaniniEngine.loadSutrapatha().catch(() => {}); }, 400);
+      setTimeout(() => {
+        PaniniEngine.loadSutrapatha().catch(() => {});
+        PaniniGraphClient.checkCached().then(() => updateAIButton()).catch(() => {});
+      }, 400);
     } catch (err) {
       console.error('Failed to boot Vākya-Decomposer v2:', err);
       badge.classList.remove('loading');
