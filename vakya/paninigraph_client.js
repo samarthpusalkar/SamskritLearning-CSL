@@ -1518,6 +1518,29 @@ export function applyAIPredictionToGraph(graph, aiRes, recompileFn = null) {
       continue;
     }
 
+    // Protect coordinated nominal entities (e.g. 'gurum' in 'harim gurum ca bhajasva'):
+    // PaniniGraph represents coordination as a chain (harim --COORDINATION_CA_VA--> gurum),
+    // which maps to 'avyaya' for particles like 'ca'/'vA'. Never downgrade a nominal entity's
+    // real Kāraka edge (e.g. bhajasva --karma--> gurum) to 'avyaya'!
+    const dstNode = nodeById.get(dstId);
+    if (bestAi.label === 'COORDINATION_CA_VA' && dstNode && dstNode.role === 'entity') {
+      const existingKaraka = existingEdges.find(e => e.relation !== 'avyaya');
+      if (existingKaraka) {
+        existingKaraka.aiBacked = true;
+        log.push(`Kept Kāraka edge for coordinated entity ${bestAi.dst_deva} (linked via ${bestAi.src_deva})`);
+        continue;
+      }
+      // If no Kāraka edge yet, inherit the head entity's primary incoming Kāraka edge
+      const headKaraka = graph.edges.find(e => e.targetId === bestAi.src_node_id && e.relation !== 'avyaya' && e.relation !== 'samanadhikarana');
+      if (headKaraka) {
+        bestAi.src_node_id = headKaraka.sourceId;
+        bestAi.vakya_rel = headKaraka.relation;
+      } else {
+        guarded++;
+        continue;
+      }
+    }
+
     // Protect verified 2.3.65 Kridanta-Visheshana attachments when rule graph is already 100% exact
     const hasVerifiedKrtSubgraph = curScore.isExact && existingEdges.some(e => {
       const sNode = nodeById.get(e.sourceId);
