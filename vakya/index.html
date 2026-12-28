@@ -1136,6 +1136,9 @@ svg#karaka-svg {
     <!-- Optional Inline Add Entity / Sub-Kriyā Drawer -->
     <div id="add-drawer" class="add-drawer hidden"></div>
 
+    <!-- Multi-Sentence Switcher Bar (shown when 2+ sentences are separated by । / ॥ / . / ? / ! / newline) -->
+    <div id="multi-vakya-bar" class="hidden" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:#F8FAFC; border:1.5px solid #CBD5E1; border-radius:11px; padding:8px 12px; margin-bottom:10px;"></div>
+
     <div class="graph-legend">
       <span><span class="leg-dot" style="background:var(--accent);"></span><strong>मुख्य-क्रिया (Primary)</strong></span>
       <span><span class="leg-dot" style="background:var(--purple);"></span><strong>उप-क्रिया (क्त्वा/ल्यप्/तुमुँन्)</strong></span>
@@ -1154,6 +1157,9 @@ svg#karaka-svg {
 
     <!-- Client-Side PaniniGraph-70M ONNX Disambiguator & Ambiguity Chips Strip -->
     <div class="ai-bar hidden" id="ai-bar"></div>
+
+    <!-- Mutually Exclusive Secondary Sentence Graphs (shown when input contains 2+ demarcated sentences) -->
+    <div id="other-vakyas-stack" class="hidden" style="display:flex; flex-direction:column; gap:14px; margin-top:14px;"></div>
   </section>
 
   <!-- SECONDARY DETAILS DECK BELOW THE GRAPH -->
@@ -1207,9 +1213,10 @@ import {
   getManifestMeta,
   getCachedSubantaTable,
   parseVakyaToGraph,
+  splitInputIntoVakyas,
   refreshInferredEdges,
   recompileGraphToVakya,
-} from './parser.js?v=20261228h';
+} from './parser.js?v=20261228i';
 import {
   PaniniGraphClient,
   applyAIPredictionToGraph,
@@ -1230,6 +1237,8 @@ import {
   const state = {
     ready: false,
     activeSampleId: SAMPLE_VAKYAS[0].id,
+    vakyas: [],
+    activeVakyaIdx: 0,
     graph: null,
     recompiled: { sentence: '', trace: [], validation: { total: 0, matched: 0, isExact: true, diffs: [] } },
     userModified: false,
@@ -1840,6 +1849,8 @@ import {
     state.inspectedSteps = null;
     state.krdPreviewLinga = null;
     if (tpl === 'blank') {
+      state.vakyas = [];
+      state.activeVakyaIdx = 0;
       state.graph = { primaryKriyaId: null, krtyaKartaVib: 2, nodes: [], edges: [] };
       state.selectedId = null;
       state.userModified = true;
@@ -1990,8 +2001,16 @@ import {
     el.querySelectorAll('[data-apply-fix]').forEach(b => b.addEventListener('click', () => {
       const fixed = b.getAttribute('data-apply-fix');
       if (fixed) {
-        document.getElementById('vakya-input').value = fixed;
-        runParse(fixed);
+        if (state.vakyas.length > 1) {
+          const updated = state.vakyas.map((v, i) =>
+            (i === state.activeVakyaIdx ? fixed.replace(/\s*[।॥]+\s*$/, '') : v.rawText)
+          ).join(' । ') + ' ।';
+          document.getElementById('vakya-input').value = updated;
+          runParse(updated, state.activeVakyaIdx);
+        } else {
+          document.getElementById('vakya-input').value = fixed;
+          runParse(fixed);
+        }
       }
     }));
     el.querySelector('#btn-reset-orig')?.addEventListener('click', () => {
@@ -2022,19 +2041,23 @@ import {
     return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
   }
 
-  function renderGraph() {
-    const g = state.graph;
+  function buildGraphSvgMarkup(g, recompiledObj, opts = {}) {
     if (!g || !g.nodes.length) {
-      svg.innerHTML = '<text x="580" y="245" text-anchor="middle" fill="#6C6459" font-size="17">Enter a Sanskrit sentence above to build its multi-kriyā semantic Kāraka graph.</text>';
-      return;
+      return '<text x="580" y="245" text-anchor="middle" fill="#6C6459" font-size="17">Enter a Sanskrit sentence above to build its multi-kriyā semantic Kāraka graph.</text>';
     }
+    const markerPrefix = opts.markerPrefix || 'arr-';
+    const selType = opts.selectedType || '';
+    const selId = opts.selectedId || '';
+    const userMod = !!opts.userModified;
+    const connMode = !!opts.connectMode;
+    const connSrcId = opts.connectSourceId || null;
 
-    const manifestedMap = new Map(state.recompiled.trace.map(t => [t.nodeId, t]));
+    const manifestedMap = new Map((recompiledObj?.trace || []).map(t => [t.nodeId, t]));
 
     const defs =
       '<defs>' +
         RELATIONS.map(r =>
-          '<marker id="arr-' + r.key + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+          '<marker id="' + markerPrefix + r.key + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
             '<path d="M 0 1 L 10 5 L 0 9 z" fill="' + r.color + '"/>' +
           '</marker>'
         ).join('') +
@@ -2045,7 +2068,7 @@ import {
       const tgt = g.nodes.find(n => n.id === e.targetId);
       if (!src || !tgt) return '';
       const rel = getRelationMeta(e.relation);
-      const isSel = state.selectedType === 'edge' && state.selectedId === e.id;
+      const isSel = selType === 'edge' && selId === e.id;
 
       const dx = tgt.x - src.x, dy = tgt.y - src.y;
       const dist = Math.hypot(dx, dy) || 1;
@@ -2073,7 +2096,7 @@ import {
       return (
         '<g class="svg-edge" data-edge-id="' + e.id + '">' +
           '<path d="M ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Q ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" ' +
-            'fill="none" stroke="' + rel.color + '" stroke-width="' + strokeW + '" ' + dash + ' marker-end="url(#arr-' + rel.key + ')"/>' +
+            'fill="none" stroke="' + rel.color + '" stroke-width="' + strokeW + '" ' + dash + ' marker-end="url(#' + markerPrefix + rel.key + ')"/>' +
           '<g class="svg-edge-lbl" data-edge-id="' + e.id + '" transform="translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ')">' +
             '<rect x="' + (-pillW / 2).toFixed(1) + '" y="-13" width="' + pillW.toFixed(1) + '" height="26" rx="13" ' +
               'fill="' + (isSel ? rel.color : rel.bg) + '" stroke="' + rel.color + '" stroke-width="' + (isSel ? 2.5 : 1.5) + '"/>' +
@@ -2085,11 +2108,11 @@ import {
     }).join('');
 
     const nodeSvg = g.nodes.map(n => {
-      const isSel = state.selectedType === 'node' && state.selectedId === n.id;
+      const isSel = selType === 'node' && selId === n.id;
       const mInfo = manifestedMap.get(n.id);
       const dispWord = mInfo ? mInfo.manifested : n.surface;
       const changed = !!(mInfo && !mInfo.matchesInput);
-      const isUnexpectedDiff = changed && !state.userModified;
+      const isUnexpectedDiff = changed && !userMod;
 
       if (n.role === 'kriya') {
         const isPrimary = n.id === g.primaryKriyaId;
@@ -2102,7 +2125,7 @@ import {
         const sub = (n.dhatu ? n.dhatu.r + ' • ' : '') + mm.sa + (mm.kind === 'tinanta' ? ' • ' + (LAKARA_LIST.find(l => l.key === n.lakara)?.sa || n.lakara) : '');
         const w = isPrimary ? 248 : 216, h = 76;
 
-        const isConnSrc = state.connectMode && state.connectSourceId === n.id;
+        const isConnSrc = connMode && connSrcId === n.id;
         return (
           '<g class="svg-node" data-node-id="' + n.id + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
             (isConnSrc ? '<rect x="' + (-w / 2 - 5) + '" y="' + (-h / 2 - 5) + '" width="' + (w + 10) + '" height="' + (h + 10) + '" rx="20" fill="none" stroke="#1B428A" stroke-width="2.5" stroke-dasharray="6 4"/>' : '') +
@@ -2127,7 +2150,7 @@ import {
       const w = Math.max(142, Math.max(dispWord.length * 14.5, sub.length * 7.2) + 30);
       const h = 66;
 
-      const isConnSrc = state.connectMode && state.connectSourceId === n.id;
+      const isConnSrc = connMode && connSrcId === n.id;
       return (
         '<g class="svg-node" data-node-id="' + n.id + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
           (isConnSrc ? '<rect x="' + (-w / 2 - 5) + '" y="' + (-h / 2 - 5) + '" width="' + (w + 10) + '" height="' + (h + 10) + '" rx="17" fill="none" stroke="#1B428A" stroke-width="2.5" stroke-dasharray="6 4"/>' : '') +
@@ -2151,7 +2174,97 @@ import {
       );
     }).join('');
 
-    svg.innerHTML = defs + edgeSvg + nodeSvg;
+    return defs + edgeSvg + nodeSvg;
+  }
+
+  function renderMultiVakyaUI() {
+    const bar = document.getElementById('multi-vakya-bar');
+    const stack = document.getElementById('other-vakyas-stack');
+    if (!bar || !stack) return;
+    if (!state.vakyas || state.vakyas.length <= 1) {
+      bar.classList.add('hidden');
+      stack.classList.add('hidden');
+      bar.innerHTML = '';
+      stack.innerHTML = '';
+      return;
+    }
+    bar.classList.remove('hidden');
+    stack.classList.remove('hidden');
+
+    bar.innerHTML =
+      '<span style="font-size:12px; font-weight:800; color:#1E293B;">🧩 ' + state.vakyas.length + ' Sentences → ' + state.vakyas.length + ' Mutually Exclusive Graphs:</span>' +
+      state.vakyas.map((v, idx) => {
+        const isAct = idx === state.activeVakyaIdx;
+        const hasErr = (v.graph?.grammarWarnings || []).some(w => w.severity === 'error');
+        const shortTxt = v.rawText.length > 28 ? v.rawText.slice(0, 28) + '…' : v.rawText;
+        return '<button type="button" class="btn sm' + (isAct ? ' primary' : '') + '" data-sel-vakya="' + idx + '" style="font-family:var(--dev); font-size:13.5px;">' +
+          '<strong>#' + (idx + 1) + '</strong> ' + esc(shortTxt) + (hasErr ? ' ⚠' : (v.recompiled?.validation?.isExact ? ' ✓' : '')) +
+        '</button>';
+      }).join('') +
+      '<span style="margin-left:auto; font-size:11px; color:#64748B;">Independent graphs (cross-sentence sarvanāma not yet linked)</span>';
+
+    bar.querySelectorAll('[data-sel-vakya]').forEach(btn => btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-sel-vakya'), 10);
+      selectActiveVakya(idx);
+    }));
+
+    // Render all OTHER mutually exclusive sentence graphs below so every sentence's graph is visible at once!
+    stack.innerHTML = state.vakyas.map((v, idx) => {
+      if (idx === state.activeVakyaIdx) return '';
+      const val = v.recompiled?.validation || { matched: 0, total: 0, isExact: true };
+      const gWarns = v.graph?.grammarWarnings || [];
+      const hasErr = gWarns.some(w => w.severity === 'error');
+      const svgInner = buildGraphSvgMarkup(v.graph, v.recompiled, {
+        markerPrefix: 'arr-v' + idx + '-',
+        userModified: v.userModified,
+      });
+      return (
+        '<div style="border:1.5px solid #D6C9B4; border-radius:14px; background:#FFFDFA; padding:12px 14px;">' +
+          '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">' +
+            '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+              '<span class="pill blue" style="font-weight:800;">Graph #' + (idx + 1) + ' of ' + state.vakyas.length + '</span>' +
+              '<strong class="dev" style="font-size:17px; color:#1D1B18;">' + esc(v.rawText) + ' ।</strong>' +
+              (hasErr
+                ? '<span class="pill amber">⚠ Grammar Warning</span>'
+                : '<span class="pill ' + (val.isExact ? 'green' : 'amber') + '">' + (val.isExact ? '✓ ' : '⚠ ') + val.matched + '/' + val.total + '</span>') +
+              (v.aiResult ? '<span class="pill" style="background:#F3E8FF; color:#6D28D9; border-color:#C4B5FD;">🧠 AI Verified</span>' : '') +
+            '</div>' +
+            '<button type="button" class="btn sm primary" data-focus-vakya="' + idx + '">✎ Focus &amp; Inspect Graph #' + (idx + 1) + '</button>' +
+          '</div>' +
+          '<div class="graph-wrap" style="cursor:pointer;" data-focus-vakya="' + idx + '">' +
+            '<svg viewBox="0 0 1160 500" preserveAspectRatio="xMidYMid meet" style="width:100%; height:320px; display:block;">' + svgInner + '</svg>' +
+          '</div>' +
+          (v.recompiled?.sentence
+            ? '<div style="margin-top:6px; font-size:12.5px; color:#4A433A;"><strong>Manifested:</strong> <span class="dev" style="font-size:15px; font-weight:700; color:#166534;">' + esc(v.recompiled.sentence) + '</span></div>'
+            : '') +
+        '</div>'
+      );
+    }).join('');
+
+    stack.querySelectorAll('[data-focus-vakya]').forEach(el => el.addEventListener('click', () => {
+      const idx = parseInt(el.getAttribute('data-focus-vakya'), 10);
+      selectActiveVakya(idx);
+      document.getElementById('multi-vakya-bar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+  }
+
+  function renderGraph() {
+    const g = state.graph;
+    if (!g || !g.nodes.length) {
+      svg.innerHTML = '<text x="580" y="245" text-anchor="middle" fill="#6C6459" font-size="17">Enter a Sanskrit sentence above to build its multi-kriyā semantic Kāraka graph.</text>';
+      renderMultiVakyaUI();
+      return;
+    }
+
+    svg.innerHTML = buildGraphSvgMarkup(g, state.recompiled, {
+      markerPrefix: 'arr-',
+      selectedType: state.selectedType,
+      selectedId: state.selectedId,
+      userModified: state.userModified,
+      connectMode: state.connectMode,
+      connectSourceId: state.connectSourceId,
+    });
+    renderMultiVakyaUI();
 
     svg.querySelectorAll('.svg-node').forEach(el => {
       el.addEventListener('pointerdown', evt => {
@@ -4217,8 +4330,40 @@ import {
     if (e.key === 'Escape' && pbState.open) closePadaBuilder();
   });
 
+  function syncActiveVakyaToSlot() {
+    const slot = state.vakyas[state.activeVakyaIdx];
+    if (!slot) return;
+    slot.graph = state.graph;
+    slot.recompiled = state.recompiled;
+    slot.userModified = state.userModified;
+    slot.aiResult = state.aiResult;
+    slot.aiFusionSummary = state.aiFusionSummary;
+  }
+
+  function selectActiveVakya(idx) {
+    if (!state.vakyas || idx < 0 || idx >= state.vakyas.length) return;
+    syncActiveVakyaToSlot();
+    state.activeVakyaIdx = idx;
+    const slot = state.vakyas[idx];
+    state.graph = slot.graph;
+    state.recompiled = slot.recompiled;
+    state.userModified = slot.userModified;
+    state.aiResult = slot.aiResult;
+    state.aiFusionSummary = slot.aiFusionSummary;
+    state.selectedType = 'node';
+    state.selectedId = slot.graph?.primaryKriyaId || null;
+    state.addMode = '';
+    state.connectMode = false;
+    state.connectSourceId = null;
+    state.inspectedSteps = null;
+    renderAddDrawer();
+    renderAll();
+    renderAIBar();
+  }
+
   function renderAll() {
     runRecompile();
+    syncActiveVakyaToSlot();
     renderManifestBar();
     renderGraph();
     renderRecompiledBar();
@@ -4246,17 +4391,36 @@ import {
     }));
   }
 
-  function runParse(text) {
+  function runParse(text, keepActiveIdx = 0) {
     if (!state.ready) return;
-    const g = parseVakyaToGraph(text);
-    computeCanonicalLayout(g);
-    state.graph = g;
+    const parts = splitInputIntoVakyas(text);
+    const sentences = parts.length ? parts : [String(text || '').trim()];
+    state.vakyas = sentences.map((sText, idx) => {
+      const g = parseVakyaToGraph(sText);
+      computeCanonicalLayout(g);
+      const recompiled = recompileGraphToVakya(g);
+      return {
+        idx,
+        rawText: sText,
+        graph: g,
+        recompiled,
+        userModified: false,
+        aiResult: null,
+        aiFusionSummary: null,
+      };
+    });
+    const actIdx = Math.min(Math.max(0, keepActiveIdx), state.vakyas.length - 1);
+    state.activeVakyaIdx = actIdx;
+    const activeSlot = state.vakyas[actIdx];
+    state.graph = activeSlot.graph;
+    state.recompiled = activeSlot.recompiled;
     state.userModified = false;
     state.selectedType = 'node';
-    state.selectedId = g.primaryKriyaId;
+    state.selectedId = activeSlot.graph.primaryKriyaId;
     state.addMode = '';
     state.inspectedSteps = null;
     state.aiResult = null;
+    state.aiFusionSummary = null;
     renderAddDrawer();
     renderAll();
     if (state.aiEnabled && PaniniGraphClient.ready) {
@@ -4423,13 +4587,28 @@ import {
     state.aiResult = null;
     renderAIBar();
     try {
-      const res = await PaniniGraphClient.runOnGraph(state.graph, PaniniEngine);
-      state.aiResult = res;
-      state.aiFusionSummary = null;
-      if (state.aiAutoApply && res) {
-        state.aiFusionSummary = applyAIPredictionToGraph(state.graph, res, recompileGraphToVakya);
-        computeCanonicalLayout(state.graph);
+      const slots = state.vakyas.length ? state.vakyas : [{
+        idx: 0, graph: state.graph, recompiled: state.recompiled, userModified: state.userModified, aiResult: null, aiFusionSummary: null
+      }];
+      for (let si = 0; si < slots.length; si++) {
+        const slot = slots[si];
+        if (!slot.graph?.nodes?.length) continue;
+        const res = await PaniniGraphClient.runOnGraph(slot.graph, PaniniEngine);
+        slot.aiResult = res;
+        slot.aiFusionSummary = null;
+        if (state.aiAutoApply && res) {
+          slot.aiFusionSummary = applyAIPredictionToGraph(slot.graph, res, recompileGraphToVakya);
+          computeCanonicalLayout(slot.graph);
+          slot.recompiled = recompileGraphToVakya(slot.graph);
+        }
+      }
+      const activeSlot = slots[state.activeVakyaIdx] || slots[0];
+      state.aiResult = activeSlot.aiResult;
+      state.aiFusionSummary = activeSlot.aiFusionSummary;
+      if (state.aiAutoApply) {
         renderAll();
+      } else {
+        renderMultiVakyaUI();
       }
       renderAIBar();
     } catch (err) {
@@ -4478,17 +4657,22 @@ import {
   });
 
   document.getElementById('btn-shuffle').addEventListener('click', () => {
-    const words = inputEl.value.replace(/[।॥]+/g, '').trim().split(/\s+/).filter(Boolean);
-    if (words.length < 2) return;
-    const orig = words.join(' ');
-    for (let tries = 0; tries < 5 && words.join(' ') === orig; tries++) {
-      for (let i = words.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [words[i], words[j]] = [words[j], words[i]];
+    const parts = splitInputIntoVakyas(inputEl.value);
+    if (!parts.length) return;
+    const shuffledParts = parts.map(p => {
+      const words = p.trim().split(/\s+/).filter(Boolean);
+      if (words.length < 2) return p;
+      const orig = words.join(' ');
+      for (let tries = 0; tries < 5 && words.join(' ') === orig; tries++) {
+        for (let i = words.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [words[i], words[j]] = [words[j], words[i]];
+        }
       }
-    }
-    inputEl.value = words.join(' ') + ' ।';
-    runParse(inputEl.value);
+      return words.join(' ');
+    });
+    inputEl.value = shuffledParts.join(' । ') + ' ।';
+    runParse(inputEl.value, state.activeVakyaIdx);
   });
 
   // Studio Mode Switcher (Parse Vākya ↔ Create Semantic Graph From Scratch)

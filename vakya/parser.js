@@ -610,6 +610,40 @@ export function deduceEdgeForEntity(entityNode, kriyaNode, allNodes) {
   return { sourceId: kriyaNode?.id || null, relation: 'sambodhana', isAbhihita: false, reason: `${vibStr} → सम्बोधनम्` };
 }
 
+/**
+ * Split multi-sentence input into independent Vākya strings on sentence demarcators
+ * (।, ॥, ., !, ?, ;, newlines) while respecting quoted citations like "डुकृञ् करणे".
+ * Each returned sentence is parsed into its own mutually exclusive semantic graph.
+ */
+export function splitInputIntoVakyas(rawText) {
+  const src = String(rawText || '');
+  const parts = [];
+  let cur = '';
+  let inQuote = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '"' || ch === '“' || ch === '”') {
+      inQuote = !inQuote;
+      cur += ch;
+      continue;
+    }
+    if (!inQuote && (ch === '।' || ch === '॥' || ch === '.' || ch === '!' || ch === '?' || ch === ';' || ch === '\n')) {
+      const cleaned = cur.trim();
+      if (cleaned && /[^\s।॥,;.!?()\[\]"“”]/.test(cleaned)) {
+        parts.push(cleaned);
+      }
+      cur = '';
+      continue;
+    }
+    cur += ch;
+  }
+  const tail = cur.trim();
+  if (tail && /[^\s।॥,;.!?()\[\]"“”]/.test(tail)) {
+    parts.push(tail);
+  }
+  return parts;
+}
+
 export function parseVakyaToGraph(rawText) {
   // Preserve quoted citations like "डुकृञ् करणे" (अनुकरण / उद्धरण) as a single frozen nominal token!
   const rawTokens = [];
