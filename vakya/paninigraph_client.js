@@ -1,26 +1,50 @@
 /**
- * PaniniGraph-70M Browser Client (ONNX Runtime Web + Patched PaninianConstraintDecoder)
- * ======================================================================================
- * Runs CodeIsAbstract/PaniniGraph-70M (83 MB INT8 ONNX) 100% client-side in the browser
- * using CacheStorage persistence + onnxruntime-web + Vidyut WASM candidate lattices.
+ * PaniniGraph-70M v4.0 Browser Client (Dual Main+Samasa ONNX + GAP-7 PaninianConstraintDecoder)
+ * ============================================================================================
+ * Runs CodeIsAbstract/PaniniGraph-70M v4.0 (83 MB INT8 ONNX + optional 24.5 MB Samasa CKY ONNX,
+ * with automatic MatMul+Gemm Web-INT8 fallback for WASM/WebGPU browsers) 100% client-side.
  *
  * Includes full JS port of:
- *   - featurizeVakyaRecord (20 typed ONNX tensors + Amarakosha O1..O14 ontology inference)
+ *   - featurizeVakyaRecord (20 Main ONNX tensors + 9 Samasa ONNX tensors + O1..O14 ontology)
  *   - Chu-Liu-Edmonds cycle-free Maximum Spanning Arborescence + secondary DAG bridges
- *   - Patched PaninianConstraintDecoder (INV-01..23, Passive V2 syncretism guard,
- *     TUMUN/KTVA/na masks, secondary KARMA uniqueness, 1.4.105 Adhyahara, Ambiguity Chips)
+ *   - v4.0 PaninianConstraintDecoder (INV-01..23, Passive V2 syncretism guard, GAP-7 Rule A
+ *     VIRTUAL_ROOT legality mask, GAP-7 Rule B Multi-Kriya 1-to-1 Karma bipartite matching,
+ *     Samasa Macro->Case INV-20..22 mask, 1.4.105 Adhyahara, Ambiguity Chips)
  */
 
 import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261225f';
 
 export const HF_REPO_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/main';
-const CACHE_NAME = 'paninigraph-70m-v3';
+export const MODEL_VERSION = 'v4.0';
+const CACHE_NAME = 'paninigraph-70m-v4';
 const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.mjs';
 const ORT_WASM_DIR = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 
 const MAX_TOKS = 36;
 const MAX_CANDS = 8;
 const MAX_CHARS = 20;
+const MAX_COMPS = 8;
+
+export const SAMASA_MACRO_LIST = [
+  'AVYAYIBHAVA', 'TATPURUSHA_VIBHAKTI', 'KARMADHARAYA', 'DVIGU',
+  'UPAPADA_TATPURUSHA', 'MADHYAMAPADALOPI', 'NAN_TATPURUSHA', 'PRADI_TATPURUSHA',
+  'BAHUVRIHI', 'DVANDVA_ITARETARA', 'DVANDVA_SAMAHARA', 'EKASHESHA',
+];
+export const SAMASA_CASE_LIST = ['V1_SAMANADHIKARANA', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'AVYAYA_SENSE'];
+const SAMASA_MACRO_ALLOWED_CASES = {
+  AVYAYIBHAVA: new Set(['AVYAYA_SENSE']),
+  KARMADHARAYA: new Set(['V1_SAMANADHIKARANA']),
+  DVIGU: new Set(['V1_SAMANADHIKARANA']),
+  NAN_TATPURUSHA: new Set(['V1_SAMANADHIKARANA']),
+  PRADI_TATPURUSHA: new Set(['V1_SAMANADHIKARANA']),
+  MADHYAMAPADALOPI: new Set(['V1_SAMANADHIKARANA']),
+  DVANDVA_ITARETARA: new Set(['V1_SAMANADHIKARANA']),
+  DVANDVA_SAMAHARA: new Set(['V1_SAMANADHIKARANA']),
+  EKASHESHA: new Set(['V1_SAMANADHIKARANA']),
+  TATPURUSHA_VIBHAKTI: new Set(['V2', 'V3', 'V4', 'V5', 'V6', 'V7']),
+  UPAPADA_TATPURUSHA: new Set(['V2', 'V3', 'V4', 'V5', 'V6', 'V7']),
+  BAHUVRIHI: new Set(['V1_SAMANADHIKARANA', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7']),
+};
 
 export const ONTOLOGY_LIST = [
   'O1_HUMAN_DEVA', 'O2_ANIMAL_PRANI', 'O3_PLANT_NATURAL', 'O4_BODY_PART',
@@ -319,6 +343,13 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
       const rawCands = (n.candidates && n.candidates.length)
         ? n.candidates.slice(0, MAX_CANDS)
         : [{ stem: n.surface, linga: 'm', vibhakti: 0, vacana: 0 }];
+      let compSplitSlp1 = null;
+      const firstStem = rawCands[0]?.stem || n.surface;
+      const samInfo = PaniniEngine?.analyzeSamasaAndVyutpatti ? PaniniEngine.analyzeSamasaAndVyutpatti(firstStem) : null;
+      if (samInfo?.parts?.length >= 2) {
+        compSplitSlp1 = samInfo.parts.map(p => toSlp1Safe(p.stem || p.text || p)).filter(Boolean);
+        if (compSplitSlp1.length < 2) compSplitSlp1 = null;
+      }
       rawCands.forEach((sc, ki) => {
         const stemSlp1 = toSlp1Safe(sc.stem || n.surface);
         const kosha = PaniniEngine?.getKoshaEntry ? PaniniEngine.getKoshaEntry(sc.stem || n.surface) : null;
@@ -337,10 +368,19 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
             pada_vibhakti: Math.min(8, Math.max(1, (sc.vibhakti ?? 0) + 1)),
             pada_vacana: Math.min(3, Math.max(1, (sc.vacana ?? 0) + 1)),
             ontology_classes: ont,
-            vritti_flags: { is_avyaya: false, is_kridanta: false, is_taddhitanta: false, is_samasta_pada: false },
+            vritti_flags: { is_avyaya: false, is_kridanta: false, is_taddhitanta: false, is_samasta_pada: !!compSplitSlp1 },
           },
         });
       });
+      return {
+        token_id: n.id,
+        node_id: n.id,
+        index: idx,
+        surface_slp1: surfSlp1 || 'a',
+        surface_deva: n.surface,
+        compound_split_slp1: compSplitSlp1,
+        candidates: cands,
+      };
     }
 
     return {
@@ -349,6 +389,7 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
       index: idx,
       surface_slp1: surfSlp1 || 'a',
       surface_deva: n.surface,
+      compound_split_slp1: null,
       candidates: cands,
     };
   });
@@ -607,13 +648,31 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
     }
   }
 
-  // 2. Cycle-Free CLE MST + Secondary Multi-Parent DAG Decoding
+  // 2. Cycle-Free CLE MST + Secondary Multi-Parent DAG Decoding (with v4.0 GAP-7 Rule A: VIRTUAL_ROOT Legality Mask)
+  const LIVE_PRED_KRT = new Set(['KTA', 'KTAVATU', 'KRITYA_TAVYAT_ANIYAR_YAT', 'SHATRI', 'SHANAC', 'TRIN_NVUL']);
+  let hasLegalRoot = false;
+  if (!isArsha && T >= 2) {
+    for (let i = 0; i < T; i++) {
+      const c = selCands[i].cand;
+      if (c.pada_kind === 'TINANTA') { hasLegalRoot = true; break; }
+      if (c.pada_kind === 'SUBANTA' && c.subanta?.vritti_flags?.is_kridanta && LIVE_PRED_KRT.has(c.subanta?.kridanta_spec?.kridanta_class)) {
+        hasLegalRoot = true; break;
+      }
+    }
+  }
+
   const headProbs = Array.from({ length: T + 1 }, () => new Float64Array(T));
   const headLogProbs = Array.from({ length: T + 1 }, () => new Float64Array(T));
   for (let d = 0; d < T; d++) {
     const col = new Float64Array(T + 1);
+    const cd = selCands[d].cand;
+    const isObliqueNonPred = hasLegalRoot && cd.pada_kind === 'SUBANTA' && cd.subanta
+      && !(cd.subanta.vritti_flags?.is_kridanta && LIVE_PRED_KRT.has(cd.subanta.kridanta_spec?.kridanta_class))
+      && [2, 3, 4, 5, 6].includes(cd.subanta.pada_vibhakti);
     for (let h = 0; h <= T; h++) {
-      col[h] = (h === d + 1) ? -1e4 : ahData[h * T + d];
+      if (h === d + 1) col[h] = -1e4;
+      else if (h === 0 && isObliqueNonPred) col[h] = -1e4;
+      else col[h] = ahData[h * T + d];
     }
     const p = softmax1D(col);
     const lp = logSoftmax1D(col);
@@ -738,6 +797,96 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
     });
   }
 
+  // 2b. v4.0 GAP-7 Rule B: Multi-Kriya Non-Dvikarmaka 1-to-1 Karma Bipartite Allocation (0 params)
+  if (!isArsha && !hasCoordParticle && T >= 4) {
+    const sakKriyas = [];
+    for (let i = 0; i < T; i++) {
+      const c = selCands[i].cand;
+      if (c.pada_kind === 'TINANTA' && c.tinanta?.abhihita_slot === 'KARTA' && c.tinanta?.karmakatva === 'SAKARMAKA') {
+        sakKriyas.push(i);
+      } else if (c.pada_kind === 'SUBANTA' && c.subanta?.vritti_flags?.is_kridanta
+        && ['TUMUN', 'KTVA_LYAP', 'KTAVATU', 'SHATRI', 'SHANAC'].includes(c.subanta?.kridanta_spec?.kridanta_class)) {
+        sakKriyas.push(i);
+      }
+    }
+    if (sakKriyas.length >= 2 && sakKriyas.length <= 6) {
+      const sakSet = new Set(sakKriyas);
+      const v2KarmaEdgeIdxs = [];
+      const kCnt = new Map(sakKriyas.map(k => [k, 0]));
+      predEdges.forEach((e, ei) => {
+        if (sakSet.has(e.src) && (e.label === 'KARMA' || e.label === 'PRADHANA_KARMA')) {
+          const dc = selCands[e.dst].cand;
+          if (dc.pada_kind === 'SUBANTA' && dc.subanta?.pada_vibhakti === 2) {
+            v2KarmaEdgeIdxs.push(ei);
+            kCnt.set(e.src, (kCnt.get(e.src) || 0) + 1);
+          }
+        }
+      });
+      const hasOverloaded = Array.from(kCnt.values()).some(v => v >= 2);
+      const hasStarved = Array.from(kCnt.values()).some(v => v === 0);
+      if (hasOverloaded && hasStarved && v2KarmaEdgeIdxs.length >= 2 && v2KarmaEdgeIdxs.length <= 6) {
+        const karmaRid = EDGE_LABEL_TO_ID.KARMA;
+        const nK = sakKriyas.length;
+        const nD = v2KarmaEdgeIdxs.length;
+        const scoreMat = Array.from({ length: nK }, () => new Float64Array(nD));
+        for (let ki = 0; ki < nK; ki++) {
+          const kIdx = sakKriyas[ki];
+          for (let di = 0; di < nD; di++) {
+            const dIdx = predEdges[v2KarmaEdgeIdxs[di]].dst;
+            if (kIdx === dIdx) {
+              scoreMat[ki][di] = -1e9;
+            } else {
+              const hpV = Math.max(1e-6, headProbs[kIdx + 1][dIdx]);
+              const rOff = (kIdx * T + dIdx) * R;
+              const rSlice = new Float64Array(R);
+              for (let r = 0; r < R; r++) rSlice[r] = rData[rOff + r];
+              const rpV = Math.max(1e-6, softmax1D(rSlice)[karmaRid]);
+              scoreMat[ki][di] = Math.log(hpV) + Math.log(rpV);
+            }
+          }
+        }
+        let bestTotal = -1e18;
+        let bestAssign = null;
+        const nMatch = Math.min(nK, nD);
+        const dfs = (diCur, usedMask, curSc, curMap) => {
+          if (diCur === nD) {
+            if (curMap.length === nMatch && curSc > bestTotal) { bestTotal = curSc; bestAssign = curMap.slice(); }
+            return;
+          }
+          const remD = nD - diCur;
+          if (curMap.length + remD < nMatch) return;
+          for (let ki = 0; ki < nK; ki++) {
+            if (!(usedMask & (1 << ki))) {
+              curMap.push([ki, diCur]);
+              dfs(diCur + 1, usedMask | (1 << ki), curSc + scoreMat[ki][diCur], curMap);
+              curMap.pop();
+            }
+          }
+          if (curMap.length + (remD - 1) >= nMatch) dfs(diCur + 1, usedMask, curSc, curMap);
+        };
+        dfs(0, 0, 0, []);
+        if (bestAssign) {
+          for (const [ki, di] of bestAssign) {
+            const kIdx = sakKriyas[ki];
+            const ei = v2KarmaEdgeIdxs[di];
+            const dIdx = predEdges[ei].dst;
+            if (predEdges[ei].src !== kIdx) {
+              const rOff = (kIdx * T + dIdx) * R;
+              const rSlice = new Float64Array(R);
+              for (let r = 0; r < R; r++) rSlice[r] = rData[rOff + r];
+              const rpNew = softmax1D(rSlice)[karmaRid];
+              predEdges[ei].src = kIdx;
+              predEdges[ei].src_node_id = tokens[kIdx].node_id;
+              predEdges[ei].src_deva = tokens[kIdx].surface_deva;
+              predEdges[ei].arc_prob = Number(headProbs[kIdx + 1][dIdx].toFixed(4));
+              predEdges[ei].rel_prob = Number(rpNew.toFixed(4));
+            }
+          }
+        }
+      }
+    }
+  }
+
   // 3. Adhyahara (Neural Head + Deterministic SUTRA:1.4.105 Uttama/Madhyama Fallback)
   const adhyahara = [];
   const adhSeen = new Set();
@@ -835,19 +984,29 @@ async function fetchCachedBytes(url, onProgress) {
 export const PaniniGraphClient = {
   ort: null,
   session: null,
+  samasaSession: null,
   dVocab: null,
   pVocab: null,
+  amarakoshaMap: null,
+  activeVariant: 'int8',
   ready: false,
+  samasaReady: false,
   loading: false,
+  samasaLoading: false,
   cachedLocally: false,
+  samasaCachedLocally: false,
   lastError: null,
 
   async checkCached() {
     try {
       if (typeof caches === 'undefined') return false;
       const cache = await caches.open(CACHE_NAME);
-      const hit = await cache.match(`${HF_REPO_BASE}/paninigraph_70m_int8.onnx`);
-      this.cachedLocally = !!hit;
+      const hitInt8 = await cache.match(`${HF_REPO_BASE}/paninigraph_70m_int8.onnx`);
+      const hitWeb = await cache.match(`${HF_REPO_BASE}/paninigraph_70m_web_int8.onnx`);
+      const hitSam = await cache.match(`${HF_REPO_BASE}/paninigraph_70m_samasa_int8.onnx`)
+        || await cache.match(`${HF_REPO_BASE}/paninigraph_70m_samasa_web_int8.onnx`);
+      this.cachedLocally = !!(hitInt8 || hitWeb);
+      this.samasaCachedLocally = !!hitSam;
       return this.cachedLocally;
     } catch (_) {
       return false;
@@ -866,7 +1025,7 @@ export const PaniniGraphClient = {
       ort.env.wasm.numThreads = (typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated) ? 4 : 1;
       this.ort = ort;
 
-      onStatus('Loading PaniniGraph-70M vocabularies…');
+      onStatus('Loading PaniniGraph-70M v4.0 vocabularies…');
       const [dBytes, pBytes] = await Promise.all([
         fetchCachedBytes(`${HF_REPO_BASE}/dhatu_vocab.json`),
         fetchCachedBytes(`${HF_REPO_BASE}/prat_vocab.json`),
@@ -875,20 +1034,44 @@ export const PaniniGraphClient = {
       this.dVocab = JSON.parse(td.decode(dBytes));
       this.pVocab = JSON.parse(td.decode(pBytes));
 
-      onStatus('Fetching PaniniGraph-70M INT8 ONNX (83 MB)…');
+      // Future-ready: auto-load amarakosha_ontology.json once v5 uploads it (silently optional in v4)
+      fetchCachedBytes(`${HF_REPO_BASE}/amarakosha_ontology.json`)
+        .then(b => { this.amarakoshaMap = JSON.parse(td.decode(b)); })
+        .catch(() => {});
+
+      onStatus('Fetching PaniniGraph-70M v4.0 INT8 ONNX (83 MB)…');
       const modelBytes = await fetchCachedBytes(`${HF_REPO_BASE}/paninigraph_70m_int8.onnx`, (pct, fromCache, loaded, total) => {
-        if (fromCache) onStatus('Loading PaniniGraph-70M from local cache…');
-        else if (total) onStatus(`Downloading PaniniGraph-70M… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
+        if (fromCache) onStatus('Loading PaniniGraph-70M v4.0 from local cache…');
+        else if (total) onStatus(`Downloading PaniniGraph-70M v4.0… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
       });
 
       onStatus('Initializing ONNX Runtime session…');
-      this.session = await ort.InferenceSession.create(modelBytes, {
-        executionProviders: ['wasm'],
-        graphOptimizationLevel: 'basic',
-      });
+      try {
+        this.session = await ort.InferenceSession.create(modelBytes, {
+          executionProviders: ['wasm'],
+          graphOptimizationLevel: 'basic',
+        });
+        this.activeVariant = 'int8';
+      } catch (eGather) {
+        // Automatic browser fallback to MatMul+Gemm-only Web-INT8 variant if ORT-Web rejects quantized Gather!
+        onStatus('Switching to browser-safe Web-INT8 ONNX (125 MB)…');
+        const webBytes = await fetchCachedBytes(`${HF_REPO_BASE}/paninigraph_70m_web_int8.onnx`, (pct, fromCache, loaded, total) => {
+          if (fromCache) onStatus('Loading Web-INT8 ONNX from local cache…');
+          else if (total) onStatus(`Downloading Web-INT8 ONNX… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
+        });
+        this.session = await ort.InferenceSession.create(webBytes, {
+          executionProviders: ['wasm'],
+          graphOptimizationLevel: 'basic',
+        });
+        this.activeVariant = 'web_int8';
+      }
       this.ready = true;
       this.cachedLocally = true;
-      onStatus('✓ PaniniGraph-70M Ready (83 MB INT8 • Cached Locally)');
+      onStatus(`✓ PaniniGraph-70M v4.0 Ready (${this.activeVariant === 'web_int8' ? 'Web-INT8' : '83 MB INT8'} • Cached)`);
+      // Auto-load Samasa companion if already cached locally
+      if (this.samasaCachedLocally && !this.samasaReady) {
+        this.loadSamasa(() => {}).catch(() => {});
+      }
       return true;
     } catch (err) {
       this.lastError = err?.message || String(err);
@@ -896,6 +1079,46 @@ export const PaniniGraphClient = {
       throw err;
     } finally {
       this.loading = false;
+    }
+  },
+
+  async loadSamasa(onStatus = () => {}) {
+    if (this.samasaReady) return true;
+    if (!this.ready || !this.ort) throw new Error('Load main PaniniGraph-70M v4.0 first');
+    if (this.samasaLoading) return false;
+    this.samasaLoading = true;
+    try {
+      const ort = this.ort;
+      const preferWeb = this.activeVariant === 'web_int8';
+      const primaryUrl = `${HF_REPO_BASE}/${preferWeb ? 'paninigraph_70m_samasa_web_int8.onnx' : 'paninigraph_70m_samasa_int8.onnx'}`;
+      onStatus(`Fetching Samasa CKY v4.0 ONNX (${preferWeb ? '63 MB' : '24.5 MB'})…`);
+      const sBytes = await fetchCachedBytes(primaryUrl, (pct, fromCache, loaded, total) => {
+        if (fromCache) onStatus('Loading Samasa ONNX from local cache…');
+        else if (total) onStatus(`Downloading Samasa ONNX… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
+      });
+      try {
+        this.samasaSession = await ort.InferenceSession.create(sBytes, {
+          executionProviders: ['wasm'],
+          graphOptimizationLevel: 'basic',
+        });
+      } catch (_) {
+        if (preferWeb) throw _;
+        onStatus('Switching to browser-safe Samasa Web-INT8 ONNX (63 MB)…');
+        const swBytes = await fetchCachedBytes(`${HF_REPO_BASE}/paninigraph_70m_samasa_web_int8.onnx`, (pct, fromCache, loaded, total) => {
+          if (fromCache) onStatus('Loading Samasa Web-INT8 from cache…');
+          else if (total) onStatus(`Downloading Samasa Web-INT8… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
+        });
+        this.samasaSession = await ort.InferenceSession.create(swBytes, {
+          executionProviders: ['wasm'],
+          graphOptimizationLevel: 'basic',
+        });
+      }
+      this.samasaReady = true;
+      this.samasaCachedLocally = true;
+      onStatus('✓ Dual ONNX Ready (Main + Samasa CKY v4.0)');
+      return true;
+    } finally {
+      this.samasaLoading = false;
     }
   },
 
@@ -1002,14 +1225,120 @@ export const PaniniGraphClient = {
   },
 
   async runOnGraph(graph, PaniniEngine) {
-    if (!this.ready || !this.session) throw new Error('PaniniGraph-70M not loaded yet');
+    if (!this.ready || !this.session) throw new Error('PaniniGraph-70M v4.0 not loaded yet');
     const rec = buildVakyaRecordFromGraph(graph, PaniniEngine);
     if (!rec.tokens.length) return null;
+    // Inject exact Amarakosha ontology map if loaded (v5 forward-compat)
+    if (this.amarakoshaMap) {
+      for (const tok of rec.tokens) {
+        for (const c of tok.candidates) {
+          if (c.pada_kind === 'SUBANTA' && c.subanta) {
+            const stem = (c.subanta.pratipadika_id || '').split(':')[1] || '';
+            const idxs = this.amarakoshaMap[stem];
+            if (Array.isArray(idxs) && idxs.length) {
+              c.subanta.ontology_classes = idxs.map(i => ONTOLOGY_LIST[i]).filter(Boolean);
+            }
+          }
+        }
+      }
+    }
     const t0 = performance.now();
     const feeds = this.featurizeToTensors(rec);
     const outputs = await this.session.run(feeds);
     const decoded = decodePaninianSentence(rec, outputs);
+
+    // Optional Dual Samasa CKY v4.0 ONNX pass when samasaSession is loaded & compounds are present
+    decoded.samasa_predictions = [];
+    if (this.samasaReady && this.samasaSession && outputs.z_tokens) {
+      const samToks = rec.tokens
+        .map((t, ti) => ({ t, ti, leaves: (t.compound_split_slp1 || []).slice(0, MAX_COMPS) }))
+        .filter(x => x.leaves.length >= 2);
+      if (samToks.length) {
+        const ort = this.ort;
+        const T = rec.tokens.length;
+        const S = samToks.length;
+        const M = Math.max(...samToks.map(x => x.leaves.length));
+        const tokMask = new Uint8Array(T).fill(1);
+        const sb = new BigInt64Array(S);
+        const st = new BigInt64Array(S);
+        const cp = new BigInt64Array(S * M);
+        const co = new Float32Array(S * M * ONTOLOGY_LIST.length);
+        const cf = new Float32Array(S * M * 6);
+        const cc = new BigInt64Array(S * M * MAX_CHARS);
+        const cm = new Uint8Array(S * M);
+        const AVY_SET = new Set(['a', 'an', 'na', 'sa', 'su', 'dus', 'upa', 'prati', 'yaTA', 'anu']);
+        const KRD_SET = new Set(['sTa', 'ga', 'gata', 'kAra', 'kara', 'ja', 'da', 'jYa', 'vid', 'pAla', 'Dara', 'hara']);
+
+        for (let si = 0; si < S; si++) {
+          sb[si] = 0n;
+          st[si] = BigInt(samToks[si].ti);
+          const leaves = samToks[si].leaves;
+          for (let mi = 0; mi < leaves.length; mi++) {
+            const lf = leaves[mi];
+            const idx = si * M + mi;
+            cp[idx] = BigInt(this.pVocab[`PRAT:${lf}:1`] ?? 1);
+            const onts = inferOntologyClasses(lf, '');
+            for (const o of onts) {
+              if (ONTOLOGY_TO_ID[o] !== undefined) co[idx * ONTOLOGY_LIST.length + ONTOLOGY_TO_ID[o]] = 1.0;
+            }
+            cf[idx * 6 + 0] = AVY_SET.has(lf) ? 1.0 : 0.0;
+            cf[idx * 6 + 1] = KRD_SET.has(lf) ? 1.0 : 0.0;
+            cf[idx * 6 + 3] = (mi === leaves.length - 1) ? 1.0 : 0.0;
+            cf[idx * 6 + 5] = 0.25;
+            const chs = encodeChars(lf, MAX_CHARS);
+            for (let ci = 0; ci < MAX_CHARS; ci++) cc[idx * MAX_CHARS + ci] = BigInt(chs[ci]);
+            cm[idx] = 1;
+          }
+        }
+        const sFeeds = {
+          z_tokens: outputs.z_tokens,
+          tok_mask: new ort.Tensor('bool', tokMask, [1, T]),
+          samasa_batch_idx: new ort.Tensor('int64', sb, [S]),
+          samasa_tok_idx: new ort.Tensor('int64', st, [S]),
+          samasa_comp_prat: new ort.Tensor('int64', cp, [S, M]),
+          samasa_comp_ont: new ort.Tensor('float32', co, [S, M, ONTOLOGY_LIST.length]),
+          samasa_comp_flags: new ort.Tensor('float32', cf, [S, M, 6]),
+          samasa_comp_chars: new ort.Tensor('int64', cc, [S, M, MAX_CHARS]),
+          samasa_comp_mask: new ort.Tensor('bool', cm, [S, M]),
+        };
+        const sOut = await this.samasaSession.run(sFeeds);
+        const mData = sOut.samasa_macro_logits.data;
+        const cData = sOut.samasa_case_logits.data;
+        const T_SAM = 1.2;
+        for (let si = 0; si < S; si++) {
+          const mSlice = new Float64Array(12);
+          for (let j = 0; j < 12; j++) mSlice[j] = mData[si * 12 + j] / T_SAM;
+          const mp = softmax1D(mSlice);
+          let bestM = 0;
+          for (let j = 1; j < 12; j++) if (mp[j] > mp[bestM]) bestM = j;
+          const macroName = SAMASA_MACRO_LIST[bestM];
+
+          const cSlice = new Float64Array(8);
+          for (let j = 0; j < 8; j++) cSlice[j] = cData[si * 8 + j] / T_SAM;
+          const cpProbs = softmax1D(cSlice);
+          const allowedC = SAMASA_MACRO_ALLOWED_CASES[macroName];
+          let bestC = 0;
+          let bestCv = -1;
+          for (let j = 0; j < 8; j++) {
+            if ((!allowedC || allowedC.has(SAMASA_CASE_LIST[j])) && cpProbs[j] > bestCv) {
+              bestCv = cpProbs[j];
+              bestC = j;
+            }
+          }
+          decoded.samasa_predictions.push({
+            token_index: samToks[si].ti,
+            surface_deva: samToks[si].t.surface_deva,
+            leaves_slp1: samToks[si].leaves,
+            macro_class: macroName,
+            case_label: SAMASA_CASE_LIST[bestC],
+            macro_prob: Number(mp[bestM].toFixed(4)),
+          });
+        }
+      }
+    }
+
     decoded.latency_ms = Number((performance.now() - t0).toFixed(1));
+    decoded.model_version = MODEL_VERSION;
     decoded.record = rec;
     return decoded;
   },
