@@ -564,8 +564,9 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
       nonNeutV1Tokens.add(ti);
     }
   }
+  const hasCoordTok = toks.some(t => COORD_PARTICLES.has(canonicalizeSlp1Surface(t.surface_slp1 || '')));
   const activeVerbCount = Math.max(1, tinNodes.filter(x => x.abhihita_str === 'KARTA').length);
-  const needsMoreV1Subjects = nonNeutV1Tokens.size < activeVerbCount;
+  const needsMoreV1Subjects = hasCoordTok ? (nonNeutV1Tokens.size === 0) : (nonNeutV1Tokens.size < activeVerbCount);
   // Panini 1.4.105/1.4.107: 3rd-person Neuter V1/1 can ONLY be Karta of a Prathama-purusha (3rd-person) active verb!
   const hasPrathamaActive = !hasTinanta || tinNodes.some(x => x.abhihita_str === 'KARTA' && x.purusha === 1);
 
@@ -1169,7 +1170,7 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
         chosen.set(aI, best);
       }
     }
-    return formatV7Output(rec, canonToOrig, selIdx, nodes, mainKriyas, fixedEdges, chosen, h1Meta.length, h2Meta.length, false, buildExplanations(chosen, false, null));
+    return formatV7Output(rec, canonToOrig, selIdx, nodes, liveKriyas, mainKriyas, primaryMain, fixedEdges, chosen, optionsPerTok, h1Meta.length, h2Meta.length, false, buildExplanations(chosen, false, null));
   }
 
   // STAGE 3/4: EXACT GLOBAL AKANKSHA BEAM SOLVER
@@ -1386,10 +1387,150 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
     }
   }
 
-  return formatV7Output(rec, canonToOrig, selIdx, nodes, mainKriyas, fixedEdges, bestAsgn, h1Meta.length, h2Meta.length, usedH3, buildExplanations(bestAsgn, usedH3, null));
+  return formatV7Output(rec, canonToOrig, selIdx, nodes, liveKriyas, mainKriyas, primaryMain, fixedEdges, bestAsgn, optionsPerTok, h1Meta.length, h2Meta.length, usedH3, buildExplanations(bestAsgn, usedH3, null));
 }
 
-function formatV7Output(rec, canonToOrig, selIdx, nodes, mainKriyas, fixedEdges, chosenAsgn, h1Cnt, h2Cnt, usedH3, explanations) {
+/**
+ * Unified Stage 5 — General Paninian Akanksha Shared-Slot DAG Resolver.
+ * Replaces all per-construction patches with ONE general valency-completion pass over every Kriya-pada:
+ *   1. samAnakartfka (3.4.21 ktvA/lyap, 3.3.158 tumun, coordinated finite verbs): empty KARTA -> inherit main KARTA
+ *   2. Sati-Saptami (2.3.37): empty V7 abhihita slot -> share agreeing V7 subject (ranked by v7 Head 1 Yogyata)
+ *   3. Yogyata-gated shared KARMA (e.g. pustakaM krItvA paWati, pustakaM paWati liKati ca):
+ *      empty KARMA on active Sakarmaka Kriya -> query v7 Head 1 Yogyata(K, KARMA, arg) over bound V2 Karmas;
+ *      share ONLY if neural Yogyata prob >= 0.70 (blocks semantically invalid sharing like BojanaM kftvA gacCati!).
+ */
+function resolveSharedAkankshaSlots(nodes, liveKriyas, mainKriyas, primaryMain, fixedEdges, chosenAsgn, optionsPerTok, canonToOrig, toks) {
+  const sharedEdges = [];
+  const hasCoord = fixedEdges.some(fe => fe.label === 'COORDINATION_CA_VA');
+
+  // Index Pass 1 neural Head 1 Yogyata scores: "kC|aC|LABEL" -> { sc, prob, yogS }
+  const h1Map = new Map();
+  for (const [aC, opts] of optionsPerTok.entries()) {
+    for (const o of opts) {
+      if (o.kind === 'KRIYA') {
+        const key = `${o.parent}|${aC}|${o.label}`;
+        const prev = h1Map.get(key);
+        if (!prev || o.sc > prev.sc) h1Map.set(key, o);
+      }
+    }
+  }
+
+  // Index currently filled roles & bound participants per Kriya in canonical space
+  const kriyaRoles = new Map(liveKriyas.map(k => [k, new Set()]));
+  const kriyaKarta = new Map();
+  const kriyaKarma = new Map();
+  const satiParts = [];
+  const satiSubjMap = new Map();
+
+  for (const kC of liveKriyas) {
+    const kn = nodes[kC];
+    if (!kn.is_tinanta && ['KTA', 'SHATRI', 'SHANAC'].includes(kn.krt_class_str) && kn.node_vibhakti === 7) {
+      satiParts.push(kC);
+    }
+  }
+  const satiSet = new Set(satiParts);
+
+  for (const [aC, v] of chosenAsgn.entries()) {
+    if (v.kind !== 'KRIYA' || !kriyaRoles.has(v.parent)) continue;
+    kriyaRoles.get(v.parent).add(v.label);
+    if (v.label === 'KARTA' || v.label === 'PRAYOJAKA_KARTA') {
+      if (!kriyaKarta.has(v.parent)) kriyaKarta.set(v.parent, aC);
+      if (satiSet.has(v.parent)) satiSubjMap.set(v.parent, aC);
+    } else if (v.label === 'KARMA' || v.label === 'PRADHANA_KARMA') {
+      if (!kriyaKarma.has(v.parent)) kriyaKarma.set(v.parent, aC);
+      if (satiSet.has(v.parent)) satiSubjMap.set(v.parent, aC);
+    }
+  }
+
+  const mainKartaC = (primaryMain !== null && kriyaKarta.has(primaryMain))
+    ? kriyaKarta.get(primaryMain)
+    : mainKriyas.map(k => kriyaKarta.get(k)).find(x => x !== undefined);
+
+  // Pool of V2 Karma arguments bound to chained/coordinated Kriyas (eligible for Yogyata-gated shared Karma)
+  const boundV2Karmas = [];
+  for (const [kC, aC] of kriyaKarma.entries()) {
+    const kn = nodes[kC];
+    if (nodes[aC]?.node_vibhakti === 2 && !satiSet.has(kC)
+        && (kC === primaryMain || kn.krt_class_str === 'KTVA_LYAP' || kn.krt_class_str === 'TUMUN' || (hasCoord && kn.is_tinanta))) {
+      boundV2Karmas.push({ fromK: kC, aC });
+    }
+  }
+
+  const pushShared = (sC, dC, lbl, prob, yogScore, sharedReason) => {
+    const sO = canonToOrig[sC], dO = canonToOrig[dC];
+    sharedEdges.push({
+      src: sO, dst: dO,
+      src_node_id: toks[sO]?.node_id, dst_node_id: toks[dO]?.node_id,
+      src_deva: toks[sO]?.surface_deva || '', dst_deva: toks[dO]?.surface_deva || '',
+      label: lbl,
+      vakya_rel: AI_LABEL_TO_VAKYA_REL[lbl] || 'karta',
+      arc_prob: Number(prob.toFixed(4)),
+      rel_prob: Number(prob.toFixed(4)),
+      v7_score: yogScore !== undefined ? Number(yogScore.toFixed(4)) : undefined,
+      paniniResolved: true,
+      isSecondaryDag: true,
+      sharedReason,
+    });
+  };
+
+  for (const kC of liveKriyas) {
+    const kn = nodes[kC];
+    const roles = kriyaRoles.get(kC);
+    const hasKarta = roles.has('KARTA') || roles.has('PRAYOJAKA_KARTA');
+    const hasKarma = roles.has('KARMA') || roles.has('PRADHANA_KARMA') || roles.has('GAUNA_KARMA');
+
+    // (1) samAnakartfka Shared KARTA (3.4.21 ktvA/lyap, 3.3.158 tumun, coordinated finite verbs)
+    if (!hasKarta && mainKartaC !== undefined) {
+      const isSubShare = kn.krt_class_str === 'KTVA_LYAP' || kn.krt_class_str === 'TUMUN';
+      const isCoordTin = hasCoord && kn.is_tinanta && kn.abhihita_str === 'KARTA';
+      if (isSubShare || isCoordTin) {
+        pushShared(
+          kC, mainKartaC, 'KARTA', 0.99, undefined,
+          isSubShare ? 'Panini 3.4.21/3.3.158 samAnakartfka (shared Karta)' : 'Coordinated Kriya (shared Karta)'
+        );
+      }
+    }
+
+    // (2) Sati-Saptami (2.3.37) Shared V7 Subject (ranked by v7 Head 1 Yogyata if multiple agreeing V7 nouns exist)
+    if (satiSet.has(kC) && !satiSubjMap.has(kC) && satiSubjMap.size > 0) {
+      const lbl = kn.abhihita_str === 'KARMA' ? 'KARMA' : 'KARTA';
+      let bestCand = null;
+      for (const aC of new Set(satiSubjMap.values())) {
+        const an = nodes[aC];
+        const l1 = an.node_linga_used, l2 = kn.node_linga_used;
+        const v7LingaMatch = (l1 === l2) || ((l1 === 1 || l1 === 3) && (l2 === 1 || l2 === 3));
+        if (an.node_vibhakti === 7 && an.node_vacana === kn.node_vacana && v7LingaMatch) {
+          const h1 = h1Map.get(`${kC}|${aC}|${lbl}`);
+          const sc = h1 ? h1.sc : 0.0;
+          if (!bestCand || sc > bestCand.sc) bestCand = { aC, sc, prob: h1 ? Math.max(0.85, h1.prob) : 0.95 };
+        }
+      }
+      if (bestCand) {
+        pushShared(kC, bestCand.aC, lbl, bestCand.prob, bestCand.sc, `Panini 2.3.37 Shared Sati-Saptami (${lbl} ★)`);
+      }
+    }
+
+    // (3) Yogyata-Gated Shared KARMA across chained/coordinated Sakarmaka Kriyas (e.g. pustakaM krItvA paWati)
+    const isChainKriya = kC === primaryMain || kn.krt_class_str === 'KTVA_LYAP' || kn.krt_class_str === 'TUMUN' || (hasCoord && kn.is_tinanta);
+    if (!hasKarma && !satiSet.has(kC) && isChainKriya && kn.karmakatva_str === 'SAKARMAKA' && kn.abhihita_str === 'KARTA' && boundV2Karmas.length > 0) {
+      let bestSharedK = null;
+      for (const { fromK, aC } of boundV2Karmas) {
+        if (fromK === kC) continue;
+        const h1 = h1Map.get(`${kC}|${aC}|KARMA`);
+        if (h1 && h1.prob >= 0.70 && (!bestSharedK || h1.sc > bestSharedK.sc)) {
+          bestSharedK = { aC, sc: h1.sc, prob: h1.prob };
+        }
+      }
+      if (bestSharedK) {
+        pushShared(kC, bestSharedK.aC, 'KARMA', bestSharedK.prob, bestSharedK.sc, `v7 Yogyata Shared Karma (${Math.round(bestSharedK.prob * 100)}%)`);
+      }
+    }
+  }
+
+  return sharedEdges;
+}
+
+function formatV7Output(rec, canonToOrig, selIdx, nodes, liveKriyas, mainKriyas, primaryMain, fixedEdges, chosenAsgn, optionsPerTok, h1Cnt, h2Cnt, usedH3, explanations) {
   const toks = rec.tokens || [];
   const edges = [];
   for (const fe of fixedEdges) {
@@ -1420,7 +1561,10 @@ function formatV7Output(rec, canonToOrig, selIdx, nodes, mainKriyas, fixedEdges,
       paniniResolved: true,
     });
   }
-  edges.sort((a, b) => (a.src !== b.src ? a.src - b.src : a.dst - b.dst));
+  // Stage 5: Unified Paninian Shared-Akanksha DAG Layer
+  const sharedDagEdges = resolveSharedAkankshaSlots(nodes, liveKriyas, mainKriyas, primaryMain, fixedEdges, chosenAsgn, optionsPerTok, canonToOrig, toks);
+  for (const se of sharedDagEdges) edges.push(se);
+  edges.sort((a, b) => ((a.isSecondaryDag ? 1 : 0) - (b.isSecondaryDag ? 1 : 0)) || (a.src !== b.src ? a.src - b.src : a.dst - b.dst));
 
   const kartaSrcs = new Set(edges.filter(e => e.label === 'KARTA' || e.label === 'PRAYOJAKA_KARTA').map(e => e.src));
   const karmaSrcs = new Set(edges.filter(e => e.label === 'KARMA' || e.label === 'PRADHANA_KARMA' || e.label === 'GAUNA_KARMA').map(e => e.src));
@@ -1685,7 +1829,7 @@ export function applyV7PredictionToGraph(graph, v7Result, recompileFn) {
     const srcNode = nodeById.get(sId);
     const dstNode = nodeById.get(dId);
     if (!srcNode || !dstNode) continue;
-    if (handledDsts.has(dId)) continue;
+    if (handledDsts.has(dId) && !aiE.isSecondaryDag) continue;
 
     // Canonical /vakya/ direction for visheshana-Kridanta (apahartAraM, dAtAraM, paWan, piban):
     // /vakya/ draws: Kridanta --[samanadhikarana]--> HeadNoun (e.g. apahartAraM --[samanadhikarana]--> SrIrAmaM)
@@ -1701,7 +1845,7 @@ export function applyV7PredictionToGraph(graph, v7Result, recompileFn) {
         aiConfidence: aiE.rel_prob,
         reason: `v7 Samarthya (${aiE.label} ${Math.round(aiE.rel_prob * 100)}%)`,
       });
-      handledDsts.add(dId);
+      if (!aiE.isSecondaryDag) handledDsts.add(dId);
       if (!prev || prev.targetId !== sId) {
         applied++;
         changes.push(`v7 Samarthya: ${dstNode.surface} --[samanadhikarana]--> ${srcNode.surface}`);
@@ -1710,44 +1854,29 @@ export function applyV7PredictionToGraph(graph, v7Result, recompileFn) {
     }
 
     const rel = AI_LABEL_TO_VAKYA_REL[aiE.label] || 'visheshana';
-    const prev = graph.edges.find(e => e.targetId === dId && e.relation !== 'karta' || (e.targetId === dId && e.sourceId === sId));
-    const isAbh = (rel === 'karta' && srcNode.role === 'kriya' && !['tin_karmani', 'tin_bhave', 'krt_kta', 'krt_tavyat', 'krt_aniyar'].includes(srcNode.manifestMode))
-      || (rel === 'karma' && srcNode.role === 'kriya' && ['tin_karmani', 'krt_kta', 'krt_tavyat', 'krt_aniyar'].includes(srcNode.manifestMode));
+    const isSubKriya = srcNode.role === 'kriya' && ['sub_ktva', 'sub_lyap', 'sub_tumun'].includes(srcNode.manifestMode);
+    const isAbh = !isSubKriya && (
+      (rel === 'karta' && srcNode.role === 'kriya' && !['tin_karmani', 'tin_bhave', 'krt_kta', 'krt_tavyat', 'krt_aniyar', 'sati_kta_karma'].includes(srcNode.manifestMode))
+      || (rel === 'karma' && srcNode.role === 'kriya' && ['tin_karmani', 'krt_kta', 'krt_tavyat', 'krt_aniyar', 'sati_kta_karma'].includes(srcNode.manifestMode))
+    );
     newEdges.push({
       sourceId: sId,
       targetId: dId,
       relation: rel,
       isAbhihita: isAbh,
+      isSecondaryDag: Boolean(aiE.isSecondaryDag),
       aiVerified: true,
       aiConfidence: aiE.rel_prob,
       v7Score: aiE.v7_score,
-      reason: `PaniniGraph v7 (${aiE.label}${aiE.v7_score !== undefined ? `, yogyata=${aiE.v7_score}` : ''})`,
+      reason: aiE.isSecondaryDag
+        ? (aiE.sharedReason || `Shared Akanksha (${aiE.label})`)
+        : `PaniniGraph v7 (${aiE.label}${aiE.v7_score !== undefined ? `, yogyata=${aiE.v7_score}` : ''})`,
     });
-    handledDsts.add(dId);
+    if (!aiE.isSecondaryDag) handledDsts.add(dId);
     const oldExact = graph.edges.find(e => e.targetId === dId && e.sourceId === sId && e.relation === rel);
     if (!oldExact) {
       applied++;
       changes.push(`v7 Yogyata: ${srcNode.surface} --[${rel}]--> ${dstNode.surface}`);
-    }
-  }
-
-  // Propagate shared Karta to ktvA/lyap/tumun sub-kriyas (Panini 3.4.21 samAnakartfkayoH pUrvakAle)
-  const mainKartaEdge = newEdges.find(e => e.relation === 'karta' && nodeById.get(e.sourceId)?.kriyaRole === 'primary');
-  if (mainKartaEdge) {
-    for (const n of graph.nodes) {
-      if (n.role === 'kriya' && ['sub_ktva', 'sub_lyap', 'sub_tumun'].includes(n.manifestMode)) {
-        const hasKarta = newEdges.some(e => e.sourceId === n.id && e.relation === 'karta');
-        if (!hasKarta) {
-          newEdges.push({
-            sourceId: n.id,
-            targetId: mainKartaEdge.targetId,
-            relation: 'karta',
-            isAbhihita: false,
-            aiVerified: true,
-            reason: 'समानकर्तृकयोः (३.४.२१) shared Karta',
-          });
-        }
-      }
     }
   }
 

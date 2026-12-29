@@ -1230,7 +1230,7 @@ import {
 import {
   PaniniGraphV7Client as PaniniGraphClient,
   applyV7PredictionToGraph as applyAIPredictionToGraph,
-} from './paninigraph_v7_client.js?v=20261229v71';
+} from './paninigraph_v7_client.js?v=20261229v71c';
 
 (function () {
   'use strict';
@@ -2096,9 +2096,9 @@ import {
       const x1 = src.x + ux * rSrc, y1 = src.y + uy * rSrc;
       const x2 = tgt.x - ux * rTgt, y2 = tgt.y - uy * rTgt;
 
-      // Slight perpendicular bow for shared-कर्ता or secondary edges so overlapping arrows stay crisp!
-      const isSharedKarta = (src.role === 'kriya' && src.kriyaRole === 'sub' && e.relation === 'karta');
-      const bow = isSharedKarta ? -36 : (e.relation === 'samanadhikarana' ? 24 : 0);
+      // Slight perpendicular bow for shared-Akanksha DAG edges so overlapping arrows stay crisp!
+      const isSharedEdge = Boolean(e.isSecondaryDag) || (src.role === 'kriya' && src.kriyaRole === 'sub' && e.relation === 'karta');
+      const bow = isSharedEdge ? -36 : (e.relation === 'samanadhikarana' ? 24 : 0);
       const nx = -uy * bow, ny = ux * bow;
       const cx = (x1 + x2) / 2 + nx;
       const cy = (y1 + y2) / 2 + ny;
@@ -2106,10 +2106,10 @@ import {
       const my = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
 
       const statusMark = e.source === 'override' ? '✓ ' : '~ ';
-      const lblText = (isSharedKarta ? 'shared ' : statusMark) + rel.sa + (e.isAbhihita ? ' ★' : '');
+      const lblText = (isSharedEdge ? 'shared ' : statusMark) + rel.sa + (e.isAbhihita ? ' ★' : '');
       const pillW = Math.max(84, lblText.length * 8.2 + 18);
-      const strokeW = isSel ? 3.5 : (e.isAbhihita ? 3 : (isSharedKarta ? 1.8 : 2.1));
-      const dash = e.source === 'override' ? '' : (isSharedKarta ? 'stroke-dasharray="4,5"' : (e.isAbhihita ? 'stroke-dasharray="8,3"' : 'stroke-dasharray="5,4"'));
+      const strokeW = isSel ? 3.5 : (e.isAbhihita ? 3 : (isSharedEdge ? 1.8 : 2.1));
+      const dash = e.source === 'override' ? '' : (isSharedEdge ? 'stroke-dasharray="4,5"' : (e.isAbhihita ? 'stroke-dasharray="8,3"' : 'stroke-dasharray="5,4"'));
 
       return (
         '<g class="svg-edge" data-edge-id="' + e.id + '">' +
