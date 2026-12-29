@@ -2053,11 +2053,33 @@ export function applyAIPredictionToGraph(graph, aiRes, recompileFn = null) {
 
     // Grammatical Sanity Guard 2: Canonical /vakya/ schema represents Viśeṣaṇa-Kṛdantas (तृच्/ण्वुल्/शतृँ/शानच्)
     // as visheshana_kriya --[samanadhikarana ★]--> entity, NOT reversed entity --[visheshana]--> visheshana_kriya!
+    // If AI identifies a different host Entity (e.g. श्रीरामम् instead of a mis-attached noun), re-point the canonical
+    // samānādhikaraṇa ★ edge to AI's host Entity (guarded by Vidyut recompilation)!
     if (dstNode?.role === 'kriya' && dstNode.kriyaRole === 'visheshana' && bestAi.vakya_rel === 'visheshana') {
       const existingSam = graph.edges.find(e => e.sourceId === dstId && e.targetId === bestAi.src_node_id && e.relation === 'samanadhikarana');
       if (existingSam) {
         existingSam.aiBacked = true;
         log.push(`Confirmed canonical samānādhikaraṇa ★: ${bestAi.dst_deva} -> ${bestAi.src_deva}`);
+      } else if (srcN?.role === 'entity' && bestAi.arc_prob >= 0.70 && bestAi.rel_prob >= 0.70) {
+        const oldSam = graph.edges.find(e => e.sourceId === dstId && e.relation === 'samanadhikarana');
+        if (oldSam && oldSam.source !== 'override') {
+          const prevTarget = oldSam.targetId;
+          oldSam.targetId = srcN.id;
+          const nextScore = scoreGraph(graph);
+          if (nextScore.matched >= curScore.matched) {
+            curScore = nextScore;
+            oldSam.aiBacked = true;
+            applied++;
+            log.push(`Re-targeted samānādhikaraṇa ★: ${bestAi.dst_deva} -> ${bestAi.src_deva} (${Math.round(bestAi.rel_prob * 100)}%)`);
+          } else {
+            oldSam.targetId = prevTarget;
+            guarded++;
+            log.push(`Recompile guard kept rule samānādhikaraṇa host for ${bestAi.dst_deva}`);
+          }
+        } else {
+          guarded++;
+          log.push(`Preserved canonical samānādhikaraṇa direction for ${bestAi.dst_deva}`);
+        }
       } else {
         guarded++;
         log.push(`Preserved canonical samānādhikaraṇa direction for ${bestAi.dst_deva}`);

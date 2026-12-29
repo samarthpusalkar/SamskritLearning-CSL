@@ -1226,11 +1226,11 @@ import {
   refreshInferredEdges,
   recompileGraphToVakya,
   splitPrefixes,
-} from './parser.js?v=20261229m';
+} from './parser.js?v=20261229n';
 import {
   PaniniGraphClient,
   applyAIPredictionToGraph,
-} from './paninigraph_client.js?v=20261229v6rc2b';
+} from './paninigraph_client.js?v=20261229v6rc2c';
 
 (function () {
   'use strict';
@@ -5172,6 +5172,7 @@ import {
         PaniniEngine.loadShabdaKosh(),
         PaniniEngine.loadSubantaReverse().catch(() => {}),
         PaniniEngine.loadFullKosha().catch(() => {}),
+        PaniniEngine.loadGanapatha().catch(() => {}),
         PaniniEngine.loadEnglishGloss().catch(() => {}),
       ]);
       state.ready = true;
