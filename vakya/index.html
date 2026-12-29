@@ -1089,6 +1089,7 @@ svg#karaka-svg {
         <button id="tab-mode-create" class="mode-tab" type="button">🎨 Create Tree / Graph From Scratch</button>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button id="btn-open-pb-top" class="btn primary sm" type="button" title="Open Pada Builder Studio — chain Upasargas, Sanādi Dhātus, Nāma-Dhātus, Kṛdantas, Taddhitas, Strī & Samāsa">✨ Pada Builder</button>
         <button id="btn-ai-model" class="ai-btn" type="button" title="Load client-side PaniniGraph-70M v5.1 / v6.0-rc1 (87 MB INT8 ONNX + Primary-Sense Amarakosha, 32k vocab, MFVI + Nested Samasa, cached locally)">🧠 AI: PaniniGraph v5.1 (87 MB)</button>
         <span id="engine-badge" class="engine-badge loading">⏳ Loading Vidyut WASM…</span>
       </div>
@@ -1121,6 +1122,7 @@ svg#karaka-svg {
         <button type="button" class="palette-btn" data-palette="subkriya">🧩 Sub-Kriyā (क्त्वा/ल्यप्/तुमुँन्/सति)</button>
         <button type="button" class="palette-btn" data-palette="vishkriya">🌿 विशेषण-कृदन्त (तृच्/ण्वुल्/शतृँ)</button>
         <button type="button" class="palette-btn" data-palette="avyaya">📌 Avyaya</button>
+        <button type="button" class="btn primary sm" id="btn-open-pb-create" title="Open Pada Builder to build & chain Sanādi Dhātus, Kṛdantas, Taddhitas, Strī & Samāsa">✨ Pada Builder</button>
         <span style="color:var(--border-strong);">|</span>
         <button type="button" class="palette-btn" id="btn-connect-mode" title="Click Source node, then Target node to draw a semantic relation arrow">🔗 Connect Nodes</button>
         <button type="button" class="palette-btn danger" id="btn-delete-selected" title="Delete currently selected node or arrow">🗑 Delete Selected</button>
@@ -1425,7 +1427,15 @@ import {
   function renderManifestBar() {
     const bar = document.getElementById('manifest-bar');
     const g = state.graph;
-    if (!g || !g.nodes.length) { bar.innerHTML = ''; return; }
+    if (!g || !g.nodes.length) {
+      bar.innerHTML =
+        '<div class="manifest-row">' +
+          '<span class="bar-lbl">Blank Canvas — start building your sentence graph:</span>' +
+          '<button type="button" class="btn primary sm" id="btn-open-pb-new">✨ Open Pada Builder (Chain Dhātu / Prātipadika)</button>' +
+        '</div>';
+      bar.querySelector('#btn-open-pb-new')?.addEventListener('click', () => openPadaBuilder(null));
+      return;
+    }
 
     const kriyas = g.nodes.filter(n => n.role === 'kriya');
     const primary = g.nodes.find(n => n.id === g.primaryKriyaId) || kriyas[0];
@@ -4610,8 +4620,10 @@ import {
   }
 
   function addPadaBuilderAsNewNode(derived) {
+    if (!state.graph) {
+      state.graph = { rawText: '', primaryKriyaId: null, krtyaKartaVib: 2, nodes: [], edges: [] };
+    }
     const g = state.graph;
-    if (!g) return;
     const word = derived.activeForm?.deva || pbState.stem;
     if (!word) return;
     const nid = 'n_pb_' + Date.now();
@@ -5016,6 +5028,12 @@ import {
       else renderAIBar();
     }
   });
+
+  document.getElementById('btn-open-pb-top')?.addEventListener('click', () => {
+    const selNode = (state.selectedType === 'node' && state.graph) ? state.graph.nodes.find(x => x.id === state.selectedId) : null;
+    openPadaBuilder(selNode || null);
+  });
+  document.getElementById('btn-open-pb-create')?.addEventListener('click', () => openPadaBuilder(null));
 
   document.getElementById('btn-parse').addEventListener('click', () => {
     state.activeSampleId = '';
