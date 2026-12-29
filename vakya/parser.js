@@ -886,28 +886,42 @@ export function parseVakyaToGraph(rawText) {
     return false;
   };
   const FINITE_VERB_HINT = /(ति|तः|न्ति|सि|थः|थ|मि|वः|मः|ते|न्ते|तु|ताम्|न्ताम्|न्तु|स्व|ध्वम्|ेत|ेरन्|ेत्|ेयुः)$/;
+  const CANONICAL_SANDHI_SPLITS = {
+    'नास्ति': ['न', 'अस्ति'],
+    'नैव': ['न', 'एव'],
+    'नेति': ['न', 'इति'],
+    'नाहम्': ['न', 'अहम्'],
+    'मास्तु': ['मा', 'अस्तु'],
+  };
   const tryDeterministicSandhiSplit = (tokDeva, nextTokDeva) => {
     const nw = normAnusvara(tokDeva);
+    if (CANONICAL_SANDHI_SPLITS[nw]) {
+      return CANONICAL_SANDHI_SPLITS[nw].map(t => ({ text: t, isQuoted: false, sandhiFrom: tokDeva }));
+    }
     if (isVerifiedStandalone(nw)) return null;
     // Protect live-traced finite Tinantas (e.g. त्रायते, अधितिष्ठति, उपवसति, पाययति, जयते) from bogus Sandhi splitting!
     if (FINITE_VERB_HINT.test(nw) && PaniniEngine.reverseTraceTinantaLive?.(nw)?.length > 0) return null;
-    // Also skip if analyzeSubanta finds a verified Kośa stem or valid Samāsa compound (e.g. सिंहासनम्, राजपुत्रः)
+    // Also skip if analyzeSubanta finds a verified non-Vocative Kośa stem or valid Samāsa compound (e.g. सिंहासनम्, राजपुत्रः)
     const subCheck = analyzeSubanta(nw);
-    const hasKnownStem = subCheck.some(c => c.verified && (
+    const hasKnownStem = subCheck.some(c => c.verified && c.vibhakti !== 7 && (
       c.source === 'subanta-index' || c.source === 'samasa-tail-2.4.26'
       || PaniniEngine.shabdas?.some(x => x.w === c.stem)
       || PaniniEngine.koshaFull?.[c.stem]
-      || (c.stem && c.stem.length >= 5 && PaniniEngine.analyzeSamasaAndVyutpatti?.(c.stem)?.isSamasa)
+      || (c.stem && c.stem.length >= 5 && !/[ैौ]/.test(c.stem) && PaniniEngine.analyzeSamasaAndVyutpatti?.(c.stem)?.isSamasa)
     ));
     if (hasKnownStem) return null;
 
     const slp = devaToSlp1(nw);
-    // Rule A: Visarga-o restoration before voiced consonant (6.1.114 हशि च: भूयो → भूयः, रामो → रामः)
+    // Rule A: Visarga-o restoration before voiced consonant (6.1.114 हशि च: भूयो → भूयः, रामो → रामः, परमो → परमः)
     if (slp.endsWith('o') && nextTokDeva) {
       const nextFirst = devaToSlp1(nextTokDeva)[0];
       if (VOICED_CONS.has(nextFirst)) {
         const visDeva = slp1ToDeva(slp.slice(0, -1) + 'aH');
-        if (isVerifiedStandalone(visDeva)) {
+        const visOk = isVerifiedStandalone(visDeva)
+          || analyzeSubanta(visDeva).some(c => c.verified && c.vibhakti !== 7 && (
+            PaniniEngine.koshaFull?.[c.stem] || PaniniEngine.shabdas?.some(x => x.w === c.stem)
+          ));
+        if (visOk) {
           return [{ text: visDeva, isQuoted: false, sandhiFrom: tokDeva }];
         }
       }

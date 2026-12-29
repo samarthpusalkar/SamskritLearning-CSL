@@ -1226,11 +1226,11 @@ import {
   refreshInferredEdges,
   recompileGraphToVakya,
   splitPrefixes,
-} from './parser.js?v=20261229t';
+} from './parser.js?v=20261229u';
 import {
   PaniniGraphV7Client as PaniniGraphClient,
   applyV7PredictionToGraph as applyAIPredictionToGraph,
-} from './paninigraph_v7_client.js?v=20261229v7c';
+} from './paninigraph_v7_client.js?v=20261229v7d';
 
 (function () {
   'use strict';
@@ -2113,6 +2113,7 @@ import {
 
       return (
         '<g class="svg-edge" data-edge-id="' + e.id + '">' +
+          '<title>' + esc(e.reason || rel.sa) + '</title>' +
           '<path d="M ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Q ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" ' +
             'fill="none" stroke="' + rel.color + '" stroke-width="' + strokeW + '" ' + dash + ' marker-end="url(#' + markerPrefix + rel.key + ')"/>' +
           '<g class="svg-edge-lbl" data-edge-id="' + e.id + '" transform="translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ')">' +
@@ -2180,13 +2181,21 @@ import {
       const h = 66;
 
       const isConnSrc = connMode && connSrcId === n.id;
+      const isUnverifiedOov = n.role === 'entity' && Array.isArray(n.candidates) && n.candidates.length > 0 && n.candidates.every(c => !c.verified);
       return (
         '<g class="svg-node" data-node-id="' + n.id + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
+          (isUnverifiedOov ? '<title>Unverified word (OOV stem or possible spelling typo — click to inspect/override)</title>' : '') +
           (isConnSrc ? '<rect x="' + (-w / 2 - 5) + '" y="' + (-h / 2 - 5) + '" width="' + (w + 10) + '" height="' + (h + 10) + '" rx="17" fill="none" stroke="#1B428A" stroke-width="2.5" stroke-dasharray="6 4"/>' : '') +
           '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="13" ' +
-            'fill="' + (isSel ? rel.bg : (isUnexpectedDiff ? '#FFFBEB' : (changed ? '#F0FDF4' : '#FFFFFF'))) + '" stroke="' + (isSel ? rel.color : (isUnexpectedDiff ? '#D97706' : (changed ? '#166534' : '#CBBCA6'))) + '" stroke-width="' + (isSel ? 3 : 1.9) + '"/>' +
+            'fill="' + (isSel ? rel.bg : ((isUnexpectedDiff || isUnverifiedOov) ? '#FFFBEB' : (changed ? '#F0FDF4' : '#FFFFFF'))) + '" stroke="' + (isSel ? rel.color : ((isUnexpectedDiff || isUnverifiedOov) ? '#D97706' : (changed ? '#166534' : '#CBBCA6'))) + '" stroke-width="' + (isSel ? 3 : 1.9) + '"' + (isUnverifiedOov && !isSel ? ' stroke-dasharray="5,3"' : '') + '/>' +
           '<text x="0" y="2" text-anchor="middle" font-family="Shobhika, serif" font-size="22" font-weight="700" fill="#1D1B18">' + esc(dispWord) + '</text>' +
           '<text x="0" y="22" text-anchor="middle" font-family="Shobhika, serif" font-size="12.5" font-weight="700" fill="#6C6459">' + esc(sub) + '</text>' +
+          (isUnverifiedOov
+            ? '<g transform="translate(0,' + (h / 2 + 1) + ')">' +
+                '<rect x="-36" y="-8" width="72" height="16" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>' +
+                '<text x="0" y="3" text-anchor="middle" font-size="9" font-weight="800" fill="#B45309">⚠ OOV</text>' +
+              '</g>'
+            : '') +
           (changed
             ? '<g transform="translate(' + (-w / 2 + 28) + ',' + (-h / 2) + ')">' +
                 '<rect x="-28" y="-9" width="56" height="18" rx="9" fill="' + (isUnexpectedDiff ? '#D97706' : '#166534') + '"/>' +

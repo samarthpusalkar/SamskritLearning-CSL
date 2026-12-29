@@ -88,7 +88,47 @@ const TRILINGA_ADJ_STEMS = new Set([
   'pApa', 'puRya', 'hita', 'ahita', 'yogya', 'kuSala', 'nipuRa', 'vidvas',
   'paRqita', 'mUrKa', 'Dfzwa', 'SAnta', 'krudDa', 'prIta', 'duHKita', 'suKita',
   'pItAmbara', 'caturBuja', 'nIlakaRWa', 'mahAbAhu', 'daSAnana', 'jitendriya',
-  'kftakftya', 'prAptakAla', 'DarmAtman', 'mahAtman', 'lokABirAma',
+  'kftakftya', 'prAptakAla', 'DarmAtman', 'mahAtman', 'lokABirAma', 'parama', 'kARa', 'KaYja',
+]);
+
+// Audited v7.0 Amarakosha ontology overlay (24 verified mismatches/omissions reported in v7_1_upgrade_prompt.txt)
+const V7_ONTOLOGY_PATCHES = {
+  vidyAlaya: [ONTOLOGY_TO_ID.O6_PLACE_SPACE],
+  pAWaSAlA: [ONTOLOGY_TO_ID.O6_PLACE_SPACE],
+  cikitsAlaya: [ONTOLOGY_TO_ID.O6_PLACE_SPACE],
+  ayoDyA: [ONTOLOGY_TO_ID.O6_PLACE_SPACE],
+  citrakUwa: [ONTOLOGY_TO_ID.O6_PLACE_SPACE],
+  kASi: [ONTOLOGY_TO_ID.O6_PLACE_SPACE],
+  kASI: [ONTOLOGY_TO_ID.O6_PLACE_SPACE],
+  vEkuRWa: [ONTOLOGY_TO_ID.O6_PLACE_SPACE],
+  mAMsa: [ONTOLOGY_TO_ID.O9_SUBSTANCE_DRAVYA],
+  modaka: [ONTOLOGY_TO_ID.O9_SUBSTANCE_DRAVYA],
+  dugDa: [ONTOLOGY_TO_ID.O9_SUBSTANCE_DRAVYA],
+  siMhAsana: [ONTOLOGY_TO_ID.O5_TOOL_WEAPON_ARTIFACT],
+  kARa: [ONTOLOGY_TO_ID.O10_QUALITY_GUNA],
+  KaYja: [ONTOLOGY_TO_ID.O10_QUALITY_GUNA],
+  parama: [ONTOLOGY_TO_ID.O10_QUALITY_GUNA],
+  satya: [ONTOLOGY_TO_ID.O10_QUALITY_GUNA, ONTOLOGY_TO_ID.O13_ABSTRACT_VALUE_GOAL],
+  Bikzuka: [ONTOLOGY_TO_ID.O1_HUMAN_DEVA],
+  tApasa: [ONTOLOGY_TO_ID.O1_HUMAN_DEVA],
+  santoza: [ONTOLOGY_TO_ID.O13_ABSTRACT_VALUE_GOAL],
+  vinaya: [ONTOLOGY_TO_ID.O13_ABSTRACT_VALUE_GOAL],
+  kzuDA: [ONTOLOGY_TO_ID.O13_ABSTRACT_VALUE_GOAL],
+  paropakAra: [ONTOLOGY_TO_ID.O13_ABSTRACT_VALUE_GOAL],
+  ahiMsA: [ONTOLOGY_TO_ID.O13_ABSTRACT_VALUE_GOAL],
+  pApa: [ONTOLOGY_TO_ID.O13_ABSTRACT_VALUE_GOAL],
+};
+
+// Passive perception/naming/calling verbs that license V1 VIDHEYA_VISHESHANA in Karmani (e.g. muniH tApasaH dfSyate)
+const PASSIVE_PRED_DHATUS = new Set([
+  'DHATU:01.1143', // dfS (dfSyate)
+  'DHATU:04.0073', // man (manyate)
+  'DHATU:02.0058', // vac (ucyate)
+  'DHATU:09.0043', // jYA (jYAyate)
+  'DHATU:02.0039', // brU (ucyate/brUyate)
+  'DHATU:10.0389', // kaT (kaTyate)
+  'DHATU:10.0391', // gaR (gaRyate)
+  'DHATU:08.0010', // kf (kriyate)
 ]);
 const BAHUVRIHI_STEMS = new Set([
   'pItAmbara', 'caturBuja', 'nIlakaRWa', 'mahAbAhu', 'daSAnana', 'jitendriya',
@@ -259,9 +299,9 @@ function backfillOntologyVec(ontCls, stem, surfaceSlp1, tailOnt, ontMap, isVerba
   // Verbal Kridantas (ktvA, tumun, kta, ktavatu, Satf, SAnac, kritya) use zero ontology matching v7 training!
   if (isVerbalKrt) return vec;
 
-  // Prefer Primary-Sense Amarakosha 28k FIRST (so noisy rule-glosses like putra->O12 don't pollute v7!)
+  // Prefer audited ontology patch -> Primary-Sense Amarakosha 28k (so noisy rule-glosses don't pollute v7!)
   const stC = canonicalizeSlp1Surface(stem);
-  let mapped = ontMap?.[stem] || ontMap?.[stC] || null;
+  let mapped = V7_ONTOLOGY_PATCHES[stem] || V7_ONTOLOGY_PATCHES[stC] || ontMap?.[stem] || ontMap?.[stC] || null;
   if (!mapped && ontMap && surfaceSlp1) {
     const surfC = canonicalizeSlp1Surface(surfaceSlp1);
     for (const [suf, addCh] of SUF_FALLBACKS) {
@@ -522,6 +562,8 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
   }
   const activeVerbCount = Math.max(1, tinNodes.filter(x => x.abhihita_str === 'KARTA').length);
   const needsMoreV1Subjects = nonNeutV1Tokens.size < activeVerbCount;
+  // Panini 1.4.105/1.4.107: 3rd-person Neuter V1/1 can ONLY be Karta of a Prathama-purusha (3rd-person) active verb!
+  const hasPrathamaActive = !hasTinanta || tinNodes.some(x => x.abhihita_str === 'KARTA' && x.purusha === 1);
 
   // Detect strong fixed-gender V2 nominals (to guide Trilinga/multi-gender adjective gender choice, position-free!)
   const fixedNounV2Lingas = new Set();
@@ -647,6 +689,9 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
           const vacMatchesVerb = !mainVacanas.size || mainVacanas.has(cn.node_vacana);
           if (mainPassive && !mainActive && nonNeutV1Tokens.size === 0 && vacMatchesVerb) {
             sc += cn.node_vibhakti === 1 ? 4.5 : -2.0;
+          } else if (mainActive && !mainPassive && !hasPrathamaActive) {
+            // Strictly Madhyama/Uttama (2nd/1st-person) active verb (mA kuru pApaM, vanaM gacCAmi) -> 3rd-person Neuter MUST be V2 KARMA (1.4.105/1.4.107)!
+            sc += cn.node_vibhakti === 2 ? 5.0 : -3.0;
           } else if (mainActive && !mainPassive && nonNeutV1Tokens.size === 0 && vacMatchesVerb) {
             // ZERO non-neuter V1 nominals exist anywhere in the sentence (e.g. sUrye udite kamalaM vikasati) -> V1 KARTA!
             sc += cn.node_vibhakti === 1 ? 5.5 : -2.5;
@@ -810,7 +855,10 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
       if (vb === 1) {
         if ((kcls === 'KTVA_LYAP' || kcls === 'TUMUN' || nonV7ShatriSet.has(kI)) && mainKriyas.length) legalRoles = [];
         else if (satiSet.has(kI)) legalRoles = [];
-        else if (abhi === 'KARMA') legalRoles = karm === 'DVIKARMAKA' ? ['PRADHANA_KARMA', 'KARMA'] : ['KARMA'];
+        else if (abhi === 'KARMA') {
+          legalRoles = karm === 'DVIKARMAKA' ? ['PRADHANA_KARMA', 'KARMA'] : ['KARMA'];
+          if (PASSIVE_PRED_DHATUS.has(kn.dhatu_str)) legalRoles.push('VIDHEYA_VISHESHANA');
+        }
         else if (abhi === 'BHAVA') legalRoles = [];
         else {
           legalRoles = hasNic ? ['PRAYOJAKA_KARTA', 'KARTA'] : ['KARTA'];
