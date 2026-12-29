@@ -455,7 +455,14 @@ export function analyzeSubanta(surfaceDeva) {
   const deduped = [];
   const svvSeen = new Set();
   for (const c of candidates) {
-    const k = `${c.stem}|${c.vibhakti}|${c.vacana}`;
+    // Preserve distinct (stem, linga, vibhakti, vacana) for Trilinga / multi-gender stems
+    // (e.g. नीलम् m/n V2/1, मधुरम् m/n V2/1, उत्तरम् m/n V2/1, प्रियम् m/n V2/1) so downstream
+    // adjective agreement & neural disambiguation see the true Neuter V2/1 candidate!
+    const koshaMatches = PaniniEngine.shabdas ? PaniniEngine.shabdas.filter(x => x.w === c.stem) : [];
+    const isMultiGender = koshaMatches.some(x => x.l === 't') || new Set(koshaMatches.map(x => x.l)).size > 1;
+    const k = isMultiGender
+      ? `${c.stem}|${c.linga}|${c.vibhakti}|${c.vacana}`
+      : `${c.stem}|${c.vibhakti}|${c.vacana}`;
     if (svvSeen.has(k)) continue;
     svvSeen.add(k);
     deduped.push(c);
