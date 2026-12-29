@@ -285,8 +285,9 @@ export function lookupGlobalAvyaya(wordDeva) {
   if (PRONOUN_REVERSE[norm]) return null;
   if (PaniniEngine.lookupTinanta?.(norm)?.length > 0) return null;
   if (norm.endsWith('म्')) {
-    const baseA = norm.slice(0, -1); // e.g. सत्यम् -> सत्य
+    const baseA = norm.slice(0, -2); // e.g. सत्यम् -> सत्य (note: 'म्' is 2 UTF-16 code units!)
     if (PaniniEngine.shabdas?.some(x => x.w === baseA && x.l !== 'a')) return null;
+    if (PaniniEngine.koshaFull?.[baseA] && !String(PaniniEngine.koshaFull[baseA]).startsWith('a|')) return null;
   }
   return hit;
 }
@@ -434,30 +435,6 @@ export function analyzeSubanta(surfaceDeva) {
     const revHits = PaniniEngine.lookupSubantaReverse(norm);
     if (revHits.length) {
       for (const r of revHits) pushCand(r.stem, r.linga, r.vibhakti, r.vacana, true, 'subanta-index');
-    } else {
-      // Pāṇini 2.4.26 परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः — General compound-tail irregular/consonant-stem lookup!
-      // e.g. सर्वसम्पदाम् = सर्व (Kośa pūrvapada) + सम्पदाम् (सम्पद् f. 6/3 in subanta_reverse) → सर्वसम्पद् f. 6/3!
-      // Works for ANY compound ending in a consonant/irregular stem (महापदाम्, दिव्यवाचाम्, देवराज्ञा, सर्वदिशाम्, etc.)
-      const slpNorm = devaToSlp1(norm);
-      if (slpNorm.length >= 6 && PaniniEngine.koshaFull) {
-        for (let sp = 2; sp <= slpNorm.length - 4; sp++) {
-          const headSlp = slpNorm.slice(0, sp);
-          const tailSlp = slpNorm.slice(sp);
-          const tailHits = PaniniEngine.lookupSubantaReverse(slp1ToDeva(tailSlp));
-          if (!tailHits.length) continue;
-          const headDeva = slp1ToDeva(headSlp);
-          const headValid = !!(PaniniEngine.koshaFull[headDeva] || PaniniEngine.shabdas?.some(x => x.w === headDeva));
-          if (!headValid) continue;
-          for (const th of tailHits) {
-            // Focus on non-a-ending consonant/irregular uttarapadas (सम्पद्, आपद्, वाच्, दिश्, राजन्, आत्मन्, मनस्, गो, पितृ…)
-            // where generic -a/-ā heuristics fail!
-            const tSlp = devaToSlp1(th.stem || '');
-            if (tSlp.endsWith('a') && !tSlp.endsWith('an')) continue;
-            pushCand(headDeva + th.stem, th.linga, th.vibhakti, th.vacana, true, 'samasa-tail-2.4.26');
-          }
-          if (candidates.length) break;
-        }
-      }
     }
   }
 
@@ -540,6 +517,45 @@ export function analyzeSubanta(surfaceDeva) {
         }
       }
       if (matchedHere && h.score > bestScore) bestScore = h.score;
+    }
+  }
+
+  // Pāṇini 2.4.26 परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः — General compound-tail irregular/consonant-stem lookup!
+  // Fires ONLY when no known standalone Kośa stem matched (e.g. सर्वसम्पदाम् = सर्व + सम्पदाम् → सर्वसम्पद् f. 6/3),
+  // never overriding real standalone nouns like मत्स्यः!
+  const hasRealKoshaCand = candidates.some(c =>
+    c.source === 'subanta-index'
+    || PaniniEngine.shabdas?.some(x => x.w === c.stem)
+    || PaniniEngine.koshaFull?.[c.stem]
+  );
+  const PRONOUN_TAIL_STEMS = new Set(['त्यद्', 'तद्', 'यद्', 'एतद्', 'इदम्', 'किम्', 'अस्मद्', 'युष्मद्', 'अदस्']);
+  if (!hasRealKoshaCand && PaniniEngine.subantaReverse && PaniniEngine.koshaFull) {
+    const slpNorm = devaToSlp1(norm);
+    if (slpNorm.length >= 7) {
+      const tailFound = [];
+      for (let sp = 2; sp <= slpNorm.length - 5; sp++) {
+        const headSlp = slpNorm.slice(0, sp);
+        const tailSlp = slpNorm.slice(sp);
+        const tailHits = PaniniEngine.lookupSubantaReverse(slp1ToDeva(tailSlp));
+        if (!tailHits.length) continue;
+        const headDeva = slp1ToDeva(headSlp);
+        const headValid = !!(PaniniEngine.koshaFull[headDeva] || PaniniEngine.shabdas?.some(x => x.w === headDeva));
+        if (!headValid) continue;
+        for (const th of tailHits) {
+          if (PRONOUN_TAIL_STEMS.has(th.stem)) continue;
+          const tSlp = devaToSlp1(th.stem || '');
+          if (tSlp.endsWith('a') && !tSlp.endsWith('an')) continue;
+          tailFound.push({ stem: headDeva + th.stem, linga: th.linga, vibhakti: th.vibhakti, vacana: th.vacana });
+        }
+        if (tailFound.length) break;
+      }
+      if (tailFound.length) {
+        // Put verified 2.4.26 compound-tail candidates FIRST ahead of invented -a/-ā guesses (e.g. सर्वसम्पदा)
+        const prevCands = candidates.splice(0, candidates.length);
+        seen.clear();
+        for (const tf of tailFound) pushCand(tf.stem, tf.linga, tf.vibhakti, tf.vacana, true, 'samasa-tail-2.4.26');
+        for (const pc of prevCands) pushCand(pc.stem, pc.linga, pc.vibhakti, pc.vacana, pc.verified, pc.source);
+      }
     }
   }
 
@@ -1800,7 +1816,7 @@ export function refreshInferredEdges(graph) {
     const src = graph.nodes.find(n => n.id === edge.sourceId);
     const tgt = graph.nodes.find(n => n.id === edge.targetId);
     if (!src || !tgt) continue;
-    if (tgt.role === 'kriya' || edge.relation === 'samanadhikarana' || edge.relation === 'visheshana') continue;
+    if (tgt.role === 'kriya' || edge.relation === 'samanadhikarana' || edge.relation === 'visheshana' || edge.relation === 'upapada') continue;
     if (src.role === 'kriya' && src.kriyaRole === 'sub' && (edge.relation === 'karta' || getManifestMeta(src.manifestMode).kind === 'sati_saptami')) continue;
     const hostKriya = src.role === 'kriya' ? src : primary;
     const d = deduceEdgeForEntity(tgt, hostKriya, graph.nodes);
