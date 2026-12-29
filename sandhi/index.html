@@ -1811,7 +1811,13 @@ import {
     const typeInp = el.querySelector('#quiz-type-in');
     if (typeInp && !state.answered) {
       typeInp.focus();
-      typeInp.addEventListener('keydown', e => { if (e.key === 'Enter') submitTypedAnswer(typeInp.value); });
+      typeInp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          submitTypedAnswer(typeInp.value);
+        }
+      });
       el.querySelector('#btn-submit-typed')?.addEventListener('click', () => submitTypedAnswer(typeInp.value));
     }
     el.querySelector('#btn-fb-next')?.addEventListener('click', nextQuestion);
@@ -1854,17 +1860,6 @@ import {
     saveMastery(state.mastery);
     renderStatsBar();
     renderMasteryGrid();
-  });
-
-  // Keyboard shortcuts in Quiz tab (A/B/C/D for MCQ, Enter for Next Question)
-  window.addEventListener('keydown', e => {
-    if (state.activeTab !== 'quiz') return;
-    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-    if (e.key === 'Enter' && state.answered) { nextQuestion(); return; }
-    if (!state.answered && state.answerStyle === 'mcq' && state.currentQ) {
-      const idx = ['a', 'b', 'c', 'd'].indexOf(e.key.toLowerCase());
-      if (idx !== -1 && state.currentQ.options[idx]) submitChoice(state.currentQ.options[idx]);
-    }
   });
 
   // Initial renders
@@ -2487,7 +2482,7 @@ import {
           '<div style="font-size:13px; color:#2B2620;"><strong>Explanation:</strong> ' + esc(q.explanation) + '</div>' +
           '<div style="font-size:12.5px; color:#14532D;"><strong>🧠 Memory Tip:</strong> ' + esc(q.rule.mnemonic) + '</div>' +
           '<div style="display:flex; gap:8px; margin-top:4px; flex-wrap:wrap;">' +
-            '<button type="button" class="btn primary" id="btn-hfb-next">Next Question →</button>' +
+            '<button type="button" class="btn primary" id="btn-hfb-next">Next Question → (Enter)</button>' +
             '<button type="button" class="btn sm" id="btn-hfb-lab">🧪 Trace in Tripādī Lab</button>' +
           '</div>' +
         '</div>';
@@ -2508,7 +2503,13 @@ import {
     const tInp = el.querySelector('#hquiz-type-in');
     if (tInp && !hState.answered) {
       tInp.focus();
-      tInp.addEventListener('keydown', e => { if (e.key === 'Enter') submitHalTyped(tInp.value); });
+      tInp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          submitHalTyped(tInp.value);
+        }
+      });
       el.querySelector('#btn-hsubmit-typed')?.addEventListener('click', () => submitHalTyped(tInp.value));
     }
     el.querySelector('#btn-hfb-next')?.addEventListener('click', nextHalQuestion);
@@ -2548,6 +2549,36 @@ import {
     saveHalMastery(hState.mastery);
     renderHalStatsBar();
     renderHalMasteryGrid();
+  });
+
+  // Unified Keyboard Shortcuts for BOTH Ac & Hal Quiz Tabs
+  // (Ignores events originating inside INPUT/TEXTAREA/BUTTON so Enter in typed-answer box ONLY checks answer!)
+  window.addEventListener('keydown', e => {
+    const tTag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+    const aTag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toUpperCase() : '';
+    if (tTag === 'INPUT' || tTag === 'TEXTAREA' || aTag === 'INPUT' || aTag === 'TEXTAREA') return;
+
+    if (hState.sandhiTrack === 'ac' && state.activeTab === 'quiz') {
+      if (e.key === 'Enter' && state.answered && tTag !== 'BUTTON') {
+        e.preventDefault();
+        nextQuestion();
+        return;
+      }
+      if (!state.answered && (state.answerStyle === 'mcq' || state.currentQ?.mode === 'identify') && state.currentQ) {
+        const idx = ['a', 'b', 'c', 'd'].indexOf(e.key.toLowerCase());
+        if (idx !== -1 && state.currentQ.options[idx]) submitChoice(state.currentQ.options[idx]);
+      }
+    } else if (hState.sandhiTrack === 'hal' && hState.activeHalTab === 'quiz') {
+      if (e.key === 'Enter' && hState.answered && tTag !== 'BUTTON') {
+        e.preventDefault();
+        nextHalQuestion();
+        return;
+      }
+      if (!hState.answered && (hState.answerStyle === 'mcq' || hState.currentQ?.mode === 'identify' || hState.currentQ?.mode === 'anuvritti') && hState.currentQ) {
+        const idx = ['a', 'b', 'c', 'd'].indexOf(e.key.toLowerCase());
+        if (idx !== -1 && hState.currentQ.options[idx]) submitHalChoice(hState.currentQ.options[idx]);
+      }
+    }
   });
 
   // Boot Hal-Sandhi views
