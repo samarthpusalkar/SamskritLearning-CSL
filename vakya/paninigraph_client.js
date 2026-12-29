@@ -860,6 +860,7 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
       vakya_rel: AI_LABEL_TO_VAKYA_REL[lbl] || 'visheshana',
       arc_prob: Number(ap.toFixed(4)),
       rel_prob: Number(relP.toFixed(4)),
+      secondaryDag: isSecondary,
     });
   }
 
@@ -881,11 +882,16 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
     if (sakKriyas.length >= 2 && sakKriyas.length <= 6) {
       const sakSet = new Set(sakKriyas);
       const v2KarmaEdgeIdxs = [];
+      const seenV2Dst = new Set();
       const kCnt = new Map(sakKriyas.map(k => [k, 0]));
+      // Count ONLY primary tree edges (deduped by dst) — never let a secondary DAG duplicate to the same
+      // V2 noun (e.g. uktvA->santozaM + prAptavAn->santozaM) mask a starved Sakarmaka Kriyā!
       predEdges.forEach((e, ei) => {
+        if (e.secondaryDag) return;
         if (sakSet.has(e.src) && (e.label === 'KARMA' || e.label === 'PRADHANA_KARMA')) {
           const dc = selCands[e.dst].cand;
-          if (dc.pada_kind === 'SUBANTA' && dc.subanta?.pada_vibhakti === 2) {
+          if (dc.pada_kind === 'SUBANTA' && dc.subanta?.pada_vibhakti === 2 && !seenV2Dst.has(e.dst)) {
+            seenV2Dst.add(e.dst);
             v2KarmaEdgeIdxs.push(ei);
             kCnt.set(e.src, (kCnt.get(e.src) || 0) + 1);
           }
@@ -893,15 +899,17 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
       });
       let hasOverloaded = Array.from(kCnt.values()).some(v => v >= 2);
       const hasStarved = Array.from(kCnt.values()).some(v => v === 0);
-      // Also rescue non-adjective V2 nouns (e.g. O6_PLACE_SPACE 'citrakUwaM') mis-attached as VISHESHANA_ATTRIBUTIVE
-      // onto another V2 noun when a Sakarmaka Kriyā (e.g. 'gate') is starved of a Karma!
+      // Also rescue non-adjective V2 nouns (e.g. O6_PLACE_SPACE 'citrakUwaM', O12_KNOWLEDGE_SPEECH 'uttaraM')
+      // mis-attached as VISHESHANA_ATTRIBUTIVE onto another V2 noun when a Sakarmaka Kriyā is starved of a Karma!
       if (hasStarved && !hasOverloaded && v2KarmaEdgeIdxs.length < sakKriyas.length) {
         predEdges.forEach((e, ei) => {
+          if (e.secondaryDag) return;
           if (e.label === 'VISHESHANA_ATTRIBUTIVE') {
             const dc = selCands[e.dst].cand;
             const dsub = dc.pada_kind === 'SUBANTA' ? dc.subanta : null;
             const dOnts = dsub?.ontology_classes || [];
-            if (dsub && dsub.pada_vibhakti === 2 && !dOnts.includes('O10_QUALITY_GUNA') && !v2KarmaEdgeIdxs.includes(ei)) {
+            if (dsub && dsub.pada_vibhakti === 2 && !dOnts.includes('O10_QUALITY_GUNA') && !seenV2Dst.has(e.dst)) {
+              seenV2Dst.add(e.dst);
               v2KarmaEdgeIdxs.push(ei);
               hasOverloaded = true;
             }
@@ -950,10 +958,12 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
         };
         dfs(0, 0, 0, []);
         if (bestAssign) {
+          const assignedDsts = new Set();
           for (const [ki, di] of bestAssign) {
             const kIdx = sakKriyas[ki];
             const ei = v2KarmaEdgeIdxs[di];
             const dIdx = predEdges[ei].dst;
+            assignedDsts.add(dIdx);
             if (predEdges[ei].src !== kIdx || predEdges[ei].label !== 'KARMA') {
               const rOff = (kIdx * T + dIdx) * R;
               const rSlice = new Float64Array(R);
@@ -966,7 +976,13 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
               predEdges[ei].vakya_rel = AI_LABEL_TO_VAKYA_REL.KARMA;
               predEdges[ei].arc_prob = Number(headProbs[kIdx + 1][dIdx].toFixed(4));
               predEdges[ei].rel_prob = Number(rpNew.toFixed(4));
-              predEdges[ei].paniniResolved = true;
+            }
+            predEdges[ei].paniniResolved = true;
+          }
+          // Prune stale secondary DAG KARMA/VISHESHANA bridges into bipartite-assigned V2 nouns
+          for (let ei = predEdges.length - 1; ei >= 0; ei--) {
+            if (predEdges[ei].secondaryDag && assignedDsts.has(predEdges[ei].dst)) {
+              predEdges.splice(ei, 1);
             }
           }
         }
@@ -1016,6 +1032,7 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
   if (!isArsha && !hasCoordParticle && predEdges.length >= 2) {
     const karmaBySrc = new Map();
     predEdges.forEach((e, ei) => {
+      if (e.paniniResolved) return;
       if (e.label === 'KARMA' || e.label === 'PRADHANA_KARMA') {
         const scK = selCands[e.src].cand;
         const isDvik = scK.pada_kind === 'TINANTA' && scK.tinanta?.karmakatva === 'DVIKARMAKA';
