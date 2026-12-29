@@ -639,24 +639,22 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
         }
       }
 
-      // Neuter V1/V2 syncretism disambiguation (Panini 2.3.46 / 3.4.69 / 1.4.101)!
-      if (cn.node_linga_used === 3 && (cn.node_vibhakti === 1 || cn.node_vibhakti === 2)) {
-        const hasV1 = cl.some(x => x.node_linga_used === 3 && x.node_vibhakti === 1 && x.node_vacana === cn.node_vacana);
-        const hasV2 = cl.some(x => x.node_linga_used === 3 && x.node_vibhakti === 2 && x.node_vacana === cn.node_vacana);
+      // Neuter V1/V2 & Feminine-Plural V1/3 vs V2/3 syncretism disambiguation (Panini 2.3.46 / 3.4.69 / 1.4.101)!
+      if ((cn.node_linga_used === 3 || (cn.node_linga_used === 2 && cn.node_vacana === 3)) && (cn.node_vibhakti === 1 || cn.node_vibhakti === 2)) {
+        const hasV1 = cl.some(x => x.node_linga_used === cn.node_linga_used && x.node_vibhakti === 1 && x.node_vacana === cn.node_vacana);
+        const hasV2 = cl.some(x => x.node_linga_used === cn.node_linga_used && x.node_vibhakti === 2 && x.node_vacana === cn.node_vacana);
         if (hasV1 && hasV2) {
           const vacMatchesVerb = !mainVacanas.size || mainVacanas.has(cn.node_vacana);
           if (mainPassive && !mainActive && nonNeutV1Tokens.size === 0 && vacMatchesVerb) {
             sc += cn.node_vibhakti === 1 ? 4.5 : -2.0;
           } else if (mainActive && !mainPassive && nonNeutV1Tokens.size === 0 && vacMatchesVerb) {
-            // ZERO non-neuter V1 nominals exist anywhere in the sentence (e.g. sUrye udite kamalaM vikasati) -> Neuter MUST be V1 KARTA!
+            // ZERO non-neuter V1 nominals exist anywhere in the sentence (e.g. sUrye udite kamalaM vikasati) -> V1 KARTA!
             sc += cn.node_vibhakti === 1 ? 5.5 : -2.5;
           } else if (mainActive && allMainsAkarmaka && needsMoreV1Subjects && vacMatchesVerb) {
             sc += cn.node_vibhakti === 1 ? 4.5 : -2.5;
-          } else if (mainActive && !needsMoreV1Subjects) {
-            // Active verb ALREADY has its non-neuter V1 subject (rAjA, mahArAjaH, rAmalakzmaRO, bAlakaH) -> Neuter MUST be V2!
-            sc += cn.node_vibhakti === 2 ? 4.0 : -2.5;
-          } else if (mainActive && !vacMatchesVerb) {
-            sc += cn.node_vibhakti === 2 ? 4.0 : -2.5;
+          } else if (mainActive && (!needsMoreV1Subjects || !vacMatchesVerb)) {
+            // Active verb ALREADY has its matching-number V1 subject (or number disagrees, e.g. prajAH 3PL vs praviSati 3SG) -> V2 KARMA!
+            sc += cn.node_vibhakti === 2 ? 4.2 : -2.5;
           }
         }
       }

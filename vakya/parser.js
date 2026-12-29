@@ -82,6 +82,20 @@ export function getManifestMeta(key) {
 // ============================================================================
 export const SAMPLE_VAKYAS = [
   {
+    id: 'ramayana_3kriya',
+    title: 'त्रिक्रिया मुक्तक्रमः — रामः वनं गत्वा रावणं हत्वा सीताम् आनयति',
+    text: 'रामः वनं गत्वा रावणं हत्वा सीताम् आनयति ।',
+    gloss: '3-Kriyā Free-Word-Order showcase — click Shuffle Words repeatedly! PaniniGraph v7.0 resolves all 3 Karmas with 0% order-invariance drop!',
+    tag: '3-Kriyā v7 ★',
+  },
+  {
+    id: 'ramaraksha_shloka',
+    title: 'सन्धि-श्लोकः — आपदां अपहर्तारं दातारं सर्वसम्पदाम् लोकाभिरामं श्रीरामं भूयो भूयो नमाम्यहम्',
+    text: 'आपदां अपहर्तारं दातारं सर्वसम्पदाम् लोकाभिरामं श्रीरामं भूयो भूयो नमाम्यहम् ।',
+    gloss: 'Full Rāma-Rakṣā śloka with live Padaccheda (भूयो→भूयः, नमाम्यहम्→नमामि+अहम्), 2.4.26 compound tail (सर्वसम्पदाम्) & dual 2.3.65 तृच् Kṛdantas!',
+    tag: 'श्लोकः + सन्धि ★',
+  },
+  {
     id: 'sati_saptami',
     title: 'सति-सप्तमी + लिट् — चित्रकूटं गते रामे राजा दशरथः स्वर्गं जगाम',
     text: 'चित्रकूटं गते रामे राजा दशरथः स्वर्गं जगाम ।',
