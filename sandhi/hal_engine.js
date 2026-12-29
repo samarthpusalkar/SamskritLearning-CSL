@@ -357,8 +357,134 @@ export const HAL_RULES = [
     ],
   },
   {
-    id: 'shcutva',
+    id: 'natva_core',
     order: 9,
+    section: '8.4_natva',
+    sectionLabel: 'Adhyāya 8.4 (Natva · 8.4.1–8.4.37 · Internal & Compound न् → ण्)',
+    code: '8.4.1',
+    sutra: 'रषाभ्यां नो णः समानपदे',
+    roman: 'ra-ṣābhyāṃ no ṇaḥ samānapade',
+    nameSa: 'णत्व-विधानम् (मूलसूत्रम्)',
+    nameEn: 'Natva Core Rule (Internal n → ṇ after r / ṣ / ṛ)',
+    padaccheda: [
+      { sa: 'रषाभ्याम्', caseRole: '5th (Pañcamī)', role: 'left', gloss: 'after र् or ष् (+ ऋ/ॠ by Vārttika!)' },
+      { sa: 'नः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of dental न्' },
+      { sa: 'णः', caseRole: '1st (Prathamā)', role: 'result', gloss: 'becomes retroflex ण्!' },
+      { sa: 'समानपदे', caseRole: '7th (Saptamī)', role: 'scope', gloss: 'ONLY inside ONE single word (not across separate words!)' },
+    ],
+    anuvritti: [
+      { word: 'संहितायाम्', from: '8.2.108', role: 'scope', meaning: '7th: inside the same pada (also extended to compounds in 8.4.3–13)' },
+    ],
+    formula: '(र् / ष् / ऋ) + ... + न्  →  ण्  (inside ONE word!)',
+    condition: 'Inside a single word (`समानपदे`), dental `न्` following `र्`, `ष्`, or `ऋ/ॠ` (Vārttika `ऋवर्णान्नस्य णत्वं वाच्यम्`) turns into retroflex **`ण्`**!',
+    mnemonic: '**Why `रामेण` has `ण्` while `देवेन` has `न्`?** Because `राम` has **`र्`**, triggering `8.4.1`! `देव` has no `र्/ष्/ऋ`, so it stays dental `न्`!',
+    trap: 'ONLY inside a single word (`समानपदे`) or listed compounds (`8.4.3–13`) — NEVER across two independent words (`रामः नमति` stays `न्`), and NEVER at word-end (`8.4.37`)!',
+    color: '#0E7490',
+    bg: '#ECFEFF',
+    examples: [
+      { w1: 'कर्', w2: 'अनम्', res: 'करणम्', en: 'instrument / doing (र् + अ + न → ण)' },
+      { w1: 'नर्', w2: 'एन', res: 'नरेण', en: 'by a man (3rd Sg.)' },
+      { w1: 'हर्', w2: 'अनम्', res: 'हरणम्', en: 'taking away' },
+      { w1: 'पूर्', w2: 'नः', res: 'पूर्णः', en: 'full / complete' },
+    ],
+  },
+  {
+    id: 'natva_vyavaya',
+    order: 10,
+    section: '8.4_natva',
+    sectionLabel: 'Adhyāya 8.4 (Natva · 8.4.1–8.4.37 · Internal & Compound न् → ण्)',
+    code: '8.4.2',
+    sutra: 'अट्कुप्वाङ्नुम्व्यवायेऽपि',
+    roman: 'aṭ-ku-pv-āṅ-num-vyavāye \'pi',
+    nameSa: 'णत्वम् (व्यवधानेऽपि)',
+    nameEn: 'Natva Even Across Intervening Vowels, Velars & Labials',
+    padaccheda: [
+      { sa: 'अट्-कु-पु-आङ्-नुम्-व्यवाये', caseRole: '7th (Saptamī)', role: 'mod', gloss: 'even when separated by vowels/ह्/य्/व्/र् (अट्), कवर्ग (कु), पवर्ग (पु), आङ्, or नुम्!' },
+      { sa: 'अपि', caseRole: 'Avyaya', role: 'mod', gloss: 'even!' },
+    ],
+    anuvritti: [
+      { word: 'रषाभ्याम्', from: '8.4.1', role: 'left', meaning: '5th: after र् / ष् (+ ऋ)' },
+      { word: 'नः', from: '8.4.1', role: 'target', meaning: '6th: dental न्' },
+      { word: 'णः', from: '8.4.1', role: 'result', meaning: '1st: becomes retroflex ण्' },
+      { word: 'समानपदे', from: '8.4.1', role: 'scope', meaning: '7th: inside the same word' },
+    ],
+    formula: '(र्/ष्/ऋ) + [ONLY vowels, ह्/य्/व्/र्, कवर्ग, पवर्ग, ं] + न्  →  ण्!',
+    condition: 'The `र्/ष्` retroflex wave travels cleanly through throat/lip letters (`अट्`, `कवर्ग`, `पवर्ग`), turning a distant `न्` into `ण्` (`रामेण`, `पुष्पेण`, `नारायणः`, `रामाणाम्`, `ग्रहणम्`)!',
+    mnemonic: '**Tongue-Free Tunnel!** Throat (`कवर्ग/ह्`), Lips (`पवर्ग/व्`), & Vowels don\'t move the tongue tip, so `र्/ष्` reaches `न्` (`रामेण`, `पुष्पेण`, `नारायणः`)! ANY tongue-tip letter (`च/ट/त-वर्ग`, `श्/स्/ल्`) breaks the wave (`रथेन`, `अर्चना`, `दर्शनेन`)!',
+    trap: 'In `दर्शनेन`, palatal `श्` sits between `र्` and `न्` → breaks the tunnel → stays dental `न्`! In `रामेण`, labial `म्` + vowel `ए` are allowed → becomes `ण्`!',
+    color: '#0E7490',
+    bg: '#ECFEFF',
+    examples: [
+      { w1: 'राम्', w2: 'एन', res: 'रामेण', en: 'by Rāma (म् + ए are in पु + अट्!)' },
+      { w1: 'पुष्प्', w2: 'एन', res: 'पुष्पेण', en: 'by a flower (प् + ए are in पु + अट्!)' },
+      { w1: 'ग्रह्', w2: 'अनम्', res: 'ग्रहणम्', en: 'grasping / eclipse (ह् + अ are in अट्!)' },
+      { w1: 'रम्', w2: 'अनम्', res: 'रमणम्', en: 'delighting (म् + अ are in पु + अट्!)' },
+    ],
+  },
+  {
+    id: 'natva_oshadhi',
+    order: 11,
+    section: '8.4_natva',
+    sectionLabel: 'Adhyāya 8.4 (Natva · 8.4.1–8.4.37 · Internal & Compound न् → ण्)',
+    code: '8.4.6',
+    sutra: 'विभाषौषधिवनस्पतिभ्यः',
+    roman: 'vibhāṣauṣadhi-vanaspatibhyaḥ',
+    nameSa: 'ओषधि-वनस्पति-वन-णत्वम् (वा)',
+    nameEn: 'Optional Compound Natva in vana after Herb / Tree Names',
+    padaccheda: [
+      { sa: 'विभाषा', caseRole: 'Avyaya', role: 'mod', gloss: 'OPTIONALLY!' },
+      { sa: 'ओषधि-वनस्पतिभ्यः', caseRole: '5th (Pañcamī)', role: 'left', gloss: 'after compound 1st-members naming herbs (ओषधि) or trees (वनस्पति) containing र्/ष्!' },
+    ],
+    anuvritti: [
+      { word: 'वनम्', from: '8.4.4', role: 'target', meaning: '6th/1st: specifically for the 2nd member वन (its न् → ण्!)' },
+      { word: 'पूर्वपदात्', from: '8.4.3', role: 'left', meaning: '5th: from a compound\'s 1st word (संहिता inside Samāsa)' },
+      { word: 'रषाभ्यां नो णः', from: '8.4.1', role: 'result', meaning: 'र्/ष् turns following न् → ण्' },
+    ],
+    formula: '[Herb / Tree Name with र्/ष्] + वनम्  →  -वणम्  OR  -वनम्  (Optional!)',
+    condition: 'A specialized Samāsa Natva rule right inside `8.4.1–13`: after names of herbs (`दूर्वा`, `दर्भ`) or trees (`शिरीष`, `बदरी`) containing `र्/ष्` (without blocking consonants after `र्/ष्`), `वनम्` OPTIONALLY becomes `वणम्`!',
+    mnemonic: '**Anuvṛtti Showcase (`8.4.1 → 8.4.3 → 8.4.4 → 8.4.6`):** `8.4.6` only mentions *herbs/trees + optional* because `रषाभ्यां नो णः` flows from `8.4.1`, `पूर्वपदात्` from `8.4.3`, and `वनम्` from `8.4.4`!',
+    trap: 'Compare `8.4.5` (obligatory for listed trees like `आम्रवणम्`, `खदिरवणम्`) vs `8.4.6` (OPTIONAL for general herbs/trees like `दूर्वावणम् / दूर्वावनम्`, `शिरीषवणम् / शिरीषवनम्`)!',
+    color: '#0E7490',
+    bg: '#ECFEFF',
+    examples: [
+      { w1: 'दूर्वा', w2: 'वनम्', res: 'दूर्वावणम्', alt: 'दूर्वावनम्', en: 'grove of dūrvā grass (herb — optional!)' },
+      { w1: 'शिरीष', w2: 'वनम्', res: 'शिरीषवणम्', alt: 'शिरीषवनम्', en: 'forest of śirīṣa trees (tree — optional!)' },
+      { w1: 'दर्भ', w2: 'वनम्', res: 'दर्भवणम्', alt: 'दर्भवनम्', en: 'grove of darbha grass (herb — optional!)' },
+      { w1: 'बदरी', w2: 'वनम्', res: 'बदरीवणम्', alt: 'बदरीवनम्', en: 'grove of jujube trees (tree — optional!)' },
+    ],
+  },
+  {
+    id: 'natva_padanta_block',
+    order: 12,
+    section: '8.4_natva',
+    sectionLabel: 'Adhyāya 8.4 (Natva · 8.4.1–8.4.37 · Internal & Compound न् → ण्)',
+    code: '8.4.37',
+    sutra: 'पदान्तस्य',
+    roman: 'padāntasya',
+    nameSa: 'पदान्त-णत्व-निषेधः',
+    nameEn: 'Natva Blocker at Word-End (Why रामान् Stays Dental न्!)',
+    padaccheda: [
+      { sa: 'पदान्तस्य', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'for a word-final न् (पदान्त)' },
+    ],
+    anuvritti: [
+      { word: 'न', from: '8.4.34', role: 'mod', meaning: 'DOES NOT apply!' },
+      { word: 'रषाभ्यां नो णः', from: '8.4.1', role: 'result', meaning: 'Natva (न् → ण्) is BLOCKED at word-end!' },
+    ],
+    formula: '(र्/ष्) + ... + Word-Final न्  →  STAYS न्! (NEVER ण्!)',
+    condition: 'One-word sūtra powered by Anuvṛtti (`न` from `8.4.34` + `रषाभ्यां नो णः` from `8.4.1`): blocks `न् → ण्` whenever `न्` stands at the very end of a word (`पदान्त`)!',
+    mnemonic: 'Why is 3rd Sg. `रामेण` (internal `न्` → `ण्`), while 2nd Pl. `रामान्` (`न्` at word-end) stays dental **`न्`**? **`पदान्तस्य (8.4.37)` blocks Natva at word-end!**',
+    trap: 'Never write `रामाण्` or `पितॄण्`! Final `न्` of Accusative Plural (`रामान्`, `हरीन्`, `पितॄन्`) is protected by `8.4.37`!',
+    color: '#9F1239',
+    bg: '#FFF1F2',
+    examples: [
+      { w1: 'रामान्', w2: '।', res: 'रामान् ।', en: 'Rāmas (2nd Pl. — NOT रामाण्!)' },
+      { w1: 'हरीन्', w2: '।', res: 'हरीन् ।', en: 'Haris (2nd Pl. — NOT हरीण्!)' },
+      { w1: 'पितॄन्', w2: '।', res: 'पितॄन् ।', en: 'fathers (2nd Pl. — NOT पितॄण्!)' },
+    ],
+  },
+  {
+    id: 'shcutva',
+    order: 13,
     section: '8.4a',
     sectionLabel: 'Adhyāya 8.4 (Part A · Place Assimilation: Ścutva, Ṣṭutva & Nasal)',
     code: '8.4.40',
@@ -391,7 +517,7 @@ export const HAL_RULES = [
   },
   {
     id: 'shtutva',
-    order: 10,
+    order: 14,
     section: '8.4a',
     sectionLabel: 'Adhyāya 8.4 (Part A · Place Assimilation: Ścutva, Ṣṭutva & Nasal)',
     code: '8.4.41',
@@ -422,7 +548,7 @@ export const HAL_RULES = [
   },
   {
     id: 'shtutva_nishedha',
-    order: 11,
+    order: 15,
     section: '8.4a',
     sectionLabel: 'Adhyāya 8.4 (Part A · Place Assimilation: Ścutva, Ṣṭutva & Nasal)',
     code: '8.4.42',
@@ -455,7 +581,7 @@ export const HAL_RULES = [
   },
   {
     id: 'shat_nishedha',
-    order: 12,
+    order: 16,
     section: '8.4a',
     sectionLabel: 'Adhyāya 8.4 (Part A · Place Assimilation: Ścutva, Ṣṭutva & Nasal)',
     code: '8.4.44',
@@ -484,7 +610,7 @@ export const HAL_RULES = [
   },
   {
     id: 'anunasika',
-    order: 13,
+    order: 17,
     section: '8.4a',
     sectionLabel: 'Adhyāya 8.4 (Part A · Place Assimilation: Ścutva, Ṣṭutva & Nasal)',
     code: '8.4.45',
@@ -517,7 +643,7 @@ export const HAL_RULES = [
   },
   {
     id: 'jashtva_apadanta',
-    order: 14,
+    order: 18,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.53',
@@ -549,7 +675,7 @@ export const HAL_RULES = [
   },
   {
     id: 'cartva',
-    order: 15,
+    order: 19,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.55',
@@ -581,7 +707,7 @@ export const HAL_RULES = [
   },
   {
     id: 'va_avasane',
-    order: 16,
+    order: 20,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.56',
@@ -611,7 +737,7 @@ export const HAL_RULES = [
   },
   {
     id: 'parasavarna_int',
-    order: 17,
+    order: 21,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.58',
@@ -643,7 +769,7 @@ export const HAL_RULES = [
   },
   {
     id: 'parasavarna_padanta',
-    order: 18,
+    order: 22,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.59',
@@ -675,7 +801,7 @@ export const HAL_RULES = [
   },
   {
     id: 'latva',
-    order: 19,
+    order: 23,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.60',
@@ -705,7 +831,7 @@ export const HAL_RULES = [
   },
   {
     id: 'purvasavarna_ha',
-    order: 20,
+    order: 24,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.62',
@@ -737,7 +863,7 @@ export const HAL_RULES = [
   },
   {
     id: 'chhatva',
-    order: 21,
+    order: 25,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.63',
@@ -917,11 +1043,62 @@ export function applyHalSandhi(rawW1, rawW2, opts = {}) {
     }
   }
 
+  // Special handling for 8.4.6 विभाषौषधिवनस्पतिभ्यः (Herb/Tree + वनम् → -वणम् / -वनम्)
+  const OSHADHI_TREES = new Set(['दूर्वा', 'शिरीष', 'दर्भ', 'बदरी', 'इक्षु', 'आम्र', 'खदिर']);
+  if (w2 === 'वनम्' && OSHADHI_TREES.has(w1)) {
+    const withNatva = `${w1}वणम्`;
+    const withoutNatva = `${w1}वनम्`;
+    if (preferOptional) {
+      pushStep('8.4.6', 'natva_oshadhi', 'विभाषौषधिवनस्पतिभ्यः (+ 8.4.1/3/4)', `${w1} + ${w2}`, withNatva, `After herb/tree name "${w1}" containing र्/ष्, न् of वनम् optionally retroflexes to ण्!`);
+      alternates.push({ form: withoutNatva, code: '8.4.6', note: 'Optional dental form without Natva (विभाषा)' });
+      return { ok: true, w1, w2, result: withNatva, ruleId: 'natva_oshadhi', steps, alternates, summary: `8.4.6 optionally turns वनम् → वणम् after herb/tree ${w1} → ${withNatva} (or ${withoutNatva}).` };
+    } else {
+      pushStep('8.4.6', 'natva_oshadhi', 'विभाषौषधिवनस्पतिभ्यः (अभावपक्षः)', `${w1} + ${w2}`, withoutNatva, `Optional 8.4.6 Natva declined → stays ${withoutNatva}.`);
+      alternates.push({ form: withNatva, code: '8.4.6', note: 'Optional retroflex Natva form (-वणम्)' });
+      return { ok: true, w1, w2, result: withoutNatva, ruleId: 'natva_oshadhi', steps, alternates, summary: `Optional 8.4.6 declined → ${withoutNatva} (or ${withNatva}).` };
+    }
+  }
+
   if (end1.type === 'vowel') {
     return {
       ok: false,
-      error: `"${w1}" ends in a vowel (${end1.vowel}), not a consonant (हल्) or anusvāra (ं). For Vowel+Vowel Sandhi, switch to Ac-Sandhi above — or pair a vowel with छ (e.g. शिव + छाया) to test 6.1.73 Tuk-Āgama!`,
+      error: `"${w1}" ends in a vowel (${end1.vowel}), not a consonant (हल्) or anusvāra (ं). For Vowel+Vowel Sandhi, switch to Ac-Sandhi above — or pair a vowel with छ (e.g. शिव + छाया) to test 6.1.73 Tuk-Āgama, or दूर्वा + वनम् for 8.4.6!`,
     };
+  }
+
+  // Special handling for 8.4.37 पदान्तस्य (Word-final न् at pause blocks Natva!)
+  if (isPadanta && curEnd === 'न' && curStart2.type === 'pause' && /[रषृॄ]/.test(curBase)) {
+    const res = `${w1} ${w2}`;
+    pushStep('8.4.37', 'natva_padanta_block', 'पदान्तस्य (णत्व-निषेधः)', `${w1} ${w2}`, res, `Even though ${w1} contains र्/ष्/ऋ, 8.4.37 BLOCKS Natva (न् → ण्) at word-end → stays ${res}!`);
+    return { ok: true, w1, w2, result: res, ruleId: 'natva_padanta_block', steps, alternates, summary: `8.4.37 blocks Natva at word-end → ${res}.` };
+  }
+
+  // Special handling for 8.4.1 / 8.4.2 Internal Natva (समानपदे: stem with र्/ष्/ऋ + suffix with न!)
+  if (!isPadanta && curW2.includes('न') && !curW2.endsWith('न्') && /[रषृॄ]/.test(w1)) {
+    // Check that everything between last र्/ष्/ऋ in (w1+w2) and the target न is in अट् / कवर्ग / पवर्ग!
+    const joinedRaw = joinConsonantWithRight(curBase, curEnd + HALANT, curW2);
+    const rIdx = Math.max(joinedRaw.lastIndexOf('र'), joinedRaw.lastIndexOf('ष'), joinedRaw.lastIndexOf('ऋ'), joinedRaw.lastIndexOf('ृ'), joinedRaw.lastIndexOf('ॄ'));
+    const nIdx = joinedRaw.indexOf('न', rIdx + 1);
+    const ALLOWED_VYAVAYA = new Set([
+      'अ','आ','इ','ई','उ','ऊ','ऋ','ॠ','ऌ','ए','ऐ','ओ','औ',
+      'ा','ि','ी','ु','ू','ृ','ॄ','ॢ','े','ै','ो','ौ','्','ं',
+      'ह','य','व','र','क','ख','ग','घ','ङ','प','फ','ब','भ','म',
+    ]);
+    if (rIdx >= 0 && nIdx > rIdx) {
+      const between = Array.from(joinedRaw.slice(rIdx + 1, nIdx));
+      const blocked = between.some(ch => !ALLOWED_VYAVAYA.has(ch));
+      if (!blocked) {
+        const res = joinedRaw.slice(0, nIdx) + 'ण' + joinedRaw.slice(nIdx + 1);
+        const hasConsIntervener = between.some(ch => ['क','ख','ग','घ','ङ','प','फ','ब','भ','म','ह','य','व'].includes(ch));
+        const rCode = hasConsIntervener ? '8.4.2' : '8.4.1';
+        const rId = hasConsIntervener ? 'natva_vyavaya' : 'natva_core';
+        const rName = hasConsIntervener ? 'अट्कुप्वाङ्नुम्व्यवायेऽपि (+ 8.4.1)' : 'रषाभ्यां नो णः समानपदे';
+        pushStep(rCode, rId, rName, `${w1} + ${w2} → ${joinedRaw}`, res, hasConsIntervener
+          ? `Inside one word, र्/ष् reaches न् across allowed अट्/कवर्ग/पवर्ग letters (${between.join('')}) → न् becomes retroflex ण्!`
+          : `Inside one word (समानपदे), न् following र्/ष् becomes retroflex ण्!`);
+        return { ok: true, w1, w2, result: res, ruleId: rId, steps, alternates, summary: `Internal Natva (${rCode}) turns न् → ण् → ${res}.` };
+      }
+    }
   }
 
   // =========================================================================
@@ -1205,6 +1382,19 @@ export function applyHalSandhi(rawW1, rawW2, opts = {}) {
 // 4. ANUVṚTTI & AṢṬĀDHYĀYĪ READING DRILL BANK (ZERO TO HERO!)
 // ---------------------------------------------------------------------------
 export const ANUVRITTI_DRILLS = [
+  {
+    id: 'anuv_846',
+    sutraCode: '8.4.6',
+    sutraText: 'विभाषौषधिवनस्पतिभ्यः',
+    prompt: '8.4.6 `विभाषौषधिवनस्पतिभ्यः` only says "optionally after herbs and trees"! Which Anuvṛtti words flow down from `8.4.1`, `8.4.3`, and `8.4.4` to produce `दूर्वावणम् / दूर्वावनम्`?',
+    options: [
+      { text: 'रषाभ्यां नो णः (8.4.1) + पूर्वपदात् (8.4.3) + वनम् (8.4.4) → optional न्→ण् in वनम् after herb/tree names!', ok: true },
+      { text: 'स्तोः श्चुना श्चुः (8.4.40) → optional palatalization!', ok: false },
+      { text: 'मोऽनुस्वारः (8.3.23) → optional anusvāra!', ok: false },
+      { text: 'झलां जशोऽन्ते (8.2.39) → optional voicing!', ok: false },
+    ],
+    exp: 'Exact 4-sūtra Anuvṛtti chain: `रषाभ्यां नो णः` (8.4.1) + `पूर्वपदात्` (8.4.3) + `वनम्` (8.4.4) flow into `8.4.6`, making `दूर्वावणम् / दूर्वावनम्` and `शिरीषवणम् / शिरीषवनम्` optional!',
+  },
   {
     id: 'anuv_8441',
     sutraCode: '8.4.41',

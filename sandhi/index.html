@@ -799,9 +799,9 @@ header {
     <button type="button" class="mode-card-btn" id="mode-btn-hal">
       <div>
         <div class="mode-sa">हल्-सन्धिः · Hal (Consonant)</div>
-        <div class="mode-sub">6.1 → 8.4 (incl. 8.3.24) · Tripādī Lab · Quiz</div>
+        <div class="mode-sub">6.1 → 8.4 (incl. 8.3.24 &amp; Natva 8.4.1–37) · Lab · Quiz</div>
       </div>
-      <span class="mode-tag">21 Sūtras</span>
+      <span class="mode-tag">25 Sūtras</span>
     </button>
     <button type="button" class="mode-card-btn" id="mode-btn-visarga">
       <div>
@@ -997,7 +997,7 @@ header {
   <!-- =================================================================== -->
   <div id="mode-hal-root" class="hidden">
     <nav class="main-tabs" role="tablist">
-      <button id="htab-sequence" class="main-tab active" type="button">📜 1. Aṣṭādhyāyī Order &amp; Anuvṛtti (21 Sūtras)</button>
+      <button id="htab-sequence" class="main-tab active" type="button">📜 1. Aṣṭādhyāyī Order &amp; Anuvṛtti (25 Sūtras)</button>
       <button id="htab-lab" class="main-tab" type="button">🧪 2. Live Tripādī Cascade Lab</button>
       <button id="htab-reading" class="main-tab" type="button">📖 3. Anuvṛtti &amp; Reading Practice</button>
       <button id="htab-quiz" class="main-tab" type="button">🎯 4. Hal-Sandhi Quiz &amp; Mastery</button>
@@ -1055,15 +1055,16 @@ header {
         </div>
       </div>
 
-      <!-- Strictly Ordered 21 Hal-Sandhi Sūtras (6.1 -> 8.2 -> 8.3 -> 8.4) -->
+      <!-- Strictly Ordered 25 Hal-Sandhi Sūtras (6.1 -> 8.2 -> 8.3 -> 8.4 Natva -> 8.4a -> 8.4b) -->
       <div class="panel">
         <div class="panel-head">
-          <span class="panel-title">📜 All 21 Hal-Sandhi Sūtras — Exact Aṣṭādhyāyī Order (6.1.73 → 8.4.63)</span>
+          <span class="panel-title">📜 All 25 Hal-Sandhi &amp; Natva Sūtras — Exact Aṣṭādhyāyī Order (6.1.73 → 8.4.63)</span>
           <div class="f-row">
-            <button type="button" class="f-pill active" data-hsec="all">All 21 (In Order)</button>
+            <button type="button" class="f-pill active" data-hsec="all">All 25 (In Order)</button>
             <button type="button" class="f-pill" data-hsec="6.1">6.1 Tuk (2)</button>
             <button type="button" class="f-pill" data-hsec="8.2">8.2 Jaśtva (1)</button>
             <button type="button" class="f-pill" data-hsec="8.3">8.3 Nasal/म्/न् (5)</button>
+            <button type="button" class="f-pill" data-hsec="8.4_natva">8.4 Natva (4)</button>
             <button type="button" class="f-pill" data-hsec="8.4a">8.4a Ścu/Ṣṭu/Nasal (5)</button>
             <button type="button" class="f-pill" data-hsec="8.4b">8.4b Voice/Car/Latva/Chha (8)</button>
           </div>
@@ -1172,7 +1173,7 @@ header {
 
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-              <strong style="font-size:13.5px; color:var(--accent-dark);">📊 Your 20-Sūtra Hal-Sandhi Mastery (Aṣṭādhyāyī Order — Click Any Sūtra to Focus Drill!)</strong>
+              <strong style="font-size:13.5px; color:var(--accent-dark);">📊 Your 25-Sūtra Hal-Sandhi &amp; Natva Mastery (Aṣṭādhyāyī Order — Click Any Sūtra to Focus Drill!)</strong>
               <button type="button" class="btn sm" id="btn-hreset-stats" style="color:var(--red); border-color:var(--red-bdr);">↺ Reset Hal Progress</button>
             </div>
             <div class="mastery-grid" id="hmastery-grid"></div>
@@ -1322,7 +1323,7 @@ import {
   getHalRuleById,
   applyHalSandhi,
   generateHalQuizQuestion,
-} from './hal_engine.js?v=20261229b';
+} from './hal_engine.js?v=20261229c';
 import {
   VISARGA_RULES,
   getVisargaRuleById,
@@ -2118,7 +2119,7 @@ import {
   }
 
   // --- HAL TAB 1B: ALL 20 HAL-SANDHI SŪTRAS IN EXACT AṢṬĀDHYĀYĪ ORDER (COLLAPSIBLE!) ---
-  const HAL_SEC_COLOR = { '6.1': '#0E7490', '8.2': '#1D4ED8', '8.3': '#0F766E', '8.4a': '#6D28D9', '8.4b': '#9F1239' };
+  const HAL_SEC_COLOR = { '6.1': '#0E7490', '8.2': '#1D4ED8', '8.3': '#0F766E', '8.4_natva': '#0E7490', '8.4a': '#6D28D9', '8.4b': '#9F1239' };
 
   function renderHalRulesStream() {
     const el = document.getElementById('hal-rules-stream');
@@ -2241,7 +2242,7 @@ import {
       const w1 = b.getAttribute('data-htry-w1');
       document.getElementById('hlab-w1').value = w1;
       document.getElementById('hlab-w2').value = b.getAttribute('data-htry-w2');
-      const isInternal = rid === 'jashtva_apadanta' || rid === 'parasavarna_int' || rid === 'shat_nishedha' || rid === 'nashca_apadantasya' || w1 === 'यज्' || w1 === 'कृष्' || w1 === 'लभ्';
+      const isInternal = rid === 'jashtva_apadanta' || rid === 'parasavarna_int' || rid === 'shat_nishedha' || rid === 'nashca_apadantasya' || rid === 'natva_core' || rid === 'natva_vyavaya' || w1 === 'यज्' || w1 === 'कृष्' || w1 === 'लभ्';
       document.getElementById('hchk-padanta').checked = !isInternal;
       document.getElementById('hchk-opt').checked = true;
       setHalTab('lab');
@@ -2259,7 +2260,7 @@ import {
     renderHalRulesStream();
   });
   document.getElementById('btn-hal-expand-all').addEventListener('click', () => {
-    ['6.1', '8.2', '8.3', '8.4a', '8.4b'].forEach(s => hState.openHalSections.add(s));
+    ['6.1', '8.2', '8.3', '8.4_natva', '8.4a', '8.4b'].forEach(s => hState.openHalSections.add(s));
     renderHalRulesStream();
   });
   document.getElementById('btn-hal-collapse-all').addEventListener('click', () => {
@@ -2288,6 +2289,9 @@ import {
     ['गम्', 'तव्यम्', false, true, '8.3.24→8.4.58 Cascade!'],
     ['त्वम्', 'करोषि', true, true, '8.3.23→8.4.59 वा'],
     ['तस्मिन्', 'इति', true, true, 'ङमुट् 8.3.32'],
+    ['राम्', 'एन', false, true, 'णत्व 8.4.2'],
+    ['दूर्वा', 'वनम्', true, true, 'ओषधि 8.4.6 वा'],
+    ['रामान्', '।', true, true, 'पदान्त निषेध 8.4.37'],
     ['यज्', 'नः', false, true, 'Leftward श्चुत्व 8.4.40'],
     ['तत्', 'टीका', true, true, 'ष्टुत्व 8.4.41'],
     ['षट्', 'सन्तः', true, true, 'Blocker 8.4.42'],
@@ -2457,7 +2461,7 @@ import {
     const el = document.getElementById('hquiz-scope-row');
     el.innerHTML =
       '<strong style="font-size:12px; color:var(--ink-muted); min-width:92px;">Sūtra Scope:</strong>' +
-      '<button type="button" class="f-pill' + (hState.quizScope === 'all' ? ' active' : '') + '" data-hqscope="all">All 21 Sūtras</button>' +
+      '<button type="button" class="f-pill' + (hState.quizScope === 'all' ? ' active' : '') + '" data-hqscope="all">All 25 Sūtras</button>' +
       '<button type="button" class="f-pill' + (hState.quizScope === 'weak' ? ' active' : '') + '" data-hqscope="weak">🎯 Weak Spots</button>' +
       HAL_RULES.map(r =>
         '<button type="button" class="f-pill' + (hState.quizScope === r.id ? ' active' : '') + '" data-hqscope="' + r.id + '" title="' + esc(r.code + ' ' + r.sutra) + '">' +
@@ -2477,7 +2481,7 @@ import {
     document.getElementById('hquiz-stats-pills').innerHTML =
       '<span class="pill accent">🔥 Streak: ' + m.streak + ' (Best: ' + m.bestStreak + ')</span>' +
       '<span class="pill green">✓ Accuracy: ' + acc + '% (' + m.totalCorrect + '/' + m.totalAttempts + ')</span>' +
-      '<span class="pill blue">Scope: ' + esc(hState.quizScope === 'all' ? 'All 21 Sūtras' : (hState.quizScope === 'weak' ? 'Weak Spots (' + getWeakHalRuleIds().length + ')' : getHalRuleById(hState.quizScope).code)) + '</span>';
+      '<span class="pill blue">Scope: ' + esc(hState.quizScope === 'all' ? 'All 25 Sūtras' : (hState.quizScope === 'weak' ? 'Weak Spots (' + getWeakHalRuleIds().length + ')' : getHalRuleById(hState.quizScope).code)) + '</span>';
   }
 
   function renderHalMasteryGrid() {
