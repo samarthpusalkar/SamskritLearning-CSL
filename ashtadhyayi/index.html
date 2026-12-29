@@ -288,6 +288,101 @@ header {
 .f-pill:hover { border-color: var(--accent); color: var(--accent); }
 .f-pill.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
 
+/* Multi-Facet Filter Search Panel (Ashtadhyayi.com-style, cleaner & instant) */
+.filter-toggle-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-warm);
+  color: var(--accent-dark);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.filter-toggle-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.filter-toggle-btn.has-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFF;
+}
+.filter-drawer {
+  background: #FCF9F2;
+  border-top: 1px dashed var(--border-strong);
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.f-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+.f-group-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-dark);
+  min-width: 96px;
+}
+.f-select {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: #FFF;
+  color: var(--ink);
+  cursor: pointer;
+}
+.active-filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: #FFF7ED;
+  border-bottom: 1px solid #FDBA74;
+  font-size: 12px;
+}
+.af-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #FFF;
+  border: 1px solid #EA580C;
+  color: #9A3412;
+  font-weight: 700;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.af-chip:hover { background: #FFEDD5; }
+.load-more-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.load-more-btn:hover { background: #EFE0D1; }
+
 .browser-body {
   padding: 12px 14px 16px 14px;
   max-height: 74vh;
@@ -885,6 +980,7 @@ mark.hl {
   <section class="search-shell" aria-label="Cross-data Paninian search">
     <div class="search-top">
       <input id="omni-search" class="omni-input" type="search" placeholder="Search everything — Dhātu (नम् / nam), Word (राम / देव), Sūtra (1.1.1 / वृद्धि), Gaṇa (सर्वादि), Kṛdanta (नमस्कार / प्रणम्य)..." autocomplete="off">
+      <button id="btn-toggle-filters" class="filter-toggle-btn" type="button" title="Toggle multi-facet Pāṇinian Filter Search">🎛️ Filter Search</button>
       <span id="engine-badge" class="engine-badge loading">⏳ Loading Pāṇinian Kosh &amp; Vidyut WASM…</span>
     </div>
 
@@ -1013,16 +1109,40 @@ import {
     query: '',
     tab: 'cross', // 'cross' | 'kosha' | 'dhatu' | 'sutra' | 'gana'
 
-    // Per-tab filters
+    // Per-tab filters (Unified Multi-Facet Filter Search)
+    filtersOpen: true,
+    crossPillar: '', // '' | 'pada' | 'kosha' | 'dhatu' | 'sutra' | 'gana'
+
+    // Kośa / Śabdapāṭha filters
     koshaLinga: '',
     koshaSrc: '',
+    koshaEnding: '', // '' | 'a' | 'A' | 'i' | 'I' | 'u' | 'U' | 'f' | 'an' | 't' | 's' | 'hal'
+    koshaMatch: 'any', // 'any' | 'starts' | 'ends' | 'vyut' | 'syn'
+    koshaLimit: 80,
+
+    // Dhātupāṭha filters
     dhatuScope: 'common',
     dhatuGana: 0,
     dhatuPada: '',
-    sutraAdhyaya: 1,
-    sutraPada: 1,
-    sutraType: '',
+    dhatuKarmaka: '', // '' | 'S' | 'A' | 'D'
+    dhatuIt: '',      // '' | 'S' (सेट्) | 'A' (अनिट्) | 'V' (वेट्)
+    dhatuItMarker: '', // '' | 'ञित्' | 'ङित्' | 'णित्' | 'डु' | 'टु' | 'ओ' | 'इर्' | 'ष' | 'उदित्' | 'इदित्'
+    dhatuEnding: '',  // '' | 'ajanta' | 'halanta' | 'A' | 'iI' | 'uU' | 'fF'
+    dhatuMatch: 'any', // 'any' | 'starts' | 'ends' | 'meaning'
+    dhatuLimit: 90,
+
+    // Sūtrapāṭha filters
+    sutraAdhyaya: 0, // 0 = All 8 Adhyāyas (cleaner for instant filter search!)
+    sutraPada: 0,
+    sutraType: '',   // '' | 'संज्ञा' | 'परिभाषा' | 'विधि' | 'AD' | 'AT'
+    sutraField: 'all', // 'all' | 'sutra' | 'pc' | 'an' | 'ad' | 'en'
+    sutraTopic: '',  // '' | 'karaka' | 'vibhakti' | 'samasa' | 'sanadi' | 'krdanta' | 'tinanta' | 'taddhita' | 'sandhi' | 'tripadi'
+    sutraLimit: 80,
+
+    // Gaṇapāṭha filters
     ganaSub: 'gana', // 'gana' | 'shiva'
+    ganaFilter: '',  // '' | 'with_sutra' | 'large' | 'small'
+    ganaLimit: 80,
 
     // Expanded pillar sets in Cross-Search ("Show all N matches")
     expandedPillars: new Set(),
@@ -1165,6 +1285,276 @@ import {
   }
 
   // =========================================================================
+  // MULTI-FACET FILTER SEARCH ENGINE (Instant across all 4 pillars + Cross!)
+  // =========================================================================
+  const SUTRA_TOPICS = [
+    { key: '',         label: 'All Topics' },
+    { key: 'karaka',   label: 'कारकम् (1.4.23–55)',   test: (a, p, n) => a === 1 && p === 4 && n >= 23 && n <= 55 },
+    { key: 'vibhakti', label: 'विभक्तिः (2.3)',        test: (a, p) => a === 2 && p === 3 },
+    { key: 'samasa',   label: 'समासः (2.1–2.2)',      test: (a, p) => a === 2 && (p === 1 || p === 2) },
+    { key: 'sanadi',   label: 'सनादि (3.1.5–32)',     test: (a, p, n) => a === 3 && p === 1 && n >= 5 && n <= 32 },
+    { key: 'krdanta',  label: 'कृदन्त (3.1.91–3.4)',   test: (a, p, n) => a === 3 && ((p === 1 && n >= 91) || p >= 2) },
+    { key: 'tinanta',  label: 'तिङन्त/लकार (3.2–3.4)', test: (a, p) => a === 3 && (p === 2 || p === 3 || p === 4) },
+    { key: 'taddhita', label: 'तद्धित (4.1–5.4)',      test: (a) => a === 4 || a === 5 },
+    { key: 'sandhi',   label: 'सन्धिः (6.1 + 8.2–4)',  test: (a, p) => (a === 6 && p === 1) || (a === 8 && p >= 2) },
+    { key: 'tripadi',  label: 'त्रिपादी (8.2–8.4)',     test: (a, p) => a === 8 && p >= 2 },
+  ];
+
+  const DHATU_IT_CACHE = new Map();
+  function getDhatuItKeys(d) {
+    if (DHATU_IT_CACHE.has(d.c)) return DHATU_IT_CACHE.get(d.c);
+    const pu = PaniniEngine.parseDhatuUpadesha(d);
+    const keys = new Set();
+    for (const m of (pu.markers || [])) {
+      const sa = m.sa || '';
+      if (sa.includes('ञि')) keys.add('ञित्');
+      if (sa.includes('ङि')) keys.add('ङित्');
+      if (sa.includes('णि') || sa.includes('आदि-ण')) keys.add('णित्');
+      if (sa.includes('डु')) keys.add('डु');
+      if (sa.includes('टु')) keys.add('टु');
+      if (sa.includes('ओ')) keys.add('ओ');
+      if (sa.includes('इर्')) keys.add('इर्');
+      if (sa.includes('ष')) keys.add('ष');
+      if (sa.includes('उदित्') || sa.includes('उ-इत्')) keys.add('उदित्');
+      if (sa.includes('इदित्') || sa.includes('इ-इत्')) keys.add('इदित्');
+    }
+    // Also detect direct aupadeshika SLP1 cues cleanly so 100% of roots match accurately
+    const a = d.a || '';
+    if (a.endsWith('Y') || a.startsWith('Yi')) keys.add('ञित्');
+    if (a.endsWith('N')) keys.add('ङित्');
+    if (a.startsWith('R')) keys.add('णित्');
+    if (a.startsWith('qu')) keys.add('डु');
+    if (a.startsWith('wu')) keys.add('टु');
+    if (a.startsWith('o')) keys.add('ओ');
+    if (a.endsWith('ir')) keys.add('इर्');
+    if (a.startsWith('z')) keys.add('ष');
+    if (a.endsWith('u~')) keys.add('उदित्');
+    if (a.endsWith('i~')) keys.add('इदित्');
+    DHATU_IT_CACHE.set(d.c, keys);
+    return keys;
+  }
+
+  function matchesDhatuEnding(d, endKey) {
+    if (!endKey) return true;
+    const slp = devaToSlp1(d.r || '').replace(/~/g, '');
+    if (!slp) return false;
+    const last = slp[slp.length - 1];
+    const isVowel = /[aAiIuUfFxXeEoO]/.test(last);
+    if (endKey === 'ajanta') return isVowel;
+    if (endKey === 'halanta') return !isVowel;
+    if (endKey === 'A') return last === 'A';
+    if (endKey === 'iI') return last === 'i' || last === 'I';
+    if (endKey === 'uU') return last === 'u' || last === 'U';
+    if (endKey === 'fF') return last === 'f' || last === 'F';
+    return true;
+  }
+
+  function matchesWordEnding(wordDeva, endKey) {
+    if (!endKey) return true;
+    const slp = devaToSlp1(wordDeva || '');
+    if (!slp) return false;
+    const last = slp[slp.length - 1];
+    const isVowel = /[aAiIuUfFxXeEoO]/.test(last);
+    if (endKey === 'hal') return !isVowel;
+    if (endKey === 'an') return slp.endsWith('an');
+    if (endKey === 't') return slp.endsWith('t') || slp.endsWith('d');
+    if (endKey === 's') return slp.endsWith('s');
+    return last === endKey;
+  }
+
+  function getActiveFilterChips() {
+    const chips = [];
+    if (state.tab === 'cross') {
+      if (state.crossPillar) chips.push({ label: 'Pillar: ' + state.crossPillar, clear: () => { state.crossPillar = ''; } });
+    } else if (state.tab === 'dhatu') {
+      if (state.dhatuScope === 'all') chips.push({ label: 'Scope: All 2,229', clear: () => { state.dhatuScope = 'common'; } });
+      if (state.dhatuGana) chips.push({ label: 'गण ' + state.dhatuGana + ' (' + GANA_INFO[state.dhatuGana].sa + ')', clear: () => { state.dhatuGana = 0; } });
+      if (state.dhatuPada) chips.push({ label: padaLabel(state.dhatuPada), clear: () => { state.dhatuPada = ''; } });
+      if (state.dhatuKarmaka) chips.push({ label: state.dhatuKarmaka === 'S' ? 'सकर्मक' : (state.dhatuKarmaka === 'D' ? 'द्विकर्मक' : 'अकर्मक'), clear: () => { state.dhatuKarmaka = ''; } });
+      if (state.dhatuIt) chips.push({ label: itLabel(state.dhatuIt), clear: () => { state.dhatuIt = ''; } });
+      if (state.dhatuItMarker) chips.push({ label: 'इत्: ' + state.dhatuItMarker, clear: () => { state.dhatuItMarker = ''; } });
+      if (state.dhatuEnding) chips.push({ label: 'Ending: ' + state.dhatuEnding, clear: () => { state.dhatuEnding = ''; } });
+      if (state.dhatuMatch !== 'any') chips.push({ label: 'Match: ' + state.dhatuMatch, clear: () => { state.dhatuMatch = 'any'; } });
+    } else if (state.tab === 'sutra') {
+      if (state.sutraAdhyaya) chips.push({ label: 'अध्याय ' + state.sutraAdhyaya, clear: () => { state.sutraAdhyaya = 0; } });
+      if (state.sutraPada) chips.push({ label: 'पाद ' + state.sutraPada, clear: () => { state.sutraPada = 0; } });
+      if (state.sutraType) chips.push({ label: 'Type: ' + (state.sutraType === 'AD' ? 'अधिकार' : (state.sutraType === 'AT' ? 'अतिदेश' : state.sutraType)), clear: () => { state.sutraType = ''; } });
+      if (state.sutraTopic) chips.push({ label: SUTRA_TOPICS.find(t => t.key === state.sutraTopic)?.label || state.sutraTopic, clear: () => { state.sutraTopic = ''; } });
+      if (state.sutraField !== 'all') chips.push({ label: 'Field: ' + state.sutraField, clear: () => { state.sutraField = 'all'; } });
+    } else if (state.tab === 'kosha') {
+      if (state.koshaLinga) chips.push({ label: lingaLabel(state.koshaLinga), clear: () => { state.koshaLinga = ''; } });
+      if (state.koshaSrc) chips.push({ label: 'Source: ' + state.koshaSrc, clear: () => { state.koshaSrc = ''; } });
+      if (state.koshaEnding) chips.push({ label: 'Ending: ' + state.koshaEnding, clear: () => { state.koshaEnding = ''; } });
+      if (state.koshaMatch !== 'any') chips.push({ label: 'Filter: ' + state.koshaMatch, clear: () => { state.koshaMatch = 'any'; } });
+    } else if (state.tab === 'gana') {
+      if (state.ganaFilter) chips.push({ label: 'Gaṇa: ' + state.ganaFilter, clear: () => { state.ganaFilter = ''; } });
+    }
+    return chips;
+  }
+
+  function resetCurrentTabFilters() {
+    if (state.tab === 'cross') { state.crossPillar = ''; }
+    else if (state.tab === 'dhatu') {
+      state.dhatuScope = 'common'; state.dhatuGana = 0; state.dhatuPada = ''; state.dhatuKarmaka = '';
+      state.dhatuIt = ''; state.dhatuItMarker = ''; state.dhatuEnding = ''; state.dhatuMatch = 'any'; state.dhatuLimit = 90;
+    } else if (state.tab === 'sutra') {
+      state.sutraAdhyaya = 0; state.sutraPada = 0; state.sutraType = ''; state.sutraField = 'all'; state.sutraTopic = ''; state.sutraLimit = 80;
+    } else if (state.tab === 'kosha') {
+      state.koshaLinga = ''; state.koshaSrc = ''; state.koshaEnding = ''; state.koshaMatch = 'any'; state.koshaLimit = 80;
+    } else if (state.tab === 'gana') {
+      state.ganaFilter = ''; state.ganaLimit = 80;
+    }
+    renderBrowser();
+  }
+
+  function updateFilterToggleBtn(chips) {
+    const btn = document.getElementById('btn-toggle-filters');
+    if (!btn) return;
+    const n = chips.length;
+    btn.classList.toggle('has-active', n > 0);
+    btn.textContent = n > 0
+      ? `🎛️ Filters (${n}) ${state.filtersOpen ? '▴' : '▾'}`
+      : `🎛️ Filter Search ${state.filtersOpen ? '▴' : '▾'}`;
+  }
+
+  function renderActiveChipsHTML(chips) {
+    if (!chips.length) return '';
+    return '<div class="active-filters-bar">' +
+      '<strong style="font-size:11px; color:#9A3412;">Active:</strong>' +
+      chips.map((c, i) => '<button type="button" class="af-chip" data-clear-chip="' + i + '">' + esc(c.label) + ' <span>×</span></button>').join('') +
+      '<button type="button" class="f-pill" id="btn-reset-filters" style="margin-left:auto; color:var(--red); border-color:var(--red-bdr);">↺ Reset All</button>' +
+    '</div>';
+  }
+
+  function bindActiveChips(filtersEl, chips) {
+    filtersEl.querySelectorAll('[data-clear-chip]').forEach(b => b.addEventListener('click', () => {
+      const idx = Number(b.getAttribute('data-clear-chip'));
+      if (chips[idx]) { chips[idx].clear(); renderBrowser(); }
+    }));
+    filtersEl.querySelector('#btn-reset-filters')?.addEventListener('click', resetCurrentTabFilters);
+  }
+
+  function filterDhatusFull(q) {
+    const all = PaniniEngine.dhatus || [];
+    const hasFacet = !!(state.dhatuGana || state.dhatuPada || state.dhatuKarmaka || state.dhatuIt || state.dhatuItMarker || state.dhatuEnding || state.dhatuMatch !== 'any');
+    const qRaw = (q || '').trim();
+    const qLow = qRaw.toLowerCase();
+    const qDeva = isDevanagari(qRaw) ? qRaw : '';
+    const qSlp = qDeva ? devaToSlp1(qDeva).toLowerCase() : qLow;
+
+    const out = [];
+    for (const d of all) {
+      if (!qRaw && !hasFacet && state.dhatuScope === 'common' && !d.cm) continue;
+      if (state.dhatuGana && d.g !== state.dhatuGana) continue;
+      if (state.dhatuPada && d.p !== state.dhatuPada) continue;
+      if (state.dhatuKarmaka && d.k !== state.dhatuKarmaka) continue;
+      if (state.dhatuIt && d.it !== state.dhatuIt) continue;
+      if (state.dhatuItMarker && !getDhatuItKeys(d).has(state.dhatuItMarker)) continue;
+      if (state.dhatuEnding && !matchesDhatuEnding(d, state.dhatuEnding)) continue;
+
+      if (!qRaw) {
+        out.push([d.cm ? 100 : 10, d]);
+        continue;
+      }
+      let score = 0;
+      const rClean = (d.r || '').replace(/्$/, '');
+      const aClean = (d._aClean || '').toLowerCase();
+      if (state.dhatuMatch === 'starts') {
+        if ((d.r || '').startsWith(qRaw) || (d.ad || '').startsWith(qRaw) || (d.rm || '').startsWith(qLow) || (qSlp && aClean.startsWith(qSlp))) score = 900;
+      } else if (state.dhatuMatch === 'ends') {
+        if ((d.r || '').endsWith(qRaw) || rClean.endsWith(qRaw) || (d.rm || '').endsWith(qLow) || (qSlp && aClean.endsWith(qSlp))) score = 900;
+      } else if (state.dhatuMatch === 'meaning') {
+        if ((d.ar || '').includes(qRaw) || (d._enLow || '').includes(qLow)) score = 700;
+      } else {
+        if (d.c === qRaw) score = 1000;
+        else if (d.r === qRaw || rClean === qRaw || d.rm === qLow || d.ad === qRaw) score = 900;
+        else if ((d.rm || '').startsWith(qLow) || (d.r || '').startsWith(qRaw) || (d.ad || '').startsWith(qRaw)) score = 700;
+        else if (qSlp && aClean.startsWith(qSlp)) score = 600;
+        else if (d.c.includes(qRaw) || (d.rm || '').includes(qLow) || (d.r || '').includes(qRaw) || (d.ad || '').includes(qRaw)) score = 450;
+        else if ((d._arLow || '').includes(qLow) || (d.ar || '').includes(qRaw)) score = 300;
+        else if ((d._enLow || '').includes(qLow)) score = 250;
+      }
+      if (score > 0) out.push([score + (d.cm ? 60 : 0), d]);
+    }
+    out.sort((a, b) => b[0] - a[0] || (a[1]._idx || 0) - (b[1]._idx || 0));
+    return out.map(x => x[1]);
+  }
+
+  function filterSutrasFull(q) {
+    const all = PaniniEngine.sutrasKosh || [];
+    const qRaw = (q || '').trim();
+    const qLow = qRaw.toLowerCase();
+    const topicObj = state.sutraTopic ? SUTRA_TOPICS.find(t => t.key === state.sutraTopic) : null;
+    const out = [];
+    for (const s of all) {
+      if (state.sutraAdhyaya && s._a !== state.sutraAdhyaya) continue;
+      if (state.sutraPada && s._p !== state.sutraPada) continue;
+      if (state.sutraType) {
+        const st = (s.t || '').trim();
+        if (!(st === state.sutraType || st.startsWith(state.sutraType + ':'))) continue;
+      }
+      if (topicObj && topicObj.test) {
+        const num = Number((s.c || '').split('.')[2] || 0);
+        if (!topicObj.test(s._a, s._p, num)) continue;
+      }
+      if (!qRaw) {
+        out.push([10, s]);
+        continue;
+      }
+      let score = 0;
+      if (state.sutraField === 'sutra') {
+        if (s.s === qRaw) score = 950;
+        else if ((s.s || '').includes(qRaw) || (s._eLow || '').includes(qLow) || s.c.startsWith(qRaw)) score = 700;
+      } else if (state.sutraField === 'pc') {
+        if ((s.pc || '').includes(qRaw)) score = 700;
+      } else if (state.sutraField === 'an') {
+        if ((s.an || '').includes(qRaw)) score = 700;
+      } else if (state.sutraField === 'ad') {
+        if ((s.ad || '').includes(qRaw)) score = 700;
+      } else if (state.sutraField === 'en') {
+        if ((s._enLow || '').includes(qLow)) score = 700;
+      } else {
+        if (s.c === qRaw) score = 1000;
+        else if (s.c.startsWith(qRaw)) score = 850;
+        else if (s.s === qRaw) score = 950;
+        else if ((s.s || '').includes(qRaw)) score = 700;
+        else if ((s._eLow || '').includes(qLow)) score = 600;
+        else if ((s.pc || '').includes(qRaw)) score = 520;
+        else if ((s.an || '').includes(qRaw)) score = 460;
+        else if ((s.ad || '').includes(qRaw)) score = 440;
+        else if ((s._enLow || '').includes(qLow)) score = 400;
+        else if ((s.t || '').includes(qRaw)) score = 350;
+      }
+      if (score > 0) out.push([score, s]);
+    }
+    if (qRaw) out.sort((a, b) => b[0] - a[0] || a[1]._idx - b[1]._idx);
+    return out.map(x => x[1]);
+  }
+
+  function filterKoshaFull(q) {
+    const qRaw = (q || '').trim();
+    const baseLim = (state.koshaEnding || state.koshaMatch !== 'any') ? 400 : Math.max(state.koshaLimit, 120);
+    let items = PaniniEngine.searchShabdas(qRaw, { linga: state.koshaLinga, source: state.koshaSrc, limit: baseLim });
+    if (state.koshaEnding) {
+      items = items.filter(w => matchesWordEnding(w.w, state.koshaEnding));
+    }
+    if (state.koshaMatch === 'starts' && qRaw) {
+      const qDeva = isDevanagari(qRaw) ? qRaw : slp1ToDeva(qRaw);
+      const qLow = qRaw.toLowerCase();
+      items = items.filter(w => (w.w || '').startsWith(qRaw) || (w.w || '').startsWith(qDeva) || (w.rm || '').startsWith(qLow));
+    } else if (state.koshaMatch === 'ends' && qRaw) {
+      const qDeva = isDevanagari(qRaw) ? qRaw : slp1ToDeva(qRaw);
+      const qLow = qRaw.toLowerCase();
+      items = items.filter(w => (w.w || '').endsWith(qRaw) || (w.w || '').endsWith(qDeva) || (w.rm || '').endsWith(qLow));
+    } else if (state.koshaMatch === 'vyut') {
+      items = items.filter(w => !!(w.vyut && w.vyut.trim()));
+    } else if (state.koshaMatch === 'syn') {
+      items = items.filter(w => !!(w.syn && w.syn.trim()));
+    }
+    return items;
+  }
+
+  // =========================================================================
   // LEFT COLUMN: CROSS-DATA BROWSER
   // =========================================================================
   function renderBrowser() {
@@ -1172,6 +1562,9 @@ import {
     const metaEl = document.getElementById('browser-meta');
     const filtersEl = document.getElementById('browser-filters');
     const bodyEl = document.getElementById('browser-body');
+
+    const activeChips = getActiveFilterChips();
+    updateFilterToggleBtn(activeChips);
 
     if (!state.ready) {
       filtersEl.innerHTML = '';
@@ -1183,17 +1576,42 @@ import {
 
     if (state.tab === 'cross') {
       titleEl.textContent = q ? 'Cross-Data Results for "' + q + '"' : 'Beginner Quick-Start & Cross-Search';
-      filtersEl.innerHTML = '';
+      filtersEl.innerHTML =
+        (state.filtersOpen
+          ? '<div class="filter-drawer">' +
+              '<div class="f-group">' +
+                '<span class="f-group-lbl">Show Pillars:</span>' +
+                [['','All Pillars'],['pada','⚡ Pada Analysis'],['kosha','📖 Kośa'],['dhatu','🌱 Dhātu'],['sutra','📜 Sūtra'],['gana','🗂️ Gaṇa']].map(([k,lbl]) =>
+                  '<button class="f-pill' + (state.crossPillar === k ? ' active' : '') + '" data-cp="' + k + '" type="button">' + lbl + '</button>'
+                ).join('') +
+                '<span style="margin-left:auto; font-size:11.5px; color:var(--ink-muted);">Tip: Pick a tab above (Dhātu / Sūtra / Kośa) for deep facet filters!</span>' +
+              '</div>' +
+            '</div>'
+          : '') +
+        renderActiveChipsHTML(activeChips);
+      filtersEl.querySelectorAll('[data-cp]').forEach(b => b.addEventListener('click', () => { state.crossPillar = b.getAttribute('data-cp'); renderBrowser(); }));
+      bindActiveChips(filtersEl, activeChips);
+
       if (!q) {
         metaEl.textContent = 'Type in the search bar above or pick a curated starter entity';
         renderQuickStart(bodyEl);
         return;
       }
       const res = PaniniEngine.crossSearch(q, { limitPerPillar: 8 });
-      const padaTotal = res.pada ? (res.pada.subantas.length + res.pada.tinantas.length + res.pada.krdantas.length + res.pada.avyayas.length) : 0;
-      const total = padaTotal + res.shabdas.length + res.dhatus.length + res.sutras.length + res.ganas.length;
+      const filteredRes = {
+        pada: (!state.crossPillar || state.crossPillar === 'pada') ? res.pada : null,
+        shabdas: (!state.crossPillar || state.crossPillar === 'kosha') ? res.shabdas : [],
+        dhatus: (!state.crossPillar || state.crossPillar === 'dhatu') ? res.dhatus : [],
+        tinantas: (!state.crossPillar || state.crossPillar === 'dhatu' || state.crossPillar === 'pada') ? res.tinantas : [],
+        sutras: (!state.crossPillar || state.crossPillar === 'sutra') ? res.sutras : [],
+        ganas: (!state.crossPillar || state.crossPillar === 'gana') ? res.ganas : [],
+        krdantas: (!state.crossPillar || state.crossPillar === 'dhatu' || state.crossPillar === 'pada') ? res.krdantas : [],
+        prefixKrdantas: (!state.crossPillar || state.crossPillar === 'dhatu' || state.crossPillar === 'pada') ? res.prefixKrdantas : [],
+      };
+      const padaTotal = filteredRes.pada ? (filteredRes.pada.subantas.length + filteredRes.pada.tinantas.length + filteredRes.pada.krdantas.length + filteredRes.pada.avyayas.length) : 0;
+      const total = padaTotal + filteredRes.shabdas.length + filteredRes.dhatus.length + filteredRes.sutras.length + filteredRes.ganas.length;
       metaEl.textContent = (padaTotal ? padaTotal + ' verified pada analyses • ' : '') + total + ' total matches';
-      renderCrossResults(bodyEl, res, q);
+      renderCrossResults(bodyEl, filteredRes, q);
       return;
     }
 
@@ -1204,35 +1622,57 @@ import {
           '<input id="custom-word-in" type="text" placeholder="Type ANY Sanskrit noun/prātipadika to decline in Vidyut (e.g. बालक, नदी, गुरु, फल, मति)..." value="' + esc(q) + '">' +
           '<button id="btn-custom-decline" type="button">Decline →</button>' +
         '</div>' +
-        '<div class="filter-strip">' +
-          '<span class="ctrl-lbl">लिङ्गम्:</span>' +
-          [['','All'],['m','पुं.'],['f','स्त्री.'],['n','नपुं.'],['a','अव्यय']].map(([k,lbl]) =>
-            '<button class="f-pill' + (state.koshaLinga === k ? ' active' : '') + '" data-kl="' + k + '" type="button">' + lbl + '</button>'
-          ).join('') +
-          '<span style="color:var(--border-strong);">|</span>' +
-          [['','All Sources (54k+)'],['sp','Śabdapāṭha (504)'],['am','Amarakosha (3,500)'],['ap','Apte / Macdonell (54k+)']].map(([k,lbl]) =>
-            '<button class="f-pill' + (state.koshaSrc === k ? ' active' : '') + '" data-ks="' + k + '" type="button">' + lbl + '</button>'
-          ).join('') +
-        '</div>';
+        (state.filtersOpen
+          ? '<div class="filter-drawer">' +
+              '<div class="f-group">' +
+                '<span class="f-group-lbl">लिङ्गम् (Gender):</span>' +
+                [['','All'],['m','पुं.'],['f','स्त्री.'],['n','नपुं.'],['t','त्रि.'],['a','अव्यय']].map(([k,lbl]) =>
+                  '<button class="f-pill' + (state.koshaLinga === k ? ' active' : '') + '" data-kl="' + k + '" type="button">' + lbl + '</button>'
+                ).join('') +
+                '<span style="color:var(--border-strong); margin:0 3px;">|</span>' +
+                '<span class="f-group-lbl" style="min-width:auto;">Source:</span>' +
+                [['','All (54k+)'],['sp','Śabdapāṭha (504)'],['am','Amarakosha (3.5k)'],['ap','Apte / Macdonell (54k+)']].map(([k,lbl]) =>
+                  '<button class="f-pill' + (state.koshaSrc === k ? ' active' : '') + '" data-ks="' + k + '" type="button">' + lbl + '</button>'
+                ).join('') +
+              '</div>' +
+              '<div class="f-group">' +
+                '<span class="f-group-lbl">अन्त्यवर्णः (Ending):</span>' +
+                [['','All'],['a','अ-अन्त'],['A','आ-अन्त'],['i','इ-अन्त'],['I','ई-अन्त'],['u','उ-अन्त'],['U','ऊ-अन्त'],['f','ऋ-अन्त'],['an','अन्-अन्त'],['t','त्/द्-अन्त'],['s','स्-अन्त'],['hal','हलन्त (All Cons.)']].map(([k,lbl]) =>
+                  '<button class="f-pill' + (state.koshaEnding === k ? ' active' : '') + '" data-ke="' + k + '" type="button">' + lbl + '</button>'
+                ).join('') +
+              '</div>' +
+              '<div class="f-group">' +
+                '<span class="f-group-lbl">Match / Extras:</span>' +
+                [['any','Contains (Any)'],['starts','Starts With'],['ends','Ends With'],['vyut','Has व्युत्पत्तिः'],['syn','Has पर्यायाः (Synonyms)']].map(([k,lbl]) =>
+                  '<button class="f-pill' + (state.koshaMatch === k ? ' active' : '') + '" data-km="' + k + '" type="button">' + lbl + '</button>'
+                ).join('') +
+              '</div>' +
+            '</div>'
+          : '') +
+        renderActiveChipsHTML(activeChips);
 
-      const items = PaniniEngine.searchShabdas(q, { linga: state.koshaLinga, source: state.koshaSrc, limit: 80 });
-      metaEl.textContent = items.length + (items.length === 80 ? '+ shown' : ' entries') + (PaniniEngine.koshaFullCount ? ' • ' + PaniniEngine.koshaFullCount.toLocaleString() + ' total words' : '');
-      bodyEl.innerHTML = '<div class="cards-grid">' + items.map((w, i) => {
-        const wEn = w.en || PaniniEngine.getWordEnglish(w.w);
-        const srcTag = w.src === 'am' ? ' • अमर' : (w.src === 'ap' ? ' • आप्टे' : '');
-        return (
-          '<button type="button" class="ecard" data-sh-idx="' + i + '">' +
-            '<div class="ecard-top">' +
-              '<span class="ecard-main">' + highlight(w.w, q) + '</span>' +
-              '<span class="etag kosha">' + lingaLabel(w.l) + srcTag + '</span>' +
-            '</div>' +
-            (wEn ? '<div style="font-size:12.5px; font-weight:600; color:#1D1B18;">' + highlight(wEn, q) + '</div>' : '') +
-            (w.vyut ? '<div class="dev" style="font-size:12.5px; color:var(--purple);">व्युत्पत्तिः: ' + highlight(w.vyut, q) + '</div>' : '') +
-            (w.ar ? '<div class="dev" style="font-size:13px; color:#5A5147;">' + highlight(w.ar, q) + '</div>' : '') +
-            (w.syn ? '<div class="ecard-sub dev" style="font-size:12.5px; color:var(--blue);">पर्यायाः: ' + highlight(w.syn.slice(0, 58), q) + '</div>' : '') +
-          '</button>'
-        );
-      }).join('') + '</div>';
+      const allItems = filterKoshaFull(q);
+      const items = allItems.slice(0, state.koshaLimit);
+      metaEl.textContent = 'Showing ' + items.length + ' of ' + allItems.length + (allItems.length >= 400 ? '+' : '') + ' matches' + (PaniniEngine.koshaFullCount ? ' • ' + PaniniEngine.koshaFullCount.toLocaleString() + ' total words' : '');
+      bodyEl.innerHTML = (items.length
+        ? '<div class="cards-grid">' + items.map((w, i) => {
+            const wEn = w.en || PaniniEngine.getWordEnglish(w.w);
+            const srcTag = w.src === 'am' ? ' • अमर' : (w.src === 'ap' ? ' • आप्टे' : '');
+            return (
+              '<button type="button" class="ecard" data-sh-idx="' + i + '">' +
+                '<div class="ecard-top">' +
+                  '<span class="ecard-main">' + highlight(w.w, q) + '</span>' +
+                  '<span class="etag kosha">' + lingaLabel(w.l) + srcTag + '</span>' +
+                '</div>' +
+                (wEn ? '<div style="font-size:12.5px; font-weight:600; color:#1D1B18;">' + highlight(wEn, q) + '</div>' : '') +
+                (w.vyut ? '<div class="dev" style="font-size:12.5px; color:var(--purple);">व्युत्पत्तिः: ' + highlight(w.vyut, q) + '</div>' : '') +
+                (w.ar ? '<div class="dev" style="font-size:13px; color:#5A5147;">' + highlight(w.ar, q) + '</div>' : '') +
+                (w.syn ? '<div class="ecard-sub dev" style="font-size:12.5px; color:var(--blue);">पर्यायाः: ' + highlight(w.syn.slice(0, 58), q) + '</div>' : '') +
+              '</button>'
+            );
+          }).join('') + '</div>' +
+          (allItems.length > items.length ? '<button type="button" class="load-more-btn" id="btn-more-kosha">Load More (+80 of ' + (allItems.length - items.length) + ' remaining)</button>' : '')
+        : '<div class="info-box">No Kośa entries match this filter combination. Try clearing one filter chip above.</div>');
 
       document.getElementById('btn-custom-decline').addEventListener('click', () => {
         const val = document.getElementById('custom-word-in').value.trim();
@@ -1241,8 +1681,12 @@ import {
       document.getElementById('custom-word-in').addEventListener('keydown', e => {
         if (e.key === 'Enter') document.getElementById('btn-custom-decline').click();
       });
-      filtersEl.querySelectorAll('[data-kl]').forEach(b => b.addEventListener('click', () => { state.koshaLinga = b.getAttribute('data-kl'); renderBrowser(); }));
-      filtersEl.querySelectorAll('[data-ks]').forEach(b => b.addEventListener('click', () => { state.koshaSrc = b.getAttribute('data-ks'); renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-kl]').forEach(b => b.addEventListener('click', () => { state.koshaLinga = b.getAttribute('data-kl'); state.koshaLimit = 80; renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-ks]').forEach(b => b.addEventListener('click', () => { state.koshaSrc = b.getAttribute('data-ks'); state.koshaLimit = 80; renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-ke]').forEach(b => b.addEventListener('click', () => { state.koshaEnding = b.getAttribute('data-ke'); state.koshaLimit = 80; renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-km]').forEach(b => b.addEventListener('click', () => { state.koshaMatch = b.getAttribute('data-km'); state.koshaLimit = 80; renderBrowser(); }));
+      bindActiveChips(filtersEl, activeChips);
+      bodyEl.querySelector('#btn-more-kosha')?.addEventListener('click', () => { state.koshaLimit += 80; renderBrowser(); });
       bodyEl.querySelectorAll('[data-sh-idx]').forEach(b => b.addEventListener('click', () => {
         const w = items[Number(b.getAttribute('data-sh-idx'))];
         selectWord(w.w, w.l, w);
@@ -1253,41 +1697,81 @@ import {
     if (state.tab === 'dhatu') {
       titleEl.textContent = 'धातुपाठः (All 2,229 Pāṇinian Verbal Roots)';
       filtersEl.innerHTML =
-        '<div class="filter-strip">' +
-          [['common','Common (220+)'],['all','All (2,229)']].map(([k,lbl]) =>
-            '<button class="f-pill' + (state.dhatuScope === k ? ' active' : '') + '" data-ds="' + k + '" type="button">' + lbl + '</button>'
-          ).join('') +
-          '<span style="color:var(--border-strong);">|</span><span class="ctrl-lbl">गणः:</span>' +
-          [0,1,2,3,4,5,6,7,8,9,10].map(g =>
-            '<button class="f-pill' + (state.dhatuGana === g ? ' active' : '') + '" data-dg="' + g + '" type="button">' + (g === 0 ? 'All' : g) + '</button>'
-          ).join('') +
-          '<span style="color:var(--border-strong);">|</span>' +
-          [['','All'],['P','परस्मै.'],['A','आत्मने.'],['U','उभय.']].map(([k,lbl]) =>
-            '<button class="f-pill' + (state.dhatuPada === k ? ' active' : '') + '" data-dp="' + k + '" type="button">' + lbl + '</button>'
-          ).join('') +
-        '</div>';
+        (state.filtersOpen
+          ? '<div class="filter-drawer">' +
+              '<div class="f-group">' +
+                '<span class="f-group-lbl">Scope &amp; पदम्:</span>' +
+                [['common','Common (220+)'],['all','All (2,229)']].map(([k,lbl]) =>
+                  '<button class="f-pill' + (state.dhatuScope === k ? ' active' : '') + '" data-ds="' + k + '" type="button">' + lbl + '</button>'
+                ).join('') +
+                '<span style="color:var(--border-strong); margin:0 3px;">|</span>' +
+                [['','All पद'],['P','परस्मै. (P)'],['A','आत्मने. (A)'],['U','उभय. (U)']].map(([k,lbl]) =>
+                  '<button class="f-pill' + (state.dhatuPada === k ? ' active' : '') + '" data-dp="' + k + '" type="button">' + lbl + '</button>'
+                ).join('') +
+                '<span style="color:var(--border-strong); margin:0 3px;">|</span>' +
+                [['','All कर्मक'],['S','सकर्मक'],['A','अकर्मक'],['D','द्विकर्मक']].map(([k,lbl]) =>
+                  '<button class="f-pill' + (state.dhatuKarmaka === k ? ' active' : '') + '" data-dk="' + k + '" type="button">' + lbl + '</button>'
+                ).join('') +
+              '</div>' +
+              '<div class="f-group">' +
+                '<span class="f-group-lbl">गणः (Class):</span>' +
+                [0,1,2,3,4,5,6,7,8,9,10].map(g =>
+                  '<button class="f-pill' + (state.dhatuGana === g ? ' active' : '') + '" data-dg="' + g + '" type="button">' + (g === 0 ? 'All 10' : g + ' ' + GANA_INFO[g].sa) + '</button>'
+                ).join('') +
+              '</div>' +
+              '<div class="f-group">' +
+                '<span class="f-group-lbl">इट् (Iṭ) &amp; Ending:</span>' +
+                [['','All इट्'],['S','सेट् (1,882)'],['A','अनिट् (306)'],['V','वेट् (41)']].map(([k,lbl]) =>
+                  '<button class="f-pill' + (state.dhatuIt === k ? ' active' : '') + '" data-dit="' + k + '" type="button">' + lbl + '</button>'
+                ).join('') +
+                '<span style="color:var(--border-strong); margin:0 3px;">|</span>' +
+                [['','All Endings'],['ajanta','अजन्त (Vowel)'],['halanta','हलन्त (Cons.)'],['A','आ-अन्त'],['iI','इ/ई'],['uU','उ/ऊ'],['fF','ऋ/ॠ']].map(([k,lbl]) =>
+                  '<button class="f-pill' + (state.dhatuEnding === k ? ' active' : '') + '" data-de="' + k + '" type="button">' + lbl + '</button>'
+                ).join('') +
+              '</div>' +
+              '<div class="f-group">' +
+                '<span class="f-group-lbl">इत्-संज्ञा &amp; Match:</span>' +
+                [['','All इत्'],['ञित्','ञित्'],['ङित्','ङित्'],['णित्','णित्'],['डु','डु-आदि'],['टु','टु-आदि'],['ओ','ओ-इत्'],['इर्','इर्-इत्'],['ष','ष-आदि'],['उदित्','उदित्'],['इदित्','इदित्']].map(([k,lbl]) =>
+                  '<button class="f-pill' + (state.dhatuItMarker === k ? ' active' : '') + '" data-dim="' + k + '" type="button">' + lbl + '</button>'
+                ).join('') +
+                '<span style="color:var(--border-strong); margin:0 3px;">|</span>' +
+                '<select id="dhatu-match-sel" class="f-select">' +
+                  [['any','Match: Any'],['starts','Starts With'],['ends','Ends With'],['meaning','Meaning Only (अर्थ/EN)']].map(([k,lbl]) =>
+                    '<option value="' + k + '"' + (state.dhatuMatch === k ? ' selected' : '') + '>' + lbl + '</option>'
+                  ).join('') +
+                '</select>' +
+              '</div>' +
+            '</div>'
+          : '') +
+        renderActiveChipsHTML(activeChips);
 
-      let items = PaniniEngine.searchDhatus(q, {
-        gana: state.dhatuGana,
-        onlyCommon: !q && state.dhatuScope === 'common',
-        limit: 90,
-      });
-      if (state.dhatuPada) items = items.filter(d => d.p === state.dhatuPada);
-      metaEl.textContent = items.length + (items.length === 90 ? '+ shown' : ' roots');
-      bodyEl.innerHTML = '<div class="cards-grid">' + items.map(d =>
-        '<button type="button" class="ecard' + (state.wb.kind === 'dhatu' && state.wb.dhatuCode === d.c ? ' selected' : '') + '" data-dcode="' + d.c + '">' +
-          '<div class="ecard-top">' +
-            '<span class="ecard-main">' + highlight(d.r, q) + ' <span style="font-size:13px; font-weight:400; color:var(--ink-muted);">(' + highlight(d.ad, q) + ')</span></span>' +
-            '<span class="etag dhatu">' + d.c + '</span>' +
-          '</div>' +
-          '<div class="dev" style="font-size:13.5px; color:#4A433A;">' + highlight(d.ar, q) + '</div>' +
-          '<div class="ecard-sub">' + (d.en ? highlight(d.en, q) + ' • ' : '') + 'गण ' + d.g + ' • ' + padaLabel(d.p) + (d.it ? ' • ' + itLabel(d.it) : '') + '</div>' +
-        '</button>'
-      ).join('') + '</div>';
+      const allItems = filterDhatusFull(q);
+      const items = allItems.slice(0, state.dhatuLimit);
+      metaEl.textContent = 'Showing ' + items.length + ' of ' + allItems.length.toLocaleString() + ' matching roots';
+      bodyEl.innerHTML = (items.length
+        ? '<div class="cards-grid">' + items.map(d =>
+            '<button type="button" class="ecard' + (state.wb.kind === 'dhatu' && state.wb.dhatuCode === d.c ? ' selected' : '') + '" data-dcode="' + d.c + '">' +
+              '<div class="ecard-top">' +
+                '<span class="ecard-main">' + highlight(d.r, q) + ' <span style="font-size:13px; font-weight:400; color:var(--ink-muted);">(' + highlight(d.ad, q) + ')</span></span>' +
+                '<span class="etag dhatu">' + d.c + '</span>' +
+              '</div>' +
+              '<div class="dev" style="font-size:13.5px; color:#4A433A;">' + highlight(d.ar, q) + '</div>' +
+              '<div class="ecard-sub">' + (d.en ? highlight(d.en, q) + ' • ' : '') + 'गण ' + d.g + ' • ' + padaLabel(d.p) + (d.k ? ' • ' + (d.k === 'A' ? 'अकर्मक' : (d.k === 'D' ? 'द्विकर्मक' : 'सकर्मक')) : '') + (d.it ? ' • ' + itLabel(d.it) : '') + '</div>' +
+            '</button>'
+          ).join('') + '</div>' +
+          (allItems.length > items.length ? '<button type="button" class="load-more-btn" id="btn-more-dhatu">Load More (+90 of ' + (allItems.length - items.length).toLocaleString() + ' remaining)</button>' : '')
+        : '<div class="info-box">No Dhātus match this filter combination. Try resetting one filter chip above.</div>');
 
-      filtersEl.querySelectorAll('[data-ds]').forEach(b => b.addEventListener('click', () => { state.dhatuScope = b.getAttribute('data-ds'); renderBrowser(); }));
-      filtersEl.querySelectorAll('[data-dg]').forEach(b => b.addEventListener('click', () => { state.dhatuGana = Number(b.getAttribute('data-dg')); renderBrowser(); }));
-      filtersEl.querySelectorAll('[data-dp]').forEach(b => b.addEventListener('click', () => { state.dhatuPada = b.getAttribute('data-dp'); renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-ds]').forEach(b => b.addEventListener('click', () => { state.dhatuScope = b.getAttribute('data-ds'); state.dhatuLimit = 90; renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-dg]').forEach(b => b.addEventListener('click', () => { state.dhatuGana = Number(b.getAttribute('data-dg')); state.dhatuLimit = 90; renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-dp]').forEach(b => b.addEventListener('click', () => { state.dhatuPada = b.getAttribute('data-dp'); state.dhatuLimit = 90; renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-dk]').forEach(b => b.addEventListener('click', () => { state.dhatuKarmaka = b.getAttribute('data-dk'); state.dhatuLimit = 90; renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-dit]').forEach(b => b.addEventListener('click', () => { state.dhatuIt = b.getAttribute('data-dit'); state.dhatuLimit = 90; renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-de]').forEach(b => b.addEventListener('click', () => { state.dhatuEnding = b.getAttribute('data-de'); state.dhatuLimit = 90; renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-dim]').forEach(b => b.addEventListener('click', () => { state.dhatuItMarker = b.getAttribute('data-dim'); state.dhatuLimit = 90; renderBrowser(); }));
+      filtersEl.querySelector('#dhatu-match-sel')?.addEventListener('change', e => { state.dhatuMatch = e.target.value; state.dhatuLimit = 90; renderBrowser(); });
+      bindActiveChips(filtersEl, activeChips);
+      bodyEl.querySelector('#btn-more-dhatu')?.addEventListener('click', () => { state.dhatuLimit += 90; renderBrowser(); });
       bodyEl.querySelectorAll('[data-dcode]').forEach(b => b.addEventListener('click', () => {
         selectDhatu(b.getAttribute('data-dcode'));
         renderBrowser();
@@ -1298,45 +1782,75 @@ import {
     if (state.tab === 'sutra') {
       titleEl.textContent = 'अष्टाध्यायी सूत्रपाठः (3,983 Sūtras with English)';
       filtersEl.innerHTML =
-        '<div class="filter-strip">' +
-          '<span class="ctrl-lbl">अध्यायः:</span>' +
-          [0,1,2,3,4,5,6,7,8].map(a =>
-            '<button class="f-pill' + (state.sutraAdhyaya === a ? ' active' : '') + '" data-sa="' + a + '" type="button">' + (a === 0 ? 'All' : a) + '</button>'
-          ).join('') +
-          '<span style="color:var(--border-strong);">|</span><span class="ctrl-lbl">पादः:</span>' +
-          [0,1,2,3,4].map(p =>
-            '<button class="f-pill' + (state.sutraPada === p ? ' active' : '') + '" data-sp="' + p + '" type="button">' + (p === 0 ? 'All' : p) + '</button>'
-          ).join('') +
-          '<span style="color:var(--border-strong);">|</span>' +
-          [['','All Types'],['संज्ञा','संज्ञा'],['परिभाषा','परिभाषा'],['विधि','विधि'],['अधिकार','अधिकार'],['नियम','नियम'],['अतिदेश','अतिदेश']].map(([k,lbl]) =>
-            '<button class="f-pill' + (state.sutraType === k ? ' active' : '') + '" data-st="' + k + '" type="button">' + lbl + '</button>'
-          ).join('') +
-        '</div>';
+        (state.filtersOpen
+          ? '<div class="filter-drawer">' +
+              '<div class="f-group">' +
+                '<span class="f-group-lbl">अध्याय / पाद:</span>' +
+                [0,1,2,3,4,5,6,7,8].map(a =>
+                  '<button class="f-pill' + (state.sutraAdhyaya === a ? ' active' : '') + '" data-sa="' + a + '" type="button">' + (a === 0 ? 'All 8' : a) + '</button>'
+                ).join('') +
+                '<span style="color:var(--border-strong); margin:0 3px;">|</span><span class="ctrl-lbl">पाद:</span>' +
+                [0,1,2,3,4].map(p =>
+                  '<button class="f-pill' + (state.sutraPada === p ? ' active' : '') + '" data-sp="' + p + '" type="button">' + (p === 0 ? 'All' : p) + '</button>'
+                ).join('') +
+              '</div>' +
+              '<div class="f-group">' +
+                '<span class="f-group-lbl">सूत्रप्रकारः (Type):</span>' +
+                [['','All (3,983)'],['संज्ञा','संज्ञा (200)'],['परिभाषा','परिभाषा (23)'],['विधि','विधि (3,629)'],['AD','अधिकार (64)'],['AT','अतिदेश (67)']].map(([k,lbl]) =>
+                  '<button class="f-pill' + (state.sutraType === k ? ' active' : '') + '" data-st="' + k + '" type="button">' + lbl + '</button>'
+                ).join('') +
+                '<span style="color:var(--border-strong); margin:0 3px;">|</span>' +
+                '<select id="sutra-field-sel" class="f-select">' +
+                  [['all','Search: All Fields'],['sutra','Sūtra Text Only'],['pc','पदच्छेदः (Padaccheda)'],['an','अनुवृत्तिः (Anuvṛtti)'],['ad','अधिकारः (Adhikāra)'],['en','English Only']].map(([k,lbl]) =>
+                    '<option value="' + k + '"' + (state.sutraField === k ? ' selected' : '') + '>' + lbl + '</option>'
+                  ).join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="f-group">' +
+                '<span class="f-group-lbl">Topic Presets:</span>' +
+                SUTRA_TOPICS.map(t =>
+                  '<button class="f-pill' + (state.sutraTopic === t.key ? ' active' : '') + '" data-stopic="' + t.key + '" type="button">' + t.label + '</button>'
+                ).join('') +
+              '</div>' +
+            '</div>'
+          : '') +
+        renderActiveChipsHTML(activeChips);
 
-      const items = PaniniEngine.searchSutras(q, {
-        adhyaya: q ? 0 : state.sutraAdhyaya,
-        pada: q ? 0 : state.sutraPada,
-        type: state.sutraType,
-        limit: 80,
-      });
-      metaEl.textContent = items.length + (items.length === 80 ? '+ shown' : ' sūtras') + (q ? ' (searching all 8 adhyāyas)' : '');
-      bodyEl.innerHTML = '<div class="cards-list">' + items.map(s =>
-        '<button type="button" class="ecard' + (state.wb.kind === 'sutra' && state.wb.sutraCode === s.c ? ' selected' : '') + '" data-scode="' + s.c + '">' +
-          '<div class="ecard-top">' +
-            '<span class="ecard-main">' + highlight(s.s, q) + '</span>' +
-            '<span style="display:flex; gap:5px; align-items:center;">' +
-              (s.t ? '<span class="etag gana">' + esc(s.t.split(':')[0]) + '</span>' : '') +
-              '<span class="etag sutra">' + s.c + '</span>' +
-            '</span>' +
-          '</div>' +
-          (s.pc ? '<div class="dev" style="font-size:13px; color:var(--accent-dark);">पदच्छेदः: ' + highlight(s.pc, q) + '</div>' : '') +
-          (s.en ? '<div class="ecard-sub">' + highlight(s.en.slice(0, 175) + (s.en.length > 175 ? '…' : ''), q) + '</div>' : '') +
-        '</button>'
-      ).join('') + '</div>';
+      const allItems = filterSutrasFull(q);
+      const items = allItems.slice(0, state.sutraLimit);
+      metaEl.textContent = 'Showing ' + items.length + ' of ' + allItems.length.toLocaleString() + ' sūtras';
+      const sutraTypeBadge = (t) => {
+        const head = (t || '').split(':')[0].trim();
+        if (head === 'AD') return 'अधिकार';
+        if (head === 'AT') return 'अतिदेश';
+        return head;
+      };
+      bodyEl.innerHTML = (items.length
+        ? '<div class="cards-list">' + items.map(s =>
+            '<button type="button" class="ecard' + (state.wb.kind === 'sutra' && state.wb.sutraCode === s.c ? ' selected' : '') + '" data-scode="' + s.c + '">' +
+              '<div class="ecard-top">' +
+                '<span class="ecard-main">' + highlight(s.s, q) + '</span>' +
+                '<span style="display:flex; gap:5px; align-items:center;">' +
+                  (s.t ? '<span class="etag gana">' + esc(sutraTypeBadge(s.t)) + '</span>' : '') +
+                  '<span class="etag sutra">' + s.c + '</span>' +
+                '</span>' +
+              '</div>' +
+              (s.pc ? '<div class="dev" style="font-size:13px; color:var(--accent-dark);">पदच्छेदः: ' + highlight(s.pc, q) + '</div>' : '') +
+              (s.an ? '<div class="dev" style="font-size:12px; color:var(--purple);">अनुवृत्तिः: ' + highlight(s.an, q) + '</div>' : '') +
+              (s.ad ? '<div class="dev" style="font-size:12px; color:var(--blue);">अधिकारः: ' + highlight(s.ad, q) + '</div>' : '') +
+              (s.en ? '<div class="ecard-sub">' + highlight(s.en.slice(0, 175) + (s.en.length > 175 ? '…' : ''), q) + '</div>' : '') +
+            '</button>'
+          ).join('') + '</div>' +
+          (allItems.length > items.length ? '<button type="button" class="load-more-btn" id="btn-more-sutra">Load More (+80 of ' + (allItems.length - items.length).toLocaleString() + ' remaining)</button>' : '')
+        : '<div class="info-box">No Sūtras match this filter combination. Try resetting one filter chip above.</div>');
 
-      filtersEl.querySelectorAll('[data-sa]').forEach(b => b.addEventListener('click', () => { state.sutraAdhyaya = Number(b.getAttribute('data-sa')); renderBrowser(); }));
-      filtersEl.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { state.sutraPada = Number(b.getAttribute('data-sp')); renderBrowser(); }));
-      filtersEl.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => { state.sutraType = b.getAttribute('data-st'); renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-sa]').forEach(b => b.addEventListener('click', () => { state.sutraAdhyaya = Number(b.getAttribute('data-sa')); state.sutraTopic = ''; state.sutraLimit = 80; renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { state.sutraPada = Number(b.getAttribute('data-sp')); state.sutraTopic = ''; state.sutraLimit = 80; renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => { state.sutraType = b.getAttribute('data-st'); state.sutraLimit = 80; renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-stopic]').forEach(b => b.addEventListener('click', () => { state.sutraTopic = b.getAttribute('data-stopic'); if (state.sutraTopic) { state.sutraAdhyaya = 0; state.sutraPada = 0; } state.sutraLimit = 80; renderBrowser(); }));
+      filtersEl.querySelector('#sutra-field-sel')?.addEventListener('change', e => { state.sutraField = e.target.value; state.sutraLimit = 80; renderBrowser(); });
+      bindActiveChips(filtersEl, activeChips);
+      bodyEl.querySelector('#btn-more-sutra')?.addEventListener('click', () => { state.sutraLimit += 80; renderBrowser(); });
       bodyEl.querySelectorAll('[data-scode]').forEach(b => b.addEventListener('click', () => {
         selectSutra(b.getAttribute('data-scode'));
         renderBrowser();
@@ -1350,8 +1864,17 @@ import {
         '<div class="filter-strip">' +
           '<button class="f-pill' + (state.ganaSub === 'gana' ? ' active' : '') + '" data-gsub="gana" type="button">गणपाठः (262 Gaṇas)</button>' +
           '<button class="f-pill' + (state.ganaSub === 'shiva' ? ' active' : '') + '" data-gsub="shiva" type="button">शिवसूत्राणि (14) &amp; प्रत्याहाराः (52)</button>' +
-        '</div>';
+          (state.ganaSub === 'gana' && state.filtersOpen
+            ? '<span style="color:var(--border-strong); margin:0 3px;">|</span>' +
+              [['','All'],['with_sutra','Has Sūtra Ref'],['large','Large (20+ words)'],['small','Compact (<20)']].map(([k,lbl]) =>
+                '<button class="f-pill' + (state.ganaFilter === k ? ' active' : '') + '" data-gf="' + k + '" type="button">' + lbl + '</button>'
+              ).join('')
+            : '') +
+        '</div>' +
+        renderActiveChipsHTML(activeChips);
       filtersEl.querySelectorAll('[data-gsub]').forEach(b => b.addEventListener('click', () => { state.ganaSub = b.getAttribute('data-gsub'); renderBrowser(); }));
+      filtersEl.querySelectorAll('[data-gf]').forEach(b => b.addEventListener('click', () => { state.ganaFilter = b.getAttribute('data-gf'); state.ganaLimit = 80; renderBrowser(); }));
+      bindActiveChips(filtersEl, activeChips);
 
       if (state.ganaSub === 'shiva') {
         metaEl.textContent = '14 Śivasūtras + 52 Pratyāhāras';
@@ -1380,8 +1903,12 @@ import {
         return;
       }
 
-      const items = PaniniEngine.searchGanas(q, { limit: 70 });
-      metaEl.textContent = items.length + (items.length === 70 ? '+ shown' : ' gaṇas');
+      let allGanas = PaniniEngine.searchGanas(q, { limit: 300 });
+      if (state.ganaFilter === 'with_sutra') allGanas = allGanas.filter(g => !!(g.sutra && g.sutra.trim()));
+      else if (state.ganaFilter === 'large') allGanas = allGanas.filter(g => g.members.length >= 20);
+      else if (state.ganaFilter === 'small') allGanas = allGanas.filter(g => g.members.length < 20);
+      const items = allGanas.slice(0, state.ganaLimit);
+      metaEl.textContent = 'Showing ' + items.length + ' of ' + allGanas.length + ' gaṇas';
       bodyEl.innerHTML = '<div class="cards-list">' + items.map(g =>
         '<button type="button" class="ecard' + (state.wb.kind === 'gana' && state.wb.ganaIdx === g.idx ? ' selected' : '') + '" data-gidx="' + g.idx + '">' +
           '<div class="ecard-top">' +
@@ -1393,7 +1920,9 @@ import {
           '</div>' +
           '<div class="dev" style="font-size:14px; color:#4A433A;">' + highlight(g.members.slice(0, 14).join(' • ') + (g.members.length > 14 ? ' …' : ''), q) + '</div>' +
         '</button>'
-      ).join('') + '</div>';
+      ).join('') + '</div>' +
+      (allGanas.length > items.length ? '<button type="button" class="load-more-btn" id="btn-more-gana">Load More (+80 of ' + (allGanas.length - items.length) + ' remaining)</button>' : '');
+      bodyEl.querySelector('#btn-more-gana')?.addEventListener('click', () => { state.ganaLimit += 80; renderBrowser(); });
       bodyEl.querySelectorAll('[data-gidx]').forEach(b => b.addEventListener('click', () => {
         selectGana(Number(b.getAttribute('data-gidx')));
         renderBrowser();
@@ -2330,6 +2859,11 @@ import {
   omniInput.addEventListener('input', () => {
     state.query = omniInput.value;
     state.expandedPillars.clear();
+    renderBrowser();
+  });
+
+  document.getElementById('btn-toggle-filters')?.addEventListener('click', () => {
+    state.filtersOpen = !state.filtersOpen;
     renderBrowser();
   });
 
