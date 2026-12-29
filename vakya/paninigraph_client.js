@@ -939,6 +939,7 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
               predEdges[ei].src_deva = tokens[kIdx].surface_deva;
               predEdges[ei].arc_prob = Number(headProbs[kIdx + 1][dIdx].toFixed(4));
               predEdges[ei].rel_prob = Number(rpNew.toFixed(4));
+              predEdges[ei].paniniResolved = true;
             }
           }
         }
@@ -1191,6 +1192,7 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
             predEdges[ei].vakya_rel = AI_LABEL_TO_VAKYA_REL[newLbl];
             predEdges[ei].arc_prob = Number(headProbs[matchedP + 1][dIdx].toFixed(4));
             predEdges[ei].rel_prob = Number(softmax1D(rSlice)[newRid].toFixed(4));
+            predEdges[ei].paniniResolved = true;
             satiHasSubj.add(matchedP);
             orphanPs = orphanPs.filter(p => p !== matchedP);
             if (!orphanPs.length) break;
@@ -1770,7 +1772,9 @@ export function applyAIPredictionToGraph(graph, aiRes, recompileFn = null) {
     const bestAi = candAiEdges[0];
 
     // Confidence gate: NEVER overwrite an existing rule edge with a low-confidence AI guess!
-    if (bestAi.rel_prob < 0.55 || bestAi.arc_prob < 0.70) {
+    // (Panini-constraint-resolved edges from GAP-7 Rule B bipartite matching or GAP-V5-A Sati-Saptami
+    // carry pre-constraint raw arc_prob but high rel_prob >= 55% and still pass the Recompile Guard.)
+    if (bestAi.rel_prob < 0.55 || (!bestAi.paniniResolved && bestAi.arc_prob < 0.70)) {
       guarded++;
       log.push(`Kept rule edge for ${bestAi.dst_deva} (AI low conf: ${bestAi.label} ${Math.round(bestAi.rel_prob * 100)}%)`);
       continue;
