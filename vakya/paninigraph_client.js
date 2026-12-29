@@ -313,6 +313,10 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
         const lgUsed = isAvy ? 'AVY' : mapLingaCanon(n.krdLinga || 'm');
         const vib = isAvy ? 0 : ((n.krdVib ?? 0) + 1);
         const vac = isAvy ? 0 : ((n.krdVac ?? 0) + 1);
+        const krtAbhiSlot = (n.manifestMode === 'krt_kta' || n.manifestMode === 'sati_kta_karma' || n.manifestMode === 'krt_tavyat' || n.manifestMode === 'krt_aniyar')
+          ? 'KARMA'
+          : ((n.manifestMode === 'krt_lyut' || isAvy) ? 'BHAVA' : 'KARTA');
+        const krtKarm = dh?.k === 'A' ? 'AKARMAKA' : (dh?.k === 'D' ? 'DVIKARMAKA' : 'SAKARMAKA');
         cands.push({
           candidate_id: 'C0',
           pada_kind: 'SUBANTA',
@@ -325,7 +329,7 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
             pada_vacana: vac,
             ontology_classes: kcls === 'TRIN_NVUL' ? ['O1_HUMAN_DEVA'] : ['O11_ACTION_BHAVA'],
             vritti_flags: { is_avyaya: isAvy, is_kridanta: true, is_taddhitanta: false, is_samasta_pada: false },
-            kridanta_spec: { dhatu_id: dhatuId, upasargas_slp1: upas, kridanta_class: kcls },
+            kridanta_spec: { dhatu_id: dhatuId, upasargas_slp1: upas, kridanta_class: kcls, kridanta_abhihita_slot: krtAbhiSlot, karmakatva: krtKarm },
           },
         });
       }
@@ -444,8 +448,8 @@ export function chuLiuEdmonds(scoreMatrix) {
   const N = scoreMatrix.length;
   const scores = scoreMatrix.map(row => Float64Array.from(row));
   for (let i = 0; i < N; i++) {
-    scores[i][i] = -1e9;
-    scores[i][0] = -1e9;
+    scores[i][i] = -Infinity;
+    scores[i][0] = -Infinity;
   }
 
   const parents = new Int32Array(N);
@@ -454,7 +458,9 @@ export function chuLiuEdmonds(scoreMatrix) {
     let bestH = 0;
     let bestS = -Infinity;
     for (let h = 0; h < N; h++) {
-      if (scores[h][d] > bestS) { bestS = scores[h][d]; bestH = h; }
+      if (h === d) continue;
+      const sc = scores[h][d];
+      if (Number.isFinite(sc) && sc > bestS) { bestS = sc; bestH = h; }
     }
     parents[d] = bestH;
   }
@@ -480,13 +486,14 @@ export function chuLiuEdmonds(scoreMatrix) {
     for (const node of path) visited[node] = 2;
   }
 
-  if (!cycle) return parents;
+  if (!cycle || cycle.length <= 1) return parents;
 
   const inCycle = new Uint8Array(N);
   for (const v of cycle) inCycle[v] = 1;
   const nonCycle = [];
   for (let i = 0; i < N; i++) if (!inCycle[i]) nonCycle.push(i);
   const newN = nonCycle.length + 1;
+  if (newN >= N) return parents;
   const superId = nonCycle.length;
   const oldToNew = new Map(nonCycle.map((old, idx) => [old, idx]));
 
@@ -864,7 +871,10 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
       if (c.pada_kind === 'TINANTA' && c.tinanta?.abhihita_slot === 'KARTA' && c.tinanta?.karmakatva === 'SAKARMAKA') {
         sakKriyas.push(i);
       } else if (c.pada_kind === 'SUBANTA' && c.subanta?.vritti_flags?.is_kridanta
-        && ['TUMUN', 'KTVA_LYAP', 'KTAVATU', 'SHATRI', 'SHANAC'].includes(c.subanta?.kridanta_spec?.kridanta_class)) {
+        && (
+          ['TUMUN', 'KTVA_LYAP', 'KTAVATU', 'SHATRI', 'SHANAC'].includes(c.subanta?.kridanta_spec?.kridanta_class)
+          || (c.subanta?.kridanta_spec?.kridanta_class === 'KTA' && c.subanta?.kridanta_spec?.kridanta_abhihita_slot === 'KARTA' && c.subanta?.kridanta_spec?.karmakatva !== 'AKARMAKA')
+        )) {
         sakKriyas.push(i);
       }
     }
@@ -881,8 +891,23 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
           }
         }
       });
-      const hasOverloaded = Array.from(kCnt.values()).some(v => v >= 2);
+      let hasOverloaded = Array.from(kCnt.values()).some(v => v >= 2);
       const hasStarved = Array.from(kCnt.values()).some(v => v === 0);
+      // Also rescue non-adjective V2 nouns (e.g. O6_PLACE_SPACE 'citrakUwaM') mis-attached as VISHESHANA_ATTRIBUTIVE
+      // onto another V2 noun when a Sakarmaka Kriyā (e.g. 'gate') is starved of a Karma!
+      if (hasStarved && !hasOverloaded && v2KarmaEdgeIdxs.length < sakKriyas.length) {
+        predEdges.forEach((e, ei) => {
+          if (e.label === 'VISHESHANA_ATTRIBUTIVE') {
+            const dc = selCands[e.dst].cand;
+            const dsub = dc.pada_kind === 'SUBANTA' ? dc.subanta : null;
+            const dOnts = dsub?.ontology_classes || [];
+            if (dsub && dsub.pada_vibhakti === 2 && !dOnts.includes('O10_QUALITY_GUNA') && !v2KarmaEdgeIdxs.includes(ei)) {
+              v2KarmaEdgeIdxs.push(ei);
+              hasOverloaded = true;
+            }
+          }
+        });
+      }
       if (hasOverloaded && hasStarved && v2KarmaEdgeIdxs.length >= 2 && v2KarmaEdgeIdxs.length <= 6) {
         const karmaRid = EDGE_LABEL_TO_ID.KARMA;
         const nK = sakKriyas.length;
@@ -929,7 +954,7 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
             const kIdx = sakKriyas[ki];
             const ei = v2KarmaEdgeIdxs[di];
             const dIdx = predEdges[ei].dst;
-            if (predEdges[ei].src !== kIdx) {
+            if (predEdges[ei].src !== kIdx || predEdges[ei].label !== 'KARMA') {
               const rOff = (kIdx * T + dIdx) * R;
               const rSlice = new Float64Array(R);
               for (let r = 0; r < R; r++) rSlice[r] = rData[rOff + r];
@@ -937,12 +962,52 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
               predEdges[ei].src = kIdx;
               predEdges[ei].src_node_id = tokens[kIdx].node_id;
               predEdges[ei].src_deva = tokens[kIdx].surface_deva;
+              predEdges[ei].label = 'KARMA';
+              predEdges[ei].vakya_rel = AI_LABEL_TO_VAKYA_REL.KARMA;
               predEdges[ei].arc_prob = Number(headProbs[kIdx + 1][dIdx].toFixed(4));
               predEdges[ei].rel_prob = Number(rpNew.toFixed(4));
               predEdges[ei].paniniResolved = true;
             }
           }
         }
+      }
+    }
+
+    // Duplicate V3 KARTA -> KARANA Uniqueness Guard (SUTRA:1.4.54 + 2.3.18):
+    // In passive/impersonal clauses without coordination (च/वा), a single verb has at most ONE V3 KARTA;
+    // any additional V3 noun (e.g. शिलाभिः alongside महाराजेन on क्रियते) is KARANA!
+    const v3KartasBySrc = new Map();
+    predEdges.forEach((e, ei) => {
+      if (e.label === 'KARTA') {
+        const dc = selCands[e.dst].cand;
+        if (dc.pada_kind === 'SUBANTA' && dc.subanta?.pada_vibhakti === 3) {
+          if (!v3KartasBySrc.has(e.src)) v3KartasBySrc.set(e.src, []);
+          v3KartasBySrc.get(e.src).push(ei);
+        }
+      }
+    });
+    const karanaRidU = EDGE_LABEL_TO_ID.KARANA;
+    for (const [sIdx, kIdxs] of v3KartasBySrc.entries()) {
+      if (kIdxs.length < 2) continue;
+      // Pick the strongest animate/high-prob KARTA; demote remaining V3 KARTAs to KARANA
+      const scoreKarta = (ei) => {
+        const onts = selCands[predEdges[ei].dst].cand.subanta?.ontology_classes || [];
+        const animBonus = (onts.includes('O1_HUMAN_DEVA') || onts.includes('O2_ANIMAL_PRANI')) ? 0.25 : 0;
+        return predEdges[ei].rel_prob + animBonus;
+      };
+      let bestK = kIdxs[0];
+      for (const ei of kIdxs) if (scoreKarta(ei) > scoreKarta(bestK)) bestK = ei;
+      for (const ei of kIdxs) {
+        if (ei === bestK) continue;
+        const dIdx = predEdges[ei].dst;
+        const rOff = (sIdx * T + dIdx) * R;
+        const rSlice = new Float64Array(R);
+        for (let r = 0; r < R; r++) rSlice[r] = rData[rOff + r];
+        const rpKar = softmax1D(rSlice)[karanaRidU];
+        predEdges[ei].label = 'KARANA';
+        predEdges[ei].vakya_rel = AI_LABEL_TO_VAKYA_REL.KARANA;
+        predEdges[ei].rel_prob = Number(Math.max(rpKar, 0.55).toFixed(4));
+        predEdges[ei].paniniResolved = true;
       }
     }
   }
@@ -1766,23 +1831,41 @@ export function applyAIPredictionToGraph(graph, aiRes, recompileFn = null) {
     aiEdgesByDst.get(e.dst_node_id).push(e);
   }
 
+  const hasCoordAvyaya = graph.nodes.some(n => n.role === 'avyaya' && (n.norm === 'च' || n.norm === 'वा'));
+  const KARAKA_RELS = new Set(['karta', 'karma', 'karana', 'sampradana', 'apadana', 'adhikarana']);
+
   for (const [dstId, candAiEdges] of aiEdgesByDst.entries()) {
     // Pick highest-confidence AI edge into dstId
     candAiEdges.sort((a, b) => (b.arc_prob * b.rel_prob) - (a.arc_prob * a.rel_prob));
     const bestAi = candAiEdges[0];
 
+    const existingEdges = graph.edges.filter(e => e.targetId === dstId);
+    // Respect manual user overrides
+    if (existingEdges.some(e => e.source === 'override')) continue;
+
     // Confidence gate: NEVER overwrite an existing rule edge with a low-confidence AI guess!
-    // (Panini-constraint-resolved edges from GAP-7 Rule B bipartite matching or GAP-V5-A Sati-Saptami
-    // carry pre-constraint raw arc_prob but high rel_prob >= 55% and still pass the Recompile Guard.)
-    if (bestAi.rel_prob < 0.55 || (!bestAi.paniniResolved && bestAi.arc_prob < 0.70)) {
+    // Accept when:
+    //  (a) Standard gate: rel >= 55% AND (arc >= 70% OR paniniResolved via GAP-7/GAP-V5-A), OR
+    //  (b) High-relation joint gate: rel >= 85% AND arc >= 50% (e.g. scrambled multi-verb KARMA), OR
+    //  (c) Duplicate-Karta passive disambiguation: verb has >=2 rule KARTA edges, AI strongly affirms
+    //      another token as KARTA (>=75%) and assigns this token to KARANA with arc >= 90%, rel >= 42%!
+    const dstNodeEarly = nodeById.get(dstId);
+    const dstCandEarly = dstNodeEarly?.candidates?.[dstNodeEarly.selectedCandidateIdx] || dstNodeEarly?.candidates?.[0];
+    const standardConf = bestAi.rel_prob >= 0.55 && (bestAi.paniniResolved || bestAi.arc_prob >= 0.70);
+    const highRelJointConf = bestAi.arc_prob >= 0.45 && bestAi.rel_prob >= 0.85;
+    const resolvesDupKarta = (
+      bestAi.vakya_rel === 'karana' &&
+      dstCandEarly?.vibhakti === 2 &&
+      bestAi.arc_prob >= 0.90 && bestAi.rel_prob >= 0.42 &&
+      existingEdges.some(e => e.sourceId === bestAi.src_node_id && e.relation === 'karta') &&
+      graph.edges.filter(e => e.sourceId === bestAi.src_node_id && e.relation === 'karta').length >= 2 &&
+      (aiRes.edges || []).some(ae => ae.src_node_id === bestAi.src_node_id && ae.dst_node_id !== dstId && ae.vakya_rel === 'karta' && ae.rel_prob >= 0.75)
+    );
+    if (!standardConf && !highRelJointConf && !resolvesDupKarta) {
       guarded++;
       log.push(`Kept rule edge for ${bestAi.dst_deva} (AI low conf: ${bestAi.label} ${Math.round(bestAi.rel_prob * 100)}%)`);
       continue;
     }
-
-    const existingEdges = graph.edges.filter(e => e.targetId === dstId);
-    // Respect manual user overrides
-    if (existingEdges.some(e => e.source === 'override')) continue;
 
     // If rule edge already matches AI (same source + same relation), just annotate AI agreement
     const exactMatch = existingEdges.find(e => e.sourceId === bestAi.src_node_id && e.relation === bestAi.vakya_rel);
@@ -1791,11 +1874,63 @@ export function applyAIPredictionToGraph(graph, aiRes, recompileFn = null) {
       continue;
     }
 
+    const srcN = nodeById.get(bestAi.src_node_id);
+    const dstNode = nodeById.get(dstId);
+
+    // Grammatical Sanity Guard 1: Protect rule-verified Upapada-Vibhakti edges (2.3.16/19/29/32: सह/विना/नमः/अलम्)
+    // and NEVER accept an Avyaya as a Kāraka governor (e.g. सह --[karta]--> रामेण) or a non-Avyaya as an Upapada governor!
+    if (existingEdges.some(e => e.relation === 'upapada') && bestAi.vakya_rel !== 'upapada') {
+      guarded++;
+      log.push(`Protected Pāṇinian Upapada-Vibhakti edge for ${bestAi.dst_deva}`);
+      continue;
+    }
+    if (srcN?.role === 'avyaya' && KARAKA_RELS.has(bestAi.vakya_rel)) {
+      guarded++;
+      log.push(`Blocked invalid Avyaya Kāraka edge: ${bestAi.src_deva} -> ${bestAi.dst_deva} (${bestAi.label})`);
+      continue;
+    }
+    if (bestAi.vakya_rel === 'upapada' && srcN?.role !== 'avyaya') {
+      guarded++;
+      log.push(`Blocked invalid non-Avyaya Upapada edge: ${bestAi.src_deva} -> ${bestAi.dst_deva}`);
+      continue;
+    }
+    if (dstNode?.role === 'kriya' && bestAi.vakya_rel === 'karta') {
+      guarded++;
+      log.push(`Blocked invalid Kriyā-as-Kartā edge: ${bestAi.src_deva} -> ${bestAi.dst_deva}`);
+      continue;
+    }
+
+    // Grammatical Sanity Guard 2: Canonical /vakya/ schema represents Viśeṣaṇa-Kṛdantas (तृच्/ण्वुल्/शतृँ/शानच्)
+    // as visheshana_kriya --[samanadhikarana ★]--> entity, NOT reversed entity --[visheshana]--> visheshana_kriya!
+    if (dstNode?.role === 'kriya' && dstNode.kriyaRole === 'visheshana' && bestAi.vakya_rel === 'visheshana') {
+      const existingSam = graph.edges.find(e => e.sourceId === dstId && e.targetId === bestAi.src_node_id && e.relation === 'samanadhikarana');
+      if (existingSam) {
+        existingSam.aiBacked = true;
+        log.push(`Confirmed canonical samānādhikaraṇa ★: ${bestAi.dst_deva} -> ${bestAi.src_deva}`);
+      } else {
+        guarded++;
+        log.push(`Preserved canonical samānādhikaraṇa direction for ${bestAi.dst_deva}`);
+      }
+      continue;
+    }
+
+    // Grammatical Sanity Guard 3: Coordinated parallel Kāraka entities (e.g. हरिं गुरुं च भजस्व):
+    // When च/वा is present and two same-vibhakti entities already share parallel Kāraka edges from the same Kriyā,
+    // never let AI downgrade one of the coordinated entities into a विशेषणम् of the other!
+    if (hasCoordAvyaya && bestAi.vakya_rel === 'visheshana' && srcN?.role === 'entity' && dstNode?.role === 'entity') {
+      const dstKaraka = existingEdges.find(e => KARAKA_RELS.has(e.relation));
+      const srcKaraka = dstKaraka ? graph.edges.find(e => e.targetId === srcN.id && e.sourceId === dstKaraka.sourceId && e.relation === dstKaraka.relation) : null;
+      if (dstKaraka && srcKaraka) {
+        guarded++;
+        log.push(`Protected coordinated parallel ${dstKaraka.relation} edge for ${bestAi.dst_deva} (च/वा)`);
+        continue;
+      }
+    }
+
     // Protect coordinated nominal entities (e.g. 'gurum' in 'harim gurum ca bhajasva'):
     // PaniniGraph represents coordination as a chain (harim --COORDINATION_CA_VA--> gurum),
     // which maps to 'avyaya' for particles like 'ca'/'vA'. Never downgrade a nominal entity's
     // real Kāraka edge (e.g. bhajasva --karma--> gurum) to 'avyaya'!
-    const dstNode = nodeById.get(dstId);
     if (bestAi.label === 'COORDINATION_CA_VA' && dstNode && dstNode.role === 'entity') {
       const existingKaraka = existingEdges.find(e => e.relation !== 'avyaya');
       if (existingKaraka) {
@@ -1827,16 +1962,25 @@ export function applyAIPredictionToGraph(graph, aiRes, recompileFn = null) {
 
     // Speculatively apply this single AI edge and test via reverse-path recompilation!
     const prevEdges = graph.edges.slice();
-    const srcN = nodeById.get(bestAi.src_node_id);
     const isAbhi = !!(
       srcN && srcN.id === graph.primaryKriyaId && (
         (srcN.manifestMode === 'tin_kartari' && bestAi.vakya_rel === 'karta') ||
         (srcN.manifestMode === 'tin_karmani' && bestAi.vakya_rel === 'karma') ||
         (srcN.manifestMode === 'krt_ktavatu' && bestAi.vakya_rel === 'karta') ||
+        (srcN.manifestMode === 'krt_kta_kartr' && bestAi.vakya_rel === 'karta') ||
         (srcN.manifestMode === 'krt_kta' && bestAi.vakya_rel === 'karma')
       )
     );
-    const filtered = graph.edges.filter(e => !(e.targetId === dstId && e.source !== 'override'));
+    // Preserve samānādhikaraṇa ★ bridges (from विशेषण-कृदन्तs) and shared-कर्ता links from समानकर्तृक sub-kriyās!
+    const filtered = graph.edges.filter(e => {
+      if (e.targetId !== dstId || e.source === 'override') return true;
+      if (e.relation === 'samanadhikarana') return true;
+      if (e.relation === 'karta' && bestAi.src_node_id === graph.primaryKriyaId && bestAi.vakya_rel === 'karta') {
+        const es = nodeById.get(e.sourceId);
+        if (es?.role === 'kriya' && es.kriyaRole === 'sub' && !es.isItiClause) return true;
+      }
+      return false;
+    });
     filtered.push({
       id: `e_ai_${dstId}`,
       sourceId: bestAi.src_node_id,

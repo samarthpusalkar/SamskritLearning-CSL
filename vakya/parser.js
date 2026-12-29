@@ -769,16 +769,30 @@ export function parseVakyaToGraph(rawText) {
 
   // Pass 2: Construct Graph Nodes
   // Helper to check if a non-primary क्त / शतृँ / शानच् participle in सप्तमी has a matching सप्तमी partner (सति-सप्तमी २.३.३७!)
+  const hasFiniteTinanta = classified.some(x => x.type === 'tinanta');
   const hasAdjacentSaptami = (idx, krdForms) => {
     const sapForm = (krdForms || []).find(f => f.vib === 6);
     if (!sapForm) return null;
-    const neighbors = [classified[idx + 1], classified[idx - 1], classified[idx + 2], classified[idx - 2]].filter(Boolean);
-    for (const nb of neighbors) {
+    const matchesSap = (nb) => {
+      if (!nb) return false;
       if (nb.type === 'entity') {
         const cands = analyzeSubanta(nb.tok);
-        if (cands.some(sc => sc.vibhakti === 6 && sc.vacana === sapForm.vac)) return sapForm;
-      } else if ((nb.type === 'krdanta_candidate' || nb.type === 'visheshana_krdanta') && nb.krdHit?.krdForms) {
-        if (nb.krdHit.krdForms.some(f => f.vib === 6 && f.vac === sapForm.vac)) return sapForm;
+        return cands.some(sc => sc.vibhakti === 6 && sc.vacana === sapForm.vac);
+      }
+      if ((nb.type === 'krdanta_candidate' || nb.type === 'visheshana_krdanta') && nb.krdHit?.krdForms) {
+        return nb.krdHit.krdForms.some(f => f.vib === 6 && f.vac === sapForm.vac);
+      }
+      return false;
+    };
+    const neighbors = [classified[idx + 1], classified[idx - 1], classified[idx + 2], classified[idx - 2]].filter(Boolean);
+    for (const nb of neighbors) {
+      if (matchesSap(nb)) return sapForm;
+    }
+    // Free-word-order fallback: when a finite Tiṅanta anchors the main clause, scan all other tokens for the Saptamī partner!
+    if (hasFiniteTinanta) {
+      for (let j = 0; j < classified.length; j++) {
+        if (j === idx || j === primaryIdx) continue;
+        if (matchesSap(classified[j])) return sapForm;
       }
     }
     return null;
@@ -1058,25 +1072,52 @@ export function parseVakyaToGraph(rawText) {
   const itiHandledNodes = new Set();
 
   // Connect Upapada-Vibhakti particles (सह, विना, नमः, स्वस्ति, अलम्, अभितः, परितः, प्रति, धिक्, बहिः) to their governed Entity!
+  const NON_ADJ_UPAPADA_SET = new Set(['सह', 'साकम्', 'सार्धम्', 'समम्', 'विना', 'नमः', 'स्वस्ति', 'स्वाहा', 'अलम्', 'बहिः']);
   for (let i = 0; i < nodes.length; i++) {
     const upa = nodes[i];
     if (upa.role !== 'avyaya' || !UPAPADA_RULES[upa.norm]) continue;
     const ruleSpec = UPAPADA_RULES[upa.norm];
+    const bindUpapadaEnt = (ent, matchCandIdx) => {
+      ent.selectedCandidateIdx = matchCandIdx;
+      upapadaHandledEntities.add(ent.id);
+      const mc = ent.candidates[matchCandIdx];
+      const vLabel = `${VIB_SHORT[mc.vibhakti]} (${mc.vibhakti + 1}/${mc.vacana + 1})`;
+      const alamDetail = upa.norm === 'अलम्'
+        ? (mc.vibhakti === 2 ? ' — निषेधे तृतीया ("enough/stop!")' : ' — पर्याप्ति-चतुर्थी ("capable of")')
+        : '';
+      pushEdge(upa.id, ent.id, 'upapada', false, `उपपद-विभक्तिः (${upa.surface} + ${vLabel}${alamDetail} • ${ruleSpec.sutra})`);
+    };
+    let bound = false;
     const neighborIdxs = [i - 1, i + 1].filter(idx => idx >= 0 && idx < nodes.length);
     for (const ni of neighborIdxs) {
       const ent = nodes[ni];
       if (!ent || ent.role !== 'entity' || upapadaHandledEntities.has(ent.id)) continue;
       const matchCandIdx = ent.candidates.findIndex(c => ruleSpec.vibs.includes(c.vibhakti));
       if (matchCandIdx !== -1) {
-        ent.selectedCandidateIdx = matchCandIdx;
-        upapadaHandledEntities.add(ent.id);
-        const mc = ent.candidates[matchCandIdx];
-        const vLabel = `${VIB_SHORT[mc.vibhakti]} (${mc.vibhakti + 1}/${mc.vacana + 1})`;
-        const alamDetail = upa.norm === 'अलम्'
-          ? (mc.vibhakti === 2 ? ' — निषेधे तृतीया ("enough/stop!")' : ' — पर्याप्ति-चतुर्थी ("capable of")')
-          : '';
-        pushEdge(upa.id, ent.id, 'upapada', false, `उपपद-विभक्तिः (${upa.surface} + ${vLabel}${alamDetail} • ${ruleSpec.sutra})`);
+        bindUpapadaEnt(ent, matchCandIdx);
+        bound = true;
         break;
+      }
+    }
+    // Free-word-order fallback for unambiguous Upapada particles (सह, विना, नमः, अलम्, बहिः) when scrambled away from their governed noun
+    if (!bound && NON_ADJ_UPAPADA_SET.has(upa.norm)) {
+      const prefVibs = upa.norm === 'विना' ? [2, 4, 1] : ruleSpec.vibs;
+      for (const pv of prefVibs) {
+        // Prefer an entity whose currently selected / top-ranked candidate has this exact vibhakti
+        const matches = nodes.filter(ent => {
+          if (ent.role !== 'entity' || upapadaHandledEntities.has(ent.id)) return false;
+          const sel = ent.candidates[ent.selectedCandidateIdx] || ent.candidates[0];
+          return sel && sel.vibhakti === pv;
+        });
+        if (matches.length === 1) {
+          const ent = matches[0];
+          const matchCandIdx = ent.candidates.findIndex(c => c.vibhakti === pv);
+          if (matchCandIdx !== -1) {
+            bindUpapadaEnt(ent, matchCandIdx);
+            bound = true;
+            break;
+          }
+        }
       }
     }
   }
@@ -1198,6 +1239,11 @@ export function parseVakyaToGraph(rawText) {
     if (!isPrimaryPassiveKarta && cand && (cand.vibhakti === 1 || cand.vibhakti === 2 || cand.vibhakti === 3 || cand.vibhakti === 5 || cand.vibhakti === 6)) {
       for (let j = i + 1; j < nodes.length; j++) {
         if (nodes[j].role === 'kriya') {
+          // Never attach an entity as कर्म/कारक of a विशेषण-कृदन्त whose समानाधिकरण host IS this same entity!
+          // (e.g. श्रीरामं अपहर्तारं नम — श्रीरामम् is अपहर्तारम्'s host, NOT its कर्म; keep scanning to नम!)
+          if (nodes[j].kriyaRole === 'visheshana' && edges.some(e => e.sourceId === nodes[j].id && e.targetId === n.id && e.relation === 'samanadhikarana')) {
+            continue;
+          }
           if (nodes[j].kriyaRole === 'sub' || nodes[j].kriyaRole === 'visheshana') {
             if (cand.vibhakti === 5) {
               // 2.3.65 कर्तृकर्मणोः कृति: षष्ठी (e.g. आपदाम्) right before तृच्/ण्वुल्/ल्युट् (e.g. अपहर्तारम्)!
@@ -1223,7 +1269,8 @@ export function parseVakyaToGraph(rawText) {
           break;
         }
       }
-      // Also handle poetic/inverted word order where षष्ठी comes immediately AFTER तृच्/ण्वुल्/ल्युट् (e.g. दातारं सम्पदां श्रीरामं नमामि)!
+      // Also handle poetic/inverted/scrambled word order where षष्ठी appears after or separated from तृच्/ण्वुल्/ल्युट्
+      // (e.g. दातारं सम्पदां श्रीरामं नमामि, OR श्रीरामं अपहर्तारं नम आपदाम्)!
       if (cand.vibhakti === 5 && !isSasthiKarmaOfKrt) {
         for (let j = i - 1; j >= 0; j--) {
           if (nodes[j].role === 'kriya') {
@@ -1232,6 +1279,16 @@ export function parseVakyaToGraph(rawText) {
               isSasthiKarmaOfKrt = true;
             }
             break;
+          }
+        }
+        if (!isSasthiKarmaOfKrt) {
+          const shasthiKrts = nodes.filter(kn =>
+            kn.role === 'kriya' && SHASTHI_KRT_MODES.has(kn.manifestMode)
+            && !edges.some(e => e.sourceId === kn.id && e.relation === 'karma')
+          );
+          if (shasthiKrts.length === 1) {
+            localKriya = shasthiKrts[0];
+            isSasthiKarmaOfKrt = true;
           }
         }
       }
@@ -1243,17 +1300,26 @@ export function parseVakyaToGraph(rawText) {
       continue;
     }
 
-    // Appositive समानाधिकरण प्रथमा nouns (e.g. राजा दशरथः): promote head noun (दशरथः) to अभिहित ★ and link title/qualifier (राजा) as विशेषणम्!
+    // Appositive समानाधिकरण प्रथमा nouns (e.g. राजा दशरथः OR scrambled दशरथः राजा):
+    // Keep the proper noun as अभिहित ★ and link title/qualifier (राजा, महाराजः, मुनिः, ऋषिः, गुरुः) as विशेषणम्!
+    const TITLE_STEMS = new Set(['राजन्', 'महाराज', 'देव', 'मुनि', 'ऋषि', 'गुरु', 'आचार्य', 'वीर', 'प्रभु', 'स्वामिन्', 'भगवत्', 'श्रीमत्', 'नृप', 'नृपति']);
     if (cand && cand.vibhakti === 0 && i > 0 && nodes[i - 1].role === 'entity' && !satiHandledEntities.has(nodes[i - 1].id)) {
       const prevEnt = nodes[i - 1];
       const prevCand = prevEnt.candidates[prevEnt.selectedCandidateIdx];
       const prevAbhiEdge = edges.find(e => e.sourceId === localKriya.id && e.targetId === prevEnt.id && e.isAbhihita);
       if (prevCand && prevCand.vibhakti === 0 && prevCand.vacana === cand.vacana && prevAbhiEdge) {
-        prevAbhiEdge.targetId = n.id;
-        prevAbhiEdge.reason = `${VIB_SHORT[0]} (1/${cand.vacana + 1}) + ${getManifestMeta(localKriya.manifestMode).sa} → ${getRelationMeta(prevAbhiEdge.relation).sa} अभिहित ★ (२.३.४६)`;
-        pushEdge(n.id, prevEnt.id, 'visheshana', false, `समानाधिकरण-विशेषणम् — appositive qualifier of ${n.surface}`);
-        if (prevAbhiEdge.relation === 'karta' && localKriya.id === primaryKriya.id) {
-          primaryKartaNode = n;
+        const curIsTitle = TITLE_STEMS.has(cand.stem);
+        const prevIsTitle = TITLE_STEMS.has(prevCand.stem);
+        if (curIsTitle && !prevIsTitle) {
+          // Scrambled order (e.g. दशरथः राजा): keep दशरथः as अभिहित ★ and link राजा as विशेषणम् of दशरथः!
+          pushEdge(prevEnt.id, n.id, 'visheshana', false, `समानाधिकरण-विशेषणम् — appositive title of ${prevEnt.surface}`);
+        } else {
+          prevAbhiEdge.targetId = n.id;
+          prevAbhiEdge.reason = `${VIB_SHORT[0]} (1/${cand.vacana + 1}) + ${getManifestMeta(localKriya.manifestMode).sa} → ${getRelationMeta(prevAbhiEdge.relation).sa} अभिहित ★ (२.३.४६)`;
+          pushEdge(n.id, prevEnt.id, 'visheshana', false, `समानाधिकरण-विशेषणम् — appositive qualifier of ${n.surface}`);
+          if (prevAbhiEdge.relation === 'karta' && localKriya.id === primaryKriya.id) {
+            primaryKartaNode = n;
+          }
         }
         continue;
       }
