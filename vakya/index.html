@@ -3698,8 +3698,8 @@ import {
               ? '<button type="button" class="f-pill" data-pb-rm-pfx="' + idx + '" title="Remove this upasarga" style="padding:3px 7px; color:var(--red); border-color:var(--red-bdr);">×</button>'
               : '')
           ).join('') +
-          (slots.length < 3
-            ? '<button type="button" class="f-pill" id="pb-add-pfx" title="Stack another upasarga (e.g. सम् + प्र, वि + आ, प्रति + आ)" style="padding:4px 9px; font-weight:800; color:var(--accent); border-color:var(--accent);">+ उपसर्ग</button>'
+          (slots.length < 12
+            ? '<button type="button" class="f-pill" id="pb-add-pfx" title="Stack another upasarga (e.g. सम् + अभि + वि + आङ् → समभिव्याहरति)" style="padding:4px 9px; font-weight:800; color:var(--accent); border-color:var(--accent);">+ उपसर्ग</button>'
             : '') +
         '</div>' +
       '</div>';
@@ -3713,8 +3713,8 @@ import {
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
           '<span class="pb-lbl" style="font-size:14.5px; color:#6B3616;">⛓️ सनादि-धातु-शृङ्खला (Recursive Dhātu Chain • ३.१.३२ सनाद्यन्ता धातवः)</span>' +
           '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
-            (sChain.length < 3
-              ? '<button type="button" class="f-pill" id="pb-add-sanadi" title="Chain another Sanādi pratyaya onto the previous derived Dhātu (e.g. णिच् → सन् → णिच्)" style="font-weight:800; color:var(--accent); border-color:var(--accent);">+ सनादि (Chain New Dhātu)</button>'
+            (sChain.length < 8
+              ? '<button type="button" class="f-pill" id="pb-add-sanadi" title="Chain another Sanādi pratyaya onto the previous derived Dhātu (e.g. णिच् → सन् → णिच् → सन्)" style="font-weight:800; color:var(--accent); border-color:var(--accent);">+ सनादि (Chain New Dhātu)</button>'
               : '') +
             (showBorrowToKrd
               ? '<button type="button" class="f-pill" id="pb-send-to-krd" title="Borrow this derived Atideśika Dhātu straight into Kṛdanta → Subanta chaining!" style="font-weight:800; color:var(--purple); border-color:var(--purple-bdr); background:var(--purple-bg);">↳ Borrow Dhātu → कृदन्त/सुबन्त</button>'
@@ -3758,7 +3758,7 @@ import {
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
           '<span class="pb-lbl" style="font-size:14.5px; color:#5B21B6;">⛓️ प्रातिपदिक-शृङ्खला (Recursive Prātipadika Chain • १.२.४६ कृत्तद्धितसमासाश्च)</span>' +
           '<div style="display:flex; gap:5px; flex-wrap:wrap;">' +
-            (pChain.length < 4
+            (pChain.length < 10
               ? '<button type="button" class="f-pill" id="pb-add-p-tadd" title="Chain a real Vidyut Taddhita pratyaya (त्व, तल्, तरप्, ठक्, अण्, मतुँप्...)" style="font-weight:800; color:#5B21B6; border-color:#A78BFA;">+ तद्धित</button>' +
                 '<button type="button" class="f-pill" id="pb-add-p-stri" title="Chain a Vidyut Strī-Pratyaya (टाप्/ङीप्/ङीष्)" style="font-weight:800; color:#9D174D; border-color:#F9A8D4;">+ स्त्री-प्रत्यय</button>' +
                 '<button type="button" class="f-pill" id="pb-add-p-sam" title="Chain a Vidyut Samāsa compound (prepend or append another stem)" style="font-weight:800; color:#0F766E; border-color:#5EEAD4;">+ समास</button>'
@@ -3823,7 +3823,7 @@ import {
                 : '') +
             '</div>' +
             '<div class="pb-row">' +
-              renderUpasargaFieldHTML('उपसर्ग (1–3)') +
+              renderUpasargaFieldHTML('उपसर्ग (Chainable)') +
               '<div class="pb-field" style="flex:1 1 210px;">' +
                 '<span class="pb-lbl">धातु (Search 2,229 Roots)</span>' +
                 '<input id="pb-dhatu-in" class="pb-input" type="text" value="' + esc(pbState.dhatuQuery) + '" placeholder="हृ / nam / path / bow..." autocomplete="off">' +
@@ -3937,7 +3937,7 @@ import {
       // TIṄANTA MODE (Multi-Upasarga + Aupadeśika/Nāma-Dhātu + Multi-Level Recursive Sanādi Chain!)
       mainFormHTML =
         '<div class="pb-row">' +
-          renderUpasargaFieldHTML('● उपसर्ग (1–3)') +
+          renderUpasargaFieldHTML('● उपसर्ग (Chainable)') +
           (pbState.isNamaDhatu
             ? '<div class="pb-field" style="flex:1 1 170px;">' +
                 '<span class="pb-lbl">नामधातु प्रातिपदिक</span>' +
@@ -4311,7 +4311,7 @@ import {
     card.querySelector('#pb-add-pfx')?.addEventListener('click', e => {
       e.stopPropagation();
       if (!Array.isArray(pbState.prefixes) || !pbState.prefixes.length) pbState.prefixes = [pbState.prefix || ''];
-      if (pbState.prefixes.length < 3) {
+      if (pbState.prefixes.length < 12) {
         pbState.prefixes.push('');
         pbState.prefix = pbState.prefixes.filter(Boolean).join(',');
         pbState.selectedAltIdx = 0;
@@ -4356,7 +4356,7 @@ import {
     card.querySelector('#pb-add-sanadi')?.addEventListener('click', e => {
       e.stopPropagation();
       if (!Array.isArray(pbState.sanadiChain)) pbState.sanadiChain = [];
-      if (pbState.sanadiChain.length < 3) {
+      if (pbState.sanadiChain.length < 8) {
         const nextAtom = pbState.sanadiChain.length === 0 ? 'Ric' : (pbState.sanadiChain[pbState.sanadiChain.length - 1] === 'Ric' ? 'san' : 'Ric');
         pbState.sanadiChain.push(nextAtom);
         if (!pbState.isNamaDhatu) pbState.rootOrigin = 'atideshika';
@@ -4391,7 +4391,7 @@ import {
     card.querySelector('#pb-add-p-tadd')?.addEventListener('click', e => {
       e.stopPropagation();
       if (!Array.isArray(pbState.pratChain)) pbState.pratChain = [];
-      if (pbState.pratChain.length < 4) {
+      if (pbState.pratChain.length < 10) {
         pbState.pratChain.push({ type: 'taddhita', pratyaya: pbState.pratChain.length === 0 ? 'tarap' : 'tva' });
         pbState.selectedAltIdx = 0;
         renderPadaBuilder();
@@ -4400,7 +4400,7 @@ import {
     card.querySelector('#pb-add-p-stri')?.addEventListener('click', e => {
       e.stopPropagation();
       if (!Array.isArray(pbState.pratChain)) pbState.pratChain = [];
-      if (pbState.pratChain.length < 4) {
+      if (pbState.pratChain.length < 10) {
         pbState.pratChain.push({ type: 'stri' });
         pbState.padaLinga = 'f';
         pbState.selectedAltIdx = 0;
@@ -4410,7 +4410,7 @@ import {
     card.querySelector('#pb-add-p-sam')?.addEventListener('click', e => {
       e.stopPropagation();
       if (!Array.isArray(pbState.pratChain)) pbState.pratChain = [];
-      if (pbState.pratChain.length < 4) {
+      if (pbState.pratChain.length < 10) {
         pbState.pratChain.push({ type: 'samasa_pre', samasaType: 'tatpuruza', otherStem: 'देव', vibhakti: 6 });
         pbState.selectedAltIdx = 0;
         renderPadaBuilder();
