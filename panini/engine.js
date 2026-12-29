@@ -851,31 +851,33 @@ class PaniniEngineImpl {
       return `${v} ${dir}`;
     };
 
-    const upInfo = spec.prefix
-      ? (UPASARGA_LIST.find(u => u.slp1 === spec.prefix || u.deva === spec.prefix) || { slp1: spec.prefix, deva: slp1ToDeva(spec.prefix), en: '' })
-      : null;
+    const upList = String(spec.prefix || '')
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean)
+      .map(p => UPASARGA_LIST.find(u => u.slp1 === p || u.deva === p) || { slp1: p, deva: slp1ToDeva(p), en: '' });
+    const upDirAll = upList.map(u => (u.en || '').split(',')[0].trim()).filter(Boolean).join(' + ');
 
     if (spec.kind === 'tinanta') {
       const d = spec.dhatu || null;
       const baseEn = (spec.customEn || '').trim() || (d && d.en) || (d && d.ar) || '';
       const verbShort = cleanVerbPhrase(baseEn);
-      const upDir = upInfo && upInfo.en ? upInfo.en.split(',')[0].trim() : '';
 
-      if (upInfo && upInfo.slp1) {
-        chain.push({ tag: 'उपसर्ग', sa: upInfo.deva, en: upInfo.en || 'verbal prefix' });
-      }
+      upList.forEach((u, ui) => {
+        chain.push({ tag: upList.length > 1 ? `उपसर्ग #${ui + 1}` : 'उपसर्ग', sa: u.deva, en: u.en || 'verbal prefix' });
+      });
       const isNama = !!spec.namaStem;
       let action = '';
       if (isNama) {
         const nsMeta = NAMA_SANADI_ATOMS.find(x => x.id === spec.namaSanadi) || NAMA_SANADI_ATOMS[0];
         const stemEnClean = (spec.customEn || '').trim() || this.getWordEnglish(spec.namaStem) || spec.namaStem;
         chain.push({ tag: 'नामधातु', sa: `${spec.namaStem} + ${nsMeta.sa}`, en: nsMeta.wrap(stemEnClean.split(',')[0].trim()) });
-        action = nsMeta.wrap(stemEnClean.split(',')[0].trim());
+        action = joinVerbUp(nsMeta.wrap(stemEnClean.split(',')[0].trim()), upDirAll);
       } else {
         if (d) {
           chain.push({ tag: 'धातु', sa: d.r + ' (' + (d.ar || '') + ')', en: baseEn || 'verbal root' });
         }
-        action = joinVerbUp(verbShort, upDir);
+        action = joinVerbUp(verbShort, upDirAll);
       }
 
       const sanChainArr = Array.isArray(spec.sanadiChain) && spec.sanadiChain.length
@@ -913,7 +915,7 @@ class PaniniEngineImpl {
 
       return {
         baseEn,
-        prefixEn: upInfo?.en || '',
+        prefixEn: upDirAll,
         pratyayaEn: sanChainArr.length ? sanChainArr.map(s => SANADI_ATOMS.find(a => a.id === s)?.sa || s).join(' + ') : `${lakInfo.sa}: ${lakInfo.en}`,
         contextEn: `${lakInfo.sa} • ${purSa}`,
         finalEn,
@@ -928,17 +930,16 @@ class PaniniEngineImpl {
     const rawWordEn = (spec.customEn || '').trim() || this.getWordEnglish(stem);
     const baseEn = isKrd ? ((d?.en || d?.ar || '') || rawWordEn) : (rawWordEn || '');
     const krtMeta = isKrd && spec.krtId ? KRT_SEMANTIC_GLOSS[spec.krtId] : null;
-    const upDir = upInfo && upInfo.en ? upInfo.en.split(',')[0].trim() : '';
 
     let stemCoreEn = rawWordEn;
     if (isKrd) {
-      if (upInfo && upInfo.slp1) {
-        chain.push({ tag: 'उपसर्ग', sa: upInfo.deva, en: upInfo.en });
-      }
+      upList.forEach((u, ui) => {
+        chain.push({ tag: upList.length > 1 ? `उपसर्ग #${ui + 1}` : 'उपसर्ग', sa: u.deva, en: u.en || 'verbal prefix' });
+      });
       if (d) {
         chain.push({ tag: 'धातु', sa: d.r + (d.ar ? ' (' + d.ar + ')' : ''), en: d.en || d.ar || '' });
       }
-      let verbWithUp = joinVerbUp(cleanVerbPhrase(d?.en || d?.ar || ''), upDir);
+      let verbWithUp = joinVerbUp(cleanVerbPhrase(d?.en || d?.ar || ''), upDirAll);
       if (Array.isArray(spec.sanadiChain) && spec.sanadiChain.length) {
         for (const sid of spec.sanadiChain) {
           const atom = SANADI_ATOMS.find(a => a.id === sid);
@@ -986,7 +987,7 @@ class PaniniEngineImpl {
     if (spec.isAvyaya || (krtMeta && krtMeta.abhi.includes('अव्यय'))) {
       return {
         baseEn: baseEn || stemCoreEn,
-        prefixEn: upInfo?.en || '',
+        prefixEn: upDirAll,
         pratyayaEn: krtMeta ? `${krtMeta.sa}: ${krtMeta.en}` : 'अव्यय (indeclinable)',
         contextEn: 'अव्ययम् (no vibhakti)',
         finalEn: stemCoreEn || 'indeclinable',
@@ -1010,7 +1011,7 @@ class PaniniEngineImpl {
 
     return {
       baseEn: baseEn || rawWordEn,
-      prefixEn: upInfo?.en || '',
+      prefixEn: upDirAll,
       pratyayaEn: krtMeta ? `${krtMeta.sa}: ${krtMeta.en}` : '',
       contextEn: `${vInfo.sa} ${VAC_SA[vac]} — ${vInfo.en}`,
       finalEn,

@@ -798,6 +798,9 @@ svg#karaka-svg {
   border-top: 1.5px solid #D5BC8B;
   padding: 10px 16px;
   display: flex;
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -1207,7 +1210,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261229h';
+} from '../panini/engine.js?v=20261229i';
 import {
   SAMPLE_VAKYAS,
   RELATIONS,
@@ -3442,19 +3445,46 @@ import {
 
     if (pbState.mode === 'tinanta') {
       const targetD = getPbTargetDhatu();
-      if (!targetD) return { forms: [], activeForm: null, grid: null, meaning: null, abhihita: '—', dhatuStages: [], pratStages: [] };
+      if (!targetD) return { forms: [], activeForm: null, grid: null, meaning: null, abhihita: '—', dhatuStages: [], pratStages: [], errorReason: 'Select a Dhātu or enter a Nāma-Dhātu stem.' };
       const prayoga = pbState.prayoga || 'Kartari';
       const dhatuStages = PaniniEngine.deriveDhatuChainStages(targetD, activeSanChain, activePrefixes);
-      const grid = PaniniEngine.deriveTinantaTable(targetD, {
+      let autoNote = '';
+      let grid = PaniniEngine.deriveTinantaTable(targetD, {
         lakara: pbState.lakara || 'Lat',
         prayoga,
         sanadi: activeSanChain,
         prefixes: activePrefixes,
         pada: prayoga !== 'Kartari' ? 'Atmanepada' : (pbState.padaFilter || null),
       });
+      if (!grid && prayoga === 'Kartari' && pbState.padaFilter) {
+        const retryGrid = PaniniEngine.deriveTinantaTable(targetD, {
+          lakara: pbState.lakara || 'Lat',
+          prayoga,
+          sanadi: activeSanChain,
+          prefixes: activePrefixes,
+          pada: null,
+        });
+        if (retryGrid) {
+          grid = retryGrid;
+          autoNote = `Auto-relaxed प/आ filter (${pbState.padaFilter} has no form for this Dhātu/Sanādi — showing valid Vidyut pada).`;
+        }
+      }
       const cellForms = (grid && grid[pbState.purusha] && grid[pbState.purusha][pbState.tinVacana]) || [];
       const activeIdx = Math.min(pbState.selectedAltIdx, Math.max(0, cellForms.length - 1));
       const activeForm = cellForms[activeIdx] || null;
+      let errorReason = '';
+      if (!activeForm) {
+        const badIdx = activeSanChain.findIndex((sid, idx) => (sid === 'yaN' || sid === 'yaNluk') && idx > 0);
+        if (badIdx !== -1) {
+          errorReason = `Pāṇini 3.1.22: यङ् / यङ्लुक् (L${badIdx + 1}) only applies to a monosyllabic consonant-initial base root and cannot be stacked after ${activeSanChain[badIdx - 1]}. Remove L${badIdx + 1} (×) to derive a valid form.`;
+        } else if (activeSanChain.some(s => s === 'yaN' || s === 'yaNluk')) {
+          errorReason = `Pāṇini 3.1.22: यङ् / यङ्लुक् is restricted to monosyllabic consonant-initial roots (एकाचो हलादेः). This root/stem does not allow यङ् — remove it (×) or try णिच् / सन्.`;
+        } else if (pbState.isNamaDhatu) {
+          errorReason = `Vidyut returned no Tiṅanta form for Nāma-Dhātu "${pbState.namaStem}" + ${pbState.namaSanadi}. Try a simple Prātipadika stem (e.g. पुत्र, कृष्ण, तपस्) or remove incompatible Sanādi layers.`;
+        } else {
+          errorReason = `Vidyut returned no valid Pāṇinian Tiṅanta form for this combination (check Sanādi order, Lakāra, or Voice).`;
+        }
+      }
       const abhihita = prayoga === 'Kartari' ? 'कर्ता ★' : ((targetD.k === 'A' || prayoga === 'Bhave') ? 'भावः ★' : 'कर्म ★');
       const meaning = PaniniEngine.composeEnglishMeaning({
         kind: 'tinanta',
@@ -3469,7 +3499,7 @@ import {
         vacana: pbState.tinVacana,
         customEn: pbState.dhatuEn,
       });
-      return { forms: cellForms, activeForm, grid, meaning, abhihita, dhatuStages, pratStages: [] };
+      return { forms: cellForms, activeForm, grid, meaning, abhihita, dhatuStages, pratStages: [], errorReason, autoNote };
     }
 
     // SUBANTA mode (supports Base Prātipadika OR Multi-Sanādi Kṛdanta -> Recursive Prātipadika Chain -> Subanta!)
@@ -3621,7 +3651,10 @@ import {
     const autoVibInfo = syncPbAutoVibhakti();
     const derived = computePbDerivation();
     const d = getPbDhatu();
-    const manifestedWord = derived.activeForm?.deva || pbState.stem || '—';
+    const manifestedWord = pbState.mode === 'tinanta'
+      ? (derived.activeForm?.deva || '—')
+      : (pbState.isKrdanta ? (derived.activeForm?.deva || derived.krtStem || '—') : (derived.activeForm?.deva || pbState.stem || '—'));
+    const hasValidWord = !!(derived.activeForm?.deva || (pbState.mode === 'subanta' && !pbState.isKrdanta && (pbState.stem || '').trim()));
     const targetNode = pbState.targetNodeId ? state.graph?.nodes.find(n => n.id === pbState.targetNodeId) : null;
 
     const LINGA_OPTS = [['m', 'पुं'], ['f', 'स्त्री'], ['n', 'नपुं']];
@@ -4051,13 +4084,18 @@ import {
       : '';
 
     const resultStripHTML =
-      '<div class="pb-result-strip">' +
+      '<div class="pb-result-strip"' + (derived.errorReason ? ' style="background:#FEF2F2; border-color:#FCA5A5;"' : '') + '>' +
         '<div>' +
-          '<div style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--green);">⚡ Live Manifested Pada &amp; Final English Meaning</div>' +
-          '<div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;">' +
-            '<span class="dev" style="font-size:30px; font-weight:700; color:#166534; line-height:1.15;">' + esc(manifestedWord) + '</span>' +
-            '<span style="font-size:15px; font-weight:700; color:#1D1B18;">“' + esc(derived.meaning?.finalEn || '—') + '”</span>' +
+          '<div style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:' + (derived.errorReason ? 'var(--red)' : 'var(--green)') + ';">' +
+            (derived.errorReason ? '⚠ Invalid Pāṇinian Combination (0 Vidyut Forms)' : '⚡ Live Manifested Pada &amp; Final English Meaning') +
           '</div>' +
+          (derived.errorReason
+            ? '<div style="font-size:13px; font-weight:700; color:#991B1B; margin-top:4px;">' + esc(derived.errorReason) + '</div>'
+            : '<div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;">' +
+                '<span class="dev" style="font-size:30px; font-weight:700; color:#166534; line-height:1.15;">' + esc(manifestedWord) + '</span>' +
+                '<span style="font-size:15px; font-weight:700; color:#1D1B18;">“' + esc(derived.meaning?.finalEn || '—') + '”</span>' +
+              '</div>') +
+          (derived.autoNote ? '<div style="font-size:11.5px; font-weight:700; color:var(--blue); margin-top:3px;">ℹ ' + esc(derived.autoNote) + '</div>' : '') +
           altChips +
         '</div>' +
         (chain.length
@@ -4192,19 +4230,21 @@ import {
                   '</div>')
             : (parentNodeObj ? '<div style="font-size:12px; color:#14532D;">New arrow will connect from <strong class="dev">' + esc(parentNodeObj.surface) + '</strong>.</div>' : '')) +
         '</div>'
-      : '';
+      : '<div class="pb-subbox" style="background:#F0FDF4; border-color:#86EFAC; font-size:12.5px; color:#14532D;">' +
+          '🌱 <strong>Blank Canvas Mode:</strong> Clicking <strong>＋ Add "' + esc(hasValidWord ? manifestedWord : '…') + '" to Graph</strong> in the pinned footer below creates your first root node!' +
+        '</div>';
 
-    // Footer Actions
+    // Footer Actions (Sticky at bottom — always visible even with 12 upasargas!)
     const footerHTML =
       '<div class="pb-footer">' +
         '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
-          '<button type="button" class="btn sm" id="pb-copy-word">📋 Copy "' + esc(manifestedWord) + '"</button>' +
-          (parentNodeObj ? '<span style="font-size:12px; color:#5A4329;">Arrow: <strong class="dev">' + esc(parentNodeObj.surface) + '</strong> —[' + esc(getRelationMeta(isVishKrdNow ? 'samanadhikarana' : pbState.newRel).sa) + ']→ <strong class="dev">' + esc(manifestedWord) + '</strong></span>' : '') +
+          '<button type="button" class="btn sm" id="pb-copy-word"' + (!hasValidWord ? ' disabled' : '') + '>📋 Copy "' + esc(manifestedWord) + '"</button>' +
+          (parentNodeObj && hasValidWord ? '<span style="font-size:12px; color:#5A4329;">Arrow: <strong class="dev">' + esc(parentNodeObj.surface) + '</strong> —[' + esc(getRelationMeta(isVishKrdNow ? 'samanadhikarana' : pbState.newRel).sa) + ']→ <strong class="dev">' + esc(manifestedWord) + '</strong></span>' : '') +
         '</div>' +
         '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
-          '<button type="button" class="btn sm" id="pb-btn-add-new">＋ Add as New Node</button>' +
+          '<button type="button" class="btn ' + (targetNode ? 'sm' : 'primary sm') + '" id="pb-btn-add-new"' + (!hasValidWord ? ' disabled style="opacity:0.45; cursor:not-allowed;" title="Fix the invalid combination above before adding"' : '') + '>＋ Add "' + esc(hasValidWord ? manifestedWord : '…') + '" to Graph</button>' +
           (targetNode
-            ? '<button type="button" class="btn primary sm" id="pb-btn-apply">✓ Apply to "' + esc(targetNode.surface) + '" &amp; Recompile</button>'
+            ? '<button type="button" class="btn primary sm" id="pb-btn-apply"' + (!hasValidWord ? ' disabled style="opacity:0.45; cursor:not-allowed;"' : '') + '>✓ Apply to "' + esc(targetNode.surface) + '" &amp; Recompile</button>'
             : '') +
         '</div>' +
       '</div>';
@@ -4270,7 +4310,8 @@ import {
         pbState.dhatuQuery = e.target.value;
         pbState.showDhatuSuggest = true;
         const top = PaniniEngine.searchDhatus(pbState.dhatuQuery, { limit: 1 })[0];
-        if (top && (top.r === pbState.dhatuQuery.trim() || top.rm === pbState.dhatuQuery.trim().toLowerCase())) {
+        const qClean = pbState.dhatuQuery.trim().replace(/्$/, '');
+        if (top && (top.r === pbState.dhatuQuery.trim() || top.r.replace(/्$/, '') === qClean || top.rm === pbState.dhatuQuery.trim().toLowerCase())) {
           pbState.dhatuCode = top.c;
           pbState.dhatuEn = top.en || top.ar || '';
         }
@@ -4312,7 +4353,14 @@ import {
       e.stopPropagation();
       if (!Array.isArray(pbState.prefixes) || !pbState.prefixes.length) pbState.prefixes = [pbState.prefix || ''];
       if (pbState.prefixes.length < 12) {
-        pbState.prefixes.push('');
+        const PFX_DEFAULTS = ['pra', 'sam', 'vi', 'AN', 'aBi', 'prati', 'upa', 'anu', 'ni', 'ud', 'pari', 'ati'];
+        const used = new Set(pbState.prefixes.filter(Boolean));
+        const nextPfx = PFX_DEFAULTS.find(p => !used.has(p)) || PFX_DEFAULTS[pbState.prefixes.length % PFX_DEFAULTS.length];
+        if (pbState.prefixes.length === 1 && !pbState.prefixes[0]) {
+          pbState.prefixes[0] = nextPfx;
+        } else {
+          pbState.prefixes.push(nextPfx);
+        }
         pbState.prefix = pbState.prefixes.filter(Boolean).join(',');
         pbState.selectedAltIdx = 0;
         renderPadaBuilder();
@@ -4519,7 +4567,10 @@ import {
     if (!g || !pbState.targetNodeId) return;
     const node = g.nodes.find(n => n.id === pbState.targetNodeId);
     if (!node) return;
-    const word = derived.activeForm?.deva || pbState.stem;
+    const word = pbState.mode === 'tinanta'
+      ? (derived.activeForm?.deva || '')
+      : (pbState.isKrdanta ? (derived.activeForm?.deva || derived.krtStem || '') : (derived.activeForm?.deva || pbState.stem));
+    if (!word) return;
 
     if (pbState.mode === 'tinanta') {
       const d = getPbDhatu();
@@ -4624,7 +4675,9 @@ import {
       state.graph = { rawText: '', primaryKriyaId: null, krtyaKartaVib: 2, nodes: [], edges: [] };
     }
     const g = state.graph;
-    const word = derived.activeForm?.deva || pbState.stem;
+    const word = pbState.mode === 'tinanta'
+      ? (derived.activeForm?.deva || '')
+      : (pbState.isKrdanta ? (derived.activeForm?.deva || derived.krtStem || '') : (derived.activeForm?.deva || pbState.stem));
     if (!word) return;
     const nid = 'n_pb_' + Date.now();
     const chosenParentId = pbState.parentNodeId || g.primaryKriyaId || '';
