@@ -4452,16 +4452,16 @@ import {
     aiBtn.classList.remove('active', 'loading');
     if (PaniniGraphClient.loading) {
       aiBtn.classList.add('loading');
-      aiBtn.textContent = '⏳ Loading PaniniGraph v5…';
+      aiBtn.textContent = '⏳ Loading PaniniGraph v5.1…';
     } else if (state.aiEnabled && PaniniGraphClient.ready) {
       aiBtn.classList.add('active');
-      aiBtn.textContent = '🧠 AI Active: PaniniGraph v5 ✓';
+      aiBtn.textContent = '🧠 AI Active: PaniniGraph v5.1 ✓';
     } else if (PaniniGraphClient.ready) {
-      aiBtn.textContent = '🧠 Enable PaniniGraph v5 (Ready)';
+      aiBtn.textContent = '🧠 Enable PaniniGraph v5.1 (Ready)';
     } else if (PaniniGraphClient.cachedLocally) {
-      aiBtn.textContent = '🧠 Enable PaniniGraph v5 (Cached)';
+      aiBtn.textContent = '🧠 Enable PaniniGraph v5.1 (Cached)';
     } else {
-      aiBtn.textContent = '🧠 AI: PaniniGraph-70M v5 (83 MB)';
+      aiBtn.textContent = '🧠 AI: PaniniGraph v5.1 (87 MB)';
     }
   }
 
