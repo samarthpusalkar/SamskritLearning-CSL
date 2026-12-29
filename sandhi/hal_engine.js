@@ -260,8 +260,42 @@ export const HAL_RULES = [
     ],
   },
   {
-    id: 'kuktuk',
+    id: 'nashca_apadantasya',
     order: 6,
+    section: '8.3',
+    sectionLabel: 'Adhyāya 8.3 (Padānta & Internal Nasal, म् & ङम् Chains)',
+    code: '8.3.24',
+    sutra: 'नश्चापदान्तस्य झलि',
+    roman: 'naś cāpadāntasya jhali',
+    nameSa: 'अपदान्त न्/म्-अनुस्वारः',
+    nameEn: 'Internal n / m → Anusvāra before jhal (Feeds 8.4.58!)',
+    padaccheda: [
+      { sa: 'नः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of न् (and म् via च from 8.3.23!)' },
+      { sa: 'च', caseRole: 'Avyaya', role: 'mod', gloss: 'and (pulls down मः + अनुस्वारः from 8.3.23!)' },
+      { sa: 'अपदान्तस्य', caseRole: '6th (Ṣaṣṭhī)', role: 'scope', gloss: 'of a NON-word-final (internal) न् / म्!' },
+      { sa: 'झलि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before झल् (1st–4th stops + श्/ष्/स्/ह्)' },
+    ],
+    anuvritti: [
+      { word: 'मः', from: '8.3.23', role: 'target', meaning: '6th: internal म् ALSO becomes anusvāra (via च!)' },
+      { word: 'अनुस्वारः', from: '8.3.23', role: 'result', meaning: '1st: becomes anusvāra (ं) — then cascades to 8.4.58 if before यय्!' },
+    ],
+    formula: 'Internal न्/म् + झल् → ं (stays ं before श्/ष्/स्/ह्; becomes 5th nasal before stops via 8.4.58!)',
+    condition: 'INTERNAL (`अपदान्त`) `न्` or `म्` followed by `झल्` (stops or sibilants). This is the EXACT bridge sūtra that creates internal `ं` before `8.4.58 अनुस्वारस्य ययि परसवर्णः` fires!',
+    mnemonic: '**Why does `गम् + तव्यम्` become `गन्तव्यम्` and `यशान् + सि` become `यशांसि`?** Step 1: `8.3.24` turns internal `म्/न् → ं` (`गंतव्यम्`, `यशांसि`). Step 2: Before a stop (`यय्`), `8.4.58` turns `ं → न्` (`गन्तव्यम्`); before `स्` (NOT in `यय्`), `ं` stays (`यशांसि`)!',
+    trap: 'Compare `8.3.23` (**word-final `म्`** before ANY consonant `हल्`) vs `8.3.24` (**internal `न्` OR `म्`** before `झल्` — NEVER before nasals/semivowels like `य्/व्/र्/ल्`, so `मन्यते` keeps `न्`!).',
+    color: '#0F766E',
+    bg: '#F0FDFA',
+    examples: [
+      { w1: 'यशान्', w2: 'सि', res: 'यशांसि', en: 'glories (न्→ं before स्; stays ं!)' },
+      { w1: 'आक्रम्', w2: 'स्यते', res: 'आक्रंस्यते', en: 'will step upon (म्→ं before स्!)' },
+      { w1: 'मन्', w2: 'स्यते', res: 'मंस्यते', en: 'will think (न्→ं before स्!)' },
+      { w1: 'गम्', w2: 'तव्यम्', res: 'गन्तव्यम्', en: 'should go (8.3.24 म्→ं → 8.4.58 ं→न्!)' },
+      { w1: 'शम्', w2: 'करः', res: 'शङ्करः', en: 'Śaṅkara (8.3.24 म्→ं → 8.4.58 ं→ङ्!)' },
+    ],
+  },
+  {
+    id: 'kuktuk',
+    order: 7,
     section: '8.3',
     sectionLabel: 'Adhyāya 8.3 (Padānta Nasal, म् & ङम् Chains)',
     code: '8.3.28',
@@ -291,7 +325,7 @@ export const HAL_RULES = [
   },
   {
     id: 'ngamut',
-    order: 7,
+    order: 8,
     section: '8.3',
     sectionLabel: 'Adhyāya 8.3 (Padānta Nasal, म् & ङम् Chains)',
     code: '8.3.32',
@@ -324,7 +358,7 @@ export const HAL_RULES = [
   },
   {
     id: 'shcutva',
-    order: 8,
+    order: 9,
     section: '8.4a',
     sectionLabel: 'Adhyāya 8.4 (Part A · Place Assimilation: Ścutva, Ṣṭutva & Nasal)',
     code: '8.4.40',
@@ -357,7 +391,7 @@ export const HAL_RULES = [
   },
   {
     id: 'shtutva',
-    order: 9,
+    order: 10,
     section: '8.4a',
     sectionLabel: 'Adhyāya 8.4 (Part A · Place Assimilation: Ścutva, Ṣṭutva & Nasal)',
     code: '8.4.41',
@@ -388,7 +422,7 @@ export const HAL_RULES = [
   },
   {
     id: 'shtutva_nishedha',
-    order: 10,
+    order: 11,
     section: '8.4a',
     sectionLabel: 'Adhyāya 8.4 (Part A · Place Assimilation: Ścutva, Ṣṭutva & Nasal)',
     code: '8.4.42',
@@ -421,7 +455,7 @@ export const HAL_RULES = [
   },
   {
     id: 'shat_nishedha',
-    order: 11,
+    order: 12,
     section: '8.4a',
     sectionLabel: 'Adhyāya 8.4 (Part A · Place Assimilation: Ścutva, Ṣṭutva & Nasal)',
     code: '8.4.44',
@@ -450,7 +484,7 @@ export const HAL_RULES = [
   },
   {
     id: 'anunasika',
-    order: 12,
+    order: 13,
     section: '8.4a',
     sectionLabel: 'Adhyāya 8.4 (Part A · Place Assimilation: Ścutva, Ṣṭutva & Nasal)',
     code: '8.4.45',
@@ -483,7 +517,7 @@ export const HAL_RULES = [
   },
   {
     id: 'jashtva_apadanta',
-    order: 13,
+    order: 14,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.53',
@@ -515,7 +549,7 @@ export const HAL_RULES = [
   },
   {
     id: 'cartva',
-    order: 14,
+    order: 15,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.55',
@@ -547,7 +581,7 @@ export const HAL_RULES = [
   },
   {
     id: 'va_avasane',
-    order: 15,
+    order: 16,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.56',
@@ -577,7 +611,7 @@ export const HAL_RULES = [
   },
   {
     id: 'parasavarna_int',
-    order: 16,
+    order: 17,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.58',
@@ -609,7 +643,7 @@ export const HAL_RULES = [
   },
   {
     id: 'parasavarna_padanta',
-    order: 17,
+    order: 18,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.59',
@@ -641,7 +675,7 @@ export const HAL_RULES = [
   },
   {
     id: 'latva',
-    order: 18,
+    order: 19,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.60',
@@ -671,7 +705,7 @@ export const HAL_RULES = [
   },
   {
     id: 'purvasavarna_ha',
-    order: 19,
+    order: 20,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.62',
@@ -703,7 +737,7 @@ export const HAL_RULES = [
   },
   {
     id: 'chhatva',
-    order: 20,
+    order: 21,
     section: '8.4b',
     sectionLabel: 'Adhyāya 8.4 (Part B · Voicing, Devoicing, Parasavarṇa, Latva & Chhatva)',
     code: '8.4.63',
@@ -961,6 +995,14 @@ export function applyHalSandhi(rawW1, rawW2, opts = {}) {
       }
     }
     return { ok: true, w1, w2, result: withAnusvara, ruleId: 'mo_anusvarah', steps, alternates, summary: `Padānta म् before consonant becomes anusvāra (8.3.23) → ${withAnusvara}.` };
+  }
+
+  // 8.3.24 नश्चापदान्तस्य झलि (Internal/apadānta न् or म् before झल् → ं, then cascades to 8.4.58 if before यय्!)
+  if (!isPadanta && (curEnd === 'न' || curEnd === 'म') && curStart2.type === 'cons' && JHAL.has(curStart2.cons)) {
+    const prev = `${w1} + ${curW2}`;
+    curEnd = 'ं';
+    pushStep('8.3.24', 'nashca_apadantasya', 'नश्चापदान्तस्य झलि', prev, `${curBase}ं + ${curW2}`, `Internal (अपदान्त) ${end1.cons}् before झल् (${curStart2.cons}्) becomes anusvāra (ं)!`);
+    // Falls through cleanly to Stage 4 (8.4.58) so stops turn ं → 5th nasal while श्/ष्/स्/ह् keep ं!
   }
 
   // 8.3.28 ङ्णोः कुक्टुक् शरि (padānta ङ्/ण् + श्/ष्/स् → optional क्/ट्)
@@ -1253,6 +1295,19 @@ export const ANUVRITTI_DRILLS = [
       { text: 'खरि (7th, from 8.4.55) → ONLY before voiceless stops!', ok: false },
     ],
     exp: '`हलि` ("before a consonant") flows straight from `8.3.22 हलि सर्वेषाम्` into `8.3.23 मोऽनुस्वारः`! Before a vowel (`अच्`), `म्` NEVER becomes anusvāra!',
+  },
+  {
+    id: 'anuv_8324',
+    sutraCode: '8.3.24',
+    sutraText: 'नश्चापदान्तस्य झलि',
+    prompt: 'In `नश्चापदान्तस्य झलि (8.3.24)`, why does the little word `च` pull down `मः` and `अनुस्वारः` from `8.3.23`, AND what happens next in `गम् + तव्यम्`?',
+    options: [
+      { text: '8.3.24 turns internal म्/न् → ं before झल् (`गंतव्यम्`), then 8.4.58 turns ं → न् before त् (`गन्तव्यम्`)!', ok: true },
+      { text: '8.3.24 applies only at word-end before vowels', ok: false },
+      { text: '8.3.24 turns म् into द् via 8.2.39', ok: false },
+      { text: '8.3.24 blocks 8.4.58 completely', ok: false },
+    ],
+    exp: 'Exact Tripādī chain! `8.3.24` inherits `मः` + `अनुस्वारः` from `8.3.23`, turning internal `न्/म्` before `झल्` into `ं` (`यशांसि`, `गंतव्यम्`), and then `8.4.58` turns `ं → 5th nasal` whenever the next letter is a stop (`गन्तव्यम्`, `शङ्करः`)!',
   },
   {
     id: 'anuv_tripadi',

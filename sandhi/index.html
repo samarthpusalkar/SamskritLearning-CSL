@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>सन्धि-पटलम् • Ac &amp; Hal Sandhi Mastery Studio (Aṣṭādhyāyī Order)</title>
+<title>सन्धि-पटलम् • Ac, Hal &amp; Visarga Sandhi Mastery Studio (Aṣṭādhyāyī Order)</title>
 <style>
 @font-face {
   font-family: 'Shobhika';
@@ -544,14 +544,14 @@ header {
 .m-bar-bg { height: 6px; background: #EAE2D3; border-radius: 999px; overflow: hidden; }
 .m-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
 
-/* ── TOP SANDHI MODE SWITCHER (AC vs HAL) ── */
+/* ── TOP SANDHI MODE SWITCHER (AC vs HAL vs VISARGA) ── */
 .sandhi-switcher {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 14px;
 }
-@media (max-width: 640px) { .sandhi-switcher { grid-template-columns: 1fr; } }
+@media (max-width: 820px) { .sandhi-switcher { grid-template-columns: 1fr; } }
 .mode-card-btn {
   display: flex;
   align-items: center;
@@ -773,8 +773,8 @@ header {
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1 id="page-main-h1">सन्धि-पटलम् • Ac &amp; Hal Sandhi Mastery Studio</h1>
-      <div class="brand-sub" id="page-main-sub">Complete Pāṇinian Ac-Sandhi (Vowel) &amp; Hal-Sandhi (Consonant in Aṣṭādhyāyī Order) · Anuvṛtti Reader · Tripādī Cascade Lab · Adaptive Quiz</div>
+      <h1 id="page-main-h1">सन्धि-पटलम् • Ac, Hal &amp; Visarga Sandhi Studio</h1>
+      <div class="brand-sub" id="page-main-sub">Complete Pāṇinian Ac (10), Hal (21) &amp; Visarga (10) Sandhi in Exact Aṣṭādhyāyī Order · Anuvṛtti Reader · Tripādī Cascade Labs · Adaptive Quizzes</div>
     </div>
     <nav class="nav-links">
       <a class="nav-pill" href="../index.html">← मुख्यपटलम्</a>
@@ -787,21 +787,28 @@ header {
     </nav>
   </header>
 
-  <!-- TOP MODE SWITCHER: AC-SANDHI vs HAL-SANDHI -->
+  <!-- TOP MODE SWITCHER: AC vs HAL vs VISARGA -->
   <div class="sandhi-switcher" role="tablist" aria-label="Choose Sandhi Track">
     <button type="button" class="mode-card-btn active" id="mode-btn-ac">
       <div>
-        <div class="mode-sa">अच्-सन्धिः · Ac (Vowel) Sandhi</div>
-        <div class="mode-sub">10 Core &amp; Apavāda Sūtras · 2D Vowel Matrix · Live Lab · Adaptive Quiz</div>
+        <div class="mode-sa">अच्-सन्धिः · Ac (Vowel)</div>
+        <div class="mode-sub">6.1 → 8.3 · 2D Vowel Matrix · Lab · Quiz</div>
       </div>
-      <span class="mode-tag">6.1 · 10 Rules</span>
+      <span class="mode-tag">10 Sūtras</span>
     </button>
     <button type="button" class="mode-card-btn" id="mode-btn-hal">
       <div>
-        <div class="mode-sa">हल्-सन्धिः · Hal (Consonant) Sandhi</div>
-        <div class="mode-sub">20 Sūtras in Exact Aṣṭādhyāyī Order · Anuvṛtti Reader · Tripādī Lab · Quiz</div>
+        <div class="mode-sa">हल्-सन्धिः · Hal (Consonant)</div>
+        <div class="mode-sub">6.1 → 8.4 (incl. 8.3.24) · Tripādī Lab · Quiz</div>
       </div>
-      <span class="mode-tag">6.1 → 8.4 · Zero to Hero</span>
+      <span class="mode-tag">21 Sūtras</span>
+    </button>
+    <button type="button" class="mode-card-btn" id="mode-btn-visarga">
+      <div>
+        <div class="mode-sa">विसर्ग-सन्धिः · Visarga</div>
+        <div class="mode-sub">6.1 → 8.3 · Ru-tva Cascade Matrix · Lab · Quiz</div>
+      </div>
+      <span class="mode-tag">10 Sūtras</span>
     </button>
   </div>
 
@@ -990,7 +997,7 @@ header {
   <!-- =================================================================== -->
   <div id="mode-hal-root" class="hidden">
     <nav class="main-tabs" role="tablist">
-      <button id="htab-sequence" class="main-tab active" type="button">📜 1. Aṣṭādhyāyī Order &amp; Anuvṛtti (20 Sūtras)</button>
+      <button id="htab-sequence" class="main-tab active" type="button">📜 1. Aṣṭādhyāyī Order &amp; Anuvṛtti (21 Sūtras)</button>
       <button id="htab-lab" class="main-tab" type="button">🧪 2. Live Tripādī Cascade Lab</button>
       <button id="htab-reading" class="main-tab" type="button">📖 3. Anuvṛtti &amp; Reading Practice</button>
       <button id="htab-quiz" class="main-tab" type="button">🎯 4. Hal-Sandhi Quiz &amp; Mastery</button>
@@ -1048,15 +1055,15 @@ header {
         </div>
       </div>
 
-      <!-- Strictly Ordered 20 Hal-Sandhi Sūtras (6.1 -> 8.2 -> 8.3 -> 8.4) -->
+      <!-- Strictly Ordered 21 Hal-Sandhi Sūtras (6.1 -> 8.2 -> 8.3 -> 8.4) -->
       <div class="panel">
         <div class="panel-head">
-          <span class="panel-title">📜 All 20 Hal-Sandhi Sūtras — Exact Aṣṭādhyāyī Order (6.1.73 → 8.4.63)</span>
+          <span class="panel-title">📜 All 21 Hal-Sandhi Sūtras — Exact Aṣṭādhyāyī Order (6.1.73 → 8.4.63)</span>
           <div class="f-row">
-            <button type="button" class="f-pill active" data-hsec="all">All 20 (In Order)</button>
+            <button type="button" class="f-pill active" data-hsec="all">All 21 (In Order)</button>
             <button type="button" class="f-pill" data-hsec="6.1">6.1 Tuk (2)</button>
             <button type="button" class="f-pill" data-hsec="8.2">8.2 Jaśtva (1)</button>
-            <button type="button" class="f-pill" data-hsec="8.3">8.3 Nasal/म् (4)</button>
+            <button type="button" class="f-pill" data-hsec="8.3">8.3 Nasal/म्/न् (5)</button>
             <button type="button" class="f-pill" data-hsec="8.4a">8.4a Ścu/Ṣṭu/Nasal (5)</button>
             <button type="button" class="f-pill" data-hsec="8.4b">8.4b Voice/Car/Latva/Chha (8)</button>
           </div>
@@ -1174,6 +1181,129 @@ header {
       </div>
     </section>
   </div><!-- /#mode-hal-root -->
+
+  <!-- =================================================================== -->
+  <!-- TRACK C: VISARGA-SANDHI ZERO-TO-HERO STUDIO (AṢṬĀDHYĀYĪ ORDER!)     -->
+  <!-- =================================================================== -->
+  <div id="mode-visarga-root" class="hidden">
+    <nav class="main-tabs" role="tablist">
+      <button id="vtab-sequence" class="main-tab active" type="button">📜 1. Aṣṭādhyāyī Order, Matrix &amp; Anuvṛtti (10 Sūtras)</button>
+      <button id="vtab-lab" class="main-tab" type="button">🧪 2. Live Visarga Cascade Lab</button>
+      <button id="vtab-quiz" class="main-tab" type="button">🎯 3. Visarga Quiz &amp; Mastery</button>
+    </nav>
+
+    <!-- VISARGA TAB 1: DECISION MATRIX + COLLAPSIBLE AṢṬĀDHYĀYĪ ACCORDIONS -->
+    <section id="vview-sequence">
+      <!-- Quick At-a-Glance Visarga Decision Matrix -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">🧭 At-a-Glance Visarga-Sandhi Matrix (Click Any Cell to Trace in Live Lab!)</span>
+          <span class="pill accent">Remember: Every ः begins as स् → रुँ (8.2.66), then branches by preceding vowel &amp; following sound!</span>
+        </div>
+        <div class="panel-body">
+          <div class="tbl-scroll" id="visarga-matrix-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Collapsible Adhyāya / Pāda Accordions in Strict Aṣṭādhyāyī Order -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">📜 All 10 Visarga-Sandhi Sūtras — Exact Aṣṭādhyāyī Order (6.1.113 → 8.3.41)</span>
+          <div class="f-row">
+            <button type="button" class="f-pill active" data-vsec="all">All 10 (In Order)</button>
+            <button type="button" class="f-pill" data-vsec="6.1">6.1 Utva &amp; सः (3)</button>
+            <button type="button" class="f-pill" data-vsec="8.2">8.2 Ru-tva (1)</button>
+            <button type="button" class="f-pill" data-vsec="8.3a">8.3a र्-Drop/Birth/Lopa (3)</button>
+            <button type="button" class="f-pill" data-vsec="8.3b">8.3b Satva/Śar/Kupu (3)</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+            <input id="visarga-rule-search" type="text" placeholder="Search Visarga rules by sūtra (6.1.113, 8.3.34), Anuvṛtti, or example (कोऽपि, नमस्ते, नीरोगः)..." style="flex:1 1 260px; padding:8px 12px; border:1.5px solid var(--border-strong); border-radius:10px; font-size:13.5px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn sm" id="btn-vis-expand-all">⊞ Expand All</button>
+              <button type="button" class="btn sm" id="btn-vis-collapse-all">⊟ Collapse All</button>
+              <button type="button" class="btn sm" id="btn-vis-toggle-anuv">🙈 Blur Anuvṛtti</button>
+            </div>
+          </div>
+          <div id="visarga-rules-stream"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISARGA TAB 2: LIVE VISARGA CASCADE LAB -->
+    <section id="vview-lab" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">🧪 Live Visarga-Sandhi Cascade Tracer (8.2.66 → 6.1 / 8.3 → 8.4)</span>
+          <span class="pill green">Accepts Devanagari OR Roman/ITRANS (e.g. shivaH + arcyaH, ramaH + ca, niH + rogaH)</span>
+        </div>
+        <div class="panel-body">
+          <div class="lab-inputs">
+            <input id="vlab-w1" class="lab-input" type="text" value="शिवः" placeholder="Word 1 (e.g. शिवः / मनः / निः / पुनः)">
+            <span class="lab-plus">+</span>
+            <input id="vlab-w2" class="lab-input" type="text" value="अर्च्यः" placeholder="Word 2 (e.g. अर्च्यः / रथः / च / रोगः)">
+            <button id="btn-vlab-run" class="btn primary" type="button" style="padding:12px 18px; font-size:15px;">⚡ Trace Visarga</button>
+          </div>
+          <div class="f-row" style="background:var(--surface-warm); padding:8px 12px; border-radius:10px;">
+            <label style="font-size:12.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+              <input id="vchk-opt" type="checkbox" checked> Apply Sibilant Assimilation before श्/ष्/स् (uncheck to keep Visarga via 8.3.36 वा शरि)
+            </label>
+          </div>
+          <div id="vlab-output"></div>
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--ink-muted); margin-bottom:6px;">Classic Visarga Cascades &amp; Traps (Click to Trace!):</div>
+            <div class="f-row" id="vlab-presets"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISARGA TAB 3: ADAPTIVE VISARGA QUIZ & 10-SŪTRA MASTERY -->
+    <section id="vview-quiz" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">🎯 Visarga-Sandhi Adaptive Quiz &amp; Mastery Tracker</span>
+          <div class="f-row">
+            <button type="button" class="f-pill active" id="vans-style-mcq">🔘 Multiple Choice</button>
+            <button type="button" class="f-pill" id="vans-style-type">⌨️ Type Answer</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="f-row">
+              <strong style="font-size:12px; color:var(--ink-muted); min-width:92px;">Question Type:</strong>
+              <button type="button" class="f-pill active" data-vqmode="mixed">🎲 All Mixed (5 Types)</button>
+              <button type="button" class="f-pill" data-vqmode="combine">⚡ Combine (सन्धि)</button>
+              <button type="button" class="f-pill" data-vqmode="split">✂️ Split (विच्छेद)</button>
+              <button type="button" class="f-pill" data-vqmode="identify">📜 Identify Sūtra</button>
+              <button type="button" class="f-pill" data-vqmode="sentence">📖 In-Sentence</button>
+              <button type="button" class="f-pill" data-vqmode="anuvritti">🔗 Anuvṛtti Reading</button>
+            </div>
+            <div class="f-row" id="vquiz-scope-row"></div>
+          </div>
+
+          <div class="quiz-stats-bar">
+            <div class="stat-group" id="vquiz-stats-pills"></div>
+            <div class="stat-group">
+              <button type="button" class="btn sm" id="btn-vdrill-weak">🔥 Drill Weak Sūtras</button>
+              <button type="button" class="btn sm" id="btn-vnext-q">Next Question →</button>
+            </div>
+          </div>
+
+          <div class="quiz-card" id="vquiz-card"></div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+              <strong style="font-size:13.5px; color:var(--accent-dark);">📊 Your 10-Sūtra Visarga-Sandhi Mastery (Aṣṭādhyāyī Order — Click Any Sūtra to Focus Drill!)</strong>
+              <button type="button" class="btn sm" id="btn-vreset-stats" style="color:var(--red); border-color:var(--red-bdr);">↺ Reset Visarga Progress</button>
+            </div>
+            <div class="mastery-grid" id="vmastery-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div><!-- /#mode-visarga-root -->
 </div>
 
 <script type="module">
@@ -1192,7 +1322,13 @@ import {
   getHalRuleById,
   applyHalSandhi,
   generateHalQuizQuestion,
-} from './hal_engine.js?v=20261229a';
+} from './hal_engine.js?v=20261229b';
+import {
+  VISARGA_RULES,
+  getVisargaRuleById,
+  applyVisargaSandhi,
+  generateVisargaQuizQuestion,
+} from './visarga_engine.js?v=20261229a';
 
 (function () {
   'use strict';
@@ -1916,14 +2052,19 @@ import {
     hState.sandhiTrack = track;
     document.getElementById('mode-btn-ac').classList.toggle('active', track === 'ac');
     document.getElementById('mode-btn-hal').classList.toggle('active', track === 'hal');
+    document.getElementById('mode-btn-visarga').classList.toggle('active', track === 'visarga');
     document.getElementById('mode-ac-root').classList.toggle('hidden', track !== 'ac');
     document.getElementById('mode-hal-root').classList.toggle('hidden', track !== 'hal');
+    document.getElementById('mode-visarga-root').classList.toggle('hidden', track !== 'visarga');
     if (track === 'hal' && hState.activeHalTab === 'quiz' && !hState.currentQ) {
       nextHalQuestion();
+    } else if (track === 'visarga' && vState.activeTab === 'quiz' && !vState.currentQ) {
+      nextVisargaQuestion();
     }
   }
   document.getElementById('mode-btn-ac').addEventListener('click', () => setSandhiTrack('ac'));
   document.getElementById('mode-btn-hal').addEventListener('click', () => setSandhiTrack('hal'));
+  document.getElementById('mode-btn-visarga').addEventListener('click', () => setSandhiTrack('visarga'));
 
   function setHalTab(tab) {
     hState.activeHalTab = tab;
@@ -2100,7 +2241,7 @@ import {
       const w1 = b.getAttribute('data-htry-w1');
       document.getElementById('hlab-w1').value = w1;
       document.getElementById('hlab-w2').value = b.getAttribute('data-htry-w2');
-      const isInternal = rid === 'jashtva_apadanta' || rid === 'parasavarna_int' || rid === 'shat_nishedha' || w1 === 'यज्' || w1 === 'कृष्' || w1 === 'लभ्';
+      const isInternal = rid === 'jashtva_apadanta' || rid === 'parasavarna_int' || rid === 'shat_nishedha' || rid === 'nashca_apadantasya' || w1 === 'यज्' || w1 === 'कृष्' || w1 === 'लभ्';
       document.getElementById('hchk-padanta').checked = !isInternal;
       document.getElementById('hchk-opt').checked = true;
       setHalTab('lab');
@@ -2143,6 +2284,8 @@ import {
     ['लक्ष्मी', 'छाया', true, true, 'पदान्त तुक् 6.1.76'],
     ['तान्', 'च', true, true, 'नश्छवि 8.3.7→8.4.40'],
     ['हरिम्', 'वन्दे', true, false, 'मोऽनुस्वारः 8.3.23'],
+    ['यशान्', 'सि', false, true, 'अपदान्त 8.3.24'],
+    ['गम्', 'तव्यम्', false, true, '8.3.24→8.4.58 Cascade!'],
     ['त्वम्', 'करोषि', true, true, '8.3.23→8.4.59 वा'],
     ['तस्मिन्', 'इति', true, true, 'ङमुट् 8.3.32'],
     ['यज्', 'नः', false, true, 'Leftward श्चुत्व 8.4.40'],
@@ -2314,7 +2457,7 @@ import {
     const el = document.getElementById('hquiz-scope-row');
     el.innerHTML =
       '<strong style="font-size:12px; color:var(--ink-muted); min-width:92px;">Sūtra Scope:</strong>' +
-      '<button type="button" class="f-pill' + (hState.quizScope === 'all' ? ' active' : '') + '" data-hqscope="all">All 20 Sūtras</button>' +
+      '<button type="button" class="f-pill' + (hState.quizScope === 'all' ? ' active' : '') + '" data-hqscope="all">All 21 Sūtras</button>' +
       '<button type="button" class="f-pill' + (hState.quizScope === 'weak' ? ' active' : '') + '" data-hqscope="weak">🎯 Weak Spots</button>' +
       HAL_RULES.map(r =>
         '<button type="button" class="f-pill' + (hState.quizScope === r.id ? ' active' : '') + '" data-hqscope="' + r.id + '" title="' + esc(r.code + ' ' + r.sutra) + '">' +
@@ -2334,7 +2477,7 @@ import {
     document.getElementById('hquiz-stats-pills').innerHTML =
       '<span class="pill accent">🔥 Streak: ' + m.streak + ' (Best: ' + m.bestStreak + ')</span>' +
       '<span class="pill green">✓ Accuracy: ' + acc + '% (' + m.totalCorrect + '/' + m.totalAttempts + ')</span>' +
-      '<span class="pill blue">Scope: ' + esc(hState.quizScope === 'all' ? 'All 20 Sūtras' : (hState.quizScope === 'weak' ? 'Weak Spots (' + getWeakHalRuleIds().length + ')' : getHalRuleById(hState.quizScope).code)) + '</span>';
+      '<span class="pill blue">Scope: ' + esc(hState.quizScope === 'all' ? 'All 21 Sūtras' : (hState.quizScope === 'weak' ? 'Weak Spots (' + getWeakHalRuleIds().length + ')' : getHalRuleById(hState.quizScope).code)) + '</span>';
   }
 
   function renderHalMasteryGrid() {
@@ -2551,37 +2694,588 @@ import {
     renderHalMasteryGrid();
   });
 
-  // Unified Keyboard Shortcuts for BOTH Ac & Hal Quiz Tabs
-  // (Ignores events originating inside INPUT/TEXTAREA/BUTTON so Enter in typed-answer box ONLY checks answer!)
+  // =========================================================================
+  // TRACK C: VISARGA-SANDHI ZERO-TO-HERO CONTROLLER (AṢṬĀDHYĀYĪ ORDER!)
+  // =========================================================================
+  const VIS_STORAGE_KEY = 'samskrit_visarga_sandhi_mastery_v1';
+  function loadVisMastery() {
+    try {
+      const raw = localStorage.getItem(VIS_STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return { streak: 0, bestStreak: 0, totalCorrect: 0, totalAttempts: 0, byRule: {} };
+  }
+  function saveVisMastery(m) {
+    try { localStorage.setItem(VIS_STORAGE_KEY, JSON.stringify(m)); } catch (_) {}
+  }
+
+  const vState = {
+    activeTab: 'sequence', // 'sequence' | 'lab' | 'quiz'
+    secFilter: 'all',
+    ruleQuery: '',
+    hideAnuvritti: false,
+    openSections: new Set(['6.1', '8.2']),
+    quizScope: 'all',
+    quizMode: 'mixed',
+    answerStyle: 'mcq',
+    currentQ: null,
+    answered: false,
+    lastWasCorrect: false,
+    lastChosenText: '',
+    recentKeys: [],
+    mastery: loadVisMastery(),
+  };
+
+  function setVisargaTab(tab) {
+    vState.activeTab = tab;
+    ['sequence', 'lab', 'quiz'].forEach(t => {
+      document.getElementById('vtab-' + t).classList.toggle('active', t === tab);
+      document.getElementById('vview-' + t).classList.toggle('hidden', t !== tab);
+    });
+    if (tab === 'quiz' && !vState.currentQ) nextVisargaQuestion();
+  }
+  document.getElementById('vtab-sequence').addEventListener('click', () => setVisargaTab('sequence'));
+  document.getElementById('vtab-lab').addEventListener('click', () => setVisargaTab('lab'));
+  document.getElementById('vtab-quiz').addEventListener('click', () => setVisargaTab('quiz'));
+
+  // Visarga At-a-Glance Decision Matrix
+  function renderVisargaMatrix() {
+    const wrap = document.getElementById('visarga-matrix-wrap');
+    const cols = ['+ short अ', '+ Other Vowel', '+ Voiced Cons (हश्)', '+ र्', '+ च्/छ् · ट्/ठ् · त्/थ्', '+ श् / ष् / स्', '+ क्/ख्/प्/फ्'];
+    const rows = [
+      {
+        lbl: 'अः (रामः)',
+        cells: [
+          { res: 'ओऽ', tag: '6.1.113', bg: '#EFF6FF', col: '#1D4ED8', w1: 'शिवः', w2: 'अर्च्यः' },
+          { res: 'अ _', tag: '8.3.17/19', bg: '#F0FDFA', col: '#0F766E', w1: 'अतः', w2: 'एव' },
+          { res: 'ओ', tag: '6.1.114', bg: '#EFF6FF', col: '#1D4ED8', w1: 'मनः', w2: 'रथः' },
+          { res: 'ओ (पुनर्→आ)', tag: '6.1.114/8.3.14', bg: '#FFF1F2', col: '#9F1239', w1: 'पुनः', w2: 'रमते' },
+          { res: 'श् / ष् / स्', tag: '8.3.34', bg: '#FFFBEB', col: '#B45309', w1: 'रामः', w2: 'च' },
+          { res: 'ः / श्-ष्-स्', tag: '8.3.36 वा', bg: '#FFFBEB', col: '#B45309', w1: 'रामः', w2: 'षष्ठः' },
+          { res: 'ः (नमस्→स्)', tag: '8.3.37', bg: '#FFF1F2', col: '#9F1239', w1: 'बालः', w2: 'क्रीडति' },
+        ],
+      },
+      {
+        lbl: 'आः (देवाः)',
+        cells: [
+          { res: 'आ _', tag: '8.3.17/19', bg: '#F0FDFA', col: '#0F766E', w1: 'देवाः', w2: 'अत्र' },
+          { res: 'आ _', tag: '8.3.17/19', bg: '#F0FDFA', col: '#0F766E', w1: 'देवाः', w2: 'इह' },
+          { res: 'आ _', tag: '8.3.22', bg: '#F0FDFA', col: '#0F766E', w1: 'बालाः', w2: 'गच्छन्ति' },
+          { res: 'आ _', tag: '8.3.22', bg: '#F0FDFA', col: '#0F766E', w1: 'बालाः', w2: 'रमन्ते' },
+          { res: 'श् / ष् / स्', tag: '8.3.34', bg: '#FFFBEB', col: '#B45309', w1: 'देवाः', w2: 'ते' },
+          { res: 'ः / श्-ष्-स्', tag: '8.3.36 वा', bg: '#FFFBEB', col: '#B45309', w1: 'देवाः', w2: 'शृण्वन्ति' },
+          { res: 'ः', tag: '8.3.37', bg: '#FFF1F2', col: '#9F1239', w1: 'देवाः', w2: 'पश्यन्ति' },
+        ],
+      },
+      {
+        lbl: 'इ/उ/ए/ओः (मुनिः/निः)',
+        cells: [
+          { res: 'र्', tag: '8.2.66', bg: '#F5F3FF', col: '#6D28D9', w1: 'गुरुः', w2: 'अस्ति' },
+          { res: 'र्', tag: '8.2.66', bg: '#F5F3FF', col: '#6D28D9', w1: 'मुनिः', w2: 'इति' },
+          { res: 'र्', tag: '8.2.66', bg: '#F5F3FF', col: '#6D28D9', w1: 'कविः', w2: 'गच्छति' },
+          { res: 'ई/ऊ + र्', tag: '8.3.14+6.3.111', bg: '#FFF1F2', col: '#9F1239', w1: 'निर्', w2: 'रोगः' },
+          { res: 'श् / ष् / स्', tag: '8.3.34', bg: '#FFFBEB', col: '#B45309', w1: 'धनुः', w2: 'टङ्कारः' },
+          { res: 'ः / श्-ष्-स्', tag: '8.3.36 वा', bg: '#FFFBEB', col: '#B45309', w1: 'निः', w2: 'सन्देहः' },
+          { res: 'ः (निः/दुः→ष्)', tag: '8.3.37/41', bg: '#FFF1F2', col: '#9F1239', w1: 'निः', w2: 'कामः' },
+        ],
+      },
+    ];
+    let html = '<table class="v-matrix"><thead><tr><th>पूर्व ↓ \\ पर →</th>' +
+      cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>';
+    rows.forEach(r => {
+      html += '<tr><td class="row-v1" style="font-size:15px;">' + esc(r.lbl) + '</td>' +
+        r.cells.map(c =>
+          '<td><button type="button" class="mx-cell" data-vmx-w1="' + esc(c.w1) + '" data-vmx-w2="' + esc(c.w2) + '" style="background:' + c.bg + '; color:' + c.col + ';" title="Click to trace ' + esc(c.w1 + ' + ' + c.w2) + ' in Live Lab">' +
+            '<span class="mx-res" style="font-size:16px;">' + esc(c.res) + '</span>' +
+            '<span class="mx-tag">' + esc(c.tag) + '</span>' +
+          '</button></td>'
+        ).join('') + '</tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+    wrap.querySelectorAll('[data-vmx-w1]').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('vlab-w1').value = b.getAttribute('data-vmx-w1');
+      document.getElementById('vlab-w2').value = b.getAttribute('data-vmx-w2');
+      setVisargaTab('lab');
+      runVisargaLab();
+    }));
+  }
+
+  // Collapsible Adhyāya Accordions for Visarga-Sandhi
+  const VIS_SEC_COLOR = { '6.1': '#1D4ED8', '8.2': '#6D28D9', '8.3a': '#0F766E', '8.3b': '#B45309' };
+
+  function renderVisargaRulesStream() {
+    const el = document.getElementById('visarga-rules-stream');
+    const q = vState.ruleQuery.trim().toLowerCase();
+    const filtered = VISARGA_RULES.filter(r => {
+      if (vState.secFilter !== 'all' && r.section !== vState.secFilter) return false;
+      if (!q) return true;
+      const hay = [
+        r.code, r.sutra, r.roman, r.nameSa, r.nameEn, r.formula, r.condition, r.mnemonic, r.trap,
+        ...r.padaccheda.map(p => `${p.sa} ${p.gloss}`),
+        ...r.anuvritti.map(a => `${a.word} ${a.from} ${a.meaning}`),
+        ...r.examples.map(e => `${e.w1} ${e.w2} ${e.res} ${e.en}`),
+      ].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+    if (!filtered.length) {
+      el.innerHTML = '<div style="font-size:13px; color:var(--ink-muted); padding:10px 0;">No matching Visarga-Sandhi sūtras found.</div>';
+      return;
+    }
+
+    const groups = [];
+    for (const r of filtered) {
+      let g = groups.find(x => x.sec === r.section);
+      if (!g) { g = { sec: r.section, label: r.sectionLabel, items: [] }; groups.push(g); }
+      g.items.push(r);
+    }
+
+    const forceOpen = Boolean(q) || vState.secFilter !== 'all';
+    el.innerHTML = groups.map(g => {
+      const isOpen = forceOpen || vState.openSections.has(g.sec);
+      const col = VIS_SEC_COLOR[g.sec] || 'var(--accent)';
+      return (
+        '<details class="adhyaya-acc" data-vis-sec="' + g.sec + '" style="--acc-col:' + col + ';"' + (isOpen ? ' open' : '') + '>' +
+          '<summary>' +
+            '<div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">' +
+              '<span class="acc-chev">▸</span>' +
+              '<strong style="font-size:13.5px; color:var(--accent-dark);">' + esc(g.label) + '</strong>' +
+              '<span class="pill accent">' + g.items.length + ' Sūtra' + (g.items.length > 1 ? 's' : '') + '</span>' +
+              (g.sec === '8.2' ? '<span class="pill amber">⚡ Foundation of All Visarga (8.2.66)</span>' : '') +
+            '</div>' +
+            '<div class="acc-preview-pills">' +
+              g.items.map(r => '<span class="acc-code-chip">' + esc(r.code) + '</span>').join('') +
+            '</div>' +
+          '</summary>' +
+          '<div class="acc-body"><div class="rules-grid">' +
+            g.items.map(r =>
+              '<article class="hal-sutra-card" style="--rc-col:' + r.color + ';">' +
+                '<div class="rc-head">' +
+                  '<div>' +
+                    '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+                      '<span class="pill accent">#' + r.order + '</span>' +
+                      '<span class="rc-name" style="font-size:20px;">' + esc(r.sutra.split('(')[0].trim()) + '</span>' +
+                    '</div>' +
+                    '<div style="font-size:12px; font-weight:700; color:var(--ink-muted);">' + esc(r.roman + ' · ' + r.nameSa + ' — ' + r.nameEn) + '</div>' +
+                  '</div>' +
+                  '<a class="rc-sutra" href="../ashtadhyayi/?sutra=' + encodeURIComponent(r.code) + '" target="_blank" rel="noopener">' + esc(r.code) + ' ↗</a>' +
+                '</div>' +
+                '<div class="pada-row">' +
+                  r.padaccheda.map(p =>
+                    '<div class="pada-tok ' + p.role + '">' +
+                      '<span class="dev" style="font-size:17px; font-weight:700; color:var(--ink);">' + esc(p.sa) + '</span>' +
+                      '<span style="font-size:10px; font-weight:800; text-transform:uppercase; color:var(--ink-muted);">' + esc(p.caseRole) + '</span>' +
+                      '<span style="font-size:11px; color:#2B2620;">' + esc(p.gloss) + '</span>' +
+                    '</div>'
+                  ).join('') +
+                '</div>' +
+                '<div class="anuv-ribbon">' +
+                  '<strong style="color:#92400E;">🔗 Anuvṛtti' + (vState.hideAnuvritti ? ' (Click to Peek):' : ':') + '</strong>' +
+                  r.anuvritti.map(a =>
+                    '<span class="anuv-chip' + (vState.hideAnuvritti ? ' anuv-hidden' : '') + '" title="' + esc(a.meaning) + '">' +
+                      '↙ <span class="dev" style="font-size:15px;">' + esc(a.word) + '</span> <span style="font-size:10.5px; opacity:0.85;">(' + esc(a.from) + ')</span>' +
+                    '</span>'
+                  ).join('') +
+                '</div>' +
+                '<div class="rc-formula">' + esc(r.formula) + '</div>' +
+                '<div style="font-size:12.4px; color:#3E372F;"><strong>When:</strong> ' + esc(r.condition) + '</div>' +
+                '<div class="rc-mnem"><strong>🧠 Zero-to-Hero Tip:</strong> ' + esc(r.mnemonic) + '</div>' +
+                '<div class="rc-trap"><strong>⚠ Watch Out:</strong> ' + esc(r.trap) + '</div>' +
+                '<div class="ex-chips">' +
+                  r.examples.map(ex =>
+                    '<button type="button" class="ex-chip" data-vtry-w1="' + esc(ex.w1) + '" data-vtry-w2="' + esc(ex.w2) + '" title="' + esc(ex.en) + '">' +
+                      esc(ex.w1 + ' + ' + ex.w2 + ' = ') + '<strong>' + esc(ex.res) + '</strong>' +
+                    '</button>'
+                  ).join('') +
+                '</div>' +
+                '<div style="margin-top:auto; padding-top:6px; display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
+                  '<a href="../ashtadhyayi/?sutra=' + encodeURIComponent(r.code) + '" target="_blank" rel="noopener" class="btn sm">📜 Sūtra ' + esc(r.code) + '</a>' +
+                  '<button type="button" class="btn primary sm" data-vpractice="' + r.id + '">🎯 Practice ' + esc(r.code) + ' →</button>' +
+                '</div>' +
+              '</article>'
+            ).join('') +
+          '</div></div>' +
+        '</details>'
+      );
+    }).join('');
+
+    el.querySelectorAll('details[data-vis-sec]').forEach(det => det.addEventListener('toggle', () => {
+      const sec = det.getAttribute('data-vis-sec');
+      if (det.open) vState.openSections.add(sec);
+      else vState.openSections.delete(sec);
+    }));
+    el.querySelectorAll('.anuv-hidden').forEach(ch => ch.addEventListener('click', () => ch.classList.remove('anuv-hidden')));
+    el.querySelectorAll('[data-vpractice]').forEach(b => b.addEventListener('click', () => {
+      vState.quizScope = b.getAttribute('data-vpractice');
+      setVisargaTab('quiz');
+      renderVisargaQuizScopeRow();
+      nextVisargaQuestion();
+    }));
+    el.querySelectorAll('[data-vtry-w1]').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('vlab-w1').value = b.getAttribute('data-vtry-w1');
+      document.getElementById('vlab-w2').value = b.getAttribute('data-vtry-w2');
+      setVisargaTab('lab');
+      runVisargaLab();
+    }));
+  }
+
+  document.querySelectorAll('[data-vsec]').forEach(b => b.addEventListener('click', () => {
+    vState.secFilter = b.getAttribute('data-vsec');
+    document.querySelectorAll('[data-vsec]').forEach(x => x.classList.toggle('active', x === b));
+    renderVisargaRulesStream();
+  }));
+  document.getElementById('visarga-rule-search').addEventListener('input', e => {
+    vState.ruleQuery = e.target.value;
+    renderVisargaRulesStream();
+  });
+  document.getElementById('btn-vis-expand-all').addEventListener('click', () => {
+    ['6.1', '8.2', '8.3a', '8.3b'].forEach(s => vState.openSections.add(s));
+    renderVisargaRulesStream();
+  });
+  document.getElementById('btn-vis-collapse-all').addEventListener('click', () => {
+    vState.openSections.clear();
+    vState.secFilter = 'all';
+    document.querySelectorAll('[data-vsec]').forEach(x => x.classList.toggle('active', x.getAttribute('data-vsec') === 'all'));
+    renderVisargaRulesStream();
+  });
+  document.getElementById('btn-vis-toggle-anuv').addEventListener('click', e => {
+    vState.hideAnuvritti = !vState.hideAnuvritti;
+    e.currentTarget.textContent = vState.hideAnuvritti ? '👁️ Show Anuvṛtti' : '🙈 Blur Anuvṛtti';
+    renderVisargaRulesStream();
+  });
+
+  // Live Visarga Cascade Lab
+  const VISARGA_PRESETS = [
+    ['शिवः', 'अर्च्यः', 'उत्व 6.1.113→109'],
+    ['मनः', 'रथः', 'हशि च 6.1.114'],
+    ['सः', 'गच्छति', 'सुलोप 6.1.132'],
+    ['सः', 'अपि', 'सोऽपि 6.1.113'],
+    ['मुनिः', 'इति', 'रुत्व 8.2.66'],
+    ['पुनः', 'अपि', 'Original र् 8.2.66'],
+    ['निर्', 'रोगः', 'रो रि 8.3.14+6.3.111'],
+    ['हरिः', 'रम्यः', 'रो रि 8.3.14'],
+    ['अतः', 'एव', 'Tripādī Lopa 8.3.19'],
+    ['बालाः', 'गच्छन्ति', 'हलि लोप 8.3.22'],
+    ['नमः', 'ते', 'सत्व 8.3.34'],
+    ['रामः', 'च', '8.3.34→8.4.40'],
+    ['धनुः', 'टङ्कारः', '8.3.34→8.4.41'],
+    ['निः', 'सन्देहः', 'वा शरि 8.3.36'],
+    ['निः', 'कामः', 'षत्व 8.3.41'],
+    ['नमः', 'कारः', '8.3.40'],
+  ];
+  function renderVisargaLabPresets() {
+    const el = document.getElementById('vlab-presets');
+    el.innerHTML = VISARGA_PRESETS.map((p, idx) =>
+      '<button type="button" class="f-pill" data-vpreset="' + idx + '"><span class="dev" style="font-size:15px; font-weight:700;">' + esc(p[0] + ' + ' + p[1]) + '</span> (' + esc(p[2]) + ')</button>'
+    ).join('');
+    el.querySelectorAll('[data-vpreset]').forEach(b => b.addEventListener('click', () => {
+      const p = VISARGA_PRESETS[Number(b.getAttribute('data-vpreset'))];
+      document.getElementById('vlab-w1').value = p[0];
+      document.getElementById('vlab-w2').value = p[1];
+      runVisargaLab();
+    }));
+  }
+
+  function runVisargaLab() {
+    const out = document.getElementById('vlab-output');
+    const res = applyVisargaSandhi(
+      document.getElementById('vlab-w1').value,
+      document.getElementById('vlab-w2').value,
+      { preferOptional: document.getElementById('vchk-opt').checked }
+    );
+    if (!res.ok) {
+      out.innerHTML = '<div class="rc-trap" style="font-size:13.5px;">⚠ ' + esc(res.error) + '</div>';
+      return;
+    }
+    const rule = getVisargaRuleById(res.ruleId);
+    out.innerHTML =
+      '<div class="lab-result-box">' +
+        '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">' +
+          '<div>' +
+            '<div style="font-size:12px; font-weight:800; color:var(--green); text-transform:uppercase;">Resulting Visarga-Sandhi Form (' + res.steps.length + ' Steps)</div>' +
+            '<div class="lab-big-ans">' + esc(res.result) + '</div>' +
+          '</div>' +
+          '<div style="display:flex; flex-wrap:wrap; gap:6px;">' +
+            '<span class="pill accent">' + esc(rule.nameSa) + '</span>' +
+            '<a href="../ashtadhyayi/?sutra=' + encodeURIComponent(rule.code) + '" target="_blank" rel="noopener" class="pill blue" style="text-decoration:none;">📜 ' + esc(rule.code) + ' ↗</a>' +
+          '</div>' +
+        '</div>' +
+        '<div style="font-size:13px; color:#2B2620;"><strong>Summary:</strong> ' + esc(res.summary) + '</div>' +
+        '<div class="cascade-list">' +
+          res.steps.map((st, idx) =>
+            '<div class="cascade-step">' +
+              '<span class="cascade-num">Step ' + (idx + 1) + ' · ' + esc(st.code) + '</span>' +
+              '<div>' +
+                '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">' +
+                  '<strong class="dev" style="font-size:17px; color:var(--accent-dark);">' + esc(st.name) + '</strong>' +
+                  '<span class="dev" style="font-size:18px; font-weight:700; color:var(--ink);">' + esc(st.before) + ' &nbsp;⇒&nbsp; <span style="color:var(--green);">' + esc(st.after) + '</span></span>' +
+                '</div>' +
+                '<div style="font-size:12.5px; color:var(--ink-muted); margin-top:2px;">' + esc(st.note) + '</div>' +
+              '</div>' +
+            '</div>'
+          ).join('') +
+        '</div>' +
+        (res.alternates && res.alternates.length
+          ? '<div style="background:#FFF8EE; border:1px solid #DFC39B; border-radius:9px; padding:8px 11px; font-size:13px; margin-top:4px;">' +
+              '<strong>Optional Alternate Form:</strong> ' +
+              res.alternates.map(a => '<span class="dev" style="font-size:20px; font-weight:700; color:var(--accent-dark); margin:0 6px;">' + esc(a.form) + '</span> <span class="pill amber">' + esc(a.code) + '</span> — ' + esc(a.note)).join('<br>') +
+            '</div>'
+          : '') +
+      '</div>';
+  }
+  document.getElementById('btn-vlab-run').addEventListener('click', runVisargaLab);
+  ['vlab-w1', 'vlab-w2'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') runVisargaLab(); }));
+  document.getElementById('vchk-opt').addEventListener('change', runVisargaLab);
+
+  // Adaptive Visarga Quiz
+  function getWeakVisargaRuleIds() {
+    const byR = vState.mastery.byRule || {};
+    const weak = VISARGA_RULES.filter(r => {
+      const s = byR[r.id];
+      return !s || s.attempts === 0 || (s.correct / s.attempts) < 0.75;
+    }).map(r => r.id);
+    return weak.length ? weak : VISARGA_RULES.map(r => r.id);
+  }
+  function renderVisargaQuizScopeRow() {
+    const el = document.getElementById('vquiz-scope-row');
+    el.innerHTML =
+      '<strong style="font-size:12px; color:var(--ink-muted); min-width:92px;">Sūtra Scope:</strong>' +
+      '<button type="button" class="f-pill' + (vState.quizScope === 'all' ? ' active' : '') + '" data-vqscope="all">All 10 Sūtras</button>' +
+      '<button type="button" class="f-pill' + (vState.quizScope === 'weak' ? ' active' : '') + '" data-vqscope="weak">🎯 Weak Spots</button>' +
+      VISARGA_RULES.map(r =>
+        '<button type="button" class="f-pill' + (vState.quizScope === r.id ? ' active' : '') + '" data-vqscope="' + r.id + '">' + esc(r.code + ' ' + r.sutra.split(' ')[0]) + '</button>'
+      ).join('');
+    el.querySelectorAll('[data-vqscope]').forEach(b => b.addEventListener('click', () => {
+      vState.quizScope = b.getAttribute('data-vqscope');
+      renderVisargaQuizScopeRow();
+      nextVisargaQuestion();
+    }));
+  }
+  function renderVisargaStatsBar() {
+    const m = vState.mastery;
+    const acc = m.totalAttempts > 0 ? Math.round((m.totalCorrect / m.totalAttempts) * 100) : 0;
+    document.getElementById('vquiz-stats-pills').innerHTML =
+      '<span class="pill accent">🔥 Streak: ' + m.streak + ' (Best: ' + m.bestStreak + ')</span>' +
+      '<span class="pill green">✓ Accuracy: ' + acc + '% (' + m.totalCorrect + '/' + m.totalAttempts + ')</span>' +
+      '<span class="pill blue">Scope: ' + esc(vState.quizScope === 'all' ? 'All 10 Sūtras' : (vState.quizScope === 'weak' ? 'Weak Spots (' + getWeakVisargaRuleIds().length + ')' : getVisargaRuleById(vState.quizScope).code)) + '</span>';
+  }
+  function renderVisargaMasteryGrid() {
+    const el = document.getElementById('vmastery-grid');
+    const byR = vState.mastery.byRule || {};
+    el.innerHTML = VISARGA_RULES.map(r => {
+      const s = byR[r.id] || { correct: 0, attempts: 0 };
+      const pct = s.attempts > 0 ? Math.round((s.correct / s.attempts) * 100) : 0;
+      const statusCol = s.attempts === 0 ? '#94A3B8' : (pct >= 85 ? '#166534' : (pct >= 60 ? '#B45309' : '#B91C1C'));
+      const statusLbl = s.attempts === 0 ? 'Not started' : (pct >= 85 ? 'Mastered' : (pct >= 60 ? 'Practicing' : 'Needs Review'));
+      return (
+        '<button type="button" class="m-tile" data-vm-rule="' + r.id + '">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
+            '<strong class="dev" style="font-size:15.5px; color:var(--ink);">#' + r.order + ' ' + esc(r.sutra.split('(')[0].trim()) + '</strong>' +
+            '<span style="font-size:10px; font-weight:800; color:' + statusCol + ';">' + esc(statusLbl) + '</span>' +
+          '</div>' +
+          '<div style="font-size:11px; color:var(--ink-muted);">' + esc(r.code) + ' • ' + s.correct + '/' + s.attempts + ' (' + pct + '%)</div>' +
+          '<div class="m-bar-bg"><div class="m-bar-fill" style="width:' + pct + '%; background:' + statusCol + ';"></div></div>' +
+        '</button>'
+      );
+    }).join('');
+    el.querySelectorAll('[data-vm-rule]').forEach(b => b.addEventListener('click', () => {
+      vState.quizScope = b.getAttribute('data-vm-rule');
+      renderVisargaQuizScopeRow();
+      nextVisargaQuestion();
+    }));
+  }
+  function recordVisargaResult(ruleId, isCorrect) {
+    const m = vState.mastery;
+    m.totalAttempts += 1;
+    if (isCorrect) { m.totalCorrect += 1; m.streak += 1; if (m.streak > m.bestStreak) m.bestStreak = m.streak; }
+    else m.streak = 0;
+    if (!m.byRule[ruleId]) m.byRule[ruleId] = { correct: 0, attempts: 0 };
+    m.byRule[ruleId].attempts += 1;
+    if (isCorrect) m.byRule[ruleId].correct += 1;
+    saveVisMastery(m);
+    renderVisargaStatsBar();
+    renderVisargaMasteryGrid();
+  }
+  function nextVisargaQuestion() {
+    const scope = vState.quizScope === 'weak' ? getWeakVisargaRuleIds() : vState.quizScope;
+    const q = generateVisargaQuizQuestion({ ruleScope: scope, qMode: vState.quizMode, recentKeys: vState.recentKeys });
+    vState.currentQ = q;
+    vState.answered = false;
+    vState.lastWasCorrect = false;
+    vState.lastChosenText = '';
+    vState.recentKeys.push(q.key);
+    if (vState.recentKeys.length > 14) vState.recentKeys.shift();
+    renderVisargaQuizCard();
+    renderVisargaStatsBar();
+  }
+  function submitVisargaChoice(opt) {
+    if (vState.answered || !vState.currentQ) return;
+    vState.answered = true;
+    vState.lastWasCorrect = !!opt.isCorrect;
+    vState.lastChosenText = opt.text;
+    recordVisargaResult(vState.currentQ.ruleId, vState.lastWasCorrect);
+    renderVisargaQuizCard();
+  }
+  function submitVisargaTyped(rawVal) {
+    if (vState.answered || !vState.currentQ || !rawVal.trim()) return;
+    const normUser = normalizeUserAnswer(rawVal);
+    const q = vState.currentQ;
+    const accepted = (q.acceptedAnswers || [q.correctAnswer]).map(a => normalizeUserAnswer(a));
+    const isOk = accepted.some(a => a === normUser || a.replace(/\s+/g, '') === normUser.replace(/\s+/g, ''));
+    vState.answered = true;
+    vState.lastWasCorrect = isOk;
+    vState.lastChosenText = normUser;
+    recordVisargaResult(q.ruleId, isOk);
+    renderVisargaQuizCard();
+  }
+  function renderVisargaQuizCard() {
+    const el = document.getElementById('vquiz-card');
+    const q = vState.currentQ;
+    if (!q) return;
+
+    let promptHTML = '';
+    if (q.mode === 'anuvritti') {
+      promptHTML = '<div class="quiz-prompt-big" style="font-size:28px;">' + esc(q.sutraHeading) + '</div>' +
+        '<div style="font-size:14.5px; font-weight:700; color:var(--ink); text-align:center;">' + esc(q.promptBody) + '</div>';
+    } else if (q.mode === 'sentence') {
+      promptHTML = '<div class="quiz-prompt-big">' + esc(q.sentence).replace(/\[([^\]]+)\]/g, '<span class="hl-bracket">$1</span>') + '</div>' +
+        '<div style="text-align:center; font-size:13px; color:var(--ink-muted);"><em>“' + esc(q.sentenceEn) + '”</em></div>';
+    } else if (q.mode === 'combine') {
+      promptHTML = '<div class="quiz-prompt-big">' + esc(q.w1) + ' <span style="color:var(--accent);">+</span> ' + esc(q.w2) + ' <span style="color:var(--accent);">= ?</span></div>';
+    } else if (q.mode === 'split') {
+      promptHTML = '<div class="quiz-prompt-big">' + esc(q.joined) + ' <span style="color:var(--accent);">= ? + ?</span></div>';
+    } else {
+      promptHTML = '<div class="quiz-prompt-big">' + esc(q.w1) + ' <span style="color:var(--accent);">+</span> ' + esc(q.w2) + ' <span style="color:var(--accent);">=</span> <span style="color:var(--green);">' + esc(q.joined) + '</span></div>';
+    }
+
+    let answerHTML = '';
+    if (vState.answerStyle === 'mcq' || q.mode === 'identify' || q.mode === 'anuvritti') {
+      const keys = ['A', 'B', 'C', 'D'];
+      const fontSz = (q.mode === 'anuvritti' || q.mode === 'identify') ? '15.5px' : '21px';
+      answerHTML = '<div class="mcq-grid">' +
+        q.options.map((opt, idx) => {
+          let cls = '';
+          if (vState.answered) {
+            if (opt.isCorrect) cls = ' correct';
+            else if (opt.text === vState.lastChosenText) cls = ' wrong';
+          }
+          return '<button type="button" class="mcq-btn' + cls + '" style="font-size:' + fontSz + ';" data-vopt-idx="' + idx + '"' + (vState.answered ? ' disabled' : '') + '>' +
+            '<span class="mcq-key">' + keys[idx] + '</span><span>' + esc(opt.text) + '</span>' +
+          '</button>';
+        }).join('') + '</div>';
+    } else {
+      const ph = q.mode === 'split' || q.subTask === 'split' ? 'Type split: e.g. शिवः + अर्च्यः...' : 'Type combined form (Devanagari or Roman)...';
+      answerHTML = '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">' +
+        '<input id="vquiz-type-in" class="lab-input" type="text" placeholder="' + esc(ph) + '" value="' + esc(vState.answered ? vState.lastChosenText : '') + '"' + (vState.answered ? ' disabled' : '') + ' style="font-size:22px;">' +
+        '<button id="btn-vsubmit-typed" class="btn primary" type="button"' + (vState.answered ? ' disabled' : '') + ' style="padding:11px 18px;">Check Answer</button>' +
+      '</div>';
+    }
+
+    let fbHTML = '';
+    if (vState.answered) {
+      fbHTML = '<div class="feedback-box ' + (vState.lastWasCorrect ? 'ok' : 'bad') + '">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+          '<strong style="font-size:15px; color:' + (vState.lastWasCorrect ? 'var(--green)' : 'var(--red)') + ';">' + (vState.lastWasCorrect ? '✓ Correct! Excellent!' : '✗ Review the exact Visarga rule:') + '</strong>' +
+          '<a href="../ashtadhyayi/?sutra=' + encodeURIComponent(q.rule.code) + '" target="_blank" rel="noopener" class="pill blue" style="text-decoration:none;">📜 ' + esc(q.sutra) + ' ↗</a>' +
+        '</div>' +
+        '<div class="dev" style="font-size:19px; font-weight:700; color:var(--ink);">' + esc(q.w1 + ' + ' + q.w2 + ' = ' + q.joined) + '</div>' +
+        '<div style="font-size:13px; color:#2B2620;"><strong>Explanation:</strong> ' + esc(q.explanation) + '</div>' +
+        '<div style="font-size:12.5px; color:#14532D;"><strong>🧠 Memory Tip:</strong> ' + esc(q.rule.mnemonic) + '</div>' +
+        '<div style="display:flex; gap:8px; margin-top:4px; flex-wrap:wrap;">' +
+          '<button type="button" class="btn primary" id="btn-vfb-next">Next Question → (Enter)</button>' +
+          '<button type="button" class="btn sm" id="btn-vfb-lab">🧪 Trace in Visarga Lab</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    el.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+        '<strong style="font-size:14px; color:var(--accent-dark);">' + esc(q.promptTitle) + '</strong>' +
+        '<span class="pill purple">' + (vState.answered ? esc('#' + q.rule.order + ' · ' + q.rule.code) : 'Solve to reveal sūtra') + '</span>' +
+      '</div>' + promptHTML + answerHTML + fbHTML;
+
+    el.querySelectorAll('[data-vopt-idx]').forEach(b => b.addEventListener('click', () => {
+      submitVisargaChoice(q.options[Number(b.getAttribute('data-vopt-idx'))]);
+    }));
+    const vInp = el.querySelector('#vquiz-type-in');
+    if (vInp && !vState.answered) {
+      vInp.focus();
+      vInp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          submitVisargaTyped(vInp.value);
+        }
+      });
+      el.querySelector('#btn-vsubmit-typed')?.addEventListener('click', () => submitVisargaTyped(vInp.value));
+    }
+    el.querySelector('#btn-vfb-next')?.addEventListener('click', nextVisargaQuestion);
+    el.querySelector('#btn-vfb-lab')?.addEventListener('click', () => {
+      document.getElementById('vlab-w1').value = q.w1;
+      document.getElementById('vlab-w2').value = q.w2;
+      setVisargaTab('lab');
+      runVisargaLab();
+    });
+  }
+
+  document.querySelectorAll('[data-vqmode]').forEach(b => b.addEventListener('click', () => {
+    vState.quizMode = b.getAttribute('data-vqmode');
+    document.querySelectorAll('[data-vqmode]').forEach(x => x.classList.toggle('active', x === b));
+    nextVisargaQuestion();
+  }));
+  document.getElementById('vans-style-mcq').addEventListener('click', () => {
+    vState.answerStyle = 'mcq';
+    document.getElementById('vans-style-mcq').classList.add('active');
+    document.getElementById('vans-style-type').classList.remove('active');
+    renderVisargaQuizCard();
+  });
+  document.getElementById('vans-style-type').addEventListener('click', () => {
+    vState.answerStyle = 'type';
+    document.getElementById('vans-style-type').classList.add('active');
+    document.getElementById('vans-style-mcq').classList.remove('active');
+    renderVisargaQuizCard();
+  });
+  document.getElementById('btn-vnext-q').addEventListener('click', nextVisargaQuestion);
+  document.getElementById('btn-vdrill-weak').addEventListener('click', () => {
+    vState.quizScope = 'weak';
+    renderVisargaQuizScopeRow();
+    nextVisargaQuestion();
+  });
+  document.getElementById('btn-vreset-stats').addEventListener('click', () => {
+    vState.mastery = { streak: 0, bestStreak: 0, totalCorrect: 0, totalAttempts: 0, byRule: {} };
+    saveVisMastery(vState.mastery);
+    renderVisargaStatsBar();
+    renderVisargaMasteryGrid();
+  });
+
+  // Unified Keyboard Shortcuts for Ac, Hal & Visarga Quiz Tabs
   window.addEventListener('keydown', e => {
     const tTag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
     const aTag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toUpperCase() : '';
     if (tTag === 'INPUT' || tTag === 'TEXTAREA' || aTag === 'INPUT' || aTag === 'TEXTAREA') return;
 
     if (hState.sandhiTrack === 'ac' && state.activeTab === 'quiz') {
-      if (e.key === 'Enter' && state.answered && tTag !== 'BUTTON') {
-        e.preventDefault();
-        nextQuestion();
-        return;
-      }
+      if (e.key === 'Enter' && state.answered && tTag !== 'BUTTON') { e.preventDefault(); nextQuestion(); return; }
       if (!state.answered && (state.answerStyle === 'mcq' || state.currentQ?.mode === 'identify') && state.currentQ) {
         const idx = ['a', 'b', 'c', 'd'].indexOf(e.key.toLowerCase());
         if (idx !== -1 && state.currentQ.options[idx]) submitChoice(state.currentQ.options[idx]);
       }
     } else if (hState.sandhiTrack === 'hal' && hState.activeHalTab === 'quiz') {
-      if (e.key === 'Enter' && hState.answered && tTag !== 'BUTTON') {
-        e.preventDefault();
-        nextHalQuestion();
-        return;
-      }
+      if (e.key === 'Enter' && hState.answered && tTag !== 'BUTTON') { e.preventDefault(); nextHalQuestion(); return; }
       if (!hState.answered && (hState.answerStyle === 'mcq' || hState.currentQ?.mode === 'identify' || hState.currentQ?.mode === 'anuvritti') && hState.currentQ) {
         const idx = ['a', 'b', 'c', 'd'].indexOf(e.key.toLowerCase());
         if (idx !== -1 && hState.currentQ.options[idx]) submitHalChoice(hState.currentQ.options[idx]);
       }
+    } else if (hState.sandhiTrack === 'visarga' && vState.activeTab === 'quiz') {
+      if (e.key === 'Enter' && vState.answered && tTag !== 'BUTTON') { e.preventDefault(); nextVisargaQuestion(); return; }
+      if (!vState.answered && (vState.answerStyle === 'mcq' || vState.currentQ?.mode === 'identify' || vState.currentQ?.mode === 'anuvritti') && vState.currentQ) {
+        const idx = ['a', 'b', 'c', 'd'].indexOf(e.key.toLowerCase());
+        if (idx !== -1 && vState.currentQ.options[idx]) submitVisargaChoice(vState.currentQ.options[idx]);
+      }
     }
   });
 
-  // Boot Hal-Sandhi views
+  // Boot Hal & Visarga views
   renderPratyaharaGrid();
   renderHalRulesStream();
   renderHalLabPresets();
@@ -2591,9 +3285,26 @@ import {
   renderHalStatsBar();
   renderHalMasteryGrid();
 
-  // Deep-link handling for both Ac & Hal tracks
-  if (up.get('mode') === 'hal' || window.location.hash === '#hal') {
+  renderVisargaMatrix();
+  renderVisargaRulesStream();
+  renderVisargaLabPresets();
+  runVisargaLab();
+  renderVisargaQuizScopeRow();
+  renderVisargaStatsBar();
+  renderVisargaMasteryGrid();
+
+  // Deep-link handling for Ac, Hal & Visarga tracks
+  if (up.get('mode') === 'visarga' || window.location.hash === '#visarga') {
+    setSandhiTrack('visarga');
+  } else if (up.get('mode') === 'hal' || window.location.hash === '#hal') {
     setSandhiTrack('hal');
+  } else if (up.get('sutra') && VISARGA_RULES.some(r => r.id === up.get('sutra') || r.code === up.get('sutra'))) {
+    const vr = VISARGA_RULES.find(r => r.id === up.get('sutra') || r.code === up.get('sutra'));
+    setSandhiTrack('visarga');
+    vState.quizScope = vr.id;
+    setVisargaTab('quiz');
+    renderVisargaQuizScopeRow();
+    nextVisargaQuestion();
   } else if (up.get('sutra') && HAL_RULES.some(r => r.id === up.get('sutra') || r.code === up.get('sutra'))) {
     const hr = HAL_RULES.find(r => r.id === up.get('sutra') || r.code === up.get('sutra'));
     setSandhiTrack('hal');
