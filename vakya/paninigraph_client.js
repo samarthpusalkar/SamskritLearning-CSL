@@ -12,7 +12,7 @@
  *     Samasa Macro->Case INV-20..22 mask, 1.4.105 Adhyahara, Ambiguity Chips)
  */
 
-import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261229m';
+import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261229n';
 
 export const HF_REPO_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/main';
 export const MODEL_VERSION = 'v5.1';

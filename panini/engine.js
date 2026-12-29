@@ -3666,6 +3666,138 @@ class PaniniEngineImpl {
   }
 
   /**
+   * Determine the canonical Paninian Liṅga policy for a derived Kṛdanta or Prātipadika stem:
+   *  - Fixed Liṅga (नित्य-पुं./स्त्री./नपुं.) vs Triliṅga (त्रिलिङ्ग / विशेष्यनिघ्न) vs Avyaya
+   *  - Fixes known Apte Kośa quirks (e.g. सम्पद्/विपद् are नित्य-स्त्री. by 3.3.94 Vārttika, अभिराम is त्रिलिङ्ग).
+   */
+  _inferCanonicalLingaPolicy(stemDeva, { krtId = '', isAvyaya = false, vidyutLingas = [] } = {}) {
+    const LG_NAME = { m: 'पुंल्लिङ्ग (m.)', f: 'स्त्रीलिङ्ग (f.)', n: 'नपुंसकलिङ्ग (n.)' };
+    if (isAvyaya) {
+      return { baseType: 'avyaya', canonicalLingas: [], defaultLinga: '', sutra: '१.१.३९–४०', label: 'अव्ययम् (No Liṅga)', note: 'Indeclinable — takes no Liṅga or Vibhakti.' };
+    }
+
+    const NITYA_STRI_KVIP = new Set(['सम्पद्', 'संपद्', 'आपद्', 'विपद्', 'संसद्', 'परिषद्', 'उपनिषद्', 'दिश्', 'वाच्', 'भू', 'श्री', 'धी', 'ह्री', 'भी']);
+    const TRILINGA_ADJ = new Set(['अभिराम', 'सुन्दर', 'मधुर', 'उदार', 'प्रसन्न', 'विशाल', 'महत्', 'सर्व', 'भगवत्', 'श्रीमत्', 'बुद्धिमत्', 'बलवत्', 'धनवत्']);
+
+    if (NITYA_STRI_KVIP.has(stemDeva)) {
+      return {
+        baseType: 'fixed', canonicalLingas: ['f'], defaultLinga: 'f',
+        sutra: '३.३.९४ वा. सम्पदादिभ्यः क्विप्',
+        label: 'नित्य-स्त्रीलिङ्ग (Fixed f.)',
+        note: 'Fixed Feminine as noun (सम्पद्/आपद्/विपद्); converts to m./f./n. only as Bahuvrīhi ("one possessing …").',
+      };
+    }
+    if (TRILINGA_ADJ.has(stemDeva)) {
+      return {
+        baseType: 'trilinga', canonicalLingas: ['m', 'f', 'n'], defaultLinga: 'm',
+        sutra: 'विशेष्यनिघ्न (त्रिलिङ्ग)',
+        label: 'त्रिलिङ्ग (Adapts to host noun: m/f/n)',
+        note: 'Adjective — adapts naturally to पुं./स्त्री./नपुं. of the noun it qualifies.',
+      };
+    }
+
+    if (krtId === 'ktin') {
+      return { baseType: 'fixed', canonicalLingas: ['f'], defaultLinga: 'f', sutra: '३.३.९४ स्त्रियां क्तिन्', label: 'नित्य-स्त्रीलिङ्ग (Fixed f.)', note: 'क्तिन् action nouns are strictly Feminine.' };
+    }
+    if (krtId === 'lyut') {
+      return { baseType: 'fixed', canonicalLingas: ['n'], defaultLinga: 'n', sutra: '३.३.११५ ल्युट् च', label: 'नित्य-नपुंसकलिङ्ग (Fixed n.)', note: 'ल्युट् action nouns (भाव/करण) are canonically Neuter.' };
+    }
+    if (krtId === 'ghan' || krtId === 'ap' || krtId === 'a_san') {
+      const kMeta = this.getKoshaEntry(stemDeva);
+      if (kMeta && kMeta.l === 't') {
+        return { baseType: 'trilinga', canonicalLingas: ['m', 'f', 'n'], defaultLinga: 'm', sutra: 'विशेष्यनिघ्न (त्रिलिङ्ग)', label: 'त्रिलिङ्ग (Adjective: m/f/n)', note: 'Used adjectivally across all 3 genders.' };
+      }
+      return { baseType: 'fixed', canonicalLingas: ['m'], defaultLinga: 'm', sutra: '३.३.१८ भावे (घञ्)', label: 'नित्य-पुंल्लिङ्ग (Fixed m.)', note: 'घञ्/अप् Bhāva nouns are canonically Masculine (unless used in Bahuvrīhi).' };
+    }
+    const TRILINGA_KRTS = new Set(['trch', 'nvul', 'shatr', 'shanach', 'kta', 'ktavatu', 'tavyat', 'aniyar', 'yat', 'nyat', 'kyap', 'nini', 'kvasu']);
+    if (TRILINGA_KRTS.has(krtId)) {
+      return { baseType: 'trilinga', canonicalLingas: ['m', 'f', 'n'], defaultLinga: 'm', sutra: 'विशेष्यनिघ्न (त्रिलिङ्ग)', label: 'त्रिलिङ्ग (Adapts to host noun: m/f/n)', note: 'Participial / agentive Kṛdanta — takes all 3 genders (with Strī-pratyaya in f.).' };
+    }
+
+    const meta = this.getKoshaEntry(stemDeva);
+    if (meta && (meta.l === 'm' || meta.l === 'f' || meta.l === 'n')) {
+      return {
+        baseType: 'fixed', canonicalLingas: [meta.l], defaultLinga: meta.l,
+        sutra: 'कोश-नियतलिङ्ग (लिङ्गानुशासनम्)',
+        label: `नियत-${LG_NAME[meta.l]} (Fixed ${meta.l}.)`,
+        note: `Fixed ${LG_NAME[meta.l]} in Kośa; other genders apply only via Strī-pratyaya or Bahuvrīhi conversion.`,
+      };
+    }
+    if (meta && meta.l === 't') {
+      return { baseType: 'trilinga', canonicalLingas: ['m', 'f', 'n'], defaultLinga: 'm', sutra: 'विशेष्यनिघ्न (त्रिलिङ्ग)', label: 'त्रिलिङ्ग (Adjective: m/f/n)', note: 'Adjective — adapts naturally to पुं./स्त्री./नपुं.' };
+    }
+    if (vidyutLingas && vidyutLingas.length === 1) {
+      const lg = vidyutLingas[0];
+      return { baseType: 'fixed', canonicalLingas: [lg], defaultLinga: lg, sutra: 'विद्युत् नियतलिङ्ग', label: `नियत-${LG_NAME[lg]} (Fixed ${lg}.)`, note: `Vidyut restricts this stem to ${LG_NAME[lg]}.` };
+    }
+    return { baseType: 'trilinga', canonicalLingas: ['m', 'f', 'n'], defaultLinga: 'm', sutra: 'त्रिलिङ्ग / सामान्य', label: 'त्रिलिङ्ग (m/f/n)', note: 'Declinable across genders.' };
+  }
+
+  /**
+   * Analyze whether viewing `preStemDeva` in `targetLinga` involves a Liṅga conversion and/or
+   * a Paninian Strī-pratyaya stem form change (4.1.4 टाप्, 4.1.5 ङीप्, 4.1.6 उगितश्च) or Bahuvrīhi shift!
+   */
+  _analyzeLingaConversion(preStemDeva, basePolicy, targetLinga, targetGrid) {
+    const LG_SA = { m: 'पुंल्लिङ्ग (m.)', f: 'स्त्रीलिङ्ग (f.)', n: 'नपुंसकलिङ्ग (n.)' };
+    const slp = devaToSlp1(preStemDeva || '');
+    const f11Slp = targetGrid?.[0]?.[0]?.[0]?.slp1 || '';
+    const f11Deva = targetGrid?.[0]?.[0]?.[0]?.deva || preStemDeva;
+    const isNatural = basePolicy.baseType === 'trilinga' || basePolicy.canonicalLingas.includes(targetLinga);
+
+    let striSutra = '';
+    let striPratyaya = '';
+    let formChanged = false;
+    let convertedStemDeva = preStemDeva;
+
+    if (targetLinga === 'f' && f11Slp) {
+      if (slp.endsWith('a') && f11Slp === slp.slice(0, -1) + 'A') {
+        striSutra = '४.१.४ अजाद्यतष्टाप्';
+        striPratyaya = 'टाप् (-अ → -आ)';
+        formChanged = true;
+        convertedStemDeva = f11Deva;
+      } else if (slp.endsWith('f') && f11Slp.endsWith('rI')) {
+        striSutra = '४.१.५ ऋन्नेभ्यो ङीप्';
+        striPratyaya = 'ङीप् (-ऋ → -री)';
+        formChanged = true;
+        convertedStemDeva = f11Deva;
+      } else if (slp.endsWith('in') && f11Slp.endsWith('inI')) {
+        striSutra = '४.१.५ ऋन्नेभ्यो ङीप्';
+        striPratyaya = 'ङीप् (-इन् → -इनी)';
+        formChanged = true;
+        convertedStemDeva = f11Deva;
+      } else if ((slp.endsWith('at') || slp.endsWith('vas') || slp.endsWith('yas')) && f11Slp.endsWith('I')) {
+        striSutra = '४.१.६ उगितश्च';
+        striPratyaya = 'ङीप् (उगित् → -ई)';
+        formChanged = true;
+        convertedStemDeva = f11Deva;
+      }
+    }
+
+    const isForcedShift = !isNatural; // e.g. Fixed स्त्री. सम्पद् viewed as पुं./नपुं. (Bahuvrīhi!)
+    const showConversionStage = formChanged || isForcedShift;
+    return {
+      isNatural,
+      isForcedShift,
+      formChanged,
+      showConversionStage,
+      striSutra,
+      striPratyaya,
+      convertedStemDeva,
+      fromLingaLabel: basePolicy.label,
+      toLingaLabel: LG_SA[targetLinga] || targetLinga,
+      summary: formChanged
+        ? (isForcedShift
+            ? `Forced Liṅga Shift + Form Change: ${basePolicy.label} → ${LG_SA[targetLinga]} via ${striPratyaya} (${striSutra})`
+            : `Strī-Pratyaya Form Change: ${preStemDeva} + ${striPratyaya} ⇒ ${convertedStemDeva} (${striSutra})`)
+        : (isForcedShift
+            ? `Optional Bahuvrīhi / Liṅga Conversion (no stem change): Base is ${basePolicy.label}; viewing in ${LG_SA[targetLinga]} applies only in Bahuvrīhi ("one having …").`
+            : (basePolicy.baseType === 'fixed'
+                ? `Preserves canonical ${basePolicy.label} (matches base word's fixed gender).`
+                : `Natural Triliṅga adaptation to ${LG_SA[targetLinga]} (agrees with host noun).`)),
+    };
+  }
+
+  /**
    * Live interactive Paninian pipeline evaluator (like Pada Builder, for ANY searched word trace!).
    * Evaluates: Dhātu / Prātipadika → + Upasarga(s) → + Sanādi → + Kṛt / Taddhita → + Samāsa Head (with Sandhi)
    *            → Pre-Sup/Pre-Tiṅ Stem → Full 8x3 Subanta or 3x3 Tiṅanta Table with step-by-step meaning transformations!
@@ -3717,6 +3849,8 @@ class PaniniEngineImpl {
         operatorDeva: `${dhatu.r} (${dhatu.ad})`,
         outputDeva: dhatu.r,
         meta: `${dhatu.c} • ${upaInfo?.ganaName || ''} • ${dhatu.p === 'A' ? 'आत्मनेपदी' : (dhatu.p === 'U' ? 'उभयपदी' : 'परस्मैपदी')}${itSummary ? ' • इत्: ' + itSummary : ''}`,
+        lingaTag: 'No Liṅga (Dhātu)',
+        lingaTone: 'neutral',
         meaningBefore: '',
         meaningAfter: `"${dEn}"` + (dhatu.ar ? ` (${dhatu.ar})` : ''),
       });
@@ -3737,6 +3871,8 @@ class PaniniEngineImpl {
           operatorDeva: upDevaChain,
           outputDeva: `${upDevaChain} + ${dhatu.r}`,
           meta: upObjs.map(u => `${u.deva} = ${cleanGloss(u.en)}`).join(' • '),
+          lingaTag: 'Unchanged (No Liṅga)',
+          lingaTone: 'neutral',
           meaningBefore: `"${prevM}"`,
           meaningAfter: `"${curMeaning}"`,
         });
@@ -3838,6 +3974,7 @@ class PaniniEngineImpl {
       allowedLingas = kRes.lingas && kRes.lingas.length ? kRes.lingas : ['m', 'f', 'n'];
 
       const krtStemDeva = pickedForm.deva;
+      const baseLingaPolicy = this._inferCanonicalLingaPolicy(krtStemDeva, { krtId, isAvyaya, vidyutLingas: allowedLingas });
       const koshaTailEn = this.getWordEnglish(krtStemDeva);
       const krtComp = this.composeEnglishMeaning({
         kind: 'subanta', stem: krtStemDeva, isKrdanta: true, isAvyaya: true,
@@ -3855,6 +3992,8 @@ class PaniniEngineImpl {
         operatorDeva: kSpec.deva,
         outputDeva: krtStemDeva,
         meta: (kGloss ? `${kGloss.en}` : kSpec.deva) + (krdantaSteps.length ? ` • ${krdantaSteps.length} Vidyut sūtra steps` : ''),
+        lingaTag: `Assigns: ${baseLingaPolicy.label}`,
+        lingaTone: baseLingaPolicy.baseType === 'fixed' ? 'fixed' : (baseLingaPolicy.baseType === 'avyaya' ? 'neutral' : 'trilinga'),
         meaningBefore: `"${prevM3}"`,
         meaningAfter: `"${curMeaning}"` + (koshaTailEn && krtComp?.finalEn && cleanGloss(koshaTailEn).toLowerCase() !== krtComp.finalEn.toLowerCase() ? ` (lit. ${krtComp.finalEn})` : ''),
         steps: krdantaSteps,
@@ -3866,6 +4005,11 @@ class PaniniEngineImpl {
       if (headDeva && !isAvyaya) {
         const joined = this.joinCompoundWithSandhi(headDeva, krtStemDeva);
         const headEn = cleanGloss(this.getWordEnglish(headDeva)) || headDeva;
+        const headMeta = this.getKoshaEntry(headDeva);
+        const headLgMap = { m: 'पुं.', f: 'स्त्री.', n: 'नपुं.', t: 'त्रि.' };
+        const headLgSa = headMeta && headLgMap[headMeta.l] ? headLgMap[headMeta.l] : '';
+        const tailFixedLg = baseLingaPolicy.baseType === 'fixed' ? baseLingaPolicy.defaultLinga : '';
+        const headDiffersFromTail = !!(headMeta && tailFixedLg && headMeta.l && headMeta.l !== 't' && headMeta.l !== tailFixedLg);
         const prevM4 = curMeaning;
         curMeaning = `${prevM4} [of/to/for ${headEn}]`;
         preInflectionStemDeva = joined.joinedDeva;
@@ -3877,19 +4021,26 @@ class PaniniEngineImpl {
           inputDeva: krtStemDeva,
           operatorDeva: `${headDeva} +`,
           outputDeva: joined.joinedDeva,
-          meta: (joined.ruleLabel ? `Sandhi: ${joined.ruleLabel} • ` : '') + `${headDeva} = "${headEn}"`,
+          meta: (joined.ruleLabel ? `Sandhi: ${joined.ruleLabel} • ` : '') + `${headDeva}${headLgSa ? ' (' + headLgSa + ')' : ''} = "${headEn}"`,
+          lingaTag: headDiffersFromTail
+            ? `⚠ Override: पूर्वपद ${headLgSa} → उत्तरपद ${headLgMap[tailFixedLg]} (२.४.२६)`
+            : (baseLingaPolicy.baseType === 'fixed'
+                ? `Inherits उत्तरपद: ${baseLingaPolicy.label} (२.४.२६)`
+                : `Inherits उत्तरपद: त्रिलिङ्ग (m/f/n)`),
+          lingaTone: headDiffersFromTail ? 'shift' : (baseLingaPolicy.baseType === 'fixed' ? 'fixed' : 'trilinga'),
           meaningBefore: `"${prevM4}"`,
           meaningAfter: `"${curMeaning}"`,
         });
       }
 
-      // Stage 5: Pre-Sup Subanta Table (or Avyaya final output)
+      // Stage 5: Pre-Sup Subanta Table (or Avyaya final output) + Liṅga Flow & Conversion Analysis!
+      let lingaConversion = null;
       if (isAvyaya) {
         const exactMatch = krdantaForms.some(f => f.deva === searchedNorm || f.deva === searchedDeva);
         if (exactMatch) matchedCells.push({ ri: -1, ci: -1, deva: pickedForm.deva, slp1: pickedForm.slp1, steps: krdantaSteps });
       } else {
-        // Scan all allowed lingas to find EVERY cell matching searchedNorm!
-        const scanLingas = headDeva ? ['m', 'f', 'n'] : allowedLingas;
+        // Scan all 3 lingas so user can always inspect/convert between पुं./स्त्री./नपुं. (including Bahuvrīhi / Strī-pratyaya)
+        const scanLingas = ['m', 'f', 'n'];
         const gridByLinga = {};
         for (const lg of scanLingas) {
           const gTbl = headDeva
@@ -3906,10 +4057,17 @@ class PaniniEngineImpl {
             }
           }
         }
-        // If current linga has no match for searchedNorm but another linga does (and user didn't explicitly lock linga), prefer matching linga
-        if (!cfg.lingaLocked && allLingaMatches.length && !allLingaMatches.some(m => m.linga === linga)) {
-          const nonSamb = allLingaMatches.find(m => m.ri !== 7) || allLingaMatches[0];
-          linga = nonSamb.linga;
+        // Smart Paninian Default Liṅga (when user hasn't manually clicked a gender):
+        // ALWAYS prefer the base stem's canonical fixed/default Liṅga if it matches the searched word!
+        if (!cfg.lingaLocked) {
+          const prefLg = baseLingaPolicy.defaultLinga || 'm';
+          if (allLingaMatches.length) {
+            const prefMatch = allLingaMatches.find(m => m.linga === prefLg && m.ri !== 7);
+            const nonSamb = allLingaMatches.find(m => m.ri !== 7) || allLingaMatches[0];
+            linga = prefMatch ? prefLg : nonSamb.linga;
+          } else if (gridByLinga[prefLg]) {
+            linga = prefLg;
+          }
         }
         if (!gridByLinga[linga] && Object.keys(gridByLinga).length) {
           linga = Object.keys(gridByLinga)[0];
@@ -3918,21 +4076,50 @@ class PaniniEngineImpl {
         matchedCells = allLingaMatches.filter(m => m.linga === linga);
         allowedLingas = Object.keys(gridByLinga).length ? Object.keys(gridByLinga) : allowedLingas;
 
+        // Analyze Liṅga conversion & insert explicit Liṅga Conversion / Strī-Pratyaya stage whenever gender shifts or form changes!
+        lingaConversion = this._analyzeLingaConversion(preInflectionStemDeva, baseLingaPolicy, linga, grid);
+        if (lingaConversion.showConversionStage) {
+          stages.push({
+            stageNum: stages.length + 1,
+            kind: 'linga_shift',
+            badge: lingaConversion.formChanged ? 'लिङ्ग-परिवर्तनम् (Strī-Pratyaya Form Change)' : 'लिङ्ग-परिवर्तनम् (Optional Bahuvrīhi / Gender Shift)',
+            sutra: lingaConversion.striSutra || '२.२.२४ अनेकमन्यपदार्थे (बहुव्रीहिः)',
+            inputDeva: preInflectionStemDeva,
+            operatorDeva: lingaConversion.formChanged ? lingaConversion.striPratyaya : `${lingaConversion.toLingaLabel} (no stem change)`,
+            outputDeva: lingaConversion.convertedStemDeva,
+            meta: lingaConversion.summary,
+            lingaTag: lingaConversion.formChanged ? `⚡ Form Changed → ${lingaConversion.toLingaLabel}` : `⚡ Shifted → ${lingaConversion.toLingaLabel}`,
+            lingaTone: 'shift',
+            meaningBefore: `"${curMeaning}"`,
+            meaningAfter: lingaConversion.isForcedShift ? `"one possessing / characterized by ${curMeaning}" (${lingaConversion.toLingaLabel})` : `"${curMeaning}" (${lingaConversion.toLingaLabel})`,
+          });
+        }
+
         const bestMatch = matchedCells.find(m => m.ri !== 7) || matchedCells[0] || null;
         const supComp = bestMatch ? this.composeEnglishMeaning({
           kind: 'subanta', stem: preInflectionStemDeva, linga, vibhakti: bestMatch.ri, vacana: bestMatch.ci, customEn: curMeaning,
         }) : null;
+        const activeLgSa = linga === 'f' ? 'स्त्री.' : (linga === 'n' ? 'नपुं.' : 'पुं.');
+        const matchSummary = allLingaMatches.length
+          ? allLingaMatches.filter(m => m.ri !== 7).slice(0, 4).map(m => {
+              const lSa = m.linga === 'f' ? 'स्त्री.' : (m.linga === 'n' ? 'नपुं.' : 'पुं.');
+              const canonMark = baseLingaPolicy.canonicalLingas.includes(m.linga) ? '✓' : 'ब.व्री.';
+              return `${lSa} ${m.ri + 1}/${m.ci + 1} (${canonMark})`;
+            }).join(' • ')
+          : '';
         stages.push({
           stageNum: stages.length + 1,
           kind: 'sup',
           badge: 'सुप्-विभक्तिः (Nominal Inflection)',
           sutra: '४.१.२ स्वौजसमौट्…',
-          inputDeva: preInflectionStemDeva,
-          operatorDeva: bestMatch ? `${linga === 'f' ? 'स्त्री.' : (linga === 'n' ? 'नपुं.' : 'पुं.')} • ${bestMatch.ri + 1}/${bestMatch.ci + 1}` : 'Interactive 8×3 Table',
-          outputDeva: bestMatch ? bestMatch.deva : preInflectionStemDeva,
-          meta: allLingaMatches.length
-            ? `Matches "${searchedNorm}" in ${allLingaMatches.filter(m => m.ri !== 7).slice(0, 4).map(m => `${m.linga === 'f' ? 'स्त्री.' : (m.linga === 'n' ? 'नपुं.' : 'पुं.')} ${m.ri + 1}/${m.ci + 1}`).join(' / ') || 'Sambodhana'}`
-            : `Pre-Sup stem ready — click any cell below for Sūtra Prakriyā`,
+          inputDeva: lingaConversion.convertedStemDeva || preInflectionStemDeva,
+          operatorDeva: bestMatch ? `${activeLgSa} • ${bestMatch.ri + 1}/${bestMatch.ci + 1}` : `${activeLgSa} 8×3 Table`,
+          outputDeva: bestMatch ? bestMatch.deva : (lingaConversion.convertedStemDeva || preInflectionStemDeva),
+          meta: matchSummary
+            ? `Matches "${searchedNorm}": ${matchSummary}`
+            : `Pre-Sup stem ready in ${activeLgSa} — click any cell below for Sūtra Prakriyā`,
+          lingaTag: lingaConversion.isForcedShift ? `Final: ${activeLgSa} (Converted)` : `Final: ${activeLgSa} (Canonical ✓)`,
+          lingaTone: lingaConversion.isForcedShift ? 'shift' : 'fixed',
           meaningBefore: `"${curMeaning}"`,
           meaningAfter: supComp?.finalEn ? `"${supComp.finalEn}"` : `"${curMeaning}"`,
         });
@@ -3942,6 +4129,8 @@ class PaniniEngineImpl {
         mode, cfg: { ...cfg, prefixes, sanadiChain, krtId, headDeva, linga, dhatuCode: dhatu.c },
         stages, preInflectionStemDeva, krdantaForms, krdantaSteps, isAvyaya,
         allowedLingas, grid, matchedCells, allLingaMatches,
+        lingaPolicy: baseLingaPolicy,
+        lingaConversion,
         overallMeaningEn: stages[stages.length - 1]?.meaningAfter?.replace(/^"|"$/g, '') || curMeaning,
         errorMsg,
       };
@@ -3955,10 +4144,16 @@ class PaniniEngineImpl {
       : this.splitSamasaCompound(rawStem);
     const effHead = headDeva || sam?.headDeva || '';
     const effTail = headDeva ? rawStem : (sam?.tailDeva || rawStem);
+    const baseLingaPolicy = this._inferCanonicalLingaPolicy(effTail, {});
 
     if (effHead && effTail && effTail !== rawStem) {
       const hEn = cleanGloss(this.getWordEnglish(effHead)) || effHead;
       const tEn = cleanGloss(this.getWordEnglish(effTail)) || effTail;
+      const hMeta = this.getKoshaEntry(effHead);
+      const lgMap = { m: 'पुं.', f: 'स्त्री.', n: 'नपुं.', t: 'त्रि.' };
+      const headLgSa = hMeta && lgMap[hMeta.l] ? lgMap[hMeta.l] : '';
+      const tailFixedLg = baseLingaPolicy.baseType === 'fixed' ? baseLingaPolicy.defaultLinga : '';
+      const headDiffers = !!(hMeta && tailFixedLg && hMeta.l && hMeta.l !== 't' && hMeta.l !== tailFixedLg);
       const joined = this.joinCompoundWithSandhi(effHead, effTail);
       preInflectionStemDeva = joined.joinedDeva;
       curMeaning = `${tEn} [of/with ${hEn}]`;
@@ -3966,12 +4161,18 @@ class PaniniEngineImpl {
         stageNum: 1, kind: 'pratipadika', badge: 'उत्तरपदम् (Base Stem)', sutra: '१.२.४५ अर्थवदधातुरप्रत्ययः',
         inputDeva: '', operatorDeva: effTail, outputDeva: effTail,
         meta: this.getKoshaEntry(effTail)?.vyut ? `व्युत्पत्तिः: ${this.getKoshaEntry(effTail).vyut}` : 'Kośa Prātipadika',
+        lingaTag: `Base: ${baseLingaPolicy.label}`,
+        lingaTone: baseLingaPolicy.baseType === 'fixed' ? 'fixed' : 'trilinga',
         meaningBefore: '', meaningAfter: `"${tEn}"`,
       });
       stages.push({
         stageNum: 2, kind: 'samasa', badge: 'समासः (Compound + Sandhi)', sutra: joined.sutra ? `${joined.sutra} + २.४.२६` : '२.१.३ समासः',
         inputDeva: effTail, operatorDeva: `${effHead} +`, outputDeva: joined.joinedDeva,
-        meta: (joined.ruleLabel ? `Sandhi: ${joined.ruleLabel} • ` : '') + `${effHead} = "${hEn}"`,
+        meta: (joined.ruleLabel ? `Sandhi: ${joined.ruleLabel} • ` : '') + `${effHead}${headLgSa ? ' (' + headLgSa + ')' : ''} = "${hEn}"`,
+        lingaTag: headDiffers
+          ? `⚠ Override: पूर्वपद ${headLgSa} → उत्तरपद ${lgMap[tailFixedLg]} (२.४.२६)`
+          : `Inherits उत्तरपद: ${baseLingaPolicy.label} (२.४.२६)`,
+        lingaTone: headDiffers ? 'shift' : (baseLingaPolicy.baseType === 'fixed' ? 'fixed' : 'trilinga'),
         meaningBefore: `"${tEn}"`, meaningAfter: `"${curMeaning}"`,
       });
     } else {
@@ -3982,6 +4183,8 @@ class PaniniEngineImpl {
         stageNum: 1, kind: 'pratipadika', badge: 'प्रातिपदिकम् (Nominal Stem)', sutra: '१.२.४५ / १.२.४६',
         inputDeva: '', operatorDeva: rawStem, outputDeva: rawStem,
         meta: meta?.vyut ? `व्युत्पत्तिः: ${meta.vyut}` : 'Nominal / Taddhita / Pronoun Stem',
+        lingaTag: `Base: ${baseLingaPolicy.label}`,
+        lingaTone: baseLingaPolicy.baseType === 'fixed' ? 'fixed' : 'trilinga',
         meaningBefore: '', meaningAfter: `"${curMeaning}"`,
       });
     }
@@ -4000,24 +4203,51 @@ class PaniniEngineImpl {
         }
       }
     }
-    if (!cfg.lingaLocked && allLingaMatches.length && !allLingaMatches.some(m => m.linga === linga)) {
-      const nonSamb = allLingaMatches.find(m => m.ri !== 7) || allLingaMatches[0];
-      linga = nonSamb.linga;
+    if (!cfg.lingaLocked) {
+      const prefLg = baseLingaPolicy.defaultLinga || 'm';
+      if (allLingaMatches.length) {
+        const prefMatch = allLingaMatches.find(m => m.linga === prefLg && m.ri !== 7);
+        const nonSamb = allLingaMatches.find(m => m.ri !== 7) || allLingaMatches[0];
+        linga = prefMatch ? prefLg : nonSamb.linga;
+      } else if (gridByLinga[prefLg]) {
+        linga = prefLg;
+      }
     }
     grid = gridByLinga[linga] || gridByLinga.m || gridByLinga.f || gridByLinga.n || null;
     matchedCells = allLingaMatches.filter(m => m.linga === linga);
     allowedLingas = Object.keys(gridByLinga).length ? Object.keys(gridByLinga) : ['m', 'f', 'n'];
 
+    const lingaConversion = this._analyzeLingaConversion(preInflectionStemDeva, baseLingaPolicy, linga, grid);
+    if (lingaConversion.showConversionStage) {
+      stages.push({
+        stageNum: stages.length + 1,
+        kind: 'linga_shift',
+        badge: lingaConversion.formChanged ? 'लिङ्ग-परिवर्तनम् (Strī-Pratyaya Form Change)' : 'लिङ्ग-परिवर्तनम् (Optional Bahuvrīhi / Gender Shift)',
+        sutra: lingaConversion.striSutra || '२.२.२४ अनेकमन्यपदार्थे (बहुव्रीहिः)',
+        inputDeva: preInflectionStemDeva,
+        operatorDeva: lingaConversion.formChanged ? lingaConversion.striPratyaya : `${lingaConversion.toLingaLabel} (no stem change)`,
+        outputDeva: lingaConversion.convertedStemDeva,
+        meta: lingaConversion.summary,
+        lingaTag: lingaConversion.formChanged ? `⚡ Form Changed → ${lingaConversion.toLingaLabel}` : `⚡ Shifted → ${lingaConversion.toLingaLabel}`,
+        lingaTone: 'shift',
+        meaningBefore: `"${curMeaning}"`,
+        meaningAfter: lingaConversion.isForcedShift ? `"one possessing / characterized by ${curMeaning}" (${lingaConversion.toLingaLabel})` : `"${curMeaning}" (${lingaConversion.toLingaLabel})`,
+      });
+    }
+
     const bestMatch = matchedCells.find(m => m.ri !== 7) || matchedCells[0] || null;
     const supComp = bestMatch ? this.composeEnglishMeaning({
       kind: 'subanta', stem: preInflectionStemDeva, linga, vibhakti: bestMatch.ri, vacana: bestMatch.ci, customEn: curMeaning,
     }) : null;
+    const activeLgSa = linga === 'f' ? 'स्त्री.' : (linga === 'n' ? 'नपुं.' : 'पुं.');
     stages.push({
       stageNum: stages.length + 1, kind: 'sup', badge: 'सुप्-विभक्तिः (Nominal Inflection)', sutra: '४.१.२ स्वौजसमौट्…',
-      inputDeva: preInflectionStemDeva,
-      operatorDeva: bestMatch ? `${linga === 'f' ? 'स्त्री.' : (linga === 'n' ? 'नपुं.' : 'पुं.')} • ${bestMatch.ri + 1}/${bestMatch.ci + 1}` : '8×3 Table',
-      outputDeva: bestMatch ? bestMatch.deva : preInflectionStemDeva,
+      inputDeva: lingaConversion.convertedStemDeva || preInflectionStemDeva,
+      operatorDeva: bestMatch ? `${activeLgSa} • ${bestMatch.ri + 1}/${bestMatch.ci + 1}` : `${activeLgSa} 8×3 Table`,
+      outputDeva: bestMatch ? bestMatch.deva : (lingaConversion.convertedStemDeva || preInflectionStemDeva),
       meta: allLingaMatches.length ? `Verified match for "${searchedNorm}"` : 'Interactive 8×3 Subanta Table',
+      lingaTag: lingaConversion.isForcedShift ? `Final: ${activeLgSa} (Converted)` : `Final: ${activeLgSa} (Canonical ✓)`,
+      lingaTone: lingaConversion.isForcedShift ? 'shift' : 'fixed',
       meaningBefore: `"${curMeaning}"`,
       meaningAfter: supComp?.finalEn ? `"${supComp.finalEn}"` : `"${curMeaning}"`,
     });
@@ -4026,6 +4256,8 @@ class PaniniEngineImpl {
       mode: 'subanta', cfg: { ...cfg, stemDeva: effTail, headDeva: effHead, linga },
       stages, preInflectionStemDeva, krdantaForms: [], krdantaSteps: [], isAvyaya: false,
       allowedLingas, grid, matchedCells, allLingaMatches,
+      lingaPolicy: baseLingaPolicy,
+      lingaConversion,
       overallMeaningEn: stages[stages.length - 1]?.meaningAfter?.replace(/^"|"$/g, '') || curMeaning,
       errorMsg,
     };

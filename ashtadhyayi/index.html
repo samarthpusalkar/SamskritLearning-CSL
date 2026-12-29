@@ -993,7 +993,22 @@ mark.hl {
 .tr-stage.kind-sanadi { border-left-color: #0F766E; }
 .tr-stage.kind-krt { border-left-color: #6D28D9; }
 .tr-stage.kind-samasa { border-left-color: #B45309; }
+.tr-stage.kind-linga_shift { border-left-color: #D97706; background: #FFFBEB; border-color: #FCD34D; }
 .tr-stage.kind-sup, .tr-stage.kind-tin { border-left-color: #B25C22; background: #FFFDF7; }
+.tr-linga-pill { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border-strong); background: #F6F1E7; color: #575046; }
+.tr-linga-pill.fixed { background: #ECFDF5; border-color: #86EFAC; color: #166534; }
+.tr-linga-pill.trilinga { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; }
+.tr-linga-pill.shift { background: #FEF3C7; border-color: #F59E0B; color: #92400E; }
+.tr-linga-bar {
+  background: #FFFDF7;
+  border: 1.5px solid #E5D4B3;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tr-linga-bar.shifted { background: #FFFBEB; border-color: #F59E0B; }
 .tr-stage-hdr { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
 .tr-stage-formula { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-family: 'Noto Serif Devanagari', serif; font-size: 16.5px; font-weight: 800; color: var(--ink); }
 .tr-stage-meaning { font-size: 12px; color: #1E3A2F; background: #F3FAF5; border: 1px solid #CDE7D4; border-radius: 7px; padding: 4px 8px; }
@@ -1135,7 +1150,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261229m';
+} from '../panini/engine.js?v=20261229n';
 
 (function () {
   'use strict';
@@ -2638,6 +2653,36 @@ import {
         ? '../vakya/?build_dhatu=' + encodeURIComponent(dObj.c) + '&lakara=' + encodeURIComponent(cfg.lakara || 'Lat') + ((cfg.prefixes || []).length ? '&prefix=' + encodeURIComponent(cfg.prefixes.join(',')) : '')
         : '../vakya/?build_stem=' + encodeURIComponent(trRes.preInflectionStemDeva || searchedW) + '&linga=' + encodeURIComponent(trRes.cfg.linga || 'm');
 
+      let lingaBarHtml = '';
+      if (cfg.mode !== 'tinanta' && !trRes.isAvyaya && trRes.lingaPolicy) {
+        const lp = trRes.lingaPolicy;
+        const lc = trRes.lingaConversion;
+        const activeLg = trRes.cfg.linga || 'm';
+        const barShifted = !!(lc && (lc.isForcedShift || lc.formChanged));
+        lingaBarHtml =
+          '<div class="tr-linga-bar' + (barShifted ? ' shifted' : '') + '">' +
+            '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">' +
+              '<div style="font-size:12px;">' +
+                '<strong style="color:var(--accent-dark);">⚖️ लिङ्ग-प्रवाह (Liṅga Trace &amp; Conversion):</strong> ' +
+                '<span class="tr-linga-pill ' + (lp.baseType === 'fixed' ? 'fixed' : 'trilinga') + '">Base: ' + esc(lp.label) + '</span>' +
+                ' <span style="font-size:11px; color:var(--ink-muted);">(' + esc(lp.sutra) + ')</span>' +
+              '</div>' +
+              (lc ? '<span class="tr-linga-pill ' + (barShifted ? 'shift' : 'fixed') + '">' + (lc.formChanged ? '⚡ Form Changed (' + esc(lc.striPratyaya) + ')' : (lc.isForcedShift ? '⚡ Bahuvrīhi / Converted' : '✓ Canonical Match')) + '</span>' : '') +
+            '</div>' +
+            (lc ? '<div style="font-size:11.5px; color:#3B342B;">' + esc(lc.summary) + '</div>' : '') +
+            '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">' +
+              '<span style="font-size:11px; font-weight:800; color:var(--ink-muted);">Convert / View in Liṅga:</span>' +
+              [['m', 'पुंल्लिङ्गम् (m.)'], ['f', 'स्त्रीलिङ्गम् (f.)'], ['n', 'नपुंसकलिङ्गम् (n.)']].map(([g, lbl]) => {
+                const isCanon = lp.canonicalLingas.includes(g);
+                const hasHit = (trRes.allLingaMatches || []).some(m => m.linga === g && m.ri !== 7);
+                const ok = trRes.allowedLingas.includes(g);
+                const tag = (lp.baseType === 'fixed' && isCanon) ? ' ✓Base' : ((lp.baseType === 'fixed' && !isCanon) ? ' ⇄Shift' : '');
+                return '<button type="button" class="f-pill' + (activeLg === g ? ' active' : '') + '" data-tr-lg="' + g + '"' + (ok ? '' : ' disabled style="opacity:0.4;"') + '>' + lbl + tag + (hasHit ? ' ★' : '') + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+      }
+
       let inner =
         '<div class="wb-hero">' +
           '<div class="wb-hero-top">' +
@@ -2654,7 +2699,8 @@ import {
             '</div>' +
           '</div>' +
           (trRes.overallMeaningEn ? '<div style="font-size:13.5px; color:#166534; font-weight:700;"><strong>Overall Meaning:</strong> “' + esc(trRes.overallMeaningEn) + '”</div>' : '') +
-          '<div style="font-size:11.5px; color:var(--ink-muted);">Change any Upasarga, Sanādi, Kṛt Pratyaya, Compound Head, or Gender/Lakāra below to live-recompute related Sanskrit forms!</div>' +
+          lingaBarHtml +
+          '<div style="font-size:11.5px; color:var(--ink-muted);">Change any Upasarga, Sanādi, Kṛt Pratyaya, Compound Head, or Liṅga/Lakāra below to live-recompute related Sanskrit forms!</div>' +
         '</div>';
 
       // Render Step-by-Step Transformation Pipeline WITH Inline Interactive Controls!
@@ -2741,7 +2787,10 @@ import {
           '<div class="tr-stage kind-' + esc(st.kind) + '">' +
             '<div class="tr-stage-hdr">' +
               '<span style="font-size:11.5px; font-weight:800; color:var(--ink);">Stage ' + st.stageNum + ' • ' + esc(st.badge) + '</span>' +
-              '<span class="etag sutra">' + esc(st.sutra) + '</span>' +
+              '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">' +
+                (st.lingaTag ? '<span class="tr-linga-pill ' + esc(st.lingaTone || 'neutral') + '">' + esc(st.lingaTag) + '</span>' : '') +
+                '<span class="etag sutra">' + esc(st.sutra) + '</span>' +
+              '</div>' +
             '</div>' +
             '<div class="tr-stage-formula">' +
               (st.inputDeva ? '<span style="color:var(--ink-muted);">' + esc(st.inputDeva) + '</span> <span style="color:var(--accent-dark);">+</span> ' : '') +
