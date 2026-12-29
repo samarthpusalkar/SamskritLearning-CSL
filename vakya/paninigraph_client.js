@@ -12,7 +12,7 @@
  *     Samasa Macro->Case INV-20..22 mask, 1.4.105 Adhyahara, Ambiguity Chips)
  */
 
-import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261229p';
+import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261229q';
 
 export const HF_REPO_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/main';
 export const MODEL_VERSION = 'v6.0';
@@ -280,7 +280,7 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
         const lak = mapLakaraCanon(n.lakara || 'Lat');
         const pur = (n.purusha ?? 0) + 1;
         const vac = (n.vacana ?? 0) + 1;
-        const mapSan = s => { const u = String(s).toUpperCase(); return u === 'RIC' ? 'NIC' : u; };
+        const mapSan = s => { const l = String(s).toLowerCase(); return l === 'ric' ? 'nic' : l; };
         const sanArr = Array.isArray(n.sanadiChain) && n.sanadiChain.length
           ? n.sanadiChain.map(mapSan)
           : (n.sanadi ? [mapSan(n.sanadi)] : []);
@@ -319,7 +319,7 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
         const vac = isAvy ? 0 : ((n.krdVac ?? 0) + 1);
         const krtAbhiSlot = (n.manifestMode === 'krt_kta' || n.manifestMode === 'sati_kta_karma' || n.manifestMode === 'krt_tavyat' || n.manifestMode === 'krt_aniyar')
           ? 'KARMA'
-          : ((n.manifestMode === 'krt_lyut' || isAvy) ? 'BHAVA' : 'KARTA');
+          : (n.manifestMode === 'krt_lyut' ? 'BHAVA' : 'KARTA');
         const krtKarm = dh?.k === 'A' ? 'AKARMAKA' : (dh?.k === 'D' ? 'DVIKARMAKA' : 'SAKARMAKA');
         cands.push({
           candidate_id: 'C0',
@@ -331,7 +331,7 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
             pada_linga: lgUsed,
             pada_vibhakti: vib,
             pada_vacana: vac,
-            ontology_classes: kcls === 'TRIN_NVUL' ? ['O1_HUMAN_DEVA'] : ['O11_ACTION_BHAVA'],
+            ontology_classes: kcls === 'TRIN_NVUL' ? ['O1_HUMAN_DEVA'] : [],
             vritti_flags: { is_avyaya: isAvy, is_kridanta: true, is_taddhitanta: false, is_samasta_pada: false },
             kridanta_spec: { dhatu_id: dhatuId, upasargas_slp1: upas, kridanta_class: kcls, kridanta_abhihita_slot: krtAbhiSlot, karmakatva: krtKarm },
           },
@@ -359,15 +359,18 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
         : [{ stem: n.surface, linga: 'm', vibhakti: 0, vacana: 0 }];
       let compSplitSlp1 = null;
       const firstStem = rawCands[0]?.stem || n.surface;
-      const samInfo = PaniniEngine?.analyzeSamasaAndVyutpatti ? PaniniEngine.analyzeSamasaAndVyutpatti(firstStem) : null;
+      const firstStemSlp = toSlp1Safe(firstStem);
+      const samInfo = (firstStemSlp.length >= 6 && PaniniEngine?.analyzeSamasaAndVyutpatti)
+        ? PaniniEngine.analyzeSamasaAndVyutpatti(firstStem)
+        : null;
       if (samInfo?.isSamasa && samInfo.parts?.length >= 2) {
-        compSplitSlp1 = samInfo.parts
+        const parts = samInfo.parts
           .map(p => {
             const raw = (typeof p === 'string') ? p : (p.sa || p.stem || p.text || '');
             return toSlp1Safe(raw.split('→')[0].trim());
           })
-          .filter(Boolean);
-        if (compSplitSlp1.length < 2) compSplitSlp1 = null;
+          .filter(p => p.length >= 2);
+        if (parts.length >= 2 && parts[parts.length - 1] !== firstStemSlp) compSplitSlp1 = parts;
       }
       rawCands.forEach((sc, ki) => {
         const stemSlp1 = toSlp1Safe(sc.stem || n.surface);
@@ -408,6 +411,8 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
       index: idx,
       surface_slp1: surfSlp1 || 'a',
       surface_deva: n.surface,
+      is_primary_kriya: n.role === 'kriya' && n.kriyaRole === 'primary',
+      is_iti_clause: Boolean(n.isItiClause),
       compound_split_slp1: null,
       candidates: cands,
     };

@@ -1093,7 +1093,7 @@ svg#karaka-svg {
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <button id="btn-open-pb-top" class="btn primary sm" type="button" title="Open Pada Builder Studio — chain Upasargas, Sanādi Dhātus, Nāma-Dhātus, Kṛdantas, Taddhitas, Strī & Samāsa">✨ Pada Builder</button>
-        <button id="btn-ai-model" class="ai-btn" type="button" title="Load client-side PaniniGraph-70M v6.0 (91.7 MB per-channel INT8 ONNX + Primary-Sense Amarakosha 28k, 32k vocab, MFVI + Nested Samasa, cached locally)">🧠 AI: PaniniGraph v6.0 (92 MB)</button>
+        <button id="btn-ai-model" class="ai-btn" type="button" title="Load client-side PaniniGraph v7.0 Pure Order-Invariant Yogyata Scorer (31.3 MB INT8 ONNX • 0% free-word-order drop • ~1 ms • cached locally)">🧠 AI: PaniniGraph v7.0 (31 MB)</button>
         <span id="engine-badge" class="engine-badge loading">⏳ Loading Vidyut WASM…</span>
       </div>
     </div>
@@ -1210,7 +1210,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261229p';
+} from '../panini/engine.js?v=20261229q';
 import {
   SAMPLE_VAKYAS,
   RELATIONS,
@@ -1226,11 +1226,11 @@ import {
   refreshInferredEdges,
   recompileGraphToVakya,
   splitPrefixes,
-} from './parser.js?v=20261229q';
+} from './parser.js?v=20261229r';
 import {
-  PaniniGraphClient,
-  applyAIPredictionToGraph,
-} from './paninigraph_client.js?v=20261229v6';
+  PaniniGraphV7Client as PaniniGraphClient,
+  applyV7PredictionToGraph as applyAIPredictionToGraph,
+} from './paninigraph_v7_client.js?v=20261229v7';
 
 (function () {
   'use strict';
@@ -4876,16 +4876,16 @@ import {
     aiBtn.classList.remove('active', 'loading');
     if (PaniniGraphClient.loading) {
       aiBtn.classList.add('loading');
-      aiBtn.textContent = '⏳ Loading PaniniGraph v6.0…';
+      aiBtn.textContent = '⏳ Loading PaniniGraph v7.0…';
     } else if (state.aiEnabled && PaniniGraphClient.ready) {
       aiBtn.classList.add('active');
-      aiBtn.textContent = '🧠 AI Active: PaniniGraph v6.0 ✓';
+      aiBtn.textContent = '🧠 AI Active: PaniniGraph v7.0 ✓';
     } else if (PaniniGraphClient.ready) {
-      aiBtn.textContent = '🧠 Enable PaniniGraph v6.0 (Ready)';
+      aiBtn.textContent = '🧠 Enable PaniniGraph v7.0 (Ready)';
     } else if (PaniniGraphClient.cachedLocally) {
-      aiBtn.textContent = '🧠 Enable PaniniGraph v6.0 (Cached)';
+      aiBtn.textContent = '🧠 Enable PaniniGraph v7.0 (Cached)';
     } else {
-      aiBtn.textContent = '🧠 AI: PaniniGraph v6.0 (92 MB)';
+      aiBtn.textContent = '🧠 AI: PaniniGraph v7.0 (31 MB)';
     }
   }
 
@@ -4947,37 +4947,52 @@ import {
 
     const fSum = state.aiFusionSummary;
     const fusionBadge = fSum
-      ? '<span class="pill blue" style="font-size:11px;" title="' + esc((fSum.log || []).join(' | ')) + '">🛡 Hybrid Fusion: ' + fSum.applied + ' AI fix' + (fSum.applied === 1 ? '' : 'es') + ' • ' + fSum.guarded + ' guarded by Recompile</span>'
+      ? '<span class="pill blue" style="font-size:11px;" title="' + esc((fSum.log || []).join(' | ')) + '">🛡 Global Solver: ' + fSum.applied + ' semantic fix' + (fSum.applied === 1 ? '' : 'es') + '</span>'
       : '';
 
-    const samasaPills = (res.samasa_predictions || []).map(sp =>
-      '<span class="pill accent" style="font-size:11.5px;">समासः <strong class="dev" style="font-size:13.5px;">' + esc(sp.surface_deva) + '</strong> → ' + esc(sp.macro_class) + ' (' + esc(sp.case_label) + ' ' + Math.round(sp.macro_prob * 100) + '%)</span>'
-    ).join('');
-    const samasaBtnHtml = !PaniniGraphClient.samasaReady
-      ? '<button type="button" class="btn sm" id="btn-load-samasa-onnx" title="Download companion Nested Samasa CKY v6.0 ONNX (22.8 MB, cached locally)">' +
-          (PaniniGraphClient.samasaLoading ? '⏳ Loading Samasa…' : '🧩 Load Samasa ONNX (+22.8 MB)') +
-        '</button>'
-      : '<span class="pill green" style="font-size:11px;">🧩 Samasa ONNX ✓</span>';
+    const h3Badge = res.v7_meta?.used_h3_reranker
+      ? '<span class="pill accent" style="font-size:11px;" title="Multi-Kriya Set-Transformer Head 3 reranked candidate sub-clause partitions">🔀 H3 Sub-Clause Reranked ✓</span>'
+      : '';
 
     const ontBadge = PaniniGraphClient.amarakoshaMap
       ? '<span class="pill blue" style="font-size:11px;">📚 Amarakosha ' + (Object.keys(PaniniGraphClient.amarakoshaMap).length / 1000).toFixed(1) + 'k</span>'
       : '';
 
+    // Interactive Yogyata / Samarthya Semantic Score Chips (shows competing Head 1/2 scores per ambiguous token!)
+    const yogChips = (res.yogyata_explanations || []).slice(0, 6).map(ex => {
+      const nodeId = res.record?.tokens?.[ex.token_index]?.node_id || '';
+      const altText = (ex.alternatives || []).map(a => a.head_deva + ' (' + a.label + ' ' + (a.score >= 0 ? '+' : '') + a.score + ')').join(' vs ');
+      return '<button type="button" class="ai-chip-btn" data-ai-node="' + esc(nodeId) + '" title="Order-Invariant Yogyata comparison: ' + esc(altText) + '">' +
+        '⚖ <span class="dev" style="font-size:13.5px;">' + esc(ex.surface_deva) + '</span> → <span class="dev" style="font-size:13.5px;">' + esc(ex.chosen_head_deva) + '</span> (' + esc(ex.chosen_label) + ')' +
+      '</button>';
+    }).join('');
+
+    // Gentle OOV / Spelling-Typo Warning Pills (catches typos like सर्वसम्पदामं with zero verified Vidyut/Kosha stems!)
+    const oovNodes = (state.graph?.nodes || []).filter(n =>
+      n.role === 'entity' && !n.isVirtual && Array.isArray(n.candidates) && n.candidates.length > 0 && n.candidates.every(c => !c.verified)
+    );
+    const oovPills = oovNodes.map(n =>
+      '<button type="button" class="ai-chip-btn" data-ai-node="' + esc(n.id) + '" style="border-color:#F59E0B; color:#B45309;" title="No verified Vidyut/Kosha match — check spelling or case ending (e.g. halanta -म् vs anusvara -मं)">' +
+        '⚠ Unverified form: <span class="dev" style="font-size:13.5px;">' + esc(n.surface) + '</span> (check spelling)' +
+      '</button>'
+    ).join('');
+
     aiBar.innerHTML =
       '<div class="ai-bar-row">' +
-        '<strong style="color:#6D28D9;">🧠 PaniniGraph-70M v6.0 (' + (PaniniGraphClient.activeVariant === 'web_int8' ? 'Web-INT8' : 'INT8 ONNX') + ')</strong>' +
-        '<span class="pill green" style="font-size:11px;">⚡ ' + res.latency_ms + ' ms • 0% INV violations</span>' +
+        '<strong style="color:#6D28D9;">🧠 PaniniGraph v7.0 (' + (PaniniGraphClient.activeVariant === 'web_int8' ? 'Web-INT8' : 'INT8 ONNX') + ')</strong>' +
+        '<span class="pill green" style="font-size:11px;">⚡ ' + res.latency_ms + ' ms • 0% Order Drop • 0% INV</span>' +
+        h3Badge +
         ontBadge +
         fusionBadge +
         adhPills +
-        samasaBtnHtml +
         '<label style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; color:var(--ink-muted); margin-left:auto; cursor:pointer;">' +
-          '<input type="checkbox" id="chk-ai-auto"' + (state.aiAutoApply ? ' checked' : '') + '> Auto-Merge Verified Fixes' +
+          '<input type="checkbox" id="chk-ai-auto"' + (state.aiAutoApply ? ' checked' : '') + '> Auto-Merge Semantic Fixes' +
         '</label>' +
-        '<button type="button" class="btn primary sm" id="btn-apply-ai-graph">✨ Apply Verified AI Fixes</button>' +
+        '<button type="button" class="btn primary sm" id="btn-apply-ai-graph">✨ Apply v7 Solution</button>' +
       '</div>' +
       '<div class="ai-bar-row">' + edgePills + '</div>' +
-      (samasaPills ? '<div class="ai-bar-row"><span class="bar-lbl">Samāsa CKY v5:</span>' + samasaPills + '</div>' : '') +
+      (yogChips ? '<div class="ai-bar-row"><span class="bar-lbl">Yogyatā Scores:</span>' + yogChips + '</div>' : '') +
+      (oovPills ? '<div class="ai-bar-row"><span class="bar-lbl">Spelling Check:</span>' + oovPills + '</div>' : '') +
       (chipBtns ? '<div class="ai-bar-row"><span class="bar-lbl">Ambiguity Chips:</span>' + chipBtns + '</div>' : '');
 
     aiBar.querySelector('#btn-load-samasa-onnx')?.addEventListener('click', async () => {

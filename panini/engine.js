@@ -1668,14 +1668,18 @@ class PaniniEngineImpl {
         if (prayoga === 'Karmani' && YAK_STEM_ALIASES[rawStem]) {
           for (const al of YAK_STEM_ALIASES[rawStem]) stemSlps.push(al);
         }
+        const addS = (s) => { if (s && !stemSlps.includes(s)) stemSlps.push(s); };
+        // Reverse guṇa / vṛddhi / अय् / आय् / अव् stems for both Kartari (trAy→trE, jay→ji, Bav→BU) & Nic!
+        if (rawStem.endsWith('ay')) { addS(rawStem.slice(0, -2) + 'i'); addS(rawStem.slice(0, -2) + 'I'); }
+        if (rawStem.endsWith('Ay')) { addS(rawStem.slice(0, -2) + 'E'); addS(rawStem.slice(0, -2) + 'A'); addS(rawStem.slice(0, -2) + 'i'); }
+        if (rawStem.endsWith('av')) { addS(rawStem.slice(0, -2) + 'u'); addS(rawStem.slice(0, -2) + 'U'); }
         if (isNic) {
-          // Reverse णिच् vṛddhi / guṇa / पुक् (७.२.११५–११६, ७.३.३६): pAc→pac, kAr→kf, BAv→BU, SrAv→Sru, boD→buD, darS→dfS, sTAp→sTA
-          const addS = (s) => { if (s && !stemSlps.includes(s)) stemSlps.push(s); };
+          // Reverse णिच् vṛddhi / guṇa / पुक् / युक् (७.२.११५–११६, ७.३.३६–३७): pAc→pac, kAr→kf, pAy→pA, BAv→BU, SrAv→Sru, boD→buD, darS→dfS, sTAp→sTA
           if (rawStem.includes('A')) addS(rawStem.replace('A', 'a'));
           if (rawStem.endsWith('Ar')) { addS(rawStem.slice(0, -2) + 'f'); addS(rawStem.slice(0, -2) + 'F'); }
           if (rawStem.endsWith('ar')) addS(rawStem.slice(0, -2) + 'f');
           if (rawStem.endsWith('Av')) { addS(rawStem.slice(0, -2) + 'u'); addS(rawStem.slice(0, -2) + 'U'); }
-          if (rawStem.endsWith('Ay')) { addS(rawStem.slice(0, -2) + 'i'); addS(rawStem.slice(0, -2) + 'I'); }
+          if (rawStem.endsWith('Ay')) { addS(rawStem.slice(0, -2) + 'A'); addS(rawStem.slice(0, -2) + 'i'); addS(rawStem.slice(0, -2) + 'I'); }
           if (rawStem.endsWith('Ap')) addS(rawStem.slice(0, -2) + 'A');
           if (rawStem.includes('o')) addS(rawStem.replace('o', 'u'));
           if (rawStem.includes('e')) addS(rawStem.replace('e', 'i'));
@@ -1717,12 +1721,13 @@ class PaniniEngineImpl {
               const key = `${d.c}|${lakara}|${prTry}|${purusha}|${vacana}|${sp.prefix}|${sanTry.join(',')}`;
               if (seen.has(key)) continue;
               try {
+                const wantsAtmane = prTry !== 'Kartari' || end.endsWith('te') || end.endsWith('nte') || end.endsWith('se') || end.endsWith('Dve');
                 const tbl = this.deriveTinantaTable(d, {
                   lakara,
                   prayoga: prTry,
                   sanadi: sanTry,
                   prefixes: sp.prefix ? [sp.prefix] : [],
-                  pada: prTry !== 'Kartari' ? 'Atmanepada' : null,
+                  pada: wantsAtmane ? 'Atmanepada' : null,
                 });
                 const cell = tbl?.[purusha]?.[vacana] || [];
                 if (cell.some(c => c.slp1 === norm || c.deva === word)) {
