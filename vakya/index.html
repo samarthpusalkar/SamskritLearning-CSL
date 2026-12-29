@@ -1089,7 +1089,7 @@ svg#karaka-svg {
         <button id="tab-mode-create" class="mode-tab" type="button">🎨 Create Tree / Graph From Scratch</button>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <button id="btn-ai-model" class="ai-btn" type="button" title="Load client-side PaniniGraph-70M v5.0 Final (83 MB INT8 ONNX + 55.9k Amarakosha Ontology, MAX_TOKS=64, cached locally)">🧠 AI: PaniniGraph-70M v5 (83 MB)</button>
+        <button id="btn-ai-model" class="ai-btn" type="button" title="Load client-side PaniniGraph-70M v5.1 / v6.0-rc1 (87 MB INT8 ONNX + Primary-Sense Amarakosha, 32k vocab, MFVI + Nested Samasa, cached locally)">🧠 AI: PaniniGraph v5.1 (87 MB)</button>
         <span id="engine-badge" class="engine-badge loading">⏳ Loading Vidyut WASM…</span>
       </div>
     </div>
@@ -1220,7 +1220,7 @@ import {
 import {
   PaniniGraphClient,
   applyAIPredictionToGraph,
-} from './paninigraph_client.js?v=20261228v5';
+} from './paninigraph_client.js?v=20261229v51';
 
 (function () {
   'use strict';
@@ -4530,8 +4530,8 @@ import {
       '<span class="pill accent" style="font-size:11.5px;">समासः <strong class="dev" style="font-size:13.5px;">' + esc(sp.surface_deva) + '</strong> → ' + esc(sp.macro_class) + ' (' + esc(sp.case_label) + ' ' + Math.round(sp.macro_prob * 100) + '%)</span>'
     ).join('');
     const samasaBtnHtml = !PaniniGraphClient.samasaReady
-      ? '<button type="button" class="btn sm" id="btn-load-samasa-onnx" title="Download companion Samasa CKY v5.0 ONNX (24.5 MB, cached locally)">' +
-          (PaniniGraphClient.samasaLoading ? '⏳ Loading Samasa…' : '🧩 Load Samasa ONNX (+24.5 MB)') +
+      ? '<button type="button" class="btn sm" id="btn-load-samasa-onnx" title="Download companion Nested Samasa CKY v5.1 ONNX (22.7 MB, cached locally)">' +
+          (PaniniGraphClient.samasaLoading ? '⏳ Loading Samasa…' : '🧩 Load Samasa ONNX (+22.7 MB)') +
         '</button>'
       : '<span class="pill green" style="font-size:11px;">🧩 Samasa ONNX ✓</span>';
 
@@ -4541,7 +4541,7 @@ import {
 
     aiBar.innerHTML =
       '<div class="ai-bar-row">' +
-        '<strong style="color:#6D28D9;">🧠 PaniniGraph-70M v5.0 (' + (PaniniGraphClient.activeVariant === 'web_int8' ? 'Web-INT8' : 'INT8 ONNX') + ')</strong>' +
+        '<strong style="color:#6D28D9;">🧠 PaniniGraph-70M v5.1 (' + (PaniniGraphClient.activeVariant === 'web_int8' ? 'Web-INT8' : 'INT8 ONNX') + ')</strong>' +
         '<span class="pill green" style="font-size:11px;">⚡ ' + res.latency_ms + ' ms • 0% INV violations</span>' +
         ontBadge +
         fusionBadge +
