@@ -292,6 +292,10 @@ export function wordsEquivalent(a, b) {
   return normAnusvara((a || '').trim()) === normAnusvara((b || '').trim());
 }
 
+export function splitPrefixes(pfx) {
+  return pfx ? String(pfx).split(',').map(s => s.trim()).filter(Boolean) : [];
+}
+
 const STEM_HYPOTHESES = [
   ['AByAm', [['a','m'],['a','n'],['A','f']]],
   ['AnAm',  [['a','m'],['a','n'],['A','f']]],
@@ -495,7 +499,8 @@ function findKrdantaSubantaMatches(dhatu, pratyayaId, prefix, normWord) {
   const matches = [];
   if (!PaniniEngine.vidyut || !dhatu) return matches;
   try {
-    const kRes = PaniniEngine.deriveKrdanta(dhatu, pratyayaId, prefix ? { prefixes: [prefix] } : {});
+    const pfxArr = splitPrefixes(prefix);
+    const kRes = PaniniEngine.deriveKrdanta(dhatu, pratyayaId, pfxArr.length ? { prefixes: pfxArr } : {});
     if (kRes.krdantaArgs) {
       for (const lg of ['m', 'n', 'f']) {
         const tbl = PaniniEngine.deriveSubantaTableWithSteps({ krdanta: kRes.krdantaArgs }, lg, { includeSambodhana: false });
@@ -1514,7 +1519,7 @@ export function detectGrammarWarnings(graph) {
           const grid = PaniniEngine.deriveTinantaTable(primary.dhatu, {
             lakara: primary.lakara || 'Lat',
             prayoga: 'Kartari',
-            prefixes: primary.prefix ? [primary.prefix] : [],
+            prefixes: splitPrefixes(primary.prefix),
             pada: primary.padaFilter || null,
           });
           if (grid?.[expPur]?.[expVac]?.length) fixedVerb = grid[expPur][expVac][0].deva;
@@ -1810,7 +1815,8 @@ export function recompileGraphToVakya(graph) {
     let word = node.surface;
     let krdStem = '';
     if (PaniniEngine.vidyut && node.dhatu) {
-      const kRes = PaniniEngine.deriveKrdanta(node.dhatu, pid, node.prefix ? { prefixes: [node.prefix] } : {});
+      const pfxV = splitPrefixes(node.prefix);
+      const kRes = PaniniEngine.deriveKrdanta(node.dhatu, pid, pfxV.length ? { prefixes: pfxV } : {});
       if (kRes.forms.length) krdStem = kRes.forms[0].deva;
       if (kRes.krdantaArgs) {
         const subTbl = PaniniEngine.deriveSubantaTableWithSteps({ krdanta: kRes.krdantaArgs }, lg, { includeSambodhana: false });
@@ -1843,7 +1849,7 @@ export function recompileGraphToVakya(graph) {
         const vac = innerAbhiInfo?.vac ?? node.vacana ?? 0;
         const grid = PaniniEngine.deriveTinantaTable(node.dhatu, {
           lakara: node.lakara || 'Lat', prayoga: mm.prayoga,
-          prefixes: node.prefix ? [node.prefix] : [],
+          prefixes: splitPrefixes(node.prefix),
           pada: mm.prayoga !== 'Kartari' ? 'Atmanepada' : (node.padaFilter || null),
         });
         if (grid?.[pur]?.[vac]?.length) {
@@ -1853,7 +1859,8 @@ export function recompileGraphToVakya(graph) {
       } else if (mm.kind === 'krdanta_kriya' && PaniniEngine.vidyut && node.dhatu && mm.pratyayaId) {
         const lg = innerAbhiInfo?.linga || node.krdLinga || 'n';
         const vac = innerAbhiInfo?.vac ?? node.krdVac ?? 0;
-        const kRes = PaniniEngine.deriveKrdanta(node.dhatu, mm.pratyayaId, node.prefix ? { prefixes: [node.prefix] } : {});
+        const pfxK = splitPrefixes(node.prefix);
+        const kRes = PaniniEngine.deriveKrdanta(node.dhatu, mm.pratyayaId, pfxK.length ? { prefixes: pfxK } : {});
         if (kRes.krdantaArgs) {
           const subTbl = PaniniEngine.deriveSubantaTableWithSteps({ krdanta: kRes.krdantaArgs }, lg, { includeSambodhana: false });
           if (subTbl?.[0]?.[vac]?.length) {
@@ -1876,7 +1883,8 @@ export function recompileGraphToVakya(graph) {
       const vac = hostInfo?.vac ?? node.krdVac ?? 0;
       let krdStem = '';
       if (PaniniEngine.vidyut && node.dhatu && mm.pratyayaId) {
-        const kRes = PaniniEngine.deriveKrdanta(node.dhatu, mm.pratyayaId, node.prefix ? { prefixes: [node.prefix] } : {});
+        const pfxK = splitPrefixes(node.prefix);
+        const kRes = PaniniEngine.deriveKrdanta(node.dhatu, mm.pratyayaId, pfxK.length ? { prefixes: pfxK } : {});
         if (kRes.forms.length) krdStem = kRes.forms[0].deva;
         if (kRes.krdantaArgs) {
           const subTbl = PaniniEngine.deriveSubantaTableWithSteps({ krdanta: kRes.krdantaArgs }, lg, { includeSambodhana: false });
@@ -1903,7 +1911,8 @@ export function recompileGraphToVakya(graph) {
     }
 
     if (PaniniEngine.vidyut && node.dhatu && mm.pratyayaId) {
-      const opts = mm.pratyayaId === 'lyap' ? { prefixes: [node.prefix || 'pra'] } : {};
+      const pfxSub = splitPrefixes(node.prefix);
+      const opts = mm.pratyayaId === 'lyap' ? { prefixes: pfxSub.length ? pfxSub : ['pra'] } : (pfxSub.length ? { prefixes: pfxSub } : {});
       const kRes = PaniniEngine.deriveKrdanta(node.dhatu, mm.pratyayaId, opts);
       if (kRes.forms.length) word = kRes.forms[0].deva;
     }
@@ -1931,7 +1940,7 @@ export function recompileGraphToVakya(graph) {
       lakara: primary.lakara || 'Lat',
       prayoga: effPrayoga,
       sanadi: sanSpec.sanadi || [],
-      prefixes: primary.prefix ? [primary.prefix] : [],
+      prefixes: splitPrefixes(primary.prefix),
       pada: effPrayoga !== 'Kartari' ? 'Atmanepada' : (primary.padaFilter || null),
     });
     if (grid && grid[pur] && grid[pur][vac]?.length) {
@@ -1951,7 +1960,8 @@ export function recompileGraphToVakya(graph) {
       rule: primaryRule,
     });
   } else if (pMM.kind === 'krdanta_kriya' && PaniniEngine.vidyut && primary.dhatu && pMM.pratyayaId) {
-    const kRes = PaniniEngine.deriveKrdanta(primary.dhatu, pMM.pratyayaId, primary.prefix ? { prefixes: [primary.prefix] } : {});
+    const pfxP = splitPrefixes(primary.prefix);
+    const kRes = PaniniEngine.deriveKrdanta(primary.dhatu, pMM.pratyayaId, pfxP.length ? { prefixes: pfxP } : {});
     // Under ३.४.७० (तयोरेव कृत्यक्तखलर्थाः), when a कृत्य or क्त has NO अभिहित कर्म entity (e.g. मम कर्तव्यम्, मया कर्तव्यम्, तेन पठितव्यम्, बालकेन हसितम्),
     // it is भावे (impersonal) → ALWAYS नित्य-नपुंसकलिङ्ग एकवचनम् ('n', 0), NEVER masculine 'm'!
     const isBhaveKrd = (pMM.abhi === 'bhava') || (!abhiInfo && (KRTYA_MODES.has(primary.manifestMode) || primary.manifestMode === 'krt_kta'));

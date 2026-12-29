@@ -1216,7 +1216,8 @@ import {
   splitInputIntoVakyas,
   refreshInferredEdges,
   recompileGraphToVakya,
-} from './parser.js?v=20261229k';
+  splitPrefixes,
+} from './parser.js?v=20261229l';
 import {
   PaniniGraphClient,
   applyAIPredictionToGraph,
@@ -2572,7 +2573,7 @@ import {
         const grid = PaniniEngine.deriveTinantaTable(node.dhatu, {
           lakara: node.lakara || 'Lat',
           prayoga: mm.prayoga,
-          prefixes: node.prefix ? [node.prefix] : [],
+          prefixes: splitPrefixes(node.prefix),
           pada: mm.prayoga !== 'Kartari' ? 'Atmanepada' : (node.padaFilter || null),
         });
         if (grid) {
@@ -2591,7 +2592,8 @@ import {
               ).join('') + '</tbody></table></div>';
         }
       } else if (node.dhatu && mm.pratyayaId) {
-        const kRes = PaniniEngine.deriveKrdanta(node.dhatu, mm.pratyayaId, node.prefix ? { prefixes: [node.prefix] } : {});
+        const pfxInsp = splitPrefixes(node.prefix);
+        const kRes = PaniniEngine.deriveKrdanta(node.dhatu, mm.pratyayaId, pfxInsp.length ? { prefixes: pfxInsp } : {});
         const lgRule = getKrdantaLingaRule(node.manifestMode, kTrace?.isBhaveKrd);
         const kStemStr = kRes.forms.length ? kRes.forms[0].deva : (kTrace?.krdStem || '');
         const prefDeva = node.prefix ? node.prefix.split(',').map(slp1ToDeva).join(' + ') + ' + ' : '';
@@ -3372,6 +3374,8 @@ import {
       pbState.stemEn = PaniniEngine.getWordEnglish('आपद्') || 'misfortune, calamity, distress';
     }
 
+    pbState.prefixes = splitPrefixes(pbState.prefix);
+    if (!pbState.prefixes.length) pbState.prefixes = [''];
     document.getElementById('pb-backdrop').classList.remove('hidden');
     renderPadaBuilder();
   }
@@ -3395,7 +3399,7 @@ import {
         lakara: pbState.lakara || 'Lat',
         prayoga,
         sanadi: sanSpec.sanadi || [],
-        prefixes: pbState.prefix ? [pbState.prefix] : [],
+        prefixes: splitPrefixes(pbState.prefix),
         pada: prayoga !== 'Kartari' ? 'Atmanepada' : (pbState.padaFilter || null),
       });
       const cellForms = (grid && grid[pbState.purusha] && grid[pbState.purusha][pbState.tinVacana]) || [];
@@ -3435,7 +3439,8 @@ import {
       dhatuForKrt = getPbDhatu();
       if (dhatuForKrt) {
         const kOpts = {};
-        if (pbState.prefix) kOpts.prefixes = [pbState.prefix];
+        const kPfx = splitPrefixes(pbState.prefix);
+        if (kPfx.length) kOpts.prefixes = kPfx;
         else if (pbState.krtId === 'lyap') kOpts.prefixes = ['pra'];
         const sanSpec = SANADI_GLOSS.find(s => s.key === pbState.sanadiKey);
         if (sanSpec && sanSpec.sanadi && sanSpec.sanadi.length) kOpts.sanadi = sanSpec.sanadi;
@@ -3610,6 +3615,27 @@ import {
         ).join('') + '</div>'
       : '';
 
+    const renderUpasargaFieldHTML = (labelText) => {
+      const slots = (pbState.prefixes && pbState.prefixes.length) ? pbState.prefixes : [''];
+      return '<div class="pb-field" style="min-width:165px;">' +
+        '<span class="pb-lbl">' + labelText + '</span>' +
+        '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">' +
+          slots.map((pfxVal, idx) =>
+            (idx > 0 ? '<span style="font-weight:800; color:#8C4A22;">+</span>' : '') +
+            '<select class="pb-select" data-pb-pfx-idx="' + idx + '" style="min-width:118px; width:auto;">' +
+              UPASARGA_LIST.map(u => '<option value="' + u.slp1 + '"' + (pfxVal === u.slp1 ? ' selected' : '') + '>' + u.deva + (u.en ? ' (' + u.en.split(',')[0] + ')' : '') + '</option>').join('') +
+            '</select>' +
+            (slots.length > 1
+              ? '<button type="button" class="f-pill" data-pb-rm-pfx="' + idx + '" title="Remove this upasarga" style="padding:3px 7px; color:var(--red); border-color:var(--red-bdr);">×</button>'
+              : '')
+          ).join('') +
+          (slots.length < 3
+            ? '<button type="button" class="f-pill" id="pb-add-pfx" title="Stack another upasarga (e.g. सम् + प्र, वि + आ, प्रति + आ)" style="padding:4px 9px; font-weight:800; color:var(--accent); border-color:var(--accent);">+ उपसर्ग</button>'
+            : '') +
+        '</div>' +
+      '</div>';
+    };
+
     let mainFormHTML = '';
 
     if (pbState.mode === 'subanta') {
@@ -3623,12 +3649,7 @@ import {
                 : '') +
             '</div>' +
             '<div class="pb-row">' +
-              '<div class="pb-field" style="min-width:110px;">' +
-                '<span class="pb-lbl">उपसर्ग</span>' +
-                '<select id="pb-prefix" class="pb-select">' +
-                  UPASARGA_LIST.map(u => '<option value="' + u.slp1 + '"' + (pbState.prefix === u.slp1 ? ' selected' : '') + '>' + u.deva + (u.en ? ' (' + u.en.split(',')[0] + ')' : '') + '</option>').join('') +
-                '</select>' +
-              '</div>' +
+              renderUpasargaFieldHTML('उपसर्ग (1–3)') +
               '<div class="pb-field" style="flex:1 1 210px;">' +
                 '<span class="pb-lbl">धातु (Search 2,229 Roots)</span>' +
                 '<input id="pb-dhatu-in" class="pb-input" type="text" value="' + esc(pbState.dhatuQuery) + '" placeholder="हृ / nam / path / bow..." autocomplete="off">' +
@@ -3734,18 +3755,12 @@ import {
                 '</select>' +
               '</div>'
             : '<div class="pb-field"><span class="pb-lbl">पद-रूप</span><span class="pb-pill-ro">अव्ययम् (Indeclinable)</span></div>') +
-          '<button type="button" class="pb-plus-btn" id="pb-quick-add" title="Add this manifested word as a new node in the semantic graph">+</button>' +
         '</div>';
     } else {
-      // TIṄANTA MODE (Exact Vidyasam Image 2 layout!)
+      // TIṄANTA MODE (Exact Vidyasam Image 2 layout + Multi-Upasarga chain!)
       mainFormHTML =
         '<div class="pb-row">' +
-          '<div class="pb-field" style="min-width:130px;">' +
-            '<span class="pb-lbl">● उपसर्ग</span>' +
-            '<select id="pb-prefix" class="pb-select">' +
-              UPASARGA_LIST.map(u => '<option value="' + u.slp1 + '"' + (pbState.prefix === u.slp1 ? ' selected' : '') + '>' + u.deva + (u.en ? ' (' + u.en.split(',')[0] + ')' : '') + '</option>').join('') +
-            '</select>' +
-          '</div>' +
+          renderUpasargaFieldHTML('● उपसर्ग (1–3)') +
           '<div class="pb-field" style="flex:1.5 1 250px;">' +
             '<span class="pb-lbl">धातु</span>' +
             '<input id="pb-dhatu-in" class="pb-input" type="text" value="' + esc(pbState.dhatuQuery) + '" placeholder="Search 2,229 roots (e.g. नम्, हृ, गम्, पठ्, bow)..." autocomplete="off">' +
@@ -3755,7 +3770,6 @@ import {
             '<span class="pb-lbl">क्रिया (Manifested)</span>' +
             '<input class="pb-input" type="text" readonly value="' + esc(manifestedWord) + '" style="background:#ECFDF5; border-color:#86EFAC; color:#166534;">' +
           '</div>' +
-          '<button type="button" class="pb-plus-btn" id="pb-quick-add" title="Add this manifested verb as a new Kriyā node in the graph">+</button>' +
         '</div>' +
 
         '<div class="pb-subbox">' +
@@ -4093,7 +4107,34 @@ import {
     card.querySelector('#pb-stem-en')?.addEventListener('blur', () => renderPadaBuilder());
     card.querySelector('#pb-dhatu-en')?.addEventListener('input', e => { pbState.dhatuEn = e.target.value; });
     card.querySelector('#pb-dhatu-en')?.addEventListener('blur', () => renderPadaBuilder());
-    card.querySelector('#pb-prefix')?.addEventListener('change', e => { pbState.prefix = e.target.value; pbState.selectedAltIdx = 0; renderPadaBuilder(); });
+    card.querySelectorAll('[data-pb-pfx-idx]').forEach(sel => sel.addEventListener('change', e => {
+      const idx = Number(sel.getAttribute('data-pb-pfx-idx'));
+      if (!Array.isArray(pbState.prefixes) || !pbState.prefixes.length) pbState.prefixes = [''];
+      pbState.prefixes[idx] = e.target.value;
+      pbState.prefix = pbState.prefixes.filter(Boolean).join(',');
+      pbState.selectedAltIdx = 0;
+      renderPadaBuilder();
+    }));
+    card.querySelector('#pb-add-pfx')?.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!Array.isArray(pbState.prefixes) || !pbState.prefixes.length) pbState.prefixes = [pbState.prefix || ''];
+      if (pbState.prefixes.length < 3) {
+        pbState.prefixes.push('');
+        pbState.prefix = pbState.prefixes.filter(Boolean).join(',');
+        pbState.selectedAltIdx = 0;
+        renderPadaBuilder();
+      }
+    });
+    card.querySelectorAll('[data-pb-rm-pfx]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const idx = Number(btn.getAttribute('data-pb-rm-pfx'));
+      if (Array.isArray(pbState.prefixes) && pbState.prefixes.length > 1) {
+        pbState.prefixes.splice(idx, 1);
+        pbState.prefix = pbState.prefixes.filter(Boolean).join(',');
+        pbState.selectedAltIdx = 0;
+        renderPadaBuilder();
+      }
+    }));
     card.querySelector('#pb-krt-sel')?.addEventListener('change', e => { pbState.krtId = e.target.value; pbState.selectedAltIdx = 0; renderPadaBuilder(); });
     card.querySelector('#pb-tadd-sel')?.addEventListener('change', e => { pbState.taddhitaKey = e.target.value; renderPadaBuilder(); });
     card.querySelector('#pb-sam-1')?.addEventListener('input', e => { pbState.samasaPurva = e.target.value; });
