@@ -4146,7 +4146,7 @@ class PaniniEngineImpl {
     const effTail = headDeva ? rawStem : (sam?.tailDeva || rawStem);
     const baseLingaPolicy = this._inferCanonicalLingaPolicy(effTail, {});
 
-    if (effHead && effTail && effTail !== rawStem) {
+    if (effHead && effTail && (headDeva || effTail !== rawStem)) {
       const hEn = cleanGloss(this.getWordEnglish(effHead)) || effHead;
       const tEn = cleanGloss(this.getWordEnglish(effTail)) || effTail;
       const hMeta = this.getKoshaEntry(effHead);
