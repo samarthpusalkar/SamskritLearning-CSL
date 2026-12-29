@@ -214,46 +214,64 @@ export function foldSlp1(slp) {
 
 /**
  * Convert loose ASCII / IAST / HK / ITRANS Roman input into candidate SLP1 strings.
+ * Prioritizes HK/IAST/ITRANS digraph conversion (bh->B, th->T, dh->D, sh->S, ksh->kz, etc.)
+ * so mixed Roman like "lokAbhirAmaM" or "dAsharathaH" NEVER decodes as bogus "b+h" / "s+h"!
  */
 export function romanToSlp1Candidates(raw) {
   const s = (raw || '').trim();
   if (!s) return [];
   const out = new Set();
 
-  // Direct SLP1 (if user typed exact SLP1 like "dAtAram", "kAraka", "praRamya")
-  if (/^[a-zA-Z~\\^']+$/.test(s)) out.add(s);
+  const hasDigraphs = /(ksh|chh|kh|gh|ch|jh|th|dh|ph|bh|sh|aa|ii|uu|jn)/i.test(s);
+  const hasIastDiacritics = /[āīūṛṝḷṅñṭḍṇśṣṃḥ]/i.test(s);
+  const hasCaseDistinction = s !== s.toLowerCase();
 
-  // IAST -> SLP1
-  const iast = s
+  // 1. Case-preserving IAST / Harvard-Kyoto / ITRANS -> SLP1 (handles lokAbhirAmaM -> lokABirAmaM, dAsharathaH -> dASaraTaH!)
+  const hkIast = s
     .replace(/ā/g, 'A').replace(/ī/g, 'I').replace(/ū/g, 'U')
     .replace(/ṛ/g, 'f').replace(/ṝ/g, 'F').replace(/ḷ/g, 'x')
     .replace(/ṅ/g, 'N').replace(/ñ/g, 'Y').replace(/ṭ/g, 'w').replace(/ḍ/g, 'q').replace(/ṇ/g, 'R')
     .replace(/ś/g, 'S').replace(/ṣ/g, 'z').replace(/ṃ/g, 'M').replace(/ḥ/g, 'H')
-    .replace(/kh/g, 'K').replace(/gh/g, 'G').replace(/chh/g, 'C').replace(/ch/g, 'c')
-    .replace(/jh/g, 'J').replace(/th/g, 'T').replace(/dh/g, 'D').replace(/ph/g, 'P').replace(/bh/g, 'B')
-    .replace(/ai/g, 'E').replace(/au/g, 'O');
-  out.add(iast);
-
-  // Loose lowercase Roman -> SLP1
-  const lo = s.toLowerCase()
-    .replace(/aa/g, 'A').replace(/ii/g, 'I').replace(/ee/g, 'I').replace(/uu/g, 'U').replace(/oo/g, 'U')
-    .replace(/ri(?=[bcdfghjklmnpqrstvwxyz]|$)/g, 'f')
-    .replace(/ai/g, 'E').replace(/au/g, 'O')
-    .replace(/ksh/g, 'kz').replace(/sh/g, 'S').replace(/chh/g, 'C').replace(/ch/g, 'c')
+    .replace(/aa/g, 'A').replace(/ii/g, 'I').replace(/uu/g, 'U')
+    .replace(/ksh/g, 'kz').replace(/sh/g, 'S')
+    .replace(/chh/g, 'C').replace(/ch/g, 'c')
     .replace(/kh/g, 'K').replace(/gh/g, 'G').replace(/jh/g, 'J')
     .replace(/th/g, 'T').replace(/dh/g, 'D').replace(/ph/g, 'P').replace(/bh/g, 'B')
-    .replace(/jn/g, 'jY').replace(/gy/g, 'jY');
-  out.add(lo);
+    .replace(/jn/g, 'jY')
+    .replace(/ai/g, 'E').replace(/au/g, 'O');
+
+  if (hasDigraphs || hasIastDiacritics) {
+    out.add(hkIast);
+  } else if (/^[a-zA-Z~\\^']+$/.test(s)) {
+    // Pure SLP1 (no Roman digraphs like bh/sh/th)
+    out.add(s);
+    if (hkIast !== s) out.add(hkIast);
+  } else {
+    out.add(hkIast);
+  }
+
+  // 2. Loose all-lowercase Roman -> SLP1 ONLY when user did not type explicit uppercase HK/SLP1 vowels/consonants
+  if (!hasCaseDistinction) {
+    const lo = s.toLowerCase()
+      .replace(/aa/g, 'A').replace(/ii/g, 'I').replace(/ee/g, 'I').replace(/uu/g, 'U').replace(/oo/g, 'U')
+      .replace(/ri(?=[bcdfghjklmnpqrstvwxyz]|$)/g, 'f')
+      .replace(/ai/g, 'E').replace(/au/g, 'O')
+      .replace(/ksh/g, 'kz').replace(/sh/g, 'S').replace(/chh/g, 'C').replace(/ch/g, 'c')
+      .replace(/kh/g, 'K').replace(/gh/g, 'G').replace(/jh/g, 'J')
+      .replace(/th/g, 'T').replace(/dh/g, 'D').replace(/ph/g, 'P').replace(/bh/g, 'B')
+      .replace(/jn/g, 'jY').replace(/gy/g, 'jY');
+    out.add(lo);
+  }
 
   const variants = new Set();
+  out.forEach(v => variants.add(v));
   for (const cand of [...out]) {
-    if (cand.includes('kara')) variants.add(cand.replace(/kara/g, 'kAra'));
+    if (!hasCaseDistinction && cand.includes('kara')) variants.add(cand.replace(/kara/g, 'kAra'));
     if (cand.includes('pra') && cand.includes('nam')) {
       variants.add(cand.replace(/pranam/g, 'praRam'));
       variants.add(cand.replace(/pranama/g, 'praRAma'));
     }
   }
-  out.forEach(v => variants.add(v));
   return [...variants].filter(Boolean);
 }
 
@@ -1313,7 +1331,7 @@ class PaniniEngineImpl {
         ['Ani',   [['a','n']]], ['ARi', [['a','n']]],
         ['AH',    [['a','m'],['A','f']]], ['An', [['a','m']]], ['EH', [['a','m'],['a','n']]],
         ['ayoH',  [['a','m'],['a','n'],['A','f']]],
-        ['am',    [['a','m'],['a','n']]], ['Am', [['A','f']]], ['aH', [['a','m']]],
+        ['am',    [['a','m'],['a','n'],['','m'],['','f'],['','n']]], ['Am', [['A','f'],['','f'],['','m'],['','n']]], ['aH', [['a','m'],['','m'],['','f']]],
         ['O',     [['a','m']]], ['e', [['a','m'],['a','n'],['A','f']]], ['A', [['A','f'],['an','m']]],
         ['iByAm', [['i','m'],['i','f']]], ['uByAm', [['u','m'],['u','f']]],
         ['InAm',  [['i','m'],['i','f'],['I','f']]], ['UnAm', [['u','m'],['u','f']]],
@@ -1346,9 +1364,32 @@ class PaniniEngineImpl {
         if (hSeen.has(k)) return;
         hSeen.add(k);
         const meta = this.getKoshaEntry(stemDeva);
-        if (!meta) return; // Require real Kośa stem to avoid bogus stems like सीतन्!
-        const lgMatch = (meta.l === lg || meta.l === 't' || !meta.l) ? 100 : 10;
-        hyps.push({ stem: stemDeva, linga: lg, meta, score: lgMatch + (meta.src === 'sp' ? 50 : 0) });
+        if (meta) {
+          const lgMatch = (meta.l === lg || meta.l === 't' || !meta.l) ? 100 : 10;
+          hyps.push({ stem: stemDeva, linga: lg, meta, score: lgMatch + (meta.src === 'sp' ? 50 : 0) });
+          return;
+        }
+        // Compound Samāsa fallback (e.g. लोकाभिराम → लोक + अभिराम, सर्वसम्पद् → सर्व + सम्पद्, पुत्रलाभ → पुत्र + लाभ)
+        if (stemDeva.length >= 5) {
+          const sam = this.splitSamasaCompound(stemDeva);
+          if (sam) {
+            const tLg = sam.tailMeta?.l || 't';
+            const lgMatch = (tLg === lg || tLg === 't' || !tLg) ? 85 : 25;
+            const enParts = [sam.headMeta?.en, sam.tailMeta?.en].filter(Boolean).map(e => e.split(/[;,]/)[0].trim());
+            hyps.push({
+              stem: stemDeva,
+              linga: lg,
+              meta: {
+                w: stemDeva,
+                l: tLg,
+                en: enParts.length ? `${enParts.join(' + ')} (समासः: ${sam.headDeva} + ${sam.tailDeva})` : `समासः: ${sam.headDeva} + ${sam.tailDeva}`,
+                vyut: `${sam.headDeva} + ${sam.tailDeva}${sam.sandhiSutra ? ` (${sam.sandhiSutra})` : ''}`,
+              },
+              samasa: sam,
+              score: lgMatch,
+            });
+          }
+        }
       };
 
       for (const [suf, targets] of STRIPS) {
@@ -1357,11 +1398,18 @@ class PaniniEngineImpl {
           for (const [rep, lg] of targets) addH(slp1ToDeva(base + rep), lg);
         }
       }
-      // Also test bare stem itself (e.g. माला, नदी, मधु, वारि, आपद्)
+      // Also test bare stem itself (e.g. माला, नदी, मधु, वारि, आपद्, सर्वसम्पद्)
       if (this.getKoshaEntry(norm)) {
         const m = this.getKoshaEntry(norm);
         const lgs = m.l === 't' ? ['m', 'f', 'n'] : [m.l || 'm'];
         for (const lg of lgs) addH(norm, lg);
+      } else if (norm.length >= 5) {
+        const bareSam = this.splitSamasaCompound(norm);
+        if (bareSam) {
+          const tl = bareSam.tailMeta?.l || 'm';
+          const lgs = tl === 't' ? ['m', 'f', 'n'] : [tl];
+          for (const lg of lgs) addH(norm, lg);
+        }
       }
 
       hyps.sort((a, b) => b.score - a.score);
@@ -1383,8 +1431,9 @@ class PaniniEngineImpl {
                   vacana: ci,
                   en: h.meta?.en || '',
                   vyut: h.meta?.vyut || '',
+                  samasa: h.samasa || null,
                   verified: true,
-                  source: 'vidyut-live',
+                  source: h.samasa ? 'vidyut-samasa' : 'vidyut-live',
                 });
               }
             }
@@ -2853,6 +2902,9 @@ class PaniniEngineImpl {
         isCourse: !!spec.course,
         formSlp,
         formDeva: slp1ToDeva(formSlp),
+        stemDeva: extra.stemDeva || (extra.prefixDeva && !extra.upapadaDeva ? slp1ToDeva(extra.prefix.split(',').join('') + formSlp) : slp1ToDeva(formSlp)),
+        matchedFormDeva: extra.matchedFormDeva || '',
+        sandhiNote: extra.sandhiNote || '',
         matchType,
         prefix: extra.prefix || '',
         prefixDeva: extra.prefixDeva || '',
@@ -2981,16 +3033,75 @@ class PaniniEngineImpl {
         }
       }
 
-      // 4. Upapada / Compound decomposition (ONLY if consonant-initial tail + valid head boundary!)
-      // Avoid spurious splits like दात्+आर or दत्+अर when exact/subanta already succeeded!
-      const compoundForms = [cand];
-      if (cand.endsWith('H') || cand.endsWith('m') || cand.endsWith('M')) {
-        compoundForms.push(cand.slice(0, -1));
-      } else if (cand.endsWith('am')) {
-        compoundForms.push(cand.slice(0, -1));
+      // 4. Upapada / Compound decomposition WITH Ac-Sandhi + Upasarga splitting!
+      //    e.g. lokABirAmam -> head: loka (लोक) + upasarga: aBi (अभि) [6.1.101] + ram + GaY => lokABirAma (matched: lokABirAmam)!
+      const compoundForms = [];
+      const addCF = (stemSlp, inflectedSlp) => {
+        if (stemSlp.length >= 5 && !compoundForms.some(x => x.stem === stemSlp)) {
+          compoundForms.push({ stem: stemSlp, inflected: inflectedSlp });
+        }
+      };
+      // Prefer de-inflected nominal stems first so "lokABirAmam" resolves as stem "lokABirAma" + 2/1, not avyaya णमुल् "rAmam"!
+      for (const [suf, reps] of SUBANTA_STRIPS) {
+        if (cand.length > suf.length + 3 && cand.endsWith(suf)) {
+          const base = cand.slice(0, -suf.length);
+          for (const rep of reps) addCF(base + rep, cand);
+        }
       }
-      for (const cf of compoundForms) {
+      addCF(cand, cand);
+
+      // Helper: check if a compound head like "lokABi" = Kosha head ("loka") + Upasarga ("aBi") via direct or 6.1.101/6.1.87 sandhi
+      const splitHeadIntoCompoundPlusUpasarga = (headSlp) => {
+        if (!headSlp || headSlp.length < 4) return null;
+        for (const [upSlp, upDeva] of UPASARGAS) {
+          if (upSlp.length < 2) continue;
+          // Direct suffix match (e.g. sarvasam -> sarva + sam)
+          if (headSlp.endsWith(upSlp) && headSlp.length >= upSlp.length + 2) {
+            const pHead = headSlp.slice(0, -upSlp.length);
+            const pHeadDeva = slp1ToDeva(pHead);
+            if (this.getKoshaEntry(pHeadDeva)) {
+              return { pHead, pHeadDeva, upSlp, upDeva, sandhiNote: '' };
+            }
+          }
+          // Savarṇa-Dīrgha (6.1.101) / Guṇa (6.1.87) reversal when upasarga starts with a vowel (aBi, aDi, anu, apa, ava, ati, ut, upa, A)
+          const u0 = upSlp[0];
+          const uRest = upSlp.slice(1);
+          if (!uRest || !headSlp.endsWith(uRest) || headSlp.length < uRest.length + 3) continue;
+          const beforeRest = headSlp.slice(0, -uRest.length);
+          const joinChar = beforeRest[beforeRest.length - 1];
+          const stemLead = beforeRest.slice(0, -1);
+          const sandhiSplits = [];
+          if ((u0 === 'a' || u0 === 'A') && joinChar === 'A') {
+            sandhiSplits.push([stemLead + 'a', '६.१.१०१ सवर्णदीर्घः']);
+            sandhiSplits.push([stemLead + 'A', '६.१.१०१ सवर्णदीर्घः']);
+          } else if (u0 === 'u' && joinChar === 'o') {
+            sandhiSplits.push([stemLead + 'a', '६.१.८७ आद्गुणः']);
+            sandhiSplits.push([stemLead + 'A', '६.१.८७ आद्गुणः']);
+          } else if (u0 === 'i' && joinChar === 'e') {
+            sandhiSplits.push([stemLead + 'a', '६.१.८७ आद्गुणः']);
+            sandhiSplits.push([stemLead + 'A', '६.१.८७ आद्गुणः']);
+          }
+          for (const [pHead, sRule] of sandhiSplits) {
+            if (pHead.length < 2) continue;
+            const pHeadDeva = slp1ToDeva(pHead);
+            if (this.getKoshaEntry(pHeadDeva)) {
+              return {
+                pHead,
+                pHeadDeva,
+                upSlp,
+                upDeva,
+                sandhiNote: `${pHeadDeva} + ${upDeva} → ${slp1ToDeva(headSlp)} (${sRule})`,
+              };
+            }
+          }
+        }
+        return null;
+      };
+
+      for (const { stem: cf, inflected } of compoundForms) {
         if (cf.length < 5) continue;
+        const cfDeva = slp1ToDeva(cf);
+        const matchedDeva = slp1ToDeva(inflected.endsWith('M') ? (inflected.slice(0, -1) + 'm') : inflected);
         for (let split = 2; split <= cf.length - 2; split++) {
           const head = cf.slice(0, split);
           const tail = cf.slice(split);
@@ -3000,10 +3111,12 @@ class PaniniEngineImpl {
           const tailHits = forms[tail];
           if (!tailHits) continue;
           const headHits = forms[head];
-          if (directHits > 0 && !headHits) continue;
-          if (headHits || (head.length >= 3 && tail.length >= 3)) {
+          const headUp = splitHeadIntoCompoundPlusUpasarga(head);
+          const headKosha = this.getKoshaEntry(slp1ToDeva(head));
+          if (directHits > 0 && !headHits && !headUp && !headKosha) continue;
+          if (headUp || headKosha || headHits || (head.length >= 3 && tail.length >= 3)) {
             let headNote = '';
-            if (headHits && headHits.length > 0) {
+            if (headHits && headHits.length > 0 && !headUp) {
               const [hdIdx, hpIdx] = headHits[0];
               const hd = this.dhatus[hdIdx];
               const hp = PRATYAYA_VIDYUT_MAP[pratyayas[hpIdx]]?.deva || pratyayas[hpIdx];
@@ -3011,15 +3124,25 @@ class PaniniEngineImpl {
               pushHit(hdIdx, pratyayas[hpIdx], head, 'compound-head', 820, {
                 upapada: tail,
                 upapadaDeva: `${slp1ToDeva(head)} (+ ${slp1ToDeva(tail)})`,
-                upapadaNote: `पूर्वपदम् in ${slp1ToDeva(cf)}`,
+                upapadaNote: `पूर्वपदम् in ${cfDeva}`,
+                stemDeva: cfDeva,
+                matchedFormDeva: matchedDeva,
               });
             }
-            const score = headHits ? 860 : 680;
+            const baseScore = headUp ? 910 : (headKosha ? 870 : (headHits ? 860 : 680));
             for (const [dIdx, pIdx] of tailHits.slice(0, 4)) {
-              pushHit(dIdx, pratyayas[pIdx], tail, 'compound-tail', score, {
-                upapada: head,
-                upapadaDeva: slp1ToDeva(head),
-                upapadaNote: headNote || `उपपदम् ${slp1ToDeva(head)} + ${slp1ToDeva(tail)}`,
+              const pId = pratyayas[pIdx];
+              // Penalize avyaya णमुल् (-अम्) when the inflected word is a nominal compound stem + 2/1
+              const scoreAdj = (pId === 'namul' && cf === inflected) ? -140 : 0;
+              pushHit(dIdx, pId, tail, headUp ? 'compound-upasarga' : 'compound-tail', baseScore + scoreAdj, {
+                prefix: headUp ? headUp.upSlp : '',
+                prefixDeva: headUp ? headUp.upDeva : '',
+                upapada: headUp ? headUp.pHead : head,
+                upapadaDeva: headUp ? headUp.pHeadDeva : slp1ToDeva(head),
+                upapadaNote: headUp ? headUp.sandhiNote : (headNote || `पूर्वपदम् ${slp1ToDeva(head)} + ${slp1ToDeva(tail)}`),
+                sandhiNote: headUp ? headUp.sandhiNote : '',
+                stemDeva: cfDeva,
+                matchedFormDeva: matchedDeva,
               });
             }
           }
@@ -3046,6 +3169,86 @@ class PaniniEngineImpl {
 
     results.sort((a, b) => b.score - a.score);
     return results.slice(0, limit);
+  }
+
+  /**
+   * General Sandhi-aware 2-part Kośa Samāsa splitter.
+   * Reverses Direct join, Savarṇa-Dīrgha (6.1.101), Guṇa (6.1.87), and Vṛddhi (6.1.88)
+   * across all 54k Kośa stems (e.g. लोकाभिराम → लोक + अभिराम, सूर्योदय → सूर्य + उदय, सर्वसम्पद् → सर्व + सम्पद्).
+   */
+  splitSamasaCompound(stemDeva) {
+    if (!stemDeva || stemDeva.length < 4 || (!this.koshaFull && !this.shabdas)) return null;
+    if (!this._samasaSplitCache) this._samasaSplitCache = new Map();
+    if (this._samasaSplitCache.has(stemDeva)) return this._samasaSplitCache.get(stemDeva);
+
+    const slp = devaToSlp1(stemDeva);
+    if (slp.length < 5) { this._samasaSplitCache.set(stemDeva, null); return null; }
+
+    let best = null;
+    const consider = (headSlp, tailSlp, sandhiSutra, sandhiLabel) => {
+      if (headSlp.length < 2 || tailSlp.length < 2) return;
+      const headDeva = slp1ToDeva(headSlp);
+      const tailDeva = slp1ToDeva(tailSlp);
+      const headMeta = this.getKoshaEntry(headDeva);
+      const tailMeta = this.getKoshaEntry(tailDeva);
+      if (!headMeta || !tailMeta) return;
+      // Avoid bogus 1-syllable head/tail splits when better multi-syllable splits exist
+      const score =
+        (headMeta.en ? 15 : 0) + (tailMeta.en ? 15 : 0) +
+        (headMeta.src === 'sp' || headMeta.src === 'am' ? 12 : 0) +
+        (tailMeta.src === 'sp' || tailMeta.src === 'am' ? 12 : 0) +
+        Math.min(headSlp.length, tailSlp.length) * 5 +
+        (tailSlp.length >= 4 ? 10 : 0) +
+        (sandhiSutra ? 4 : 0);
+      if (!best || score > best.score) {
+        best = { headSlp, headDeva, headMeta, tailSlp, tailDeva, tailMeta, sandhiSutra, sandhiLabel, score };
+      }
+    };
+
+    for (let i = 2; i <= slp.length - 2; i++) {
+      const L = slp.slice(0, i);
+      const R = slp.slice(i);
+      // 1. Direct join (e.g. sarva + sampad, putra + lABa, rAtri + Bojana)
+      consider(L, R, '', '');
+
+      // 2. Ac-Sandhi junction at slp[i-1] (the vowel joining L[:-1] and R)
+      const j = slp[i - 1];
+      const L0 = slp.slice(0, i - 1);
+      if (L0.length >= 2 && R.length >= 2) {
+        if (j === 'A') {
+          consider(L0 + 'a', 'a' + R, '६.१.१०१', 'सवर्णदीर्घः (अ + अ → आ)');
+          consider(L0 + 'a', 'A' + R, '६.१.१०१', 'सवर्णदीर्घः (अ + आ → आ)');
+          consider(L0 + 'A', 'a' + R, '६.१.१०१', 'सवर्णदीर्घः (आ + अ → आ)');
+          consider(L0 + 'A', 'A' + R, '६.१.१०१', 'सवर्णदीर्घः (आ + आ → आ)');
+        } else if (j === 'I') {
+          consider(L0 + 'i', 'i' + R, '६.१.१०१', 'सवर्णदीर्घः (इ + इ → ई)');
+          consider(L0 + 'i', 'I' + R, '६.१.१०१', 'सवर्णदीर्घः (इ + ई → ई)');
+          consider(L0 + 'I', 'i' + R, '६.१.१०१', 'सवर्णदीर्घः (ई + इ → ई)');
+          consider(L0 + 'I', 'I' + R, '६.१.१०१', 'सवर्णदीर्घः (ई + ई → ई)');
+        } else if (j === 'U') {
+          consider(L0 + 'u', 'u' + R, '६.१.१०१', 'सवर्णदीर्घः (उ + उ → ऊ)');
+          consider(L0 + 'u', 'U' + R, '६.१.१०१', 'सवर्णदीर्घः (उ + ऊ → ऊ)');
+        } else if (j === 'o') {
+          consider(L0 + 'a', 'u' + R, '६.१.८७', 'आद्गुणः (अ + उ → ओ)');
+          consider(L0 + 'a', 'U' + R, '६.१.८७', 'आद्गुणः (अ + ऊ → ओ)');
+          consider(L0 + 'A', 'u' + R, '६.१.८७', 'आद्गुणः (आ + उ → ओ)');
+        } else if (j === 'e') {
+          consider(L0 + 'a', 'i' + R, '६.१.८७', 'आद्गुणः (अ + इ → ए)');
+          consider(L0 + 'a', 'I' + R, '६.१.८७', 'आद्गुणः (अ + ई → ए)');
+          consider(L0 + 'A', 'i' + R, '६.१.८७', 'आद्गुणः (आ + इ → ए)');
+          consider(L0 + 'A', 'I' + R, '६.१.८७', 'आद्गुणः (आ + ई → ए)');
+        } else if (j === 'E') {
+          consider(L0 + 'a', 'e' + R, '६.१.८८', 'वृद्धिरेचि (अ + ए → ऐ)');
+          consider(L0 + 'A', 'e' + R, '६.१.८८', 'वृद्धिरेचि (आ + ए → ऐ)');
+        } else if (j === 'O') {
+          consider(L0 + 'a', 'o' + R, '६.१.८८', 'वृद्धिरेचि (अ + ओ → औ)');
+          consider(L0 + 'A', 'o' + R, '६.१.८८', 'वृद्धिरेचि (आ + ओ → औ)');
+        }
+      }
+    }
+
+    this._samasaSplitCache.set(stemDeva, best);
+    return best;
   }
 
   /**
@@ -3296,28 +3499,17 @@ class PaniniEngineImpl {
       parts.push({ sa: 'पुत्र', role: 'उत्तरपद (पुं.)', sutra: '२.४.२६', en: 'son' });
       samasantaRule = '२.४.२६: Inherits पुंल्लिङ्ग from पुत्र.';
     } else if (!meta && w.length >= 5 && (this.koshaFull || this.shabdas)) {
-      // General 2-part Kośa Samāsa splitter (e.g. रात्रिभोजन → रात्रि + भोजन, जलपात्र → जल + पात्र)
-      let bestSplit = null;
-      for (let k = 2; k <= w.length - 2; k++) {
-        const head = w.slice(0, k);
-        const tail = w.slice(k);
-        if (/[्ािीुूृेैोौ]$/.test(tail[0])) continue;
-        const hEntry = this.getKoshaEntry(head);
-        const tEntry = this.getKoshaEntry(tail);
-        if (hEntry && tEntry && tail.length >= 2 && head.length >= 2) {
-          const score = (hEntry.en ? 10 : 0) + (tEntry.en ? 10 : 0) + Math.min(head.length, tail.length) * 3;
-          if (!bestSplit || score > bestSplit.score) bestSplit = { head, tail, hEntry, tEntry, score };
-        }
-      }
+      // General Sandhi-aware 2-part Kośa Samāsa splitter (लोक + अभिराम → लोकाभिराम, सूर्य + उदय → सूर्योदय, रात्रि + भोजन → रात्रिभोजन)
+      const bestSplit = this.splitSamasaCompound(w);
       if (bestSplit) {
-        const { head, tail, hEntry, tEntry } = bestSplit;
+        const { headDeva: head, tailDeva: tail, headMeta: hEntry, tailMeta: tEntry, sandhiSutra, sandhiLabel } = bestSplit;
         const tLg = (tEntry.l === 't' && (tEntry.vyut || '').includes('ल्युट्')) ? 'n' : (tEntry.l || '');
         const tLgDeva = tLg === 'm' ? 'पुं.' : tLg === 'f' ? 'स्त्री.' : tLg === 'n' ? 'नपुं.' : '';
-        type = 'तत्पुरुष / कर्मधारय-समासः (Kośa Split)';
-        vigraha = `${head} + ${tail}`;
+        type = 'तत्पुरुष / कर्मधारय-समासः (Sandhi + Kośa Split)';
+        vigraha = `${head} + ${tail}${sandhiLabel ? ` (${sandhiLabel})` : ''}`;
         parts.push({ sa: head, role: 'पूर्वपद', sutra: '', en: hEntry.en || this.getWordEnglish(head) || head });
-        parts.push({ sa: tail, role: `उत्तरपद${tLgDeva ? ' (' + tLgDeva + ')' : ''}`, sutra: '२.४.२६', en: tEntry.en || this.getWordEnglish(tail) || tail });
-        samasantaRule = `२.४.२६ परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः: Inherits ${tLgDeva || 'उत्तरपद'} gender from ${tail}.`;
+        parts.push({ sa: tail, role: `उत्तरपद${tLgDeva ? ' (' + tLgDeva + ')' : ''}`, sutra: sandhiSutra || '२.४.२६', en: tEntry.en || this.getWordEnglish(tail) || tail });
+        samasantaRule = (sandhiSutra ? `${sandhiSutra} ${sandhiLabel} • ` : '') + `२.४.२६ परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः: Inherits ${tLgDeva || 'उत्तरपद'} gender from ${tail}.`;
         return {
           isSamasa: true, type, vigraha, parts, samasantaRule,
           baseLinga: tLg,
