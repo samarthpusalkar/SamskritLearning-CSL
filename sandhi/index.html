@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>अच्-सन्धिः • Ac Sandhi Cheatsheet, Lab &amp; Adaptive Quiz</title>
+<title>सन्धि-पटलम् • Ac &amp; Hal Sandhi Mastery Studio (Aṣṭādhyāyī Order)</title>
 <style>
 @font-face {
   font-family: 'Shobhika';
@@ -543,14 +543,184 @@ header {
 .m-tile:hover { border-color: var(--accent); background: #FFFDF8; }
 .m-bar-bg { height: 6px; background: #EAE2D3; border-radius: 999px; overflow: hidden; }
 .m-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+
+/* ── TOP SANDHI MODE SWITCHER (AC vs HAL) ── */
+.sandhi-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (max-width: 640px) { .sandhi-switcher { grid-template-columns: 1fr; } }
+.mode-card-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.14s ease;
+}
+.mode-card-btn:hover { border-color: var(--accent); background: #FFFDF8; }
+.mode-card-btn.active {
+  background: linear-gradient(135deg, #8C4A22 0%, #693414 100%);
+  border-color: #52270E;
+  color: #FFFFFF;
+  box-shadow: 0 5px 16px rgba(105, 52, 20, 0.22);
+}
+.mode-card-btn.active .mode-sub { color: #FDE8D3; }
+.mode-card-btn.active .mode-tag { background: rgba(255,255,255,0.2); color: #FFFFFF; border-color: rgba(255,255,255,0.35); }
+.mode-sa { font-family: var(--dev); font-size: 22px; font-weight: 700; line-height: 1.15; }
+.mode-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+.mode-tag {
+  font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-dark); border: 1px solid #DFC3A6; white-space: nowrap;
+}
+
+/* ── HAL-SANDHI SPECIFIC STYLES (AṢṬĀDHYĀYĪ ORDER, ANUVṚTTI & PRATYĀHĀRA GRID) ── */
+.varga-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--dev);
+  font-size: 19px;
+}
+.varga-grid th, .varga-grid td {
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  text-align: center;
+}
+.varga-grid th {
+  background: var(--surface-warm);
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--accent-dark);
+  text-transform: uppercase;
+}
+.varga-cell {
+  font-weight: 700;
+  transition: all 0.16s ease;
+  background: #FFFFFF;
+}
+.varga-cell.lit {
+  background: #FEF3C7;
+  color: #92400E;
+  box-shadow: inset 0 0 0 2px #D97706;
+}
+.sec-banner {
+  background: linear-gradient(90deg, #F5EFE3 0%, #FFFDF8 100%);
+  border-left: 5px solid var(--accent);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 14px;
+  margin: 14px 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.hal-sutra-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-top: 4px solid var(--rc-col, var(--accent));
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: 0 3px 12px rgba(45, 29, 10, 0.04);
+}
+.pada-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pada-tok {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 5px 9px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  font-size: 11.5px;
+  background: var(--surface-warm);
+}
+.pada-tok.target  { background: #EFF6FF; border-color: #60A5FA; }
+.pada-tok.result  { background: #ECFDF5; border-color: #34D399; }
+.pada-tok.right   { background: #F5F3FF; border-color: #A78BFA; }
+.pada-tok.left    { background: #FFFBEB; border-color: #FBBF24; }
+.pada-tok.contact { background: #FDF2F8; border-color: #F472B6; }
+.pada-tok.mod     { background: #F8FAFC; border-color: #94A3B8; }
+.anuv-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #FFFDF5;
+  border: 1.5px dashed #D97706;
+  font-size: 12px;
+}
+.anuv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #F59E0B;
+  font-weight: 700;
+}
+.anuv-hidden {
+  filter: blur(5px);
+  cursor: pointer;
+  user-select: none;
+  transition: filter 0.16s;
+}
+.anuv-hidden:hover { filter: blur(2px); }
+.cascade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.cascade-step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-strong);
+}
+.cascade-num {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--blue-bg);
+  color: var(--blue);
+  border: 1px solid #93C5FD;
+  white-space: nowrap;
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>अच्-सन्धिः • Ac (Vowel) Sandhi Mastery Studio</h1>
-      <div class="brand-sub">Complete Pāṇinian Ac-Sandhi Cheatsheet, Interactive 2D Vowel Matrix, Live Combiner Lab &amp; Adaptive Per-Sūtra / Sentence Quiz</div>
+      <h1 id="page-main-h1">सन्धि-पटलम् • Ac &amp; Hal Sandhi Mastery Studio</h1>
+      <div class="brand-sub" id="page-main-sub">Complete Pāṇinian Ac-Sandhi (Vowel) &amp; Hal-Sandhi (Consonant in Aṣṭādhyāyī Order) · Anuvṛtti Reader · Tripādī Cascade Lab · Adaptive Quiz</div>
     </div>
     <nav class="nav-links">
       <a class="nav-pill" href="../index.html">← मुख्यपटलम्</a>
@@ -563,6 +733,28 @@ header {
     </nav>
   </header>
 
+  <!-- TOP MODE SWITCHER: AC-SANDHI vs HAL-SANDHI -->
+  <div class="sandhi-switcher" role="tablist" aria-label="Choose Sandhi Track">
+    <button type="button" class="mode-card-btn active" id="mode-btn-ac">
+      <div>
+        <div class="mode-sa">अच्-सन्धिः · Ac (Vowel) Sandhi</div>
+        <div class="mode-sub">10 Core &amp; Apavāda Sūtras · 2D Vowel Matrix · Live Lab · Adaptive Quiz</div>
+      </div>
+      <span class="mode-tag">6.1 · 10 Rules</span>
+    </button>
+    <button type="button" class="mode-card-btn" id="mode-btn-hal">
+      <div>
+        <div class="mode-sa">हल्-सन्धिः · Hal (Consonant) Sandhi</div>
+        <div class="mode-sub">20 Sūtras in Exact Aṣṭādhyāyī Order · Anuvṛtti Reader · Tripādī Lab · Quiz</div>
+      </div>
+      <span class="mode-tag">6.1 → 8.4 · Zero to Hero</span>
+    </button>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- TRACK A: AC-SANDHI ROOT (ALL EXISTING FEATURES PRESERVED 100%)      -->
+  <!-- =================================================================== -->
+  <div id="mode-ac-root">
   <nav class="main-tabs" role="tablist">
     <button id="tab-cheatsheet" class="main-tab active" type="button">📋 Cheatsheet &amp; 2D Vowel Matrix</button>
     <button id="tab-lab" class="main-tab" type="button">🧪 Live Ac-Sandhi Lab</button>
@@ -732,6 +924,193 @@ header {
       </div>
     </div>
   </section>
+  </div><!-- /#mode-ac-root -->
+
+  <!-- =================================================================== -->
+  <!-- TRACK B: HAL-SANDHI ZERO-TO-HERO STUDIO (STRICT AṢṬĀDHYĀYĪ ORDER!)  -->
+  <!-- =================================================================== -->
+  <div id="mode-hal-root" class="hidden">
+    <nav class="main-tabs" role="tablist">
+      <button id="htab-sequence" class="main-tab active" type="button">📜 1. Aṣṭādhyāyī Order &amp; Anuvṛtti (20 Sūtras)</button>
+      <button id="htab-lab" class="main-tab" type="button">🧪 2. Live Tripādī Cascade Lab</button>
+      <button id="htab-reading" class="main-tab" type="button">📖 3. Anuvṛtti &amp; Reading Practice</button>
+      <button id="htab-quiz" class="main-tab" type="button">🎯 4. Hal-Sandhi Quiz &amp; Mastery</button>
+    </nav>
+
+    <!-- HAL TAB 1: AṢṬĀDHYĀYĪ SEQUENCE, ANUVṚTTI & PRATYĀHĀRA VISUALIZER -->
+    <section id="hview-sequence">
+      <!-- Zero-to-Hero Reading Key + Tripādī (8.2.1) Primer -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">🧭 Zero-to-Hero Aṣṭādhyāyī Reading Key &amp; Tripādī Rule (पूर्वत्रासिद्धम् 8.2.1)</span>
+          <span class="pill accent">Read sūtras strictly top-to-bottom: Order = Execution Order + Anuvṛtti Flow!</span>
+        </div>
+        <div class="panel-body">
+          <div class="ladder">
+            <div class="ladder-step" style="--step-col:#1D4ED8;">
+              <span class="ladder-num">🟦 6th Case (Ṣaṣṭhī · 1.1.49)</span>
+              <strong class="dev" style="font-size:17px;">स्थानिन् = What CHANGES</strong>
+              <div style="font-size:12px; color:var(--ink-muted);">e.g. <strong>झलाम्</strong>, <strong>स्तोः</strong>, <strong>मः</strong>, <strong>यरः</strong>, <strong>तोः</strong>, <strong>हः</strong>, <strong>शः</strong> = the exact letter being replaced!</div>
+            </div>
+            <div class="ladder-step" style="--step-col:#15803D;">
+              <span class="ladder-num">🟩 1st Case (Prathamā)</span>
+              <strong class="dev" style="font-size:17px;">आदेशः = NEW Result</strong>
+              <div style="font-size:12px; color:var(--ink-muted);">e.g. <strong>जशः</strong>, <strong>श्चुः</strong>, <strong>ष्टुः</strong>, <strong>चर्</strong>, <strong>अनुस्वारः</strong>, <strong>परसवर्णः</strong>, <strong>छः</strong> = what it becomes!</div>
+            </div>
+            <div class="ladder-step" style="--step-col:#6D28D9;">
+              <span class="ladder-num">🟪 7th Case (Saptamī · 1.1.66)</span>
+              <strong class="dev" style="font-size:17px;">पर-निमित्त = RIGHT Trigger</strong>
+              <div style="font-size:12px; color:var(--ink-muted);">e.g. <strong>हलि</strong> (before cons.), <strong>खरि</strong> (before voiceless), <strong>लि</strong> (before ल्), <strong>अचि</strong> (before vowel)!</div>
+            </div>
+            <div class="ladder-step" style="--step-col:#B45309;">
+              <span class="ladder-num">🟧 5th (Left) &amp; 3rd (Both Sides!)</span>
+              <strong class="dev" style="font-size:17px;">पूर्व-निमित्त (5th) / योग (3rd)</strong>
+              <div style="font-size:12px; color:var(--ink-muted);"><strong>5th</strong> (1.1.67): AFTER X (<code>शात्</code>, <code>झयः</code>). <strong>3rd</strong>: touching EITHER side (<code>श्चुना</code>, <code>ष्टुना</code>)!</div>
+            </div>
+            <div class="ladder-step" style="--step-col:#9F1239;">
+              <span class="ladder-num">⚡ Tripādī Rule (8.2.1)</span>
+              <strong class="dev" style="font-size:17px;">पूर्वत्रासिद्धम् (One-Way Cascade!)</strong>
+              <div style="font-size:12px; color:var(--ink-muted);">From <strong>8.2.1 → 8.4.68</strong>, rules fire strictly in order: <code>8.2.39 → 8.4.40 → 8.4.55 → 8.4.63</code>! Earlier rules CANNOT see later rules!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 5x5 Sparśa & Pratyāhāra Highlighter -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">🔤 Interactive Pratyāhāra &amp; 5×5 Sparśa Consonant Decoder</span>
+          <span class="pill blue">Click any Pratyāhāra below to light up its exact letters!</span>
+        </div>
+        <div class="panel-body">
+          <div class="f-row" id="hal-prat-pills"></div>
+          <div id="hal-prat-desc" style="font-size:13px; color:var(--accent-dark); font-weight:700;"></div>
+          <div class="tbl-scroll" id="hal-varga-table"></div>
+        </div>
+      </div>
+
+      <!-- Strictly Ordered 20 Hal-Sandhi Sūtras (6.1 -> 8.2 -> 8.3 -> 8.4) -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">📜 All 20 Hal-Sandhi Sūtras — Exact Aṣṭādhyāyī Order (6.1.73 → 8.4.63)</span>
+          <div class="f-row">
+            <button type="button" class="f-pill active" data-hsec="all">All 20 (In Order)</button>
+            <button type="button" class="f-pill" data-hsec="6.1">6.1 Tuk (2)</button>
+            <button type="button" class="f-pill" data-hsec="8.2">8.2 Jaśtva (1)</button>
+            <button type="button" class="f-pill" data-hsec="8.3">8.3 Nasal/म् (4)</button>
+            <button type="button" class="f-pill" data-hsec="8.4a">8.4a Ścu/Ṣṭu/Nasal (5)</button>
+            <button type="button" class="f-pill" data-hsec="8.4b">8.4b Voice/Car/Latva/Chha (8)</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+            <input id="hal-rule-search" type="text" placeholder="Search Hal-Sandhi by sūtra (8.4.40), Anuvṛtti (स्तोः), name (श्चुत्व), or example (तच्छिवः)..." style="flex:1 1 280px; padding:8px 12px; border:1.5px solid var(--border-strong); border-radius:10px; font-size:13.5px;">
+            <button type="button" class="btn sm" id="btn-toggle-anuv-hide">🙈 Self-Test Reading (Blur Anuvṛtti)</button>
+          </div>
+          <div id="hal-rules-stream"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HAL TAB 2: LIVE TRIPĀDĪ CASCADE LAB -->
+    <section id="hview-lab" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">🧪 Live Hal-Sandhi &amp; Tripādī Cascade Simulator (6.1 → 8.2 → 8.3 → 8.4)</span>
+          <span class="pill green">Accepts Devanagari OR Roman/ITRANS (e.g. sat + cit, tat + shivaH, vaak + hariH)</span>
+        </div>
+        <div class="panel-body">
+          <div class="lab-inputs">
+            <input id="hlab-w1" class="lab-input" type="text" value="तत्" placeholder="Word 1 (e.g. तत् / वाक् / सत्)">
+            <span class="lab-plus">+</span>
+            <input id="hlab-w2" class="lab-input" type="text" value="शिवः" placeholder="Word 2 (e.g. शिवः / ईशः / चित्)">
+            <button id="btn-hlab-run" class="btn primary" type="button" style="padding:12px 18px; font-size:15px;">⚡ Trace Cascade</button>
+          </div>
+
+          <div class="f-row" style="background:var(--surface-warm); padding:8px 12px; border-radius:10px;">
+            <strong style="font-size:12px; color:var(--ink-muted);">Context Flags:</strong>
+            <label style="font-size:12.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+              <input id="hchk-padanta" type="checkbox" checked> Word Boundary (पदान्त — enables 8.2.39, 8.3.23, 8.4.42, 8.4.45, 8.4.59, 8.4.63)
+            </label>
+            <label style="font-size:12.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+              <input id="hchk-opt" type="checkbox" checked> Prefer Optional Rule (वा — e.g. 8.4.45, 8.4.59, 8.4.62, 8.4.63)
+            </label>
+          </div>
+
+          <div id="hlab-output"></div>
+
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--ink-muted); margin-bottom:6px;">Famous Multi-Step Cascades &amp; All 20 Sūtra Presets (Click to Trace!):</div>
+            <div class="f-row" id="hlab-presets"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HAL TAB 3: DEDICATED ANUVṚTTI & AṢṬĀDHYĀYĪ READING PRACTICE -->
+    <section id="hview-reading" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">📖 Aṣṭādhyāyī Sūtra Reading &amp; Anuvṛtti Trainer</span>
+          <div class="f-row">
+            <span class="pill green" id="anuv-score-pill">Score: 0 / 0</span>
+            <button type="button" class="btn sm" id="btn-anuv-restart">↺ Restart Drills</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div style="font-size:13px; color:var(--ink-muted);">
+            Master reading ultra-compressed Pāṇini sūtras like <code>ष्टुना ष्टुः (8.4.41)</code>, <code>शात् (8.4.44)</code>, <code>खरि च (8.4.55)</code>, <code>वा पदान्तस्य (8.4.59)</code>, and <code>तोर्लि (8.4.60)</code> by reconstructing what flows down via <strong>Anuvṛtti</strong>!
+          </div>
+          <div class="quiz-card" id="anuv-drill-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HAL TAB 4: ADAPTIVE HAL-SANDHI QUIZ & 20-SŪTRA MASTERY TRACKER -->
+    <section id="hview-quiz" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">🎯 Hal-Sandhi Adaptive Quiz &amp; 20-Sūtra Mastery Tracker</span>
+          <div class="f-row">
+            <button type="button" class="f-pill active" id="hans-style-mcq">🔘 Multiple Choice</button>
+            <button type="button" class="f-pill" id="hans-style-type">⌨️ Type Answer</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="f-row">
+              <strong style="font-size:12px; color:var(--ink-muted); min-width:92px;">Question Type:</strong>
+              <button type="button" class="f-pill active" data-hqmode="mixed">🎲 All Mixed (5 Types)</button>
+              <button type="button" class="f-pill" data-hqmode="combine">⚡ Combine (सन्धि)</button>
+              <button type="button" class="f-pill" data-hqmode="split">✂️ Split (विच्छेद)</button>
+              <button type="button" class="f-pill" data-hqmode="identify">📜 Identify Sūtra</button>
+              <button type="button" class="f-pill" data-hqmode="sentence">📖 In-Sentence</button>
+              <button type="button" class="f-pill" data-hqmode="anuvritti">🔗 Anuvṛtti Reading</button>
+            </div>
+            <div class="f-row" id="hquiz-scope-row"></div>
+          </div>
+
+          <div class="quiz-stats-bar">
+            <div class="stat-group" id="hquiz-stats-pills"></div>
+            <div class="stat-group">
+              <button type="button" class="btn sm" id="btn-hdrill-weak">🔥 Drill Weak Sūtras</button>
+              <button type="button" class="btn sm" id="btn-hnext-q">Next Question →</button>
+            </div>
+          </div>
+
+          <div class="quiz-card" id="hquiz-card"></div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+              <strong style="font-size:13.5px; color:var(--accent-dark);">📊 Your 20-Sūtra Hal-Sandhi Mastery (Aṣṭādhyāyī Order — Click Any Sūtra to Focus Drill!)</strong>
+              <button type="button" class="btn sm" id="btn-hreset-stats" style="color:var(--red); border-color:var(--red-bdr);">↺ Reset Hal Progress</button>
+            </div>
+            <div class="mastery-grid" id="hmastery-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div><!-- /#mode-hal-root -->
 </div>
 
 <script type="module">
@@ -742,6 +1121,15 @@ import {
   applyAcSandhi,
   generateAcQuizQuestion,
 } from './ac_engine.js?v=20261225a';
+import {
+  HAL_RULES,
+  VARGA_TABLE,
+  PRATYAHARA_GLOSSARY,
+  ANUVRITTI_DRILLS,
+  getHalRuleById,
+  applyHalSandhi,
+  generateHalQuizQuestion,
+} from './hal_engine.js?v=20261229a';
 
 (function () {
   'use strict';
@@ -1339,9 +1727,665 @@ import {
   renderStatsBar();
   renderMasteryGrid();
 
-  // Optional URL hash/param support (#quiz, #lab, ?sutra=yan)
+  // Optional URL hash/param support (#quiz, #lab, ?sutra=yan, ?mode=hal, #hal)
   const up = new URLSearchParams(window.location.search);
-  if (up.get('sutra') && AC_RULES.some(r => r.id === up.get('sutra'))) {
+
+  // =========================================================================
+  // TRACK B: HAL-SANDHI ZERO-TO-HERO CONTROLLER (STRICT AṢṬĀDHYĀYĪ ORDER!)
+  // =========================================================================
+  const HAL_STORAGE_KEY = 'samskrit_hal_sandhi_mastery_v1';
+  function loadHalMastery() {
+    try {
+      const raw = localStorage.getItem(HAL_STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return { streak: 0, bestStreak: 0, totalCorrect: 0, totalAttempts: 0, byRule: {} };
+  }
+  function saveHalMastery(m) {
+    try { localStorage.setItem(HAL_STORAGE_KEY, JSON.stringify(m)); } catch (_) {}
+  }
+
+  const hState = {
+    sandhiTrack: 'ac', // 'ac' | 'hal'
+    activeHalTab: 'sequence', // 'sequence' | 'lab' | 'reading' | 'quiz'
+    secFilter: 'all',
+    ruleQuery: '',
+    hideAnuvritti: false,
+    activePrat: 'jhal',
+    anuvIdx: 0,
+    anuvScore: 0,
+    anuvAnsweredCount: 0,
+    quizScope: 'all',
+    quizMode: 'mixed',
+    answerStyle: 'mcq',
+    currentQ: null,
+    answered: false,
+    lastWasCorrect: false,
+    lastChosenText: '',
+    lastWhyWrong: '',
+    recentKeys: [],
+    mastery: loadHalMastery(),
+  };
+
+  function setSandhiTrack(track) {
+    hState.sandhiTrack = track;
+    document.getElementById('mode-btn-ac').classList.toggle('active', track === 'ac');
+    document.getElementById('mode-btn-hal').classList.toggle('active', track === 'hal');
+    document.getElementById('mode-ac-root').classList.toggle('hidden', track !== 'ac');
+    document.getElementById('mode-hal-root').classList.toggle('hidden', track !== 'hal');
+    if (track === 'hal' && hState.activeHalTab === 'quiz' && !hState.currentQ) {
+      nextHalQuestion();
+    }
+  }
+  document.getElementById('mode-btn-ac').addEventListener('click', () => setSandhiTrack('ac'));
+  document.getElementById('mode-btn-hal').addEventListener('click', () => setSandhiTrack('hal'));
+
+  function setHalTab(tab) {
+    hState.activeHalTab = tab;
+    ['sequence', 'lab', 'reading', 'quiz'].forEach(t => {
+      document.getElementById('htab-' + t).classList.toggle('active', t === tab);
+      document.getElementById('hview-' + t).classList.toggle('hidden', t !== tab);
+    });
+    if (tab === 'quiz' && !hState.currentQ) nextHalQuestion();
+  }
+  document.getElementById('htab-sequence').addEventListener('click', () => setHalTab('sequence'));
+  document.getElementById('htab-lab').addEventListener('click', () => setHalTab('lab'));
+  document.getElementById('htab-reading').addEventListener('click', () => setHalTab('reading'));
+  document.getElementById('htab-quiz').addEventListener('click', () => setHalTab('quiz'));
+
+  // --- HAL TAB 1A: INTERACTIVE PRATYĀHĀRA + 5x5 SPARŚA GRID ---
+  function renderPratyaharaGrid() {
+    const pillsEl = document.getElementById('hal-prat-pills');
+    const descEl = document.getElementById('hal-prat-desc');
+    const tblEl = document.getElementById('hal-varga-table');
+    const active = PRATYAHARA_GLOSSARY.find(p => p.id === hState.activePrat) || PRATYAHARA_GLOSSARY[0];
+    const litSet = new Set(active.letters);
+
+    pillsEl.innerHTML = PRATYAHARA_GLOSSARY.map(p =>
+      '<button type="button" class="f-pill' + (p.id === active.id ? ' active' : '') + '" data-prat="' + p.id + '"><span class="dev" style="font-size:16px;">' + esc(p.sa) + '</span></button>'
+    ).join('');
+    pillsEl.querySelectorAll('[data-prat]').forEach(b => b.addEventListener('click', () => {
+      hState.activePrat = b.getAttribute('data-prat');
+      renderPratyaharaGrid();
+    }));
+
+    descEl.innerHTML = '<span class="dev" style="font-size:19px;">' + esc(active.sa) + '</span> = ' + esc(active.desc);
+
+    const extras = [
+      { name: 'अन्तःस्थ (Semivowels)', cells: ['य', 'र', 'ल', 'व', '—'] },
+      { name: 'ऊष्माणः (Sibilants & h)', cells: ['श', 'ष', 'स', 'ह', '—'] },
+    ];
+    let html = '<table class="varga-grid"><thead><tr><th>वर्ग / Class</th><th>1st (खर्/चर्)</th><th>2nd (खर्)</th><th>3rd (जश्/झश्)</th><th>4th (झश्)</th><th>5th (अनुनासिक)</th></tr></thead><tbody>';
+    VARGA_TABLE.forEach(row => {
+      const cells = [row.c1, row.c2, row.c3, row.c4, row.c5];
+      html += '<tr><td style="font-family:var(--ui); font-size:12px; font-weight:700; text-align:left; background:var(--surface-warm);">' + esc(row.name) + '</td>' +
+        cells.map(c => '<td class="varga-cell' + (litSet.has(c) ? ' lit' : '') + '">' + esc(c) + '्</td>').join('') +
+      '</tr>';
+    });
+    extras.forEach(ex => {
+      html += '<tr><td style="font-family:var(--ui); font-size:12px; font-weight:700; text-align:left; background:var(--surface-warm);">' + esc(ex.name) + '</td>' +
+        ex.cells.map(c => '<td class="varga-cell' + (litSet.has(c) ? ' lit' : '') + '">' + (c === '—' ? '—' : esc(c) + '्') + '</td>').join('') +
+      '</tr>';
+    });
+    html += '</tbody></table>';
+    tblEl.innerHTML = html;
+  }
+
+  // --- HAL TAB 1B: ALL 20 HAL-SANDHI SŪTRAS IN EXACT AṢṬĀDHYĀYĪ ORDER ---
+  function renderHalRulesStream() {
+    const el = document.getElementById('hal-rules-stream');
+    const q = hState.ruleQuery.trim().toLowerCase();
+    const filtered = HAL_RULES.filter(r => {
+      if (hState.secFilter !== 'all' && r.section !== hState.secFilter) return false;
+      if (!q) return true;
+      const hay = [
+        r.code, r.sutra, r.roman, r.nameSa, r.nameEn, r.formula, r.condition, r.mnemonic, r.trap,
+        ...r.padaccheda.map(p => `${p.sa} ${p.gloss}`),
+        ...r.anuvritti.map(a => `${a.word} ${a.from} ${a.meaning}`),
+        ...r.examples.map(e => `${e.w1} ${e.w2} ${e.res} ${e.en}`),
+      ].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (!filtered.length) {
+      el.innerHTML = '<div style="font-size:13px; color:var(--ink-muted); padding:10px 0;">No matching Hal-Sandhi sūtras found.</div>';
+      return;
+    }
+
+    let lastSec = null;
+    let html = '';
+    for (const r of filtered) {
+      if (r.section !== lastSec) {
+        if (lastSec !== null) html += '</div>';
+        lastSec = r.section;
+        html += '<div class="sec-banner"><strong style="font-size:13.5px; color:var(--accent-dark);">' + esc(r.sectionLabel) + '</strong>' +
+          (r.section === '8.2' ? '<span class="pill amber">⚡ Tripādī Starts Here (8.2.1 पूर्वत्रासिद्धम्)</span>' : '') +
+        '</div><div class="rules-grid">';
+      }
+      html +=
+        '<article class="hal-sutra-card" id="hal-card-' + r.id + '" style="--rc-col:' + r.color + ';">' +
+          '<div class="rc-head">' +
+            '<div>' +
+              '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+                '<span class="pill accent">#' + r.order + '</span>' +
+                '<span class="rc-name" style="font-size:20px;">' + esc(r.sutra) + '</span>' +
+              '</div>' +
+              '<div style="font-size:12px; font-weight:700; color:var(--ink-muted);">' + esc(r.roman + ' · ' + r.nameSa + ' — ' + r.nameEn) + '</div>' +
+            '</div>' +
+            '<a class="rc-sutra" href="../ashtadhyayi/?sutra=' + encodeURIComponent(r.code) + '" target="_blank" rel="noopener">' + esc(r.code) + ' ↗</a>' +
+          '</div>' +
+
+          // Color-coded Padaccheda
+          '<div class="pada-row">' +
+            r.padaccheda.map(p =>
+              '<div class="pada-tok ' + p.role + '">' +
+                '<span class="dev" style="font-size:17px; font-weight:700; color:var(--ink);">' + esc(p.sa) + '</span>' +
+                '<span style="font-size:10px; font-weight:800; text-transform:uppercase; color:var(--ink-muted);">' + esc(p.caseRole) + '</span>' +
+                '<span style="font-size:11px; color:#2B2620;">' + esc(p.gloss) + '</span>' +
+              '</div>'
+            ).join('') +
+          '</div>' +
+
+          // Anuvṛtti Inheritance Chain
+          '<div class="anuv-ribbon">' +
+            '<strong style="color:#92400E;">🔗 Anuvṛtti' + (hState.hideAnuvritti ? ' (Click to Peek):' : ':') + '</strong>' +
+            r.anuvritti.map(a =>
+              '<span class="anuv-chip' + (hState.hideAnuvritti ? ' anuv-hidden' : '') + '" title="' + esc(a.meaning) + '">' +
+                '↙ <span class="dev" style="font-size:15px;">' + esc(a.word) + '</span> <span style="font-size:10.5px; opacity:0.85;">(' + esc(a.from) + ')</span>' +
+              '</span>'
+            ).join('') +
+          '</div>' +
+
+          '<div class="rc-formula">' + esc(r.formula) + '</div>' +
+          '<div style="font-size:12.4px; color:#3E372F;"><strong>When:</strong> ' + esc(r.condition) + '</div>' +
+          '<div class="rc-mnem"><strong>🧠 Zero-to-Hero Tip:</strong> ' + esc(r.mnemonic) + '</div>' +
+          '<div class="rc-trap"><strong>⚠ Watch Out:</strong> ' + esc(r.trap) + '</div>' +
+
+          '<div class="ex-chips">' +
+            r.examples.map(ex =>
+              '<button type="button" class="ex-chip" data-htry-w1="' + esc(ex.w1) + '" data-htry-w2="' + esc(ex.w2) + '" data-htry-rule="' + r.id + '" title="' + esc(ex.en) + ' — Click to trace in Live Tripādī Lab">' +
+                esc(ex.w1 + ' + ' + ex.w2 + ' = ') + '<strong>' + esc(ex.res) + '</strong>' +
+              '</button>'
+            ).join('') +
+          '</div>' +
+
+          '<div style="margin-top:auto; padding-top:6px; display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
+            '<a href="../ashtadhyayi/?sutra=' + encodeURIComponent(r.code) + '" target="_blank" rel="noopener" class="btn sm">📜 Sūtra ' + esc(r.code) + '</a>' +
+            '<button type="button" class="btn primary sm" data-hpractice="' + r.id + '">🎯 Practice ' + esc(r.code) + ' →</button>' +
+          '</div>' +
+        '</article>';
+    }
+    if (lastSec !== null) html += '</div>';
+    el.innerHTML = html;
+
+    el.querySelectorAll('.anuv-hidden').forEach(ch => ch.addEventListener('click', () => ch.classList.remove('anuv-hidden')));
+    el.querySelectorAll('[data-hpractice]').forEach(b => b.addEventListener('click', () => {
+      hState.quizScope = b.getAttribute('data-hpractice');
+      setHalTab('quiz');
+      renderHalQuizScopeRow();
+      nextHalQuestion();
+    }));
+    el.querySelectorAll('[data-htry-w1]').forEach(b => b.addEventListener('click', () => {
+      const rid = b.getAttribute('data-htry-rule');
+      const w1 = b.getAttribute('data-htry-w1');
+      document.getElementById('hlab-w1').value = w1;
+      document.getElementById('hlab-w2').value = b.getAttribute('data-htry-w2');
+      const isInternal = rid === 'jashtva_apadanta' || rid === 'parasavarna_int' || rid === 'shat_nishedha' || w1 === 'यज्' || w1 === 'कृष्' || w1 === 'लभ्';
+      document.getElementById('hchk-padanta').checked = !isInternal;
+      document.getElementById('hchk-opt').checked = true;
+      setHalTab('lab');
+      runHalLab();
+    }));
+  }
+
+  document.querySelectorAll('[data-hsec]').forEach(b => b.addEventListener('click', () => {
+    hState.secFilter = b.getAttribute('data-hsec');
+    document.querySelectorAll('[data-hsec]').forEach(x => x.classList.toggle('active', x === b));
+    renderHalRulesStream();
+  }));
+  document.getElementById('hal-rule-search').addEventListener('input', e => {
+    hState.ruleQuery = e.target.value;
+    renderHalRulesStream();
+  });
+  document.getElementById('btn-toggle-anuv-hide').addEventListener('click', e => {
+    hState.hideAnuvritti = !hState.hideAnuvritti;
+    e.currentTarget.textContent = hState.hideAnuvritti ? '👁️ Show All Anuvṛtti' : '🙈 Self-Test Reading (Blur Anuvṛtti)';
+    renderHalRulesStream();
+  });
+
+  // --- HAL TAB 2: LIVE TRIPĀDĪ CASCADE LAB ---
+  const HAL_LAB_PRESETS = [
+    ['तत्', 'शिवः', true, true, '4-Step Cascade! 8.2.39→8.4.63'],
+    ['सत्', 'चित्', true, true, '3-Step Cascade! 8.2.39→8.4.40→8.4.55'],
+    ['वाक्', 'हरिः', true, true, '2-Step: 8.2.39→8.4.62'],
+    ['वाक्', 'ईशः', true, true, 'जश्त्व 8.2.39'],
+    ['शिव', 'छाया', true, true, 'तुक् 6.1.73→8.4.40'],
+    ['लक्ष्मी', 'छाया', true, true, 'पदान्त तुक् 6.1.76'],
+    ['तान्', 'च', true, true, 'नश्छवि 8.3.7→8.4.40'],
+    ['हरिम्', 'वन्दे', true, false, 'मोऽनुस्वारः 8.3.23'],
+    ['त्वम्', 'करोषि', true, true, '8.3.23→8.4.59 वा'],
+    ['तस्मिन्', 'इति', true, true, 'ङमुट् 8.3.32'],
+    ['यज्', 'नः', false, true, 'Leftward श्चुत्व 8.4.40'],
+    ['तत्', 'टीका', true, true, 'ष्टुत्व 8.4.41'],
+    ['षट्', 'सन्तः', true, true, 'Blocker 8.4.42'],
+    ['षट्', 'नाम्', true, true, 'अनाम् Exception 8.4.42→45'],
+    ['प्रश्', 'नः', false, true, 'शात् Blocker 8.4.44'],
+    ['वाक्', 'मयः', true, true, 'अनुनासिक 8.4.45'],
+    ['बुध्', 'धः', false, true, 'अपदान्त जश्त्व 8.4.53'],
+    ['सद्', 'कारः', true, true, 'चर्त्व 8.4.55'],
+    ['तस्माद्', '।', true, true, 'वावसाने 8.4.56'],
+    ['विद्वान्', 'लिखति', true, true, 'लत्व 8.4.60'],
+  ];
+
+  function renderHalLabPresets() {
+    const el = document.getElementById('hlab-presets');
+    el.innerHTML = HAL_LAB_PRESETS.map((p, idx) =>
+      '<button type="button" class="f-pill" data-hpreset="' + idx + '"><span class="dev" style="font-size:15px; font-weight:700;">' + esc(p[0] + ' + ' + p[1]) + '</span> (' + esc(p[4]) + ')</button>'
+    ).join('');
+    el.querySelectorAll('[data-hpreset]').forEach(b => b.addEventListener('click', () => {
+      const p = HAL_LAB_PRESETS[Number(b.getAttribute('data-hpreset'))];
+      document.getElementById('hlab-w1').value = p[0];
+      document.getElementById('hlab-w2').value = p[1];
+      document.getElementById('hchk-padanta').checked = p[2];
+      document.getElementById('hchk-opt').checked = p[3];
+      runHalLab();
+    }));
+  }
+
+  function runHalLab() {
+    const out = document.getElementById('hlab-output');
+    const w1 = document.getElementById('hlab-w1').value;
+    const w2 = document.getElementById('hlab-w2').value;
+    const res = applyHalSandhi(w1, w2, {
+      isPadanta: document.getElementById('hchk-padanta').checked,
+      preferOptional: document.getElementById('hchk-opt').checked,
+    });
+    if (!res.ok) {
+      out.innerHTML = '<div class="rc-trap" style="font-size:13.5px;">⚠ ' + esc(res.error) + '</div>';
+      return;
+    }
+    const rule = getHalRuleById(res.ruleId);
+    out.innerHTML =
+      '<div class="lab-result-box">' +
+        '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">' +
+          '<div>' +
+            '<div style="font-size:12px; font-weight:800; color:var(--green); text-transform:uppercase;">Resulting Hal-Sandhi Form (' + res.steps.length + ' Aṣṭādhyāyī Step' + (res.steps.length > 1 ? 's' : '') + ')</div>' +
+            '<div class="lab-big-ans">' + esc(res.result) + '</div>' +
+          '</div>' +
+          '<div style="display:flex; flex-wrap:wrap; gap:6px;">' +
+            '<span class="pill accent">' + esc(rule.nameSa) + '</span>' +
+            '<a href="../ashtadhyayi/?sutra=' + encodeURIComponent(rule.code) + '" target="_blank" rel="noopener" class="pill blue" style="text-decoration:none;">📜 ' + esc(rule.code + ' ' + rule.sutra) + ' ↗</a>' +
+          '</div>' +
+        '</div>' +
+        '<div style="font-size:13px; color:#2B2620;"><strong>Summary:</strong> ' + esc(res.summary) + '</div>' +
+        '<div class="cascade-list">' +
+          res.steps.map((st, idx) =>
+            '<div class="cascade-step">' +
+              '<span class="cascade-num">Step ' + (idx + 1) + ' · ' + esc(st.code) + '</span>' +
+              '<div>' +
+                '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">' +
+                  '<strong class="dev" style="font-size:17px; color:var(--accent-dark);">' + esc(st.name) + '</strong>' +
+                  '<span class="dev" style="font-size:18px; font-weight:700; color:var(--ink);">' + esc(st.before) + ' &nbsp;⇒&nbsp; <span style="color:var(--green);">' + esc(st.after) + '</span></span>' +
+                '</div>' +
+                '<div style="font-size:12.5px; color:var(--ink-muted); margin-top:2px;">' + esc(st.note) + '</div>' +
+              '</div>' +
+            '</div>'
+          ).join('') +
+        '</div>' +
+        (res.alternates && res.alternates.length
+          ? '<div style="background:#FFF8EE; border:1px solid #DFC39B; border-radius:9px; padding:8px 11px; font-size:13px; margin-top:4px;">' +
+              '<strong>Optional Alternate Form (वा):</strong> ' +
+              res.alternates.map(a => '<span class="dev" style="font-size:20px; font-weight:700; color:var(--accent-dark); margin:0 6px;">' + esc(a.form) + '</span> <span class="pill amber">' + esc(a.code) + '</span> — ' + esc(a.note)).join('<br>') +
+            '</div>'
+          : '') +
+      '</div>';
+  }
+
+  document.getElementById('btn-hlab-run').addEventListener('click', runHalLab);
+  ['hlab-w1', 'hlab-w2'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') runHalLab(); }));
+  ['hchk-padanta', 'hchk-opt'].forEach(id => document.getElementById(id).addEventListener('change', runHalLab));
+
+  // --- HAL TAB 3: DEDICATED ANUVṚTTI & SŪTRA READING TRAINER ---
+  function renderAnuvrittiDrill() {
+    const card = document.getElementById('anuv-drill-card');
+    const scorePill = document.getElementById('anuv-score-pill');
+    scorePill.textContent = 'Score: ' + hState.anuvScore + ' / ' + hState.anuvAnsweredCount;
+
+    if (hState.anuvIdx >= ANUVRITTI_DRILLS.length) {
+      card.innerHTML =
+        '<div style="text-align:center; padding:18px; background:var(--green-bg); border:1.5px solid var(--green-bdr); border-radius:12px;">' +
+          '<div class="dev" style="font-size:26px; font-weight:700; color:var(--green);">साधु! All ' + ANUVRITTI_DRILLS.length + ' Aṣṭādhyāyī Reading Drills Complete!</div>' +
+          '<div style="font-size:15px; font-weight:800; margin:8px 0;">Score: ' + hState.anuvScore + ' / ' + ANUVRITTI_DRILLS.length + '</div>' +
+          '<button type="button" class="btn primary" id="btn-anuv-again">↻ Practice Again</button>' +
+        '</div>';
+      card.querySelector('#btn-anuv-again').addEventListener('click', restartAnuvrittiDrills);
+      return;
+    }
+
+    const d = ANUVRITTI_DRILLS[hState.anuvIdx];
+    const shuffled = d.options.slice().sort(() => Math.random() - 0.5);
+    const keys = ['A', 'B', 'C', 'D'];
+    card.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+        '<span class="pill blue">Drill ' + (hState.anuvIdx + 1) + ' of ' + ANUVRITTI_DRILLS.length + '</span>' +
+        '<a href="../ashtadhyayi/?sutra=' + encodeURIComponent(d.sutraCode) + '" target="_blank" rel="noopener" class="pill accent" style="text-decoration:none;">📜 Aṣṭādhyāyī ' + esc(d.sutraCode) + ' ↗</a>' +
+      '</div>' +
+      '<div class="quiz-prompt-big" style="font-size:30px;">' + esc(d.sutraCode + ' — ' + d.sutraText) + '</div>' +
+      '<div style="font-size:14.5px; font-weight:700; color:var(--ink);">' + esc(d.prompt) + '</div>' +
+      '<div class="mcq-grid" id="anuv-opts">' +
+        shuffled.map((o, i) =>
+          '<button type="button" class="mcq-btn" style="font-size:15px;" data-aidx="' + i + '">' +
+            '<span class="mcq-key">' + keys[i] + '</span><span>' + esc(o.text) + '</span>' +
+          '</button>'
+        ).join('') +
+      '</div>' +
+      '<div id="anuv-fb"></div>';
+
+    let locked = false;
+    card.querySelectorAll('[data-aidx]').forEach(btn => btn.addEventListener('click', () => {
+      if (locked) return;
+      locked = true;
+      const idx = Number(btn.getAttribute('data-aidx'));
+      const chosen = shuffled[idx];
+      hState.anuvAnsweredCount++;
+      if (chosen.ok) hState.anuvScore++;
+      scorePill.textContent = 'Score: ' + hState.anuvScore + ' / ' + hState.anuvAnsweredCount;
+
+      card.querySelectorAll('[data-aidx]').forEach((b, i) => {
+        b.disabled = true;
+        if (shuffled[i].ok) b.classList.add('correct');
+        else if (i === idx) b.classList.add('wrong');
+      });
+
+      card.querySelector('#anuv-fb').innerHTML =
+        '<div class="feedback-box ' + (chosen.ok ? 'ok' : 'bad') + '">' +
+          '<strong style="color:' + (chosen.ok ? 'var(--green)' : 'var(--red)') + ';">' + (chosen.ok ? '✓ Exact Anuvṛtti Reading!' : '✗ Review the Anuvṛtti Chain:') + '</strong>' +
+          '<div style="font-size:13.5px;">' + esc(d.exp) + '</div>' +
+          '<div style="display:flex; gap:8px; margin-top:4px;">' +
+            '<button type="button" class="btn primary" id="btn-anuv-next">' + (hState.anuvIdx + 1 < ANUVRITTI_DRILLS.length ? 'Next Reading Drill →' : 'See Score →') + '</button>' +
+          '</div>' +
+        '</div>';
+      card.querySelector('#btn-anuv-next').addEventListener('click', () => {
+        hState.anuvIdx++;
+        renderAnuvrittiDrill();
+      });
+    }));
+  }
+  function restartAnuvrittiDrills() {
+    hState.anuvIdx = 0;
+    hState.anuvScore = 0;
+    hState.anuvAnsweredCount = 0;
+    renderAnuvrittiDrill();
+  }
+  document.getElementById('btn-anuv-restart').addEventListener('click', restartAnuvrittiDrills);
+
+  // --- HAL TAB 4: ADAPTIVE HAL-SANDHI QUIZ & 20-SŪTRA MASTERY ---
+  function getWeakHalRuleIds() {
+    const byR = hState.mastery.byRule || {};
+    const weak = HAL_RULES.filter(r => {
+      const s = byR[r.id];
+      if (!s || s.attempts === 0) return true;
+      return (s.correct / s.attempts) < 0.75;
+    }).map(r => r.id);
+    return weak.length ? weak : HAL_RULES.map(r => r.id);
+  }
+
+  function renderHalQuizScopeRow() {
+    const el = document.getElementById('hquiz-scope-row');
+    el.innerHTML =
+      '<strong style="font-size:12px; color:var(--ink-muted); min-width:92px;">Sūtra Scope:</strong>' +
+      '<button type="button" class="f-pill' + (hState.quizScope === 'all' ? ' active' : '') + '" data-hqscope="all">All 20 Sūtras</button>' +
+      '<button type="button" class="f-pill' + (hState.quizScope === 'weak' ? ' active' : '') + '" data-hqscope="weak">🎯 Weak Spots</button>' +
+      HAL_RULES.map(r =>
+        '<button type="button" class="f-pill' + (hState.quizScope === r.id ? ' active' : '') + '" data-hqscope="' + r.id + '" title="' + esc(r.code + ' ' + r.sutra) + '">' +
+          esc(r.code + ' ' + r.sutra.split(' ')[0]) +
+        '</button>'
+      ).join('');
+    el.querySelectorAll('[data-hqscope]').forEach(b => b.addEventListener('click', () => {
+      hState.quizScope = b.getAttribute('data-hqscope');
+      renderHalQuizScopeRow();
+      nextHalQuestion();
+    }));
+  }
+
+  function renderHalStatsBar() {
+    const m = hState.mastery;
+    const acc = m.totalAttempts > 0 ? Math.round((m.totalCorrect / m.totalAttempts) * 100) : 0;
+    document.getElementById('hquiz-stats-pills').innerHTML =
+      '<span class="pill accent">🔥 Streak: ' + m.streak + ' (Best: ' + m.bestStreak + ')</span>' +
+      '<span class="pill green">✓ Accuracy: ' + acc + '% (' + m.totalCorrect + '/' + m.totalAttempts + ')</span>' +
+      '<span class="pill blue">Scope: ' + esc(hState.quizScope === 'all' ? 'All 20 Sūtras' : (hState.quizScope === 'weak' ? 'Weak Spots (' + getWeakHalRuleIds().length + ')' : getHalRuleById(hState.quizScope).code)) + '</span>';
+  }
+
+  function renderHalMasteryGrid() {
+    const el = document.getElementById('hmastery-grid');
+    const byR = hState.mastery.byRule || {};
+    el.innerHTML = HAL_RULES.map(r => {
+      const s = byR[r.id] || { correct: 0, attempts: 0 };
+      const pct = s.attempts > 0 ? Math.round((s.correct / s.attempts) * 100) : 0;
+      const statusCol = s.attempts === 0 ? '#94A3B8' : (pct >= 85 ? '#166534' : (pct >= 60 ? '#B45309' : '#B91C1C'));
+      const statusLbl = s.attempts === 0 ? 'Not started' : (pct >= 85 ? 'Mastered' : (pct >= 60 ? 'Practicing' : 'Needs Review'));
+      return (
+        '<button type="button" class="m-tile" data-hm-rule="' + r.id + '">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
+            '<strong class="dev" style="font-size:15.5px; color:var(--ink);">#' + r.order + ' ' + esc(r.sutra) + '</strong>' +
+            '<span style="font-size:10px; font-weight:800; color:' + statusCol + ';">' + esc(statusLbl) + '</span>' +
+          '</div>' +
+          '<div style="font-size:11px; color:var(--ink-muted);">' + esc(r.code) + ' • ' + s.correct + '/' + s.attempts + ' (' + pct + '%)</div>' +
+          '<div class="m-bar-bg"><div class="m-bar-fill" style="width:' + pct + '%; background:' + statusCol + ';"></div></div>' +
+        '</button>'
+      );
+    }).join('');
+    el.querySelectorAll('[data-hm-rule]').forEach(b => b.addEventListener('click', () => {
+      hState.quizScope = b.getAttribute('data-hm-rule');
+      renderHalQuizScopeRow();
+      nextHalQuestion();
+    }));
+  }
+
+  function recordHalResult(ruleId, isCorrect) {
+    const m = hState.mastery;
+    m.totalAttempts += 1;
+    if (isCorrect) {
+      m.totalCorrect += 1;
+      m.streak += 1;
+      if (m.streak > m.bestStreak) m.bestStreak = m.streak;
+    } else {
+      m.streak = 0;
+    }
+    if (!m.byRule[ruleId]) m.byRule[ruleId] = { correct: 0, attempts: 0 };
+    m.byRule[ruleId].attempts += 1;
+    if (isCorrect) m.byRule[ruleId].correct += 1;
+    saveHalMastery(m);
+    renderHalStatsBar();
+    renderHalMasteryGrid();
+  }
+
+  function nextHalQuestion() {
+    const scope = hState.quizScope === 'weak' ? getWeakHalRuleIds() : hState.quizScope;
+    const q = generateHalQuizQuestion({ ruleScope: scope, qMode: hState.quizMode, recentKeys: hState.recentKeys });
+    hState.currentQ = q;
+    hState.answered = false;
+    hState.lastWasCorrect = false;
+    hState.lastChosenText = '';
+    hState.lastWhyWrong = '';
+    hState.recentKeys.push(q.key);
+    if (hState.recentKeys.length > 16) hState.recentKeys.shift();
+    renderHalQuizCard();
+    renderHalStatsBar();
+  }
+
+  function submitHalChoice(opt) {
+    if (hState.answered || !hState.currentQ) return;
+    hState.answered = true;
+    hState.lastWasCorrect = !!opt.isCorrect;
+    hState.lastChosenText = opt.text;
+    hState.lastWhyWrong = opt.whyWrong || '';
+    recordHalResult(hState.currentQ.ruleId, hState.lastWasCorrect);
+    renderHalQuizCard();
+  }
+
+  function submitHalTyped(rawVal) {
+    if (hState.answered || !hState.currentQ || !rawVal.trim()) return;
+    const normUser = normalizeUserAnswer(rawVal);
+    const q = hState.currentQ;
+    const accepted = (q.acceptedAnswers || [q.correctAnswer]).map(a => normalizeUserAnswer(a));
+    const isOk = accepted.some(a => a === normUser || a.replace(/\s+/g, '') === normUser.replace(/\s+/g, ''));
+    hState.answered = true;
+    hState.lastWasCorrect = isOk;
+    hState.lastChosenText = normUser;
+    hState.lastWhyWrong = isOk ? '' : `Your answer "${normUser}" differs from Pāṇinian form "${q.correctAnswer}".`;
+    recordHalResult(q.ruleId, isOk);
+    renderHalQuizCard();
+  }
+
+  function renderHalQuizCard() {
+    const el = document.getElementById('hquiz-card');
+    const q = hState.currentQ;
+    if (!q) return;
+
+    let promptHTML = '';
+    if (q.mode === 'anuvritti') {
+      promptHTML =
+        '<div class="quiz-prompt-big" style="font-size:28px;">' + esc(q.sutraHeading) + '</div>' +
+        '<div style="font-size:14.5px; font-weight:700; color:var(--ink); text-align:center;">' + esc(q.promptBody) + '</div>';
+    } else if (q.mode === 'sentence') {
+      const hlSent = esc(q.sentence).replace(/\[([^\]]+)\]/g, '<span class="hl-bracket">$1</span>');
+      promptHTML =
+        '<div class="quiz-prompt-big">' + hlSent + '</div>' +
+        '<div style="text-align:center; font-size:13px; color:var(--ink-muted);"><em>“' + esc(q.sentenceEn) + '”</em></div>';
+    } else if (q.mode === 'combine') {
+      promptHTML = '<div class="quiz-prompt-big">' + esc(q.w1) + ' <span style="color:var(--accent);">+</span> ' + esc(q.w2) + ' <span style="color:var(--accent);">= ?</span></div>';
+    } else if (q.mode === 'split') {
+      promptHTML = '<div class="quiz-prompt-big">' + esc(q.joined) + ' <span style="color:var(--accent);">= ? + ?</span></div>';
+    } else {
+      promptHTML = '<div class="quiz-prompt-big">' + esc(q.w1) + ' <span style="color:var(--accent);">+</span> ' + esc(q.w2) + ' <span style="color:var(--accent);">=</span> <span style="color:var(--green);">' + esc(q.joined) + '</span></div>';
+    }
+
+    let answerHTML = '';
+    if (hState.answerStyle === 'mcq' || q.mode === 'identify' || q.mode === 'anuvritti') {
+      const keys = ['A', 'B', 'C', 'D'];
+      const fontSz = (q.mode === 'anuvritti' || q.mode === 'identify') ? '15.5px' : '21px';
+      answerHTML =
+        '<div class="mcq-grid">' +
+          q.options.map((opt, idx) => {
+            let cls = '';
+            if (hState.answered) {
+              if (opt.isCorrect) cls = ' correct';
+              else if (opt.text === hState.lastChosenText) cls = ' wrong';
+            }
+            return '<button type="button" class="mcq-btn' + cls + '" style="font-size:' + fontSz + ';" data-hopt-idx="' + idx + '"' + (hState.answered ? ' disabled' : '') + '>' +
+              '<span class="mcq-key">' + keys[idx] + '</span><span>' + esc(opt.text) + '</span>' +
+            '</button>';
+          }).join('') +
+        '</div>';
+    } else {
+      const ph = q.mode === 'split' || q.subTask === 'split' ? 'Type split: e.g. सत् + चित् (or sat + cit)...' : 'Type combined form (Devanagari or Roman)...';
+      answerHTML =
+        '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">' +
+          '<input id="hquiz-type-in" class="lab-input" type="text" placeholder="' + esc(ph) + '" value="' + esc(hState.answered ? hState.lastChosenText : '') + '"' + (hState.answered ? ' disabled' : '') + ' style="font-size:22px;">' +
+          '<button id="btn-hsubmit-typed" class="btn primary" type="button"' + (hState.answered ? ' disabled' : '') + ' style="padding:11px 18px;">Check Answer</button>' +
+        '</div>';
+    }
+
+    let fbHTML = '';
+    if (hState.answered) {
+      fbHTML =
+        '<div class="feedback-box ' + (hState.lastWasCorrect ? 'ok' : 'bad') + '">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+            '<strong style="font-size:15px; color:' + (hState.lastWasCorrect ? 'var(--green)' : 'var(--red)') + ';">' +
+              (hState.lastWasCorrect ? '✓ Correct! Excellent!' : '✗ Not quite — review the exact Aṣṭādhyāyī sūtra:') +
+            '</strong>' +
+            '<a href="../ashtadhyayi/?sutra=' + encodeURIComponent(q.rule.code) + '" target="_blank" rel="noopener" class="pill blue" style="text-decoration:none;">📜 ' + esc(q.sutra) + ' ↗</a>' +
+          '</div>' +
+          '<div class="dev" style="font-size:19px; font-weight:700; color:var(--ink);">' + esc(q.w1 + ' + ' + q.w2 + ' = ' + q.joined) + '</div>' +
+          '<div style="font-size:13px; color:#2B2620;"><strong>Explanation:</strong> ' + esc(q.explanation) + '</div>' +
+          '<div style="font-size:12.5px; color:#14532D;"><strong>🧠 Memory Tip:</strong> ' + esc(q.rule.mnemonic) + '</div>' +
+          '<div style="display:flex; gap:8px; margin-top:4px; flex-wrap:wrap;">' +
+            '<button type="button" class="btn primary" id="btn-hfb-next">Next Question →</button>' +
+            '<button type="button" class="btn sm" id="btn-hfb-lab">🧪 Trace in Tripādī Lab</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    el.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+        '<strong style="font-size:14px; color:var(--accent-dark);">' + esc(q.promptTitle) + '</strong>' +
+        '<span class="pill purple">' + (hState.answered ? esc('#' + q.rule.order + ' · ' + q.rule.code + ' ' + q.rule.sutra) : 'Solve to reveal sūtra') + '</span>' +
+      '</div>' +
+      promptHTML +
+      answerHTML +
+      fbHTML;
+
+    el.querySelectorAll('[data-hopt-idx]').forEach(b => b.addEventListener('click', () => {
+      submitHalChoice(q.options[Number(b.getAttribute('data-hopt-idx'))]);
+    }));
+    const tInp = el.querySelector('#hquiz-type-in');
+    if (tInp && !hState.answered) {
+      tInp.focus();
+      tInp.addEventListener('keydown', e => { if (e.key === 'Enter') submitHalTyped(tInp.value); });
+      el.querySelector('#btn-hsubmit-typed')?.addEventListener('click', () => submitHalTyped(tInp.value));
+    }
+    el.querySelector('#btn-hfb-next')?.addEventListener('click', nextHalQuestion);
+    el.querySelector('#btn-hfb-lab')?.addEventListener('click', () => {
+      document.getElementById('hlab-w1').value = q.w1;
+      document.getElementById('hlab-w2').value = q.w2;
+      setHalTab('lab');
+      runHalLab();
+    });
+  }
+
+  document.querySelectorAll('[data-hqmode]').forEach(b => b.addEventListener('click', () => {
+    hState.quizMode = b.getAttribute('data-hqmode');
+    document.querySelectorAll('[data-hqmode]').forEach(x => x.classList.toggle('active', x === b));
+    nextHalQuestion();
+  }));
+  document.getElementById('hans-style-mcq').addEventListener('click', () => {
+    hState.answerStyle = 'mcq';
+    document.getElementById('hans-style-mcq').classList.add('active');
+    document.getElementById('hans-style-type').classList.remove('active');
+    renderHalQuizCard();
+  });
+  document.getElementById('hans-style-type').addEventListener('click', () => {
+    hState.answerStyle = 'type';
+    document.getElementById('hans-style-type').classList.add('active');
+    document.getElementById('hans-style-mcq').classList.remove('active');
+    renderHalQuizCard();
+  });
+  document.getElementById('btn-hnext-q').addEventListener('click', nextHalQuestion);
+  document.getElementById('btn-hdrill-weak').addEventListener('click', () => {
+    hState.quizScope = 'weak';
+    renderHalQuizScopeRow();
+    nextHalQuestion();
+  });
+  document.getElementById('btn-hreset-stats').addEventListener('click', () => {
+    hState.mastery = { streak: 0, bestStreak: 0, totalCorrect: 0, totalAttempts: 0, byRule: {} };
+    saveHalMastery(hState.mastery);
+    renderHalStatsBar();
+    renderHalMasteryGrid();
+  });
+
+  // Boot Hal-Sandhi views
+  renderPratyaharaGrid();
+  renderHalRulesStream();
+  renderHalLabPresets();
+  runHalLab();
+  renderAnuvrittiDrill();
+  renderHalQuizScopeRow();
+  renderHalStatsBar();
+  renderHalMasteryGrid();
+
+  // Deep-link handling for both Ac & Hal tracks
+  if (up.get('mode') === 'hal' || window.location.hash === '#hal') {
+    setSandhiTrack('hal');
+  } else if (up.get('sutra') && HAL_RULES.some(r => r.id === up.get('sutra') || r.code === up.get('sutra'))) {
+    const hr = HAL_RULES.find(r => r.id === up.get('sutra') || r.code === up.get('sutra'));
+    setSandhiTrack('hal');
+    hState.quizScope = hr.id;
+    setHalTab('quiz');
+    renderHalQuizScopeRow();
+    nextHalQuestion();
+  } else if (up.get('sutra') && AC_RULES.some(r => r.id === up.get('sutra'))) {
     state.quizScope = up.get('sutra');
     setTab('quiz');
     renderQuizScopeRow();
