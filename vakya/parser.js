@@ -15,11 +15,12 @@
 import {
   PaniniEngine,
   SANADI_GLOSS,
+  SANADI_ATOMS,
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
   romanToSlp1Candidates,
-} from '../panini/engine.js?v=20261228g';
+} from '../panini/engine.js?v=20261229h';
 
 export const VIB_SHORT = ['प्रथमा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'षष्ठी', 'सप्तमी', 'सम्बोधनम्'];
 export const VAC_SHORT = ['एक.', 'द्वि.', 'बहु.'];
@@ -1814,9 +1815,16 @@ export function recompileGraphToVakya(graph) {
 
     let word = node.surface;
     let krdStem = '';
-    if (PaniniEngine.vidyut && node.dhatu) {
+    const vTargetDhatu = node.isNamaDhatu && node.namaStem
+      ? { isNamaDhatu: true, namaStem: node.namaStem, namaSanadi: node.namaSanadi || 'kyac' }
+      : node.dhatu;
+    if (PaniniEngine.vidyut && vTargetDhatu) {
       const pfxV = splitPrefixes(node.prefix);
-      const kRes = PaniniEngine.deriveKrdanta(node.dhatu, pid, pfxV.length ? { prefixes: pfxV } : {});
+      const sanV = Array.isArray(node.sanadiChain) && node.sanadiChain.length ? node.sanadiChain : [];
+      const kOptsV = {};
+      if (pfxV.length) kOptsV.prefixes = pfxV;
+      if (sanV.length) kOptsV.sanadi = sanV;
+      const kRes = PaniniEngine.deriveKrdanta(vTargetDhatu, pid, kOptsV);
       if (kRes.forms.length) krdStem = kRes.forms[0].deva;
       if (kRes.krdantaArgs) {
         const subTbl = PaniniEngine.deriveSubantaTableWithSteps({ krdanta: kRes.krdantaArgs }, lg, { includeSambodhana: false });
@@ -1910,10 +1918,15 @@ export function recompileGraphToVakya(graph) {
       continue;
     }
 
-    if (PaniniEngine.vidyut && node.dhatu && mm.pratyayaId) {
+    const subTargetDhatu = node.isNamaDhatu && node.namaStem
+      ? { isNamaDhatu: true, namaStem: node.namaStem, namaSanadi: node.namaSanadi || 'kyac' }
+      : node.dhatu;
+    if (PaniniEngine.vidyut && subTargetDhatu && mm.pratyayaId) {
       const pfxSub = splitPrefixes(node.prefix);
+      const sanSub = Array.isArray(node.sanadiChain) && node.sanadiChain.length ? node.sanadiChain : [];
       const opts = mm.pratyayaId === 'lyap' ? { prefixes: pfxSub.length ? pfxSub : ['pra'] } : (pfxSub.length ? { prefixes: pfxSub } : {});
-      const kRes = PaniniEngine.deriveKrdanta(node.dhatu, mm.pratyayaId, opts);
+      if (sanSub.length) opts.sanadi = sanSub;
+      const kRes = PaniniEngine.deriveKrdanta(subTargetDhatu, mm.pratyayaId, opts);
       if (kRes.forms.length) word = kRes.forms[0].deva;
     }
     const sutra = mm.pratyayaId === 'lyap' ? '७.१.३७' : (mm.pratyayaId === 'tumun' ? '३.३.१०' : '३.४.२१');
@@ -1931,15 +1944,25 @@ export function recompileGraphToVakya(graph) {
   let primaryRule = '';
   const abhiInfo = abhihitaEntity ? realizedByNodeId.get(abhihitaEntity.id) : null;
 
-  if (pMM.kind === 'tinanta' && PaniniEngine.vidyut && primary.dhatu) {
+  const primaryTargetDhatu = primary.isNamaDhatu && primary.namaStem
+    ? { isNamaDhatu: true, namaStem: primary.namaStem, namaSanadi: primary.namaSanadi || 'kyac' }
+    : primary.dhatu;
+  const primarySanChain = Array.isArray(primary.sanadiChain) && primary.sanadiChain.length
+    ? primary.sanadiChain
+    : ((SANADI_GLOSS.find(s => s.key === (primary.sanadiKey || '')) || {}).sanadi || []);
+  const primarySanLabel = primarySanChain.length
+    ? primarySanChain.map(sid => SANADI_ATOMS.find(a => a.id === sid)?.sa || sid).join('+')
+    : '';
+
+  if (pMM.kind === 'tinanta' && PaniniEngine.vidyut && primaryTargetDhatu) {
     const pur = pMM.abhi === 'bhava' ? 0 : (abhihitaEntity ? getPersonForEntity(abhihitaEntity) : (primary.purusha ?? 0));
     const vac = pMM.abhi === 'bhava' ? 0 : (abhiInfo?.vac ?? primary.vacana ?? 0);
     const sanSpec = SANADI_GLOSS.find(s => s.key === (primary.sanadiKey || '')) || SANADI_GLOSS[0];
-    const effPrayoga = sanSpec.key ? sanSpec.prayoga : pMM.prayoga;
-    const grid = PaniniEngine.deriveTinantaTable(primary.dhatu, {
+    const effPrayoga = (pMM.prayoga === 'Karmani' || pMM.prayoga === 'Bhave') ? pMM.prayoga : (sanSpec.key ? sanSpec.prayoga : pMM.prayoga);
+    const grid = PaniniEngine.deriveTinantaTable(primaryTargetDhatu, {
       lakara: primary.lakara || 'Lat',
       prayoga: effPrayoga,
-      sanadi: sanSpec.sanadi || [],
+      sanadi: primarySanChain,
       prefixes: splitPrefixes(primary.prefix),
       pada: effPrayoga !== 'Kartari' ? 'Atmanepada' : (primary.padaFilter || null),
     });
@@ -1949,19 +1972,23 @@ export function recompileGraphToVakya(graph) {
       const nonTat = opts.find(c => !c.deva.endsWith('तात्'));
       primaryWord = (exactMatch || nonTat || opts[0]).deva;
     }
-    primarySutra = sanSpec.key ? '३.१.२६ / ३.१.७ + ३.४.६९' : (effPrayoga === 'Kartari' ? '१.४.१०१ + ३.४.६९' : '३.१.६७ + १.३.१३');
-    primaryRule = `${pMM.sa}${sanSpec.key ? ' + ' + sanSpec.sa : ''} (${primary.lakara}) — agrees with ${pMM.abhi === 'bhava' ? 'भाव (प्रथम एक.)' : `${abhiInfo?.word || 'अभिहित'} (${PUR_SHORT[pur]} ${VAC_SHORT[vac]})`}`;
+    const sanBadge = primarySanLabel || (sanSpec.key ? sanSpec.sa : '');
+    primarySutra = primary.isNamaDhatu ? '३.१.८ + ३.१.३२' : (sanBadge ? '३.१.३२ सनाद्यन्ता धातवः' : (effPrayoga === 'Kartari' ? '१.४.१०१ + ३.४.६९' : '३.१.६७ + १.३.१३'));
+    primaryRule = `${pMM.sa}${sanBadge ? ' + ' + sanBadge : ''} (${primary.lakara}) — agrees with ${pMM.abhi === 'bhava' ? 'भाव (प्रथम एक.)' : `${abhiInfo?.word || 'अभिहित'} (${PUR_SHORT[pur]} ${VAC_SHORT[vac]})`}`;
     realizedByNodeId.set(primary.id, {
       word: primaryWord,
       pur,
       vac,
-      roleLabel: 'मुख्य-क्रिया (' + pMM.sa + (sanSpec.key ? ' + ' + sanSpec.sa : '') + ')',
+      roleLabel: 'मुख्य-क्रिया (' + pMM.sa + (sanBadge ? ' + ' + sanBadge : '') + ')',
       sutra: primarySutra,
       rule: primaryRule,
     });
-  } else if (pMM.kind === 'krdanta_kriya' && PaniniEngine.vidyut && primary.dhatu && pMM.pratyayaId) {
+  } else if (pMM.kind === 'krdanta_kriya' && PaniniEngine.vidyut && primaryTargetDhatu && pMM.pratyayaId) {
     const pfxP = splitPrefixes(primary.prefix);
-    const kRes = PaniniEngine.deriveKrdanta(primary.dhatu, pMM.pratyayaId, pfxP.length ? { prefixes: pfxP } : {});
+    const kOptsP = {};
+    if (pfxP.length) kOptsP.prefixes = pfxP;
+    if (primarySanChain.length) kOptsP.sanadi = primarySanChain;
+    const kRes = PaniniEngine.deriveKrdanta(primaryTargetDhatu, pMM.pratyayaId, kOptsP);
     // Under ३.४.७० (तयोरेव कृत्यक्तखलर्थाः), when a कृत्य or क्त has NO अभिहित कर्म entity (e.g. मम कर्तव्यम्, मया कर्तव्यम्, तेन पठितव्यम्, बालकेन हसितम्),
     // it is भावे (impersonal) → ALWAYS नित्य-नपुंसकलिङ्ग एकवचनम् ('n', 0), NEVER masculine 'm'!
     const isBhaveKrd = (pMM.abhi === 'bhava') || (!abhiInfo && (KRTYA_MODES.has(primary.manifestMode) || primary.manifestMode === 'krt_kta'));

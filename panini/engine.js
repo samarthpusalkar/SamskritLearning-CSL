@@ -560,6 +560,44 @@ export const SANADI_GLOSS = [
   { key: 'yaNluk', sa: 'यङ्लुक्', en: 'Intensive without य ("intensely ...")', prayoga: 'Kartari', sanadi: ['yaNluk'] },
 ];
 
+// Atomic Sanādi pratyayas for multi-level recursive Dhātu chaining (३.१.३२ सनाद्यन्ता धातवः)
+export const SANADI_ATOMS = [
+  { id: 'Ric',    sa: 'णिच्',    sutra: '३.१.२६', en: 'Causative ("causes to ...")',          wrap: a => `cause to ${a}` },
+  { id: 'san',    sa: 'सन्',     sutra: '३.१.७',  en: 'Desiderative ("desires to ...")',      wrap: a => `desire to ${a}` },
+  { id: 'yaN',    sa: 'यङ्',     sutra: '३.१.२२', en: 'Intensive ("repeatedly/intensely ...")', wrap: a => `repeatedly ${a}` },
+  { id: 'yaNluk', sa: 'यङ्लुक्',  sutra: '२.४.७४', en: 'Intensive without य ("intensely ...")', wrap: a => `intensely ${a}` },
+];
+
+// Denominative (नामधातु) Sanādi pratyayas turning any Prātipadika into a new Dhātu (३.१.८+)
+export const NAMA_SANADI_ATOMS = [
+  { id: 'kyac',   sa: 'क्यच्',   sutra: '३.१.८',  en: 'desire X for oneself / treat as X', wrap: s => `desire ${s} for oneself` },
+  { id: 'kAmyac', sa: 'काम्यच्', sutra: '३.१.९',  en: 'wish for X for oneself',            wrap: s => `wish for ${s}` },
+  { id: 'kyaN',   sa: 'क्यङ्',   sutra: '३.१.११', en: 'behave/act like X',                 wrap: s => `behave like ${s}` },
+  { id: 'Ric',    sa: 'णिच्',    sutra: '३.१.२१', en: 'make into / act as X',              wrap: s => `make into ${s}` },
+];
+
+// Vidyut-verified Taddhita pratyayas for multi-level recursive Prātipadika chaining (१.२.४६ + ४.१.७६+)
+export const TADDHITA_CHAIN_ATOMS = [
+  { id: 'tva',   sa: 'त्व (भावः)',         sutra: '५.१.११९', linga: 'n', en: 'abstract state ("-ness / state of being ...")', wrap: s => `state of being ${s}` },
+  { id: 'tal',   sa: 'तल् (-ता भावः)',     sutra: '५.१.११९', linga: 'f', en: 'abstract state fem. ("-ness / quality of ...")', wrap: s => `quality of ${s}` },
+  { id: 'tarap', sa: 'तरप् (-तर)',        sutra: '५.३.५७',  linga: null, en: 'comparative ("more ...")',                      wrap: s => `more ${s}` },
+  { id: 'tamap', sa: 'तमप् (-तम)',        sutra: '५.३.५५',  linga: null, en: 'superlative ("most ...")',                      wrap: s => `most ${s}` },
+  { id: 'Wak',   sa: 'ठक् (-इक)',         sutra: '४.२.६०',  linga: null, en: 'pertaining to / adept in ("-ic / related to ...")', wrap: s => `related to ${s}` },
+  { id: 'aR',    sa: 'अण् (आदिवृद्धि)',    sutra: '४.१.८३',  linga: null, en: 'descendant / belonging to ("of / from ...")',    wrap: s => `belonging to ${s}` },
+  { id: 'iY',    sa: 'इञ् (अपत्यम्)',     sutra: '४.१.९५',  linga: 'm',  en: 'patronymic ("son/descendant of ...")',           wrap: s => `descendant of ${s}` },
+  { id: 'matup', sa: 'मतुँप् (-मत्/-वत्)', sutra: '५.२.९४',  linga: null, en: 'possessing ("endowed with ...")',                wrap: s => `possessing ${s}` },
+  { id: 'ini~',  sa: 'इनिँ (-इन्)',       sutra: '५.२.११५', linga: null, en: 'possessing ("having ...")',                      wrap: s => `having ${s}` },
+  { id: 'mayaw', sa: 'मयट् (-मय)',        sutra: '४.३.१४३', linga: null, en: 'made of / full of ("consisting of ...")',        wrap: s => `full of ${s}` },
+  { id: 'ka',    sa: 'क (स्वार्थे/अल्पे)', sutra: '५.३.७०',  linga: null, en: 'diminutive / affectionate ("little / dear ...")', wrap: s => `little ${s}` },
+];
+
+export const SAMASA_CHAIN_TYPES = [
+  { id: 'tatpuruza',   sa: 'तत्पुरुषः',  en: 'Determinative (X of/in/by Y)' },
+  { id: 'karmaDAraya', sa: 'कर्मधारयः', en: 'Appositional / Descriptive (adj + noun)' },
+  { id: 'dvandva',     sa: 'द्वन्द्वः',   en: 'Copulative (X and Y)' },
+  { id: 'bahuvrIhi',   sa: 'बहुव्रीहिः', en: 'Possessive exocentric (one whose ...)' },
+];
+
 export const KRT_SEMANTIC_GLOSS = {
   trch:    { sa: 'तृच्',     abhi: 'कर्ता',      en: 'agent / habitual doer ("one who ...")',          tpl: v => `one who ${v}` },
   nvul:    { sa: 'ण्वुल्',    abhi: 'कर्ता',      en: 'agent / doer ("one who ...")',                   tpl: v => `one who ${v}` },
@@ -826,15 +864,39 @@ class PaniniEngineImpl {
       if (upInfo && upInfo.slp1) {
         chain.push({ tag: 'उपसर्ग', sa: upInfo.deva, en: upInfo.en || 'verbal prefix' });
       }
-      if (d) {
-        chain.push({ tag: 'धातु', sa: d.r + ' (' + (d.ar || '') + ')', en: baseEn || 'verbal root' });
+      const isNama = !!spec.namaStem;
+      let action = '';
+      if (isNama) {
+        const nsMeta = NAMA_SANADI_ATOMS.find(x => x.id === spec.namaSanadi) || NAMA_SANADI_ATOMS[0];
+        const stemEnClean = (spec.customEn || '').trim() || this.getWordEnglish(spec.namaStem) || spec.namaStem;
+        chain.push({ tag: 'नामधातु', sa: `${spec.namaStem} + ${nsMeta.sa}`, en: nsMeta.wrap(stemEnClean.split(',')[0].trim()) });
+        action = nsMeta.wrap(stemEnClean.split(',')[0].trim());
+      } else {
+        if (d) {
+          chain.push({ tag: 'धातु', sa: d.r + ' (' + (d.ar || '') + ')', en: baseEn || 'verbal root' });
+        }
+        action = joinVerbUp(verbShort, upDir);
       }
 
-      const sanInfo = SANADI_GLOSS.find(s => s.key === (spec.sanadiKey || '')) || SANADI_GLOSS[0];
-      if (sanInfo && sanInfo.key) {
-        chain.push({ tag: 'यक्/सनादि', sa: sanInfo.sa, en: sanInfo.en });
-      } else if (spec.prayoga === 'Karmani' || spec.prayoga === 'Bhave') {
-        chain.push({ tag: 'प्रयोग', sa: spec.prayoga === 'Karmani' ? 'कर्मणि (यक्)' : 'भावे (यक्)', en: spec.prayoga === 'Karmani' ? 'passive voice ("is ...ed")' : 'impersonal voice' });
+      const sanChainArr = Array.isArray(spec.sanadiChain) && spec.sanadiChain.length
+        ? spec.sanadiChain
+        : ((SANADI_GLOSS.find(s => s.key === (spec.sanadiKey || '')) || {}).sanadi || []);
+
+      if (sanChainArr.length) {
+        for (const sid of sanChainArr) {
+          const atom = SANADI_ATOMS.find(a => a.id === sid);
+          if (atom) {
+            chain.push({ tag: 'सनादि', sa: atom.sa + ' (' + atom.sutra + ')', en: atom.en });
+            action = atom.wrap(action);
+          }
+        }
+      }
+      if (spec.sanadiKey === 'yak' || spec.sanadiKey === 'nic_yak' || spec.prayoga === 'Karmani') {
+        chain.push({ tag: 'प्रयोग', sa: 'कर्मणि (यक्)', en: 'passive voice ("be ...ed")' });
+        action = `be ${action} (passive)`;
+      } else if (spec.prayoga === 'Bhave') {
+        chain.push({ tag: 'प्रयोग', sa: 'भावे (यक्)', en: 'impersonal voice' });
+        action = `it is ${action} (impersonal)`;
       }
 
       const lakInfo = LAKARA_ENGLISH[spec.lakara || 'Lat'] || LAKARA_ENGLISH.Lat;
@@ -844,15 +906,6 @@ class PaniniEngineImpl {
       const purSa = ['प्रथम', 'मध्यम', 'उत्तम'][pur] + ' ' + VAC_SA[vac];
       chain.push({ tag: 'लकार/तिङ्', sa: lakInfo.sa + ' • ' + purSa, en: `${lakInfo.en} (${subj})` });
 
-      // Compose natural final English gloss
-      let action = joinVerbUp(verbShort, upDir);
-      if (spec.sanadiKey === 'nic') action = `cause to ${action}`;
-      else if (spec.sanadiKey === 'nic_yak') action = `be caused to ${action}`;
-      else if (spec.sanadiKey === 'san') action = `desire to ${action}`;
-      else if (spec.sanadiKey === 'yaN' || spec.sanadiKey === 'yaNluk') action = `repeatedly ${action}`;
-      else if (spec.sanadiKey === 'yak' || spec.prayoga === 'Karmani') action = `be ${action} (passive)`;
-      else if (spec.prayoga === 'Bhave') action = `it is ${action} (impersonal)`;
-
       let finalEn = '';
       if (spec.lakara === 'Lot') finalEn = `${pur === 1 ? '' : subj + ' — '}${action}! (${lakInfo.en})`;
       else if (lakInfo.cue) finalEn = `${subj} ${lakInfo.cue} ${action}`;
@@ -861,7 +914,7 @@ class PaniniEngineImpl {
       return {
         baseEn,
         prefixEn: upInfo?.en || '',
-        pratyayaEn: sanInfo?.key ? `${sanInfo.sa}: ${sanInfo.en}` : `${lakInfo.sa}: ${lakInfo.en}`,
+        pratyayaEn: sanChainArr.length ? sanChainArr.map(s => SANADI_ATOMS.find(a => a.id === s)?.sa || s).join(' + ') : `${lakInfo.sa}: ${lakInfo.en}`,
         contextEn: `${lakInfo.sa} • ${purSa}`,
         finalEn,
         chain,
@@ -885,8 +938,16 @@ class PaniniEngineImpl {
       if (d) {
         chain.push({ tag: 'धातु', sa: d.r + (d.ar ? ' (' + d.ar + ')' : ''), en: d.en || d.ar || '' });
       }
-      const verbShort = cleanVerbPhrase(d?.en || d?.ar || '');
-      const verbWithUp = joinVerbUp(verbShort, upDir);
+      let verbWithUp = joinVerbUp(cleanVerbPhrase(d?.en || d?.ar || ''), upDir);
+      if (Array.isArray(spec.sanadiChain) && spec.sanadiChain.length) {
+        for (const sid of spec.sanadiChain) {
+          const atom = SANADI_ATOMS.find(a => a.id === sid);
+          if (atom) {
+            chain.push({ tag: 'सनादि', sa: atom.sa, en: atom.en });
+            verbWithUp = atom.wrap(verbWithUp);
+          }
+        }
+      }
       if (krtMeta) {
         chain.push({ tag: 'कृत्-प्रत्यय', sa: krtMeta.sa + ' [' + krtMeta.abhi + ']', en: krtMeta.en });
         stemCoreEn = rawWordEn || krtMeta.tpl(verbWithUp);
@@ -896,6 +957,30 @@ class PaniniEngineImpl {
     } else if (stem) {
       chain.push({ tag: spec.isAvyaya ? 'अव्यय' : 'प्रातिपदिक', sa: stem, en: baseEn || '(enter custom English gloss)' });
       stemCoreEn = baseEn || stem;
+    }
+
+    // Compose recursive Prātipadika chain stages (तद्धित / स्त्री-प्रत्यय / समास)
+    if (Array.isArray(spec.pratChain) && spec.pratChain.length) {
+      for (const st of spec.pratChain) {
+        if (st.type === 'taddhita') {
+          const ta = TADDHITA_CHAIN_ATOMS.find(x => x.id === st.pratyaya);
+          if (ta) {
+            chain.push({ tag: 'तद्धित', sa: ta.sa, en: ta.en });
+            stemCoreEn = ta.wrap((stemCoreEn || stem || 'base').split(';')[0].trim());
+          }
+        } else if (st.type === 'stri') {
+          chain.push({ tag: 'स्त्री-प्रत्यय', sa: 'टाप् / ङीप् (४.१.३)', en: 'feminine stem' });
+          stemCoreEn = `female ${((stemCoreEn || stem || '').split(';')[0].trim())}`;
+        } else if (st.type === 'samasa_pre' || st.type === 'samasa_post') {
+          const otherClean = (st.otherStem || '').trim();
+          const otherEn = this.getWordEnglish(otherClean) || otherClean;
+          const sMeta = SAMASA_CHAIN_TYPES.find(x => x.id === st.samasaType) || SAMASA_CHAIN_TYPES[0];
+          chain.push({ tag: 'समास', sa: `${sMeta.sa} (${otherClean})`, en: sMeta.en });
+          const curShort = (stemCoreEn || stem || '').split(';')[0].trim();
+          const othShort = (otherEn || '').split(',')[0].trim();
+          stemCoreEn = st.type === 'samasa_pre' ? `${othShort}-${curShort}` : `${curShort}-${othShort}`;
+        }
+      }
     }
 
     if (spec.isAvyaya || (krtMeta && krtMeta.abhi.includes('अव्यय'))) {
@@ -1800,7 +1885,298 @@ class PaniniEngineImpl {
   }
 
   /**
+   * Build a Vidyut WASM dhatu spec from either an Aupadeśika Dhātu object OR a Nāma-Dhātu spec
+   * ({ isNamaDhatu: true, namaStem: 'पुत्र', namaSanadi: 'kyac' }).
+   */
+  _buildVidyutDhatu(dhatuOrNama, { sanadi = [], prefixes = [] } = {}) {
+    const cleanSan = (sanadi || []).map(s => (typeof s === 'string' ? Sanadi[s] : s)).filter(x => x !== undefined);
+    const cleanPfx = (prefixes || []).flatMap(p => String(p).split(',').map(x => x.trim()).filter(Boolean));
+    if (dhatuOrNama && dhatuOrNama.isNamaDhatu) {
+      const rawStem = (dhatuOrNama.namaStem || '').trim();
+      if (!rawStem) return null;
+      const slp = isDevanagari(rawStem) ? devaToSlp1(rawStem) : rawStem;
+      const ns = dhatuOrNama.namaSanadi ? Sanadi[dhatuOrNama.namaSanadi] : undefined;
+      return {
+        pratipadika: { basic: slp },
+        namaSanadi: ns !== undefined ? ns : Sanadi.kyac,
+        sanadi: cleanSan,
+        prefixes: cleanPfx,
+      };
+    }
+    if (!dhatuOrNama) return null;
+    const gana = GANA_ENUM[dhatuOrNama.g];
+    if (gana === undefined) return null;
+    return {
+      aupadeshika: dhatuOrNama.a,
+      gana,
+      sanadi: cleanSan,
+      prefixes: cleanPfx,
+    };
+  }
+
+  /**
+   * Derive every intermediate Atideśika Dhātu stem along a recursive Sanādi chain (३.१.३२ सनाद्यन्ता धातवः):
+   *   Level 0: Base root (e.g. पठ्) or Nāma-Dhātu (पुत्र + क्यच् -> पुत्रीय)
+   *   Level 1: + णिच् -> पाठि
+   *   Level 2: + सन्  -> पिपाठयिष
+   *   Level 3: + णिच् -> पिपाठयिषयि ...
+   */
+  deriveDhatuChainStages(dhatuOrNama, sanadiChain = [], prefixes = []) {
+    if (!this.vidyut || !dhatuOrNama) return [];
+    const stages = [];
+    const chain = (sanadiChain || []).filter(Boolean);
+    for (let i = 0; i <= chain.length; i++) {
+      const subChain = chain.slice(0, i);
+      const dSpec = this._buildVidyutDhatu(dhatuOrNama, { sanadi: subChain, prefixes });
+      if (!dSpec) continue;
+      let forms = [];
+      try {
+        const raw = this.vidyut.deriveDhatus(dSpec) || [];
+        const seen = new Set();
+        for (const p of raw) {
+          const deva = slp1ToDeva(p.text);
+          if (!deva || seen.has(deva)) continue;
+          seen.add(deva);
+          forms.push({ slp1: p.text, deva, steps: this._formatSteps(p.history) });
+        }
+      } catch (_) {
+        forms = [];
+      }
+      const addedId = i > 0 ? chain[i - 1] : null;
+      const atom = addedId ? SANADI_ATOMS.find(a => a.id === addedId) : null;
+      const baseLabel = dhatuOrNama.isNamaDhatu
+        ? `${dhatuOrNama.namaStem} + ${(NAMA_SANADI_ATOMS.find(x => x.id === dhatuOrNama.namaSanadi) || NAMA_SANADI_ATOMS[0]).sa}`
+        : `${dhatuOrNama.r} (${dhatuOrNama.ad})`;
+      stages.push({
+        level: i,
+        tag: i === 0 ? (dhatuOrNama.isNamaDhatu ? 'नामधातु (३.१.८)' : 'औपदेशिक धातु') : `आतिदेशिक धातु #${i} (+ ${atom ? atom.sa : addedId})`,
+        pratyayaId: addedId,
+        pratyayaSa: atom ? atom.sa : (dhatuOrNama.isNamaDhatu ? (NAMA_SANADI_ATOMS.find(x => x.id === dhatuOrNama.namaSanadi)?.sa || 'क्यच्') : ''),
+        sutra: atom ? atom.sutra : (dhatuOrNama.isNamaDhatu ? '३.१.८ + ३.१.३२' : '१.३.१'),
+        label: i === 0 ? baseLabel : `+ ${atom ? atom.sa : addedId}`,
+        stemDeva: forms[0]?.deva || (i === 0 ? (dhatuOrNama.r || dhatuOrNama.namaStem || '') : '—'),
+        stemSlp1: forms[0]?.slp1 || '',
+        forms,
+      });
+    }
+    return stages;
+  }
+
+  /**
+   * Recursive Prātipadika-to-Subanta Chain Compiler (१.२.४६ कृत्तद्धितसमासाश्च) via Vidyut Lisp AST:
+   * Supports arbitrary nesting of:
+   *   Base (Plain Prātipadika OR Multi-Sanādi Kṛdanta)
+   *     -> Taddhita (त्व, तल्, तरप्, तमप्, ठक्, अण्, इञ्, मतुँप्, इनिँ, मयट्, क)
+   *     -> Strī-Pratyaya (टाप्/ङीप्/ङीष् via Vidyut strI)
+   *     -> Samāsa (prepend Pūrvapada or append Uttarapada)
+   *   -> Final 8x3 Subanta declension table WITH full Aṣṭādhyāyī Prakriyā steps!
+   */
+  derivePratipadikaChain(baseSpec, stages = [], { linga = 'm', includeSambodhana = true } = {}) {
+    if (!this.vidyut || !baseSpec) return { stageResults: [], finalStemDeva: '', finalStemSlp1: '', finalLinga: linga, grid: null, lispExpr: '' };
+
+    const GANA_LISP = {
+      1: 'BvAdi', 2: 'adAdi', 3: 'juhotyAdi', 4: 'divAdi', 5: 'svAdi',
+      6: 'tudAdi', 7: 'ruDAdi', 8: 'tanAdi', 9: 'kryAdi', 10: 'curAdi',
+    };
+    const LINGA_LISP = { m: 'puM', f: 'strI', n: 'napuMsaka' };
+
+    const toSlpClean = (s) => {
+      const t = (s || '').trim();
+      return isDevanagari(t) ? devaToSlp1(t) : t;
+    };
+
+    // 1. Build Stage 0 Lisp expression
+    let expr = '';
+    let baseStemDeva = '';
+    let baseStemSlp1 = '';
+    let curLinga = linga || 'm';
+    const stageResults = [];
+
+    if (baseSpec.kind === 'krdanta' && baseSpec.dhatu) {
+      const d = baseSpec.dhatu;
+      const gName = GANA_LISP[d.g] || 'BvAdi';
+      const pfxArr = (baseSpec.prefixes || []).flatMap(p => String(p).split(',').map(x => x.trim()).filter(Boolean));
+      const sanArr = (baseSpec.sanadiChain || []).filter(Boolean);
+      const kSpec = PRATYAYA_VIDYUT_MAP[baseSpec.krtId];
+      const krtLisp = kSpec?.krt || 'kta';
+      let dExpr = `(:DAtu (${d.a} ${gName})`;
+      if (pfxArr.length) dExpr += ` (upasarga ${pfxArr.join(' ')})`;
+      if (sanArr.length) dExpr += ` (sanAdi ${sanArr.join(' ')})`;
+      dExpr += ')';
+      expr = `(:kft ${dExpr} ${krtLisp})`;
+      // Evaluate base krdanta stem
+      const kEval = this.deriveKrdanta(d, baseSpec.krtId, { prefixes: pfxArr, sanadi: sanArr });
+      baseStemDeva = kEval.forms?.[0]?.deva || d.r;
+      baseStemSlp1 = kEval.forms?.[0]?.slp1 || toSlpClean(baseStemDeva);
+      stageResults.push({
+        level: 0,
+        tag: 'कृदन्त-प्रातिपदिक (१.२.४६)',
+        pratyayaSa: (KRT_SEMANTIC_GLOSS[baseSpec.krtId]?.sa || baseSpec.krtId),
+        stemDeva: baseStemDeva,
+        stemSlp1: baseStemSlp1,
+        lispExpr: expr,
+        steps: kEval.forms?.[0]?.steps || [],
+        ok: !!kEval.forms?.length,
+      });
+    } else {
+      const raw = (baseSpec.stem || '').trim();
+      baseStemSlp1 = toSlpClean(raw);
+      baseStemDeva = isDevanagari(raw) ? raw : slp1ToDeva(baseStemSlp1);
+      if (curLinga === 'f' && (baseStemSlp1.endsWith('A') || baseStemSlp1.endsWith('I')) && baseStemSlp1.length >= 2) {
+        expr = `(:nyAp ${baseStemSlp1})`;
+      } else {
+        expr = `(:prAtipadika ${baseStemSlp1})`;
+      }
+      stageResults.push({
+        level: 0,
+        tag: 'मूल-प्रातिपदिक (१.२.४५)',
+        pratyayaSa: '',
+        stemDeva: baseStemDeva,
+        stemSlp1: baseStemSlp1,
+        lispExpr: expr,
+        steps: [],
+        ok: !!baseStemSlp1,
+      });
+    }
+
+    // 2. Apply each recursive stage borrowing the exact Lisp AST of the previous stage!
+    let curStemSlp1 = baseStemSlp1;
+    let curStemDeva = baseStemDeva;
+    let lispHealthy = !!curStemSlp1;
+
+    for (let i = 0; i < (stages || []).length; i++) {
+      const st = stages[i];
+      let nextExpr = '';
+      let evalCmd = '';
+      let tag = '';
+      let pSa = '';
+
+      if (st.type === 'taddhita') {
+        const ta = TADDHITA_CHAIN_ATOMS.find(x => x.id === st.pratyaya) || TADDHITA_CHAIN_ATOMS[0];
+        nextExpr = `(:tadDita ${expr} ${ta.id})`;
+        evalCmd = `(tadDita ${expr} ${ta.id})`;
+        tag = `तद्धितान्त #${i + 1} (${ta.sutra})`;
+        pSa = ta.sa;
+        if (ta.linga) curLinga = ta.linga;
+      } else if (st.type === 'stri') {
+        nextExpr = `(:strI ${expr})`;
+        evalCmd = `(strI ${expr})`;
+        tag = `स्त्री-प्रत्यय #${i + 1} (४.१.३)`;
+        pSa = 'टाप्/ङीप्';
+        curLinga = 'f';
+      } else if (st.type === 'samasa_pre' || st.type === 'samasa_post') {
+        const otherSlp = toSlpClean(st.otherStem || '');
+        if (!otherSlp) continue;
+        const sType = st.samasaType || 'tatpuruza';
+        const sMeta = SAMASA_CHAIN_TYPES.find(x => x.id === sType) || SAMASA_CHAIN_TYPES[0];
+        const vibNum = Math.min(7, Math.max(1, Number(st.vibhakti || (sType === 'tatpuruza' ? 6 : 1))));
+        const otherSup = `(:sup (:prAtipadika ${otherSlp}) puM ${st.type === 'samasa_pre' ? vibNum : 1} 1)`;
+        const selfSup = `(:sup ${expr} ${LINGA_LISP[curLinga] || 'puM'} ${st.type === 'samasa_post' ? vibNum : 1} 1)`;
+        const argsStr = st.type === 'samasa_pre' ? `${otherSup} ${selfSup}` : `${selfSup} ${otherSup}`;
+        nextExpr = `(:samAsa ${sType} ${argsStr})`;
+        evalCmd = `(samAsa ${sType} ${argsStr})`;
+        tag = `समास #${i + 1} (${sMeta.sa})`;
+        pSa = (st.type === 'samasa_pre' ? `${slp1ToDeva(otherSlp)} + ` : `+ ${slp1ToDeva(otherSlp)}`);
+      } else {
+        continue;
+      }
+
+      let derivedSlp = '';
+      let derivedSteps = [];
+      let ok = false;
+      if (lispHealthy && evalCmd) {
+        try {
+          const res = this.vidyut.evaluateLisp(evalCmd);
+          const derivs = res?.blocks?.[0]?.sections?.[0]?.derivations || [];
+          if (!res?.error && derivs.length) {
+            derivedSlp = derivs[0].text;
+            derivedSteps = this._formatSteps(derivs[0].history);
+            ok = true;
+          }
+        } catch (_) {}
+      }
+
+      if (ok && derivedSlp) {
+        expr = nextExpr;
+        curStemSlp1 = derivedSlp;
+        curStemDeva = slp1ToDeva(derivedSlp);
+      } else {
+        // Graceful fallback if a rare nested combo isn't covered by Vidyut's Lisp rules: keep stem chain moving!
+        lispHealthy = false;
+        if (st.type === 'samasa_pre') curStemSlp1 = toSlpClean(st.otherStem || '') + curStemSlp1;
+        else if (st.type === 'samasa_post') curStemSlp1 = curStemSlp1 + toSlpClean(st.otherStem || '');
+        else if (st.type === 'taddhita') {
+          const sufMap = { tva: 'tva', tal: 'tA', tarap: 'tara', tamap: 'tama', mayaw: 'maya', ka: 'ka', matup: 'mat', 'ini~': 'in' };
+          curStemSlp1 = curStemSlp1 + (sufMap[st.pratyaya] || '');
+        } else if (st.type === 'stri') {
+          curStemSlp1 = curStemSlp1.endsWith('a') ? curStemSlp1.slice(0, -1) + 'A' : (curStemSlp1 + 'I');
+        }
+        curStemDeva = slp1ToDeva(curStemSlp1);
+        expr = (curLinga === 'f' && (curStemSlp1.endsWith('A') || curStemSlp1.endsWith('I'))) ? `(:nyAp ${curStemSlp1})` : `(:prAtipadika ${curStemSlp1})`;
+      }
+
+      stageResults.push({
+        level: i + 1,
+        tag,
+        pratyayaSa: pSa,
+        stemDeva: curStemDeva,
+        stemSlp1: curStemSlp1,
+        lispExpr: expr,
+        steps: derivedSteps,
+        ok,
+      });
+    }
+
+    // 3. Derive final 8x3 Subanta declension grid with full Prakriyā steps!
+    let grid = null;
+    const finalLinga = curLinga || linga || 'm';
+    if (lispHealthy && (stages || []).length > 0) {
+      try {
+        const supRes = this.vidyut.evaluateLisp(`(sup ${expr} ${LINGA_LISP[finalLinga] || 'puM'})`);
+        const tbl = supRes?.blocks?.[0]?.sections?.[0]?.table;
+        if (!supRes?.error && tbl && Array.isArray(tbl.derivations) && tbl.derivations.length) {
+          const maxRows = includeSambodhana ? Math.min(8, tbl.derivations.length) : Math.min(7, tbl.derivations.length);
+          const rows = [];
+          let any = false;
+          for (let ri = 0; ri < maxRows; ri++) {
+            const row = [];
+            for (let ci = 0; ci < 3; ci++) {
+              const rawCell = tbl.derivations[ri]?.[ci] || [];
+              const seen = new Set();
+              const cells = [];
+              for (const p of rawCell) {
+                const deva = slp1ToDeva(p.text);
+                if (!deva || seen.has(deva)) continue;
+                seen.add(deva);
+                cells.push({ slp1: p.text, deva, steps: this._formatSteps(p.history) });
+              }
+              if (cells.length) any = true;
+              row.push(cells);
+            }
+            rows.push(row);
+          }
+          if (any) grid = rows;
+        }
+      } catch (_) {}
+    }
+
+    if (!grid && curStemDeva) {
+      grid = this.deriveSubantaTableWithSteps({ basic: curStemDeva }, finalLinga, { includeSambodhana });
+    }
+
+    return {
+      stageResults,
+      finalStemDeva: curStemDeva,
+      finalStemSlp1: curStemSlp1,
+      finalLinga,
+      grid,
+      lispExpr: expr,
+    };
+  }
+
+  /**
    * Derive a full 3x3 Tinanta (Purusha x Vacana) conjugation table with step-by-step Prakriya.
+   * Supports both Aupadeśika Dhātu objects AND Nāma-Dhātu specs ({ isNamaDhatu: true, namaStem, namaSanadi })!
    */
   deriveTinantaTable(dhatuObj, {
     lakara = Lakara.Lat,
@@ -1810,15 +2186,8 @@ class PaniniEngineImpl {
     pada = null,
   } = {}) {
     if (!this.vidyut || !dhatuObj) return null;
-    const gana = GANA_ENUM[dhatuObj.g];
-    if (gana === undefined) return null;
-
-    const dhatu = {
-      aupadeshika: dhatuObj.a,
-      gana,
-      sanadi: (sanadi || []).map(s => (typeof s === 'string' ? Sanadi[s] : s)).filter(x => x !== undefined),
-      prefixes: (prefixes || []).flatMap(p => String(p).split(',').map(x => x.trim()).filter(Boolean)),
-    };
+    const dhatu = this._buildVidyutDhatu(dhatuObj, { sanadi, prefixes });
+    if (!dhatu) return null;
 
     const lakaraVal = typeof lakara === 'string' ? Lakara[lakara] : lakara;
     const prayogaVal = typeof prayoga === 'string' ? Prayoga[prayoga] : prayoga;
@@ -1966,21 +2335,14 @@ class PaniniEngineImpl {
   buildKrdantaArgs(dhatuObj, pratyayaId, opts = {}) {
     const spec = PRATYAYA_VIDYUT_MAP[pratyayaId];
     if (!spec || !dhatuObj) return null;
-    const gana = GANA_ENUM[dhatuObj.g];
-    if (gana === undefined) return null;
-
-    const sanadi = (opts.sanadi || spec.sanadi || []).map(s => Sanadi[s]).filter(x => x !== undefined);
     const rawPrefixes = opts.prefixes !== undefined
       ? opts.prefixes
       : (spec.defaultPrefix ? [spec.defaultPrefix] : []);
-    const prefixes = (rawPrefixes || []).flatMap(p => String(p).split(',').map(x => x.trim()).filter(Boolean));
-
-    const dhatu = {
-      aupadeshika: dhatuObj.a,
-      gana,
-      sanadi,
-      prefixes,
-    };
+    const dhatu = this._buildVidyutDhatu(dhatuObj, {
+      sanadi: opts.sanadi || spec.sanadi || [],
+      prefixes: rawPrefixes,
+    });
+    if (!dhatu) return null;
 
     const args = { dhatu };
     if (spec.unadi && Unadi[spec.unadi] !== undefined) {
