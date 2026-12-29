@@ -12,7 +12,7 @@
  *     Samasa Macro->Case INV-20..22 mask, 1.4.105 Adhyahara, Ambiguity Chips)
  */
 
-import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261229o';
+import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261229p';
 
 export const HF_REPO_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/main';
 export const MODEL_VERSION = 'v6.0-rc2';
@@ -280,13 +280,17 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
         const lak = mapLakaraCanon(n.lakara || 'Lat');
         const pur = (n.purusha ?? 0) + 1;
         const vac = (n.vacana ?? 0) + 1;
+        const mapSan = s => { const u = String(s).toUpperCase(); return u === 'RIC' ? 'NIC' : u; };
+        const sanArr = Array.isArray(n.sanadiChain) && n.sanadiChain.length
+          ? n.sanadiChain.map(mapSan)
+          : (n.sanadi ? [mapSan(n.sanadi)] : []);
         cands.push({
           candidate_id: 'C0',
           pada_kind: 'TINANTA',
           _vakyaCandIdx: n.selectedKriyaIdx ?? 0,
           tinanta: {
             dhatu_id: dhatuId, upasargas_slp1: upas, derivation_origin: 'AUPADESHIKA',
-            sanadi_chain: n.sanadi ? [n.sanadi] : [], yak_flag: abh !== 'KARTA',
+            sanadi_chain: sanArr, yak_flag: abh !== 'KARTA',
             padi, karmakatva: karm, lakara: lak, purusha: pur, vacana: vac, abhihita_slot: abh,
           },
         });
@@ -299,7 +303,7 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
             _vakyaCandIdx: -1,
             tinanta: {
               dhatu_id: dhatuId, upasargas_slp1: upas, derivation_origin: 'AUPADESHIKA',
-              sanadi_chain: n.sanadi ? [n.sanadi] : [], yak_flag: true,
+              sanadi_chain: sanArr, yak_flag: true,
               padi: 'A', karmakatva: karm, lakara: lak, purusha: 1, vacana: 1, abhihita_slot: altAbh,
             },
           });

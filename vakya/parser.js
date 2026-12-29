@@ -20,7 +20,7 @@ import {
   devaToSlp1,
   isDevanagari,
   romanToSlp1Candidates,
-} from '../panini/engine.js?v=20261229o';
+} from '../panini/engine.js?v=20261229p';
 
 export const VIB_SHORT = ['प्रथमा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'षष्ठी', 'सप्तमी', 'सम्बोधनम्'];
 export const VAC_SHORT = ['एक.', 'द्वि.', 'बहु.'];
@@ -1055,6 +1055,7 @@ export function parseVakyaToGraph(rawText) {
         dhatu: k0.dhatu,
         lakara: k0.lakara || 'Lat',
         prefix: k0.prefix || '',
+        sanadiChain: k0.sanadi || [],
         padaFilter: (k0.prayoga === 'Kartari' && k0.dhatu?.p === 'U' && isParasmaiSurface) ? 'Parasmaipada' : '',
         purusha: k0.purusha || 0,
         vacana: k0.vacana || 0,
@@ -1095,6 +1096,22 @@ export function parseVakyaToGraph(rawText) {
           selectedKriyaIdx: 0, candidates: analyzeSubanta(c.tok), selectedCandidateIdx: 0, userOverriddenMorph: false,
         };
       }
+    }
+
+    // Correlative / Subordinate finite Tiṅanta clause (e.g. यः पठति सः जानाति, यदि वृष्टिः भवति तर्हि सस्यं वर्धते)
+    if (c.type === 'tinanta' && c.tinHits?.length) {
+      const k0 = c.tinHits[0];
+      const mKey = k0.prayoga === 'Karmani' ? 'tin_karmani' : (k0.prayoga === 'Bhave' ? 'tin_bhave' : 'tin_kartari');
+      const isParasmaiSurface = /(ति|तः|न्ति|सि|थः|थ|मि|वः|मः|तु|ताम्|न्तु|त्|न्)$/.test(c.norm);
+      return {
+        id, surface: c.tok, norm: c.norm, role: 'kriya', kriyaRole: 'sub', isSubClauseTinanta: true,
+        manifestMode: mKey, dhatu: k0.dhatu, lakara: k0.lakara || 'Lat', prefix: k0.prefix || '',
+        sanadiChain: k0.sanadi || [],
+        padaFilter: (k0.prayoga === 'Kartari' && k0.dhatu?.p === 'U' && isParasmaiSurface) ? 'Parasmaipada' : '',
+        purusha: k0.purusha || 0, vacana: k0.vacana || 0,
+        kriyaCandidates: c.tinHits, selectedKriyaIdx: 0,
+        candidates: [], selectedCandidateIdx: 0, userOverriddenMorph: false,
+      };
     }
 
     // सति-सप्तमी (२.३.३७ यस्य च भावेन भावलक्षणम्): non-primary क्त in सप्तमी paired with a सप्तमी subject/object (e.g. चित्रकूटं गते रामे ... जगाम)
@@ -1345,6 +1362,16 @@ export function parseVakyaToGraph(rawText) {
       }
       continue;
     }
+    if (sk.isSubClauseTinanta) {
+      const hasCond = nodes.some(x => x.role === 'avyaya' && (x.norm === 'यदि' || x.norm === 'चेत्'));
+      pushEdge(
+        primaryKriya.id, sk.id,
+        hasCond ? 'hetu' : 'sambandha',
+        false,
+        hasCond ? 'यदि–तर्हि हेतु-उपवाक्यम् (Conditional subordinate clause)' : 'यद्–तद् सापेक्ष-उपवाक्यम् (Correlative subordinate clause)'
+      );
+      continue;
+    }
     if (skMM.kind === 'sati_saptami') {
       pushEdge(
         primaryKriya.id, sk.id,
@@ -1399,14 +1426,18 @@ export function parseVakyaToGraph(rawText) {
     ];
     let hostEntity = null;
     if (vk.krdVib !== null && vk.krdVib !== undefined) {
+      // First pass: prefer entities whose CURRENTLY SELECTED (top-ranked) candidate matches (krdVib, krdVac)
+      // (so श्रीरामम् V2/1 beats सर्वसम्पदाम् whose primary candidate is V6/3!)
       hostEntity = orderedEnts.find(ent => {
         const sel = ent.candidates[ent.selectedCandidateIdx];
-        if (sel && sel.vibhakti === vk.krdVib && sel.vacana === vk.krdVac) return true;
-        return ent.candidates.some(c => c.vibhakti === vk.krdVib && c.vacana === vk.krdVac);
+        return sel && sel.vibhakti === vk.krdVib && sel.vacana === vk.krdVac;
       });
-      if (hostEntity) {
-        const matchIdx = hostEntity.candidates.findIndex(c => c.vibhakti === vk.krdVib && c.vacana === vk.krdVac);
-        if (matchIdx !== -1) hostEntity.selectedCandidateIdx = matchIdx;
+      if (!hostEntity) {
+        hostEntity = orderedEnts.find(ent => ent.candidates.some(c => c.vibhakti === vk.krdVib && c.vacana === vk.krdVac));
+        if (hostEntity) {
+          const matchIdx = hostEntity.candidates.findIndex(c => c.vibhakti === vk.krdVib && c.vacana === vk.krdVac);
+          if (matchIdx !== -1) hostEntity.selectedCandidateIdx = matchIdx;
+        }
       }
     }
     hostEntity = hostEntity || orderedEnts[0];
@@ -1436,6 +1467,27 @@ export function parseVakyaToGraph(rawText) {
       }
       const dIn = deduceEdgeForEntity(n, itiInnerKriya, nodes);
       pushEdge(dIn.sourceId || itiInnerKriya.id, n.id, dIn.relation, dIn.isAbhihita, dIn.reason);
+      continue;
+    }
+
+    // Correlative / subordinate finite Tiṅanta scoping: tokens BEFORE an earlier finite Tiṅanta (e.g. यः before पठति,
+    // यदि वृष्टिः before भवति) belong to that subordinate Tiṅanta clause (NOT the main clause verb)!
+    let enclosingSubTin = null;
+    for (let j = i + 1; j < nodes.length; j++) {
+      if (nodes[j].role === 'kriya') {
+        if (nodes[j].isSubClauseTinanta) enclosingSubTin = nodes[j];
+        break;
+      }
+    }
+    if (enclosingSubTin) {
+      const subMM = getManifestMeta(enclosingSubTin.manifestMode);
+      if (n.role === 'entity' && subMM.abhi === 'karta' && cand && cand.vibhakti === 1) {
+        const nomIdx = n.candidates.findIndex(c => c.vibhakti === 0);
+        const subHasNom = nodes.slice(0, nodes.indexOf(enclosingSubTin)).some(x => x.id !== n.id && x.role === 'entity' && x.candidates[x.selectedCandidateIdx]?.vibhakti === 0);
+        if (nomIdx !== -1 && !subHasNom) n.selectedCandidateIdx = nomIdx;
+      }
+      const dSub = deduceEdgeForEntity(n, enclosingSubTin, nodes);
+      pushEdge(dSub.sourceId || enclosingSubTin.id, n.id, dSub.relation, dSub.isAbhihita, dSub.reason);
       continue;
     }
 
@@ -1540,10 +1592,10 @@ export function parseVakyaToGraph(rawText) {
     }
   }
 
-  // Add shared-कर्ता links from समानकर्तृक sub-kriyās (क्त्वा/ल्यप्/तुमुँन्) — NOT सति-सप्तमी or embedded इति clauses!
+  // Add shared-कर्ता links from समानकर्तृक sub-kriyās (क्त्वा/ल्यप्/तुमुँन्) — NOT सति-सप्तमी, embedded इति, or correlative Tiṅanta clauses!
   if (primaryKartaNode) {
     for (const sk of subKriyas) {
-      if (sk.isItiClause || getManifestMeta(sk.manifestMode).kind === 'sati_saptami') continue;
+      if (sk.isItiClause || sk.isSubClauseTinanta || getManifestMeta(sk.manifestMode).kind === 'sati_saptami') continue;
       pushEdge(sk.id, primaryKartaNode.id, 'karta', false, `समानकर्तृकः (Shared कर्ता with ${primaryKriya.surface})`);
     }
   }
@@ -1906,7 +1958,7 @@ export function recompileGraphToVakya(graph) {
     let sutra = '२.३.४६';
     let rule = '';
 
-    const isAbhiHere = (abhihitaEntity && abhihitaEntity.id === node.id) || !!(hostNode?.isItiClause && govEdge?.isAbhihita);
+    const isAbhiHere = (abhihitaEntity && abhihitaEntity.id === node.id) || !!((hostNode?.isItiClause || hostNode?.isSubClauseTinanta) && govEdge?.isAbhihita);
     const isSatiHost = hostNode && hostNode.role === 'kriya' && hostMM.kind === 'sati_saptami';
     const isSatiAbhi = isSatiHost && ((hostMM.abhi === 'karta' && rel === 'karta') || (hostMM.abhi === 'karma' && rel === 'karma'));
 
@@ -2051,7 +2103,7 @@ export function recompileGraphToVakya(graph) {
     const mm = getManifestMeta(node.manifestMode);
     let word = node.surface;
 
-    if (node.isItiClause) {
+    if (node.isItiClause || node.isSubClauseTinanta) {
       const innerAbhiEdge = graph.edges.find(e => e.sourceId === node.id && e.relation === mm.abhi && e.isAbhihita);
       const innerAbhiInfo = innerAbhiEdge ? realizedByNodeId.get(innerAbhiEdge.targetId) : null;
       if (mm.kind === 'tinanta' && PaniniEngine.vidyut && node.dhatu) {
@@ -2059,6 +2111,7 @@ export function recompileGraphToVakya(graph) {
         const vac = innerAbhiInfo?.vac ?? node.vacana ?? 0;
         const grid = PaniniEngine.deriveTinantaTable(node.dhatu, {
           lakara: node.lakara || 'Lat', prayoga: mm.prayoga,
+          sanadi: Array.isArray(node.sanadiChain) ? node.sanadiChain : [],
           prefixes: splitPrefixes(node.prefix),
           pada: mm.prayoga !== 'Kartari' ? 'Atmanepada' : (node.padaFilter || null),
         });
@@ -2080,8 +2133,12 @@ export function recompileGraphToVakya(graph) {
         }
       }
       realizedByNodeId.set(node.id, {
-        word, roleLabel: `इति-उपवाक्यम् (${mm.sa})`, sutra: 'इति-उद्धरणम्',
-        rule: `Embedded clause predicate (${mm.sa}) linked via इति to ${primary.surface}`,
+        word,
+        roleLabel: node.isSubClauseTinanta ? `उपवाक्य-क्रिया (${mm.sa})` : `इति-उपवाक्यम् (${mm.sa})`,
+        sutra: node.isSubClauseTinanta ? 'सापेक्ष-उपवाक्यम्' : 'इति-उद्धरणम्',
+        rule: node.isSubClauseTinanta
+          ? `Subordinate finite clause verb (${mm.sa}) linked to ${primary.surface}`
+          : `Embedded clause predicate (${mm.sa}) linked via इति to ${primary.surface}`,
       });
       continue;
     }

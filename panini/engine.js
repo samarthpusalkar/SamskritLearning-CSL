@@ -1623,6 +1623,13 @@ class PaniniEngineImpl {
       ['atAm', 'Lot', 'Kartari', 0, 0], ['antAm', 'Lot', 'Kartari', 0, 2], ['asva', 'Lot', 'Kartari', 1, 0], ['aDvam', 'Lot', 'Kartari', 1, 2],
       ['et', 'Vidhilin', 'Kartari', 0, 0], ['eyuH', 'Vidhilin', 'Kartari', 0, 2], ['eta', 'Vidhilin', 'Kartari', 0, 0], ['eran', 'Vidhilin', 'Kartari', 0, 2],
       ['syati', 'Lrt', 'Kartari', 0, 0], ['zyati', 'Lrt', 'Kartari', 0, 0], ['isyati', 'Lrt', 'Kartari', 0, 0], ['izyati', 'Lrt', 'Kartari', 0, 0],
+      // Causative (णिच् ३.१.२६ — गमयति, पाचयति, कारयति, पाठयति, दर्शयति, बोधयति, श्रावयति)
+      ['ayati', 'Lat', 'Kartari', 0, 0, true], ['ayanti', 'Lat', 'Kartari', 0, 2, true], ['ayataH', 'Lat', 'Kartari', 0, 1, true],
+      ['ayasi', 'Lat', 'Kartari', 1, 0, true], ['ayAmi', 'Lat', 'Kartari', 2, 0, true],
+      ['ayate', 'Lat', 'Kartari', 0, 0, true], ['ayante', 'Lat', 'Kartari', 0, 2, true],
+      ['ayatu', 'Lot', 'Kartari', 0, 0, true], ['ayantu', 'Lot', 'Kartari', 0, 2, true],
+      ['ayet', 'Vidhilin', 'Kartari', 0, 0, true], ['ayeyuH', 'Vidhilin', 'Kartari', 0, 2, true],
+      ['ayizyati', 'Lrt', 'Kartari', 0, 0, true],
       ['ti', 'Lat', 'Kartari', 0, 0], ['nti', 'Lat', 'Kartari', 0, 2], ['te', 'Lat', 'Kartari', 0, 0], ['nte', 'Lat', 'Kartari', 0, 2],
       ['tAm', 'Lot', 'Kartari', 0, 0], ['ntAm', 'Lot', 'Kartari', 0, 2],
     ];
@@ -1654,12 +1661,26 @@ class PaniniEngineImpl {
     const out = [];
     const seen = new Set();
     for (const sp of splits) {
-      for (const [end, lakara, prayoga, purusha, vacana] of ENDINGS) {
+      for (const [end, lakara, prayoga, purusha, vacana, isNic] of ENDINGS) {
         if (sp.rest.length <= end.length + 1 || !sp.rest.endsWith(end)) continue;
         const rawStem = sp.rest.slice(0, -end.length).replace(/R/g, 'n');
         const stemSlps = [rawStem];
         if (prayoga === 'Karmani' && YAK_STEM_ALIASES[rawStem]) {
           for (const al of YAK_STEM_ALIASES[rawStem]) stemSlps.push(al);
+        }
+        if (isNic) {
+          // Reverse णिच् vṛddhi / guṇa / पुक् (७.२.११५–११६, ७.३.३६): pAc→pac, kAr→kf, BAv→BU, SrAv→Sru, boD→buD, darS→dfS, sTAp→sTA
+          const addS = (s) => { if (s && !stemSlps.includes(s)) stemSlps.push(s); };
+          if (rawStem.includes('A')) addS(rawStem.replace('A', 'a'));
+          if (rawStem.endsWith('Ar')) { addS(rawStem.slice(0, -2) + 'f'); addS(rawStem.slice(0, -2) + 'F'); }
+          if (rawStem.endsWith('ar')) addS(rawStem.slice(0, -2) + 'f');
+          if (rawStem.endsWith('Av')) { addS(rawStem.slice(0, -2) + 'u'); addS(rawStem.slice(0, -2) + 'U'); }
+          if (rawStem.endsWith('Ay')) { addS(rawStem.slice(0, -2) + 'i'); addS(rawStem.slice(0, -2) + 'I'); }
+          if (rawStem.endsWith('Ap')) addS(rawStem.slice(0, -2) + 'A');
+          if (rawStem.includes('o')) addS(rawStem.replace('o', 'u'));
+          if (rawStem.includes('e')) addS(rawStem.replace('e', 'i'));
+          if (rawStem.includes('ar')) addS(rawStem.replace('ar', 'f'));
+          if (rawStem.includes('Ar')) addS(rawStem.replace('Ar', 'f'));
         }
         const candMap = new Map();
         for (const stSlp of stemSlps) {
@@ -1688,9 +1709,9 @@ class PaniniEngineImpl {
           const prayogasToTry = prayoga === 'Karmani'
             ? (d.k === 'A' ? ['Bhave', 'Karmani'] : ['Karmani', 'Bhave'])
             : [prayoga];
-          const sanadisToTry = (prayoga === 'Karmani' && rawStem.endsWith('p') && YAK_STEM_ALIASES[rawStem])
-            ? [['Nic'], []]
-            : [[]];
+          const sanadisToTry = isNic
+            ? [['Ric']]
+            : ((prayoga === 'Karmani' && rawStem.endsWith('p') && YAK_STEM_ALIASES[rawStem]) ? [['Ric'], []] : [[]]);
           for (const prTry of prayogasToTry) {
             for (const sanTry of sanadisToTry) {
               const key = `${d.c}|${lakara}|${prTry}|${purusha}|${vacana}|${sp.prefix}|${sanTry.join(',')}`;
