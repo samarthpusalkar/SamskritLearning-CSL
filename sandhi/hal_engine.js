@@ -28,18 +28,18 @@ export const VARGA_TABLE = [
 ];
 
 export const PRATYAHARA_GLOSSARY = [
-  { id: 'jhal',  sa: 'झल्',  desc: '1st, 2nd, 3rd, 4th stops + श्, ष्, स्, ह् (24 consonants — all except nasals & semivowels)', letters: ['क','ख','ग','घ','च','छ','ज','झ','ट','ठ','ड','ढ','त','थ','द','ध','प','फ','ब','भ','श','ष','स','ह'] },
-  { id: 'jash',  sa: 'जश्',  desc: '3rd voiced unaspirated stops: ग्, ज्, ड्, द्, ब्', letters: ['ग','ज','ड','द','ब'] },
-  { id: 'jhash', sa: 'झश्',  desc: '3rd & 4th voiced stops: ग्/घ्, ज्/झ्, ड्/ढ्, द्/ध्, ब्/भ्', letters: ['ग','घ','ज','झ','ड','ढ','द','ध','ब','भ'] },
-  { id: 'jhay',  sa: 'झय्',  desc: '1st, 2nd, 3rd, 4th stops (20 stops — all Sparśa except 5th nasals)', letters: ['क','ख','ग','घ','च','छ','ज','झ','ट','ठ','ड','ढ','त','थ','द','ध','प','फ','ब','भ'] },
-  { id: 'khar',  sa: 'खर्',  desc: '1st & 2nd voiceless stops + श्, ष्, स् (13 voiceless consonants)', letters: ['क','ख','च','छ','ट','ठ','त','थ','प','फ','श','ष','स'] },
-  { id: 'car',   sa: 'चर्',  desc: '1st voiceless unaspirated stops (क्, च्, ट्, त्, प्) + श्, ष्, स्', letters: ['क','च','ट','त','प','श','ष','स'] },
+  { id: 'jhal',  sa: 'झल्',  desc: 'Cols 1–4 of all 5 vargas (क्..भ्) + श्, ष्, स्, ह् (24 consonants — all except Col-5 nasals & य्/र्/ल्/व्)', letters: ['क','ख','ग','घ','च','छ','ज','झ','ट','ठ','ड','ढ','त','थ','द','ध','प','फ','ब','भ','श','ष','स','ह'] },
+  { id: 'jash',  sa: 'जश्',  desc: 'Col 3 of all 5 vargas: ग्, ज्, ड्, द्, ब्', letters: ['ग','ज','ड','द','ब'] },
+  { id: 'jhash', sa: 'झश्',  desc: 'Cols 3 & 4 of all 5 vargas: ग्/घ्, ज्/झ्, ड्/ढ्, द्/ध्, ब्/भ्', letters: ['ग','घ','ज','झ','ड','ढ','द','ध','ब','भ'] },
+  { id: 'jhay',  sa: 'झय्',  desc: 'Cols 1–4 of all 5 vargas (क्..भ् — all 20 varga letters except Col-5 nasals)', letters: ['क','ख','ग','घ','च','छ','ज','झ','ट','ठ','ड','ढ','त','थ','द','ध','प','फ','ब','भ'] },
+  { id: 'khar',  sa: 'खर्',  desc: 'Cols 1 & 2 of all 5 vargas (क्/ख्..प्/फ्) + श्, ष्, स् (13 hard/unvoiced letters)', letters: ['क','ख','च','छ','ट','ठ','त','थ','प','फ','श','ष','स'] },
+  { id: 'car',   sa: 'चर्',  desc: 'Col 1 of all 5 vargas (क्, च्, ट्, त्, प्) + श्, ष्, स्', letters: ['क','च','ट','त','प','श','ष','स'] },
   { id: 'yar',   sa: 'यर्',  desc: 'ALL consonants EXCEPT ह् (32 consonants)', letters: ['क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स'] },
-  { id: 'yay',   sa: 'यय्',  desc: 'All 25 Sparśa stops/nasals + य्, व्, र्, ल् (all except श्/ष्/स्/ह्)', letters: ['क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व'] },
-  { id: 'shar',  sa: 'शर्',  desc: 'The 3 sibilants: श्, ष्, स्', letters: ['श','ष','स'] },
-  { id: 'chav',  sa: 'छव्',  desc: '1st & 2nd palatal/retroflex/dental stops: च्, छ्, ट्, ठ्, त्, थ्', letters: ['च','छ','ट','ठ','त','थ'] },
-  { id: 'ngam',  sa: 'ङम्',  desc: 'The 3 nasals that double after a short vowel: ङ्, ण्, न्', letters: ['ङ','ण','न'] },
-  { id: 'am',    sa: 'अम्',  desc: 'All vowels + ह्, य्, व्, र्, ल् + all 5 nasals (voiced sonorants)', letters: ['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','ह','य','व','र','ल','ङ','ञ','ण','न','म'] },
+  { id: 'yay',   sa: 'यय्',  desc: 'All 25 varga letters (Cols 1–5) + य्, व्, र्, ल् (all except श्, ष्, स्, ह्)', letters: ['क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व'] },
+  { id: 'shar',  sa: 'शर्',  desc: 'The 3 hissing letters (ऊष्मन्): श्, ष्, स्', letters: ['श','ष','स'] },
+  { id: 'chav',  sa: 'छव्',  desc: 'Cols 1 & 2 of middle 3 vargas (च-ट-त): च्, छ्, ट्, ठ्, त्, थ्', letters: ['च','छ','ट','ठ','त','थ'] },
+  { id: 'ngam',  sa: 'ङम्',  desc: 'The 3 Col-5 nasals that double after a short vowel: ङ्, ण्, न्', letters: ['ङ','ण','न'] },
+  { id: 'am',    sa: 'अम्',  desc: 'All vowels + ह्, य्, व्, र्, ल् + all 5 Col-5 nasals (ङ्, ञ्, ण्, न्, म्)', letters: ['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','ह','य','व','र','ल','ङ','ञ','ण','न','म'] },
 ];
 
 const JHAL  = new Set(PRATYAHARA_GLOSSARY.find(p => p.id === 'jhal').letters);
@@ -118,6 +118,12 @@ export const HAL_RULES = [
       { word: 'तुक्', from: '6.1.71', role: 'result', meaning: '1st: augment त् (kit → attaches at end of short vowel!)' },
       { word: 'संहितायाम्', from: '6.1.72', role: 'scope', meaning: '7th: in close phonetic junction' },
     ],
+    eq: {
+      kind: 'augment',
+      left:   { vib: '6th · HOST', sa: 'ह्रस्वस्य', sub: 'short vowel (अ/इ/उ/ऋ)', from: '6.1.71' },
+      insert: { vib: '1st · INSERT (आगम)', sa: 'तुक् (त् → च्)', sub: 'inserts त्, then 8.4.40 → च्', from: '6.1.71' },
+      right:  { vib: '7th · RIGHT', sa: 'छे', sub: 'छ्' },
+    },
     formula: 'Short Vowel + छ → Short Vowel + त् + छ  (then 8.4.40 त्→च् ⇒ च्छ)',
     condition: 'ANY short vowel (अ, इ, उ, ऋ) immediately followed by छ् (obligatory!)',
     mnemonic: 'Short vowel + छ ALWAYS gets a cushion `च्` (born as `त्` via 6.1.73, then palatalized to `च्` by 8.4.40)! Notice why 6.1.73 sits BEFORE 8.4.40!',
@@ -150,6 +156,14 @@ export const HAL_RULES = [
       { word: 'छे', from: '6.1.73', role: 'right', meaning: '7th: before छ्' },
       { word: 'तुक्', from: '6.1.71', role: 'result', meaning: '1st: augment त् (→ च् by 8.4.40)' },
     ],
+    eq: {
+      kind: 'augment',
+      optional: true,
+      modLabel: 'वा · Optional',
+      left:   { vib: '5th · LEFT', sa: 'पदान्तात् दीर्घात्', sub: 'word-final आ/ई/ऊ/ए/ओ', from: '6.1.75' },
+      insert: { vib: '1st · INSERT (वा)', sa: 'तुक् (त् → च्)', sub: 'optionally inserts च्', from: '6.1.71' },
+      right:  { vib: '7th · RIGHT', sa: 'छे', sub: 'छ्', from: '6.1.73' },
+    },
     formula: 'Padānta Long Vowel + छ → च्छ (or unchanged छ)',
     condition: 'Word-final LONG vowel (आ, ई, ऊ, ए, ओ) before छ् — OPTIONAL! (Except आङ् + माङ् in 6.1.74 which are obligatory: आच्छादयति)',
     mnemonic: 'Short vowel + छ = ALWAYS च्छ (6.1.73). Word-end Long vowel + छ = OPTIONAL च्छ/छ (6.1.76)!',
@@ -171,18 +185,24 @@ export const HAL_RULES = [
     sutra: 'झलां जशोऽन्ते',
     roman: 'jhalāṃ jaśo \'nte',
     nameSa: 'पदान्त-जश्त्वम्',
-    nameEn: 'Word-Final Voicing (Padānta Jaśtva)',
+    nameEn: 'Word-Final Col 1–4 → Col 3 (Padānta Jaśtva)',
     padaccheda: [
-      { sa: 'झलाम्', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of झल् (1st–4th stops + श्/ष्/स्/ह्)' },
-      { sa: 'जशः', caseRole: '1st (Prathamā)', role: 'result', gloss: 'becomes जश् (3rd voiced: ग्, ज्, ड्, द्, ब्)' },
+      { sa: 'झलाम्', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of झल् (Cols 1–4 of क..प + श्/ष्/स्/ह्)' },
+      { sa: 'जशः', caseRole: '1st (Prathamā)', role: 'result', gloss: 'becomes जश् (Col 3: ग्, ज्, ड्, द्, ब्)' },
       { sa: 'अन्ते', caseRole: '7th (Saptamī)', role: 'scope', gloss: 'at the END of a पद' },
     ],
     anuvritti: [
       { word: 'पदस्य', from: '8.1.16', role: 'scope', meaning: '6th: of a complete inflected word (पद)' },
     ],
+    eq: {
+      kind: 'target_place',
+      target: { vib: '6th · TARGET', sa: 'झलाम्', sub: 'Cols 1–4 (क्..भ्) + श्/ष्/स्/ह्' },
+      result: { vib: '1st · RESULT', sa: 'जशः', sub: 'Col 3 (ग्, ज्, ड्, द्, ब्)' },
+      place:  { vib: '7th · PLACE', sa: 'अन्ते (पदस्य)', sub: 'at word-end (before anything!)' },
+    },
     formula: 'Padānta क्/ख्/ग्/घ् → ग् • च्.. → ज् • ट्.. → ड् • त्.. → द् • प्.. → ब्',
-    condition: 'ANY word-final `झल्` fires FIRST in Tripādī (regardless of what follows — even a vowel!). Later 8.4 rules (8.4.40/41/45/55/56) then reshape that 3rd stop if needed!',
-    mnemonic: 'THE MASTER FOUNDATION OF TRIPĀDĪ! Step 1 at almost every consonant word-end: drop `झल्` down to its **3rd voiced letter (`ग्, ज्, ड्, द्, ब्`)**!',
+    condition: 'ANY word-final `झल्` (`6th`, Cols 1–4 + श्/ष्/स्/ह्) at word-end (`7th: अन्ते`) fires FIRST in Tripādī and becomes its **Col 3 letter (`ग्, ज्, ड्, द्, ब्`)** — even before a vowel! Later 8.4 rules then reshape that Col-3 letter if needed.',
+    mnemonic: 'THE MASTER FOUNDATION OF TRIPĀDĪ! Step 1 at almost every consonant word-end: drop `झल्` to its **Col 3 letter (`ग्, ज्, ड्, द्, ब्`)**!',
     trap: 'Even in `सत् + चित् = सच्चित्`, `8.2.39` fires FIRST (`त् → द्`), then `8.4.40` (`द् → ज्`), then `8.4.55` (`ज् → च्`)! Because `8.2.39` precedes `8.4.55`, Tripādī runs top-to-bottom!',
     color: '#1D4ED8',
     bg: '#EFF6FF',
@@ -212,12 +232,18 @@ export const HAL_RULES = [
     ],
     anuvritti: [
       { word: 'रुः', from: '8.3.1', role: 'result', meaning: '1st: becomes रुँ (→ ं + विसर्ग → ंस् via 8.3.34!)' },
-      { word: 'अमि', from: '8.3.3', role: 'right', meaning: '7th: when the छव् letter is followed by अम् (vowel/sonorant)' },
+      { word: 'अमि', from: '8.3.3', role: 'right', meaning: '7th: when the छव् letter is followed by अम् (vowel / ह्-य्-व्-र्-ल् / Col-5 nasal)' },
       { word: 'पदस्य', from: '8.1.16', role: 'scope', meaning: '6th: word-final' },
     ],
+    eq: {
+      kind: 'target_right',
+      target: { vib: '6th · TARGET', sa: 'नः (अप्रशान्)', sub: 'word-final न् (not प्रशान्)' },
+      result: { vib: '1st · RESULT', sa: 'रुः → ंश् / ंष् / ंस्', sub: 'dot (ं) + श्/ष्/स्', from: '8.3.1' },
+      right:  { vib: '7th · RIGHT', sa: 'छवि (+ अमि)', sub: 'च्/छ्, ट्/ठ्, त्/थ् (+ vowel/ह्-य्-र्-ल्-व्-nasal)' },
+    },
     formula: 'Padānta न् + च्/छ् → ंश्च्/ंश्छ् • + ट्/ठ् → ंष्ट्/ंष्ठ् • + त्/थ् → ंस्त्/ंस्थ्',
-    condition: 'Word-final `न्` (except `प्रशान्`) followed by `च्/छ्/ट्/ठ्/त्/थ्` (which itself is followed by vowel/semivowel/nasal `अम्`)!',
-    mnemonic: 'Why do you see `तांश्च` (`तान् + च`) or `भवांश्चरति` (`भवान् + चरति`) everywhere in Sanskrit texts? `न्` splits into **Anusvāra (`ं`) + Sibilant (`श्/ष्/स्`)** via `8.3.7` + `8.3.34` + `8.4.40/41`!',
+    condition: 'Word-final `न्` (`6th`, except `प्रशान्`) followed by `छव्` (`7th`: `च्/छ्`, `ट्/ठ्`, `त्/थ्`, itself followed by `अम्` = vowel / `ह्-य्-व्-र्-ल्` / Col-5 nasal)!',
+    mnemonic: 'Why do you see `तांश्च` (`तान् + च`) or `भवांश्चरति` (`भवान् + चरति`) everywhere? Word-final `न्` splits into **`ं` + `श् / ष् / स्`** via `8.3.7` + `8.3.34` + `8.4.40/41`!',
     trap: 'ONLY triggers before `च्/छ्/ट्/ठ्/त्/थ्` (NEVER before `क्/ख्` or `प्/फ्`!). And `प्रशान्` is explicitly exempted (`प्रशान् तनोति`)!',
     color: '#0F766E',
     bg: '#F0FDFA',
@@ -246,8 +272,14 @@ export const HAL_RULES = [
       { word: 'हलि', from: '8.3.22', role: 'right', meaning: '7th: ONLY when followed by a CONSONANT (हल्)!' },
       { word: 'पदस्य', from: '8.1.16', role: 'scope', meaning: '6th: at word-end' },
     ],
-    formula: 'Padānta म् + ANY Consonant (हल्) → ं (then optionally 5th nasal via 8.4.59!)',
-    condition: 'Word-final `म्` followed by ANY consonant (`हल्`). Later, `8.4.59` optionally turns that `ं` into the next stop\'s homorganic nasal!',
+    eq: {
+      kind: 'target_right',
+      target: { vib: '6th · TARGET', sa: 'मः (पदस्य)', sub: 'word-final म्' },
+      result: { vib: '1st · RESULT', sa: 'अनुस्वारः', sub: 'becomes ं' },
+      right:  { vib: '7th · RIGHT', sa: 'हलि', sub: 'ANY consonant', from: '8.3.22' },
+    },
+    formula: 'Padānta म् + ANY Consonant (हल्) → ं (then optionally Col-5 nasal via 8.4.59!)',
+    condition: 'Word-final `म्` (`6th`) followed by ANY consonant (`7th: हलि`). Later, `8.4.59` optionally turns that `ं` into the Col-5 nasal (`ङ्/ञ्/ण्/न्/म्`) of the following varga letter!',
     mnemonic: '**Consonant ahead → dot on top (`ं`)!** **Vowel or Sentence-end ahead → keep `म्`!** (`हरिं वन्दे` vs `अहमस्मि`!)',
     trap: 'NEVER write `ं` at the end of a sentence (`रामम् ।`) or before a vowel (`अहम् + अस्मि = अहमस्मि`, NOT `अहं अस्मि`)!',
     color: '#0F766E',
@@ -273,16 +305,22 @@ export const HAL_RULES = [
       { sa: 'नः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of न् (and म् via च from 8.3.23!)' },
       { sa: 'च', caseRole: 'Avyaya', role: 'mod', gloss: 'and (pulls down मः + अनुस्वारः from 8.3.23!)' },
       { sa: 'अपदान्तस्य', caseRole: '6th (Ṣaṣṭhī)', role: 'scope', gloss: 'of a NON-word-final (internal) न् / म्!' },
-      { sa: 'झलि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before झल् (1st–4th stops + श्/ष्/स्/ह्)' },
+      { sa: 'झलि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before झल् (Cols 1–4 of क..प + श्/ष्/स्/ह्)' },
     ],
     anuvritti: [
       { word: 'मः', from: '8.3.23', role: 'target', meaning: '6th: internal म् ALSO becomes anusvāra (via च!)' },
       { word: 'अनुस्वारः', from: '8.3.23', role: 'result', meaning: '1st: becomes anusvāra (ं) — then cascades to 8.4.58 if before यय्!' },
     ],
-    formula: 'Internal न्/म् + झल् → ं (stays ं before श्/ष्/स्/ह्; becomes 5th nasal before stops via 8.4.58!)',
-    condition: 'INTERNAL (`अपदान्त`) `न्` or `म्` followed by `झल्` (stops or sibilants). This is the EXACT bridge sūtra that creates internal `ं` before `8.4.58 अनुस्वारस्य ययि परसवर्णः` fires!',
-    mnemonic: '**Why does `गम् + तव्यम्` become `गन्तव्यम्` and `यशान् + सि` become `यशांसि`?** Step 1: `8.3.24` turns internal `म्/न् → ं` (`गंतव्यम्`, `यशांसि`). Step 2: Before a stop (`यय्`), `8.4.58` turns `ं → न्` (`गन्तव्यम्`); before `स्` (NOT in `यय्`), `ं` stays (`यशांसि`)!',
-    trap: 'Compare `8.3.23` (**word-final `म्`** before ANY consonant `हल्`) vs `8.3.24` (**internal `न्` OR `म्`** before `झल्` — NEVER before nasals/semivowels like `य्/व्/र्/ल्`, so `मन्यते` keeps `न्`!).',
+    eq: {
+      kind: 'target_right',
+      target: { vib: '6th · TARGET', sa: 'नः / मः (अपदान्त)', sub: 'internal न् or म् (not word-end)' },
+      result: { vib: '1st · RESULT', sa: 'अनुस्वारः', sub: 'becomes ं (feeds 8.4.58!)', from: '8.3.23' },
+      right:  { vib: '7th · RIGHT', sa: 'झलि', sub: 'Cols 1–4 (क्..भ्) + श्/ष्/स्/ह्' },
+    },
+    formula: 'Internal न्/म् + झल् → ं (stays ं before श्/ष्/स्/ह्; becomes Col-5 nasal before Cols 1–4 via 8.4.58!)',
+    condition: 'INTERNAL (`6th: अपदान्तस्य`) `न्` or `म्` followed by `झल्` (`7th`: Cols 1–4 + `श्/ष्/स्/ह्`). This is the EXACT bridge sūtra that creates internal `ं` before `8.4.58` fires!',
+    mnemonic: '**Why does `गम् + तव्यम्` become `गन्तव्यम्` and `यशान् + सि` become `यशांसि`?** Step 1: `8.3.24` turns internal `म्/न् → ं` (`गंतव्यम्`, `यशांसि`). Step 2: Before a varga letter (`यय्`), `8.4.58` turns `ं → Col-5 न्` (`गन्तव्यम्`); before `स्` (NOT in `यय्`), `ं` stays (`यशांसि`)!',
+    trap: 'Compare `8.3.23` (**word-final `म्`** before ANY consonant `हल्`) vs `8.3.24` (**internal `न्` OR `म्`** before `झल्` — NEVER before Col-5 nasals or `य्/व्/र्/ल्`, so `मन्यते` keeps `न्`!).',
     color: '#0F766E',
     bg: '#F0FDFA',
     examples: [
@@ -302,7 +340,7 @@ export const HAL_RULES = [
     sutra: 'ङ्णोः कुक्टुक् शरि',
     roman: 'ṅṇoḥ kukṭuk śari',
     nameSa: 'कुक्-टुक् आगमः',
-    nameEn: 'Optional k/ṭ Augment after ṅ/ṇ before Sibilant',
+    nameEn: 'Optional k/ṭ Augment after ṅ/ṇ before ś/ṣ/s',
     padaccheda: [
       { sa: 'ङ्णोः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'to padānta ङ् and ण् respectively' },
       { sa: 'कुक्टुक्', caseRole: '1st (Prathamā)', role: 'result', gloss: 'augments क् (after ङ्) and ट् (after ण्)' },
@@ -312,9 +350,17 @@ export const HAL_RULES = [
       { word: 'वा', from: '8.3.26', role: 'mod', meaning: 'optionally!' },
       { word: 'पदस्य', from: '8.1.16', role: 'scope', meaning: '6th: at word-end' },
     ],
+    eq: {
+      kind: 'augment',
+      optional: true,
+      modLabel: 'वा · Optional',
+      left:   { vib: '6th · HOST', sa: 'ङ्णोः (पदस्य)', sub: 'word-final ङ् or ण्' },
+      insert: { vib: '1st · INSERT (वा)', sa: 'कुक् / टुक्', sub: 'क् (after ङ्) / ट् (after ण्)' },
+      right:  { vib: '7th · RIGHT', sa: 'शरि', sub: 'श्, ष्, स्' },
+    },
     formula: 'Padānta ङ् + श्/ष्/स् → ङ्क् + श्/ष्/स् (opt.) • ण् + श्/ष्/स् → ण्ट् + श्/ष्/स् (opt.)',
-    condition: 'Word-final `ङ्` or `ण्` before a sibilant (`शर्` = `श्/ष्/स्`) — OPTIONAL!',
-    mnemonic: 'Velar `ङ्` pops a velar `क्` (`प्राङ् + षष्ठः = प्राङ्क्षष्ठः`); Retroflex `ण्` pops a retroflex `ट्` (`सुगण् + षष्ठः = सुगण्ट्षष्ठः`)!',
+    condition: 'Word-final `ङ्` or `ण्` (`6th`) before `शर्` (`7th`: `श्/ष्/स्`) — OPTIONALLY inserts Col-1 `क्` / `ट्` (`1st`)!',
+    mnemonic: 'क-varga `ङ्` pops Col-1 `क्` (`प्राङ् + षष्ठः = प्राङ्क्षष्ठः`); ट-varga `ण्` pops Col-1 `ट्` (`सुगण् + षष्ठः = सुगण्ट्षष्ठः`)!',
     trap: 'Applies ONLY to `ङ्` and `ण्` (for `न् + स्`, see `8.3.30 नश्च`, which optionally inserts `धुट्/त्` → `सन् + सः = सन्त्सः`!).',
     color: '#0F766E',
     bg: '#F0FDFA',
@@ -343,6 +389,12 @@ export const HAL_RULES = [
     anuvritti: [
       { word: 'पदस्य', from: '8.1.16', role: 'scope', meaning: '6th: word-final ङ्/ण्/न्' },
     ],
+    eq: {
+      kind: 'augment',
+      left:   { vib: '5th · LEFT', sa: 'ह्रस्वात् ङमः', sub: 'short vowel + word-final ङ्/ण्/न्' },
+      insert: { vib: '1st · INSERT (नित्यम्)', sa: 'ङमुट्', sub: 'doubles: ङ् / ण् / न्' },
+      right:  { vib: '7th · RIGHT', sa: 'अचि', sub: 'any vowel (अच्)' },
+    },
     formula: 'Short Vowel + (ङ् / ण् / न्) + Vowel → ङ्ङ / ण्ण / न्न + Vowel',
     condition: 'Word-final `ङ्`, `ण्`, or `न्` preceded by a **SHORT** vowel (`अ, इ, उ, ऋ`), followed by ANY vowel!',
     mnemonic: '**Short-N-Vowel = Double-N!** That\'s why `तस्मिन् + इति = तस्मिन्निति`, `सन् + अच्युतः = सन्नच्युतः`, `प्रत्यङ् + आत्मा = प्रत्यङ्ङात्मा`!',
@@ -375,6 +427,12 @@ export const HAL_RULES = [
     anuvritti: [
       { word: 'संहितायाम्', from: '8.2.108', role: 'scope', meaning: '7th: inside the same pada (also extended to compounds in 8.4.3–13)' },
     ],
+    eq: {
+      kind: 'left_target',
+      left:   { vib: '5th · LEFT', sa: 'रषाभ्याम्', sub: 'र् / ष् (+ ऋ/ॠ)' },
+      target: { vib: '6th · TARGET', sa: 'नः (समानपदे)', sub: 'न् inside same word' },
+      result: { vib: '1st · RESULT', sa: 'णः', sub: 'becomes ण्' },
+    },
     formula: '(र् / ष् / ऋ) + ... + न्  →  ण्  (inside ONE word!)',
     condition: 'Inside a single word (`समानपदे`), dental `न्` following `र्`, `ष्`, or `ऋ/ॠ` (Vārttika `ऋवर्णान्नस्य णत्वं वाच्यम्`) turns into retroflex **`ण्`**!',
     mnemonic: '**Why `रामेण` has `ण्` while `देवेन` has `न्`?** Because `राम` has **`र्`**, triggering `8.4.1`! `देव` has no `र्/ष्/ऋ`, so it stays dental `न्`!',
@@ -408,6 +466,12 @@ export const HAL_RULES = [
       { word: 'णः', from: '8.4.1', role: 'result', meaning: '1st: becomes retroflex ण्' },
       { word: 'समानपदे', from: '8.4.1', role: 'scope', meaning: '7th: inside the same word' },
     ],
+    eq: {
+      kind: 'left_target_right',
+      left:   { vib: '5th · LEFT', sa: 'रषाभ्याम्', sub: 'र् / ष् / ऋ', from: '8.4.1' },
+      target: { vib: '7th · IN-BETWEEN OK', sa: 'अट्-कु-पु-आङ्-नुम्', sub: 'vowels, ह्/य्/व्/र्, क-varga, प-varga, ं', stayOnly: true },
+      right:  { vib: '6th · TARGET → 1st', sa: 'नः → णः', sub: 'न् still turns to ण्!', from: '8.4.1', isTransform: true, resultSa: 'णः', resultSub: 'becomes ण्' },
+    },
     formula: '(र्/ष्/ऋ) + [ONLY vowels, ह्/य्/व्/र्, कवर्ग, पवर्ग, ं] + न्  →  ण्!',
     condition: 'The `र्/ष्` retroflex wave travels cleanly through throat/lip letters (`अट्`, `कवर्ग`, `पवर्ग`), turning a distant `न्` into `ण्` (`रामेण`, `पुष्पेण`, `नारायणः`, `रामाणाम्`, `ग्रहणम्`)!',
     mnemonic: '**Tongue-Free Tunnel!** Throat (`कवर्ग/ह्`), Lips (`पवर्ग/व्`), & Vowels don\'t move the tongue tip, so `र्/ष्` reaches `न्` (`रामेण`, `पुष्पेण`, `नारायणः`)! ANY tongue-tip letter (`च/ट/त-वर्ग`, `श्/स्/ल्`) breaks the wave (`रथेन`, `अर्चना`, `दर्शनेन`)!',
@@ -440,6 +504,14 @@ export const HAL_RULES = [
       { word: 'पूर्वपदात्', from: '8.4.3', role: 'left', meaning: '5th: from a compound\'s 1st word (संहिता inside Samāsa)' },
       { word: 'रषाभ्यां नो णः', from: '8.4.1', role: 'result', meaning: 'र्/ष् turns following न् → ण्' },
     ],
+    eq: {
+      kind: 'left_target',
+      optional: true,
+      modLabel: 'विभाषा · Optional',
+      left:   { vib: '5th · LEFT', sa: 'ओषधि-वनस्पतिभ्यः', sub: 'herb / tree 1st-word with र् / ष्' },
+      target: { vib: '6th · TARGET', sa: 'वनम् (नः)', sub: 'न् of compound 2nd-word वनम्', from: '8.4.4' },
+      result: { vib: '1st · RESULT', sa: 'वणम् (णः)', sub: 'becomes ण् (or stays न्)', from: '8.4.1' },
+    },
     formula: '[Herb / Tree Name with र्/ष्] + वनम्  →  -वणम्  OR  -वनम्  (Optional!)',
     condition: 'A specialized Samāsa Natva rule right inside `8.4.1–13`: after names of herbs (`दूर्वा`, `दर्भ`) or trees (`शिरीष`, `बदरी`) containing `र्/ष्` (without blocking consonants after `र्/ष्`), `वनम्` OPTIONALLY becomes `वणम्`!',
     mnemonic: '**Anuvṛtti Showcase (`8.4.1 → 8.4.3 → 8.4.4 → 8.4.6`):** `8.4.6` only mentions *herbs/trees + optional* because `रषाभ्यां नो णः` flows from `8.4.1`, `पूर्वपदात्` from `8.4.3`, and `वनम्` from `8.4.4`!',
@@ -470,6 +542,14 @@ export const HAL_RULES = [
       { word: 'न', from: '8.4.34', role: 'mod', meaning: 'DOES NOT apply!' },
       { word: 'रषाभ्यां नो णः', from: '8.4.1', role: 'result', meaning: 'Natva (न् → ण्) is BLOCKED at word-end!' },
     ],
+    eq: {
+      kind: 'target_place',
+      blocked: true,
+      modLabel: 'न · BLOCKED (8.4.34)',
+      target: { vib: '6th · TARGET', sa: 'पदान्तस्य नः', sub: 'word-final न् (e.g. रामान्)' },
+      result: { vib: 'न (8.4.34)', sa: 'STAYS न्', sub: 'NO णत्व (never ण्!)', from: '8.4.34' },
+      place:  { vib: '6th · SCOPE', sa: 'पदान्ते', sub: 'at end of a word' },
+    },
     formula: '(र्/ष्) + ... + Word-Final न्  →  STAYS न्! (NEVER ण्!)',
     condition: 'One-word sūtra powered by Anuvṛtti (`न` from `8.4.34` + `रषाभ्यां नो णः` from `8.4.1`): blocks `न् → ण्` whenever `न्` stands at the very end of a word (`पदान्त`)!',
     mnemonic: 'Why is 3rd Sg. `रामेण` (internal `न्` → `ण्`), while 2nd Pl. `रामान्` (`न्` at word-end) stays dental **`न्`**? **`पदान्तस्य (8.4.37)` blocks Natva at word-end!**',
@@ -500,6 +580,12 @@ export const HAL_RULES = [
     anuvritti: [
       { word: 'संहितायाम्', from: '8.2.108', role: 'scope', meaning: '7th: in close contact (BOTH padānta & internal!)' },
     ],
+    eq: {
+      kind: 'either_side',
+      target:  { vib: '6th · TARGET', sa: 'स्तोः', sub: 'स् + त-varga (त्, थ्, द्, ध्, न्)' },
+      result:  { vib: '1st · RESULT', sa: 'श्चुः', sub: 'श् + च-varga (च्, छ्, ज्, झ्, ञ्)' },
+      contact: { vib: '3rd · EITHER SIDE', sa: 'श्चुना', sub: 'श् + च-varga (Left OR Right!)' },
+    },
     formula: 'स्→श् • त्→च् • थ्→छ् • द्→ज् • ध्→झ् • न्→ञ्  (touching श्/च्/छ्/ज्/झ्/ञ् on EITHER side!)',
     condition: 'Whenever dental `स् / तवर्ग` touches palatal `श् / चवर्ग` on EITHER side (`श्चुना` is 3rd case `योगे`, NOT 7th case)!',
     mnemonic: '**Tṛtīyā (`श्चुना`) = Two-Way Magnet!** Works rightward (`सत् + जनः = सज्जनः`) AND leftward (`याच् + ना = याच्ञा`, `यज् + नः = यज्ञः`)! Exact 1-to-1 row mapping (`1.3.10 यथासंख्यम्`)!',
@@ -532,6 +618,12 @@ export const HAL_RULES = [
     anuvritti: [
       { word: 'स्तोः', from: '8.4.40', role: 'target', meaning: '6th: in place of स् or तवर्ग (carried straight from 8.4.40!)' },
     ],
+    eq: {
+      kind: 'either_side',
+      target:  { vib: '6th · TARGET', sa: 'स्तोः', sub: 'स् + त-varga (त्, थ्, द्, ध्, न्)', from: '8.4.40' },
+      result:  { vib: '1st · RESULT', sa: 'ष्टुः', sub: 'ष् + ट-varga (ट्, ठ्, ड्, ढ्, ण्)' },
+      contact: { vib: '3rd · EITHER SIDE', sa: 'ष्टुना', sub: 'ष् + ट-varga (Left OR Right!)' },
+    },
     formula: 'स्→ष् • त्→ट् • थ्→ठ् • द्→ड् • ध्→ढ् • न्→ण्  (touching ष्/ट्/ठ्/ड्/ढ्/ण् on EITHER side!)',
     condition: 'Whenever dental `स् / तवर्ग` touches retroflex `ष् / टवर्ग` on EITHER side — exact Anuvṛtti twin of `8.4.40`!',
     mnemonic: 'Look at Anuvṛtti magic: `8.4.41` is ONLY 2 words (`ष्टुना ष्टुः`) because it inherits `स्तोः` right from `8.4.40`! Works rightward (`तत् + टीका = तट्टीका`) & leftward (`कृष् + नः = कृष्णः`)!',
@@ -566,8 +658,16 @@ export const HAL_RULES = [
       { word: 'स्तोः', from: '8.4.40', role: 'target', meaning: '6th: for following स् / तवर्ग' },
       { word: 'ष्टुः', from: '8.4.41', role: 'result', meaning: '1st: retroflexion (ष्टुत्व) is BLOCKED!' },
     ],
+    eq: {
+      kind: 'left_target',
+      blocked: true,
+      modLabel: 'न · BLOCKED (except नाम्/नवति/नगरी)',
+      left:   { vib: '5th · LEFT', sa: 'पदान्तात् टोः', sub: 'word-final ट-varga (ट्/ठ्/ड्/ढ्/ण्)' },
+      target: { vib: '6th · TARGET', sa: 'स्तोः', sub: 'following स् or त-varga', from: '8.4.40' },
+      result: { vib: 'न (BLOCKED)', sa: 'NO ष्टुः', sub: 'stays स् / त-varga (except षण्णाम्!)' },
+    },
     formula: 'Padānta ट्/ड् + स्/तवर्ग → NO Ṣṭutva! (EXCEPT षट् + नाम्/नवति/नगरी → षण्णाम् / षण्णवतिः)',
-    condition: 'Blocks `8.4.41` right after a word-final retroflex stop (`षट् + सन्तः`, `षट् + ते`), EXCEPT before `नाम् / नवति / नगरी`!',
+    condition: 'Blocks `8.4.41` right after a word-final ट-varga letter (`5th: पदान्तात् टोः`, e.g. `षट् + सन्तः`, `षट् + ते`), EXCEPT before `नाम् / नवति / नगरी`!',
     mnemonic: 'Look at the 3-sūtra chain: `8.4.40` (Ścutva) → `8.4.41` (Ṣṭutva) → `8.4.42` (Blocks Ṣṭutva after padānta `ट्`, except `षण्णाम्` = 6 of them)!',
     trap: 'In `षट् + नाम्`, the exception `अनाम्` ALLOWS `8.4.41` (`न्→ण्`), and `8.4.45` turns `ड्→ण्` → **`षण्णाम्`** (double `ण्`)!',
     color: '#9F1239',
@@ -597,6 +697,14 @@ export const HAL_RULES = [
       { word: 'तोः', from: '8.4.43', role: 'target', meaning: '6th: for तवर्ग (त्..न्) following श्' },
       { word: 'श्चुः', from: '8.4.40', role: 'result', meaning: '1st: palatalization is BLOCKED!' },
     ],
+    eq: {
+      kind: 'left_target',
+      blocked: true,
+      modLabel: 'न · BLOCKED (8.4.42)',
+      left:   { vib: '5th · LEFT', sa: 'शात्', sub: 'after श्' },
+      target: { vib: '6th · TARGET', sa: 'तोः', sub: 'त-varga (त्, थ्, द्, ध्, न्)', from: '8.4.43' },
+      result: { vib: 'न (BLOCKED)', sa: 'NO श्चुः', sub: 'stays त-varga (प्रश्नः, NOT प्रश्ञः!)', from: '8.4.40' },
+    },
     formula: 'श् + तवर्ग (त्/थ्/द्/ध्/न्) → NO Ścutva! (e.g. प्रश् + नः = प्रश्नः)',
     condition: 'A ONE-WORD sūtra (`शात्`) powered 100% by Anuvṛtti (`न` + `तोः` + `श्चुः`)! Blocks palatalization of `तवर्ग` when it comes *after* `श्`.',
     mnemonic: 'Anuvṛtti Masterpiece! Just ONE word `शात्` explains why `यज् + नः = यज्ञः` palatalizes (`8.4.40`), while `प्रश् + नः = प्रश्नः` does NOT (`8.4.44`)!',
@@ -617,20 +725,28 @@ export const HAL_RULES = [
     sutra: 'यरोऽनुनासिकेऽनुनासिको वा',
     roman: 'yaro \'nunāsike \'nunāsiko vā',
     nameSa: 'अनुनासिक-सन्धिः',
-    nameEn: 'Nasal Assimilation (Padānta Consonant → 5th Nasal before Nasal)',
+    nameEn: 'Nasal Assimilation (Padānta यर् → Own Col-5 Nasal before Nasal)',
     padaccheda: [
-      { sa: 'यरः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of padānta यर् (any consonant except ह्)' },
-      { sa: 'अनुनासिके', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before a nasal (ङ्, ञ्, ण्, न्, म्)' },
-      { sa: 'अनुनासिकः', caseRole: '1st (Prathamā)', role: 'result', gloss: 'becomes its OWN 5th nasal (ङ्, ञ्, ण्, न्, म्)!' },
+      { sa: 'यरः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of word-final यर् (any consonant except ह्)' },
+      { sa: 'अनुनासिके', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before a Col-5 nasal (ङ्, ञ्, ण्, न्, म्)' },
+      { sa: 'अनुनासिकः', caseRole: '1st (Prathamā)', role: 'result', gloss: 'becomes its OWN varga\'s Col-5 nasal (ङ्, ञ्, ण्, न्, म्)!' },
       { sa: 'वा', caseRole: 'Avyaya', role: 'mod', gloss: 'optionally (obligatory before प्रत्यय like मयट्/मात्रच्!)' },
     ],
     anuvritti: [
       { word: 'पदान्तस्य', from: '8.4.42', role: 'scope', meaning: '6th: at word-end' },
     ],
+    eq: {
+      kind: 'target_right',
+      optional: true,
+      modLabel: 'वा · Opt. (Obligatory before मय/मात्र)',
+      target: { vib: '6th · TARGET', sa: 'यरः (पदान्त)', sub: 'Cols 1–4 of क..प (e.g. क्/ग्, ट्/ड्, त्/द्, प्/ब्)' },
+      result: { vib: '1st · RESULT', sa: 'अनुनासिकः', sub: 'OWN varga\'s Col 5 (ङ्, ञ्, ण्, न्, म्)' },
+      right:  { vib: '7th · RIGHT', sa: 'अनुनासिके', sub: 'Col-5 nasal (न् / म्)' },
+    },
     formula: 'Padānta क्/ग्→ङ् • च्/ज्→ञ् • ट्/ड्→ण् • त्/द्→न् • प्/ब्→म्  (before न् / म्)',
-    condition: 'Word-final stop before a nasal (`न्` or `म्`). Optional between separate words (`जगन्नाथः / जगद्नाथः`), **OBLIGATORY** before suffixes like `-मय` / `-मात्र` (`वाङ्मयः`, `चिन्मयम्` via Vārttika `प्रत्यये भाषायां नित्यम्`)!',
-    mnemonic: '**Stop + Nasal → 5th Nasal of the STOP\'S OWN varga!** (`क्→ङ्` in `वाङ्मयः`, `ट्→ण्` in `षण्मासः`, `त्→न्` in `जगन्नाथः`, `प्→म्` in `अम्मयम्`)!',
-    trap: 'Compare `8.4.45` (Stop becomes its **OWN** varga\'s nasal: `वाक् + मयः = वाङ्मयः`, velar `ङ्`!) vs `8.4.58` (Anusvāra becomes the **FOLLOWING** consonant\'s nasal: `सं + करः = शङ्करः`)!',
+    condition: 'Word-final `यर्` (`6th`: Cols 1–4 of क..प) before a Col-5 nasal (`7th`: `न्` or `म्`). Optional between separate words (`जगन्नाथः / जगद्नाथः`), **OBLIGATORY** before suffixes like `-मय` / `-मात्र` (`वाङ्मयः`, `चिन्मयम्` via Vārttika `प्रत्यये भाषायां नित्यम्`)!',
+    mnemonic: '**Target + Nasal → Col 5 of the TARGET\'S OWN varga row!** (`क्→ङ्` in `वाङ्मयः`, `ट्→ण्` in `षण्मासः`, `त्→न्` in `जगन्नाथः`, `प्→म्` in `अम्मयम्`)!',
+    trap: 'Compare `8.4.45` (Target becomes its **OWN** varga\'s Col 5: `वाक् + मयः = वाङ्मयः`, क-varga `ङ्`!) vs `8.4.58` (Anusvāra becomes the **FOLLOWING** consonant\'s Col 5: `सं + करः = शङ्करः`)!',
     color: '#6D28D9',
     bg: '#F5F3FF',
     examples: [
@@ -650,19 +766,25 @@ export const HAL_RULES = [
     sutra: 'झलां जश् झशि',
     roman: 'jhalāṃ jaś jhaśi',
     nameSa: 'अपदान्त-जश्त्वम्',
-    nameEn: 'Internal Voicing before Voiced Stop (Apadānta Jaśtva)',
+    nameEn: 'Internal Col 1–4 → Col 3 before Cols 3–4 (Apadānta Jaśtva)',
     padaccheda: [
-      { sa: 'झलाम्', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of internal झल् (1st–4th stops + sibilants)' },
-      { sa: 'जश्', caseRole: '1st (Prathamā)', role: 'result', gloss: 'becomes 3rd voiced unaspirated (ग्, ज्, ड्, द्, ब्)' },
-      { sa: 'झशि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before झश् (3rd or 4th voiced stops!)' },
+      { sa: 'झलाम्', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of internal झल् (Cols 1–4 of क..प + श्/ष्/स्/ह्)' },
+      { sa: 'जश्', caseRole: '1st (Prathamā)', role: 'result', gloss: 'becomes Col 3 (ग्, ज्, ड्, द्, ब्)' },
+      { sa: 'झशि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before झश् (Cols 3 & 4: ग्/घ्, ज्/झ्, ड्/ढ्, द्/ध्, ब्/भ्!)' },
     ],
     anuvritti: [
       { word: 'संहितायाम्', from: '8.2.108', role: 'scope', meaning: '7th: inside a word (अपदान्त — NOT needing word-end!)' },
     ],
-    formula: 'Internal 4th/2nd/1st stop + 3rd/4th stop → 3rd unaspirated + 3rd/4th (e.g. ध् + ध → द्ध, भ् + ध → ब्ध)',
-    condition: 'INSIDE a word (`अपदान्त`, e.g. Dhātu + Kṛdanta suffix `-त/-धा`), an aspirate or voiceless `झल्` drops its aspiration/voicelessness to `जश्` (`ग्, ज्, ड्, द्, ब्`) before a voiced stop (`झश्`)!',
-    mnemonic: '**De-aspirate the 1st of two voiced stops!** That\'s why `बुध् + धः = बुद्धः` (NOT `बुध्धः`), `लभ् + धा = लब्धा`, `सिध् + धिः = सिद्धिः`, `दुघ् + धम् = दुग्धम्`!',
-    trap: 'Contrast `8.2.39 झलां जशोऽन्ते` (at WORD-END before anything) vs `8.4.53 झलां जश् झशि` (INSIDE a word specifically before 3rd/4th stops `झश्`)!',
+    eq: {
+      kind: 'target_right',
+      target: { vib: '6th · TARGET', sa: 'झलाम् (अपदान्त)', sub: 'internal Cols 1–4 (e.g. ध्, भ्, घ्)' },
+      result: { vib: '1st · RESULT', sa: 'जश्', sub: 'Col 3 (ग्, ज्, ड्, द्, ब्)' },
+      right:  { vib: '7th · RIGHT', sa: 'झशि', sub: 'Cols 3 & 4 (ग्/घ्..ब्/भ्)' },
+    },
+    formula: 'Internal Col 4/2/1 + Col 3/4 → Col 3 + Col 3/4 (e.g. ध् + ध → द्ध, भ् + ध → ब्ध)',
+    condition: 'INSIDE a word (`अपदान्त`, e.g. Dhātu + Kṛdanta suffix `-त/-धा`), `झल्` (`6th`) before `झश्` (`7th`: Cols 3–4) drops to **Col 3 (`ग्, ज्, ड्, द्, ब्`)** (`1st`)!',
+    mnemonic: '**Col 4 + Col 4 → Col 3 + Col 4!** That\'s why `बुध् + धः = बुद्धः` (NOT `बुध्धः`), `लभ् + धा = लब्धा`, `सिध् + धिः = सिद्धिः`, `दुघ् + धम् = दुग्धम्`!',
+    trap: 'Contrast `8.2.39 झलां जशोऽन्ते` (at WORD-END before anything) vs `8.4.53 झलां जश् झशि` (INSIDE a word specifically before Cols 3–4 `झश्`)!',
     color: '#1D4ED8',
     bg: '#EFF6FF',
     examples: [
@@ -682,18 +804,24 @@ export const HAL_RULES = [
     sutra: 'खरि च',
     roman: 'khari ca',
     nameSa: 'चर्त्व-सन्धिः',
-    nameEn: 'Cartva (Devoicing to 1st Stop before Voiceless khar)',
+    nameEn: 'Cartva (Cols 1–4 → Col 1 before khar: Cols 1–2 + श्/ष्/स्)',
     padaccheda: [
-      { sa: 'खरि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before खर् (1st/2nd voiceless stops + श्/ष्/स्)' },
+      { sa: 'खरि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before खर् (Cols 1–2 of क..प + श्/ष्/स्)' },
       { sa: 'च', caseRole: 'Avyaya', role: 'mod', gloss: 'and (pulls down चर् from 8.4.54!)' },
     ],
     anuvritti: [
-      { word: 'झलाम्', from: '8.4.53', role: 'target', meaning: '6th: in place of ANY झल्' },
-      { word: 'चर्', from: '8.4.54', role: 'result', meaning: '1st: becomes 1st voiceless unaspirated (क्, च्, ट्, त्, प्)!' },
+      { word: 'झलाम्', from: '8.4.53', role: 'target', meaning: '6th: in place of ANY झल् (Cols 1–4 + श्/ष्/स्/ह्)' },
+      { word: 'चर्', from: '8.4.54', role: 'result', meaning: '1st: becomes Col 1 (क्, च्, ट्, त्, प्)!' },
     ],
-    formula: 'ग्/घ्→क् • ज्/झ्→च् • ड्/ढ्→ट् • द्/ध्→त् • ब्/भ्→प्  (before ANY 1st/2nd stop or श्/ष्/स्!)',
-    condition: 'ANY `झल्` (voiced or aspirate) followed by ANY voiceless consonant (`खर्`) snaps to the **1st voiceless unaspirated** stop of its varga!',
-    mnemonic: '**Voiceless ahead (`खर्`) → snap to 1st letter (`क्, च्, ट्, त्, प्`)!** Watch the famous Tripādī 3-step cascade: `सत् + चित् → सद् (8.2.39) → सज् (8.4.40) → सच्चित् (8.4.55)`!',
+    eq: {
+      kind: 'target_right',
+      target: { vib: '6th · TARGET', sa: 'झलाम्', sub: 'Cols 1–4 (ग्/घ्..ब्/भ्)', from: '8.4.53' },
+      result: { vib: '1st · RESULT', sa: 'चर्', sub: 'Col 1 (क्, च्, ट्, त्, प्)', from: '8.4.54' },
+      right:  { vib: '7th · RIGHT', sa: 'खरि', sub: 'Cols 1–2 (क्/ख्..प्/फ्) + श्/ष्/स्' },
+    },
+    formula: 'ग्/घ्→क् • ज्/झ्→च् • ड्/ढ्→ट् • द्/ध्→त् • ब्/भ्→प्  (before ANY Col 1–2 or श्/ष्/स्!)',
+    condition: 'ANY `झल्` (`6th`, Cols 1–4) followed by ANY `खर्` (`7th`: Cols 1–2 + `श्/ष्/स्`) snaps to **Col 1 (`क्, च्, ट्, त्, प्`)** (`1st`)!',
+    mnemonic: '**Col 1–2 or श्/ष्/स् ahead (`खर्`) → snap to Col 1 (`क्, च्, ट्, त्, प्`)!** Watch the famous Tripādī 3-step cascade: `सत् + चित् → सद् (8.2.39) → सज् (8.4.40) → सच्चित् (8.4.55)`!',
     trap: 'Students wonder: "Why did `8.2.39` voice `त् → द्` if `8.4.55` just turns `द् → त्` back?" Because in `तद् + परः = तत्परः` or `सद् + कारः = सत्कारः` the base ends in `द्`, AND in `सत् + चित्` voicing happens first before Ścutva!',
     color: '#B45309',
     bg: '#FFFBEB',
@@ -714,17 +842,25 @@ export const HAL_RULES = [
     sutra: 'वावसाने',
     roman: 'vāvasāne',
     nameSa: 'अवसान-चर्त्वम् (वा)',
-    nameEn: 'Optional Devoicing at Pause / Sentence End',
+    nameEn: 'Optional Col 3 → Col 1 at Pause / Sentence End',
     padaccheda: [
       { sa: 'वा', caseRole: 'Avyaya', role: 'mod', gloss: 'OPTIONALLY!' },
       { sa: 'अवसाने', caseRole: '7th (Saptamī)', role: 'right', gloss: 'at pause / end of utterance (अवसान)' },
     ],
     anuvritti: [
-      { word: 'झलाम्', from: '8.4.53', role: 'target', meaning: '6th: in place of word-final झल् (already made जश् by 8.2.39!)' },
-      { word: 'चर्', from: '8.4.54', role: 'result', meaning: '1st: optionally becomes 1st stop (क्, ट्, त्, प्)' },
+      { word: 'झलाम्', from: '8.4.53', role: 'target', meaning: '6th: in place of word-final झल् (already Col 3 via 8.2.39!)' },
+      { word: 'चर्', from: '8.4.54', role: 'result', meaning: '1st: optionally becomes Col 1 (क्, ट्, त्, प्)' },
     ],
+    eq: {
+      kind: 'target_place',
+      optional: true,
+      modLabel: 'वा · Optional',
+      target: { vib: '6th · TARGET', sa: 'झलाम् (जश्)', sub: 'word-final Col 3 (ग्, ड्, द्, ब्)', from: '8.4.53' },
+      result: { vib: '1st · RESULT', sa: 'चर्', sub: 'Col 1 (क्, ट्, त्, प्)', from: '8.4.54' },
+      place:  { vib: '7th · PLACE', sa: 'अवसाने', sub: 'at pause / sentence end (।)' },
+    },
     formula: 'Sentence-final ग्/ड्/द्/ब् → optionally क्/ट्/त्/प् (e.g. वाग् / वाक्, तस्माद् / तस्मात्)',
-    condition: 'At the very end of a sentence/clause (`अवसान`), the 3rd-letter output of `8.2.39` can optionally devoice to 1st-letter `चर्`!',
+    condition: 'At the very end of a sentence/clause (`7th: अवसाने`), the Col-3 output of `8.2.39` (`6th`) can OPTIONALLY (`वा`) become Col-1 `चर्` (`1st`)!',
     mnemonic: 'Why do textbooks print BOTH `तस्मात्` and `तस्माद्`, `वाक्` and `वाग्`, `सुहृत्` and `सुहृद्` at sentence end? **`8.2.39` gives `द्/ग्`, and `8.4.56` optionally gives `त्/क्`!**',
     trap: 'ONLY at pause (`अवसान`)! If a vowel follows (`तस्माद् एव`), `8.4.56` does NOT apply — it stays `द्` (`तस्मादेव`)!',
     color: '#B45309',
@@ -744,17 +880,23 @@ export const HAL_RULES = [
     sutra: 'अनुस्वारस्य ययि परसवर्णः',
     roman: 'anusvārasya yayi parasavarṇaḥ',
     nameSa: 'अपदान्त-परसवर्णः',
-    nameEn: 'Internal Anusvāra → Homorganic Nasal of Following Consonant',
+    nameEn: 'Internal Anusvāra → Following Letter\'s Col-5 Nasal',
     padaccheda: [
       { sa: 'अनुस्वारस्य', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of internal anusvāra (ं)' },
-      { sa: 'ययि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before यय् (all 25 stops/nasals + य्/व्/र्/ल् — NOT श्/ष्/स्/ह्!)' },
-      { sa: 'परसवर्णः', caseRole: '1st (Prathamā)', role: 'result', gloss: 'becomes the 5th nasal of the FOLLOWING letter!' },
+      { sa: 'ययि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before यय् (all 25 varga letters + य्/व्/र्/ल् — NOT श्/ष्/स्/ह्!)' },
+      { sa: 'परसवर्णः', caseRole: '1st (Prathamā)', role: 'result', gloss: 'becomes the Col-5 nasal of the FOLLOWING letter\'s varga!' },
     ],
     anuvritti: [
       { word: 'संहितायाम्', from: '8.2.108', role: 'scope', meaning: '7th: inside a word (obligatory!)' },
     ],
+    eq: {
+      kind: 'target_right',
+      target: { vib: '6th · TARGET', sa: 'अनुस्वारस्य', sub: 'internal ं (inside a word)' },
+      result: { vib: '1st · RESULT', sa: 'परसवर्णः', sub: 'Col 5 of RIGHT\'s varga (ङ्/ञ्/ण्/न्/म्)' },
+      right:  { vib: '7th · RIGHT', sa: 'ययि', sub: 'any of 25 varga letters + य्/व्/र्/ल्' },
+    },
     formula: 'Internal ं + कवर्ग→ङ् • + चवर्ग→ञ् • + टवर्ग→ण् • + तवर्ग→न् • + पवर्ग→म्',
-    condition: 'Internal (non-padānta) `ं` followed by any `यय्` letter MUST transform into the 5th nasal of the next consonant\'s varga!',
+    condition: 'Internal (non-padānta) `ं` (`6th`) followed by any `यय्` letter (`7th`) MUST transform into the **Col-5 nasal** (`1st`) of the next letter\'s varga!',
     mnemonic: '**Dot copies the NEXT letter\'s nose!** `शं+करः = शङ्करः`, `सं+चयः = सञ्चयः`, `कं+ठः = कण्ठः`, `शां+तः = शान्तः`, `गुं+फितः = गुम्फितः`!',
     trap: 'NEVER changes before `श्, ष्, स्, ह्` (they are NOT in `यय्`!): `संसारः`, `सिंहः`, `वंशः` keep `ं`!',
     color: '#15803D',
@@ -776,18 +918,26 @@ export const HAL_RULES = [
     sutra: 'वा पदान्तस्य',
     roman: 'vā padāntasya',
     nameSa: 'पदान्त-परसवर्णः (वा)',
-    nameEn: 'Optional Word-Final Anusvāra → Homorganic Nasal',
+    nameEn: 'Optional Word-Final Anusvāra → Following Letter\'s Col-5 Nasal',
     padaccheda: [
       { sa: 'वा', caseRole: 'Avyaya', role: 'mod', gloss: 'OPTIONALLY!' },
       { sa: 'पदान्तस्य', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'for a word-final (anusvāra born from 8.3.23!)' },
     ],
     anuvritti: [
       { word: 'अनुस्वारस्य', from: '8.4.58', role: 'target', meaning: '6th: in place of anusvāra' },
-      { word: 'ययि', from: '8.4.58', role: 'right', meaning: '7th: before यय् (stops + य्/व्/र्/ल्)' },
-      { word: 'परसवर्णः', from: '8.4.58', role: 'result', meaning: '1st: becomes the following letter\'s 5th nasal' },
+      { word: 'ययि', from: '8.4.58', role: 'right', meaning: '7th: before यय् (all 25 varga letters + य्/व्/र्/ल्)' },
+      { word: 'परसवर्णः', from: '8.4.58', role: 'result', meaning: '1st: becomes the following letter\'s Col-5 nasal' },
     ],
-    formula: 'Padānta म् → ं (8.3.23) → optionally ङ्/ञ्/ण्/न्/म् matching next stop (8.4.59)!',
-    condition: 'Word-final `ं` (produced by `8.3.23 मोऽनुस्वारः`) before `यय्` can OPTIONALLY stay `ं` OR merge into the following consonant\'s 5th nasal!',
+    eq: {
+      kind: 'target_right',
+      optional: true,
+      modLabel: 'वा · Optional',
+      target: { vib: '6th · TARGET', sa: 'पदान्तस्य अनुस्वारस्य', sub: 'word-final ं (from 8.3.23)', from: '8.4.58' },
+      result: { vib: '1st · RESULT', sa: 'परसवर्णः', sub: 'Col 5 of RIGHT\'s varga (ङ्/ञ्/ण्/न्/म्)', from: '8.4.58' },
+      right:  { vib: '7th · RIGHT', sa: 'ययि', sub: '25 varga letters + य्/व्/र्/ल्', from: '8.4.58' },
+    },
+    formula: 'Padānta म् → ं (8.3.23) → optionally ङ्/ञ्/ण्/न्/म् matching next varga (8.4.59)!',
+    condition: 'Word-final `ं` (`6th`, produced by `8.3.23 मोऽनुस्वारः`) before `यय्` (`7th`) can OPTIONALLY (`वा`) stay `ं` OR become the following varga\'s **Col-5 nasal** (`1st`)!',
     mnemonic: 'Anuvṛtti in action: `8.4.59` is just TWO words (`वा पदान्तस्य`) inheriting ALL of `8.4.58`! Explains `त्वं करोषि` OR `त्वङ्करोषि`, `संकल्पः` OR `सङ्कल्पः`!',
     trap: 'Look at the 2-step Tripādī chain: `त्वम् + करोषि → त्वं करोषि (8.3.23)` → optionally `त्वङ्करोषि (8.4.59)`!',
     color: '#15803D',
@@ -808,14 +958,20 @@ export const HAL_RULES = [
     sutra: 'तोर्लि',
     roman: 'tor li',
     nameSa: 'लत्व-सन्धिः (परसवर्णः)',
-    nameEn: 'Latva (Dental Stop/n + l → ll / ँll)',
+    nameEn: 'Latva (त-varga + ल् → ल्ल् / लँल्)',
     padaccheda: [
       { sa: 'तोः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of तवर्ग (त्, थ्, द्, ध्, न्)' },
       { sa: 'लि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'when followed by ल्!' },
     ],
     anuvritti: [
-      { word: 'परसवर्णः', from: '8.4.58', role: 'result', meaning: '1st: becomes homogeneous with following ल् (i.e. ल् — or nasalized लँ for न्!)' },
+      { word: 'परसवर्णः', from: '8.4.58', role: 'result', meaning: '1st: becomes matching following ल् (ल् — or nasalized लँ for न्!)' },
     ],
+    eq: {
+      kind: 'target_right',
+      target: { vib: '6th · TARGET', sa: 'तोः', sub: 'त-varga (त्, थ्, द्, ध्, न्)' },
+      result: { vib: '1st · RESULT', sa: 'परसवर्णः (ल् / लँ)', sub: 'ल् (or nasal लँ for न्)', from: '8.4.58' },
+      right:  { vib: '7th · RIGHT', sa: 'लि', sub: 'ल्' },
+    },
     formula: 'त्/थ्/द्/ध् + ल् → ल्ल्  •  न् + ल् → लँल् (nasalized l!)',
     condition: 'ANY dental `तवर्ग` (`त्, थ्, द्, ध्, न्`) immediately followed by `ल्` becomes `ल्` (obligatory — `वा` from `8.4.59` stops!). If `न्`, it retains nasality (`लँल्`)!',
     mnemonic: 'Shortest sūtra (`तोर्लि` = 2 syllables!) inheriting `परसवर्णः` from `8.4.58`: **Dental melts into `ल्`!** `तत् + लयः = तल्लयः`, `उद् + लासः = उल्लासः`, `विद्वान् + लिखति = विद्वाँल्लिखति`!',
@@ -838,20 +994,28 @@ export const HAL_RULES = [
     sutra: 'झयो होऽन्यतरस्याम्',
     roman: 'jhayo ho \'nyatarasyām',
     nameSa: 'पूर्वसवर्ण-सन्धिः (हकारस्य)',
-    nameEn: 'Stop + h → Stop + 4th Voiced Aspirate (Optional)',
+    nameEn: 'After झय् (Cols 1–4): Following ह् → Left\'s Col 4 (Optional)',
     padaccheda: [
-      { sa: 'झयः', caseRole: '5th (Pañcamī)', role: 'left', gloss: 'AFTER a झय् stop (1st–4th)' },
-      { sa: 'हः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of the FOLLOWING ह्!' },
+      { sa: 'झयः', caseRole: '5th (Pañcamī)', role: 'left', gloss: 'AFTER झय् (Cols 1–4 of क-च-ट-त-प — already Col 3 via 8.2.39!)' },
+      { sa: 'हः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of the FOLLOWING ह् (this is what changes!)' },
       { sa: 'अन्यतरस्याम्', caseRole: 'Avyaya', role: 'mod', gloss: 'OPTIONALLY!' },
     ],
     anuvritti: [
-      { word: 'पूर्वस्य', from: '8.4.61', role: 'result', meaning: '6th: homogeneous with the PRECEDING stop (matching ह्\'s voiced-aspirate effort → 4th letter!)' },
-      { word: 'सवर्णः', from: '8.4.58', role: 'result', meaning: '1st: homogeneous sound' },
+      { word: 'पूर्वस्य', from: '8.4.61', role: 'result', meaning: '6th: matching the PRECEDING letter\'s varga row (picking Col 4: घ्, झ्, ढ्, ध्, भ्!)' },
+      { word: 'सवर्णः', from: '8.4.58', role: 'result', meaning: '1st: matching-row letter (Col 4 of left\'s varga!)' },
     ],
+    eq: {
+      kind: 'left_target',
+      optional: true,
+      modLabel: 'अन्यतरस्याम् · Optional',
+      left:   { vib: '5th · LEFT', sa: 'झयः', sub: 'Cols 1–4 (now Col 3: ग्/ज्/ड्/द्/ब्)' },
+      target: { vib: '6th · TARGET', sa: 'हः', sub: 'following ह्' },
+      result: { vib: '1st · RESULT', sa: 'पूर्वसवर्णः', sub: 'Col 4 of LEFT\'s row (घ्, झ्, ढ्, ध्, भ्)', from: '8.4.61' },
+    },
     formula: 'ग्+ह्→ग्घ् • ज्+ह्→ज्झ् • ड्+ह्→ड्ढ् • द्+ह्→द्ध् • ब्+ह्→ब्भ्  (optional!)',
-    condition: 'A word-final stop (voiced to 3rd `ग्/ज्/ड्/द्/ब्` by `8.2.39`) followed by **`ह्`** optionally turns `ह्` into the **4th voiced aspirate** of the preceding stop!',
-    mnemonic: '**3rd Stop + `ह्` = 3rd + 4th Twin!** Why? Because `ह्` is voiced + mahāprāṇa (aspirated), and the 4th letter (`घ्, झ्, ढ्, ध्, भ्`) is the exact voiced-aspirate sibling! (`उद् + हारः = उद्धारः`, `तत् + हितम् = तद्धितम्`, `वाक् + हरिः = वाग्घरिः`)!',
-    trap: 'Notice **`झयः` is 5th case (left context)** and **`हः` is 6th case (target)** — so it is the **SECOND word\'s `ह्`** that transforms (while the 1st word already became 3rd letter by `8.2.39`)!',
+    condition: 'Vibhakti check: **`झयः` is 5th (LEFT anchor)** = word-final Col 1–4 (already turned to Col 3 `ग्/ज्/ड्/द्/ब्` by `8.2.39`). **`हः` is 6th (TARGET)** = the following `ह्`! So `ह्` optionally transforms into **Col 4 (`घ्, झ्, ढ्, ध्, भ्`)** of the left letter\'s varga row!',
+    mnemonic: '**Col 3 + `ह्` → Col 3 + Col 4 (same varga row)!** Look at the 5×5 table: `ग्+ह्→ग्घ्` (क-row), `ज्+ह्→ज्झ्` (च-row), `ड्+ह्→ड्ढ्` (ट-row), `द्+ह्→द्ध्` (त-row), `ब्+ह्→ब्भ्` (प-row)! (`उद् + हारः = उद्धारः`, `तत् + हितम् = तद्धितम्`, `वाक् + हरिः = वाग्घरिः`)!',
+    trap: 'Don\'t touch the 1st word here — **`झयः` is 5th case (LEFT)** so it stays `ग्/ज्/ड्/द्/ब्`; **`हः` is 6th case (TARGET)** so ONLY `ह्` changes into Col 4!',
     color: '#9F1239',
     bg: '#FFF1F2',
     examples: [
@@ -870,19 +1034,28 @@ export const HAL_RULES = [
     sutra: 'शश्छोऽटि',
     roman: 'śaś cho \'ṭi',
     nameSa: 'छत्व-सन्धिः (शकारस्य छः)',
-    nameEn: 'Chhatva (Stop + ś → Stop + ch before Vowel/Sonorant, Optional)',
+    nameEn: 'Chhatva (After झय्: श् → छ् before Vowel/य्-र्-ल्-व्-Nasal, Optional)',
     padaccheda: [
-      { sa: 'शः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of the FOLLOWING श्!' },
+      { sa: 'शः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of the FOLLOWING श् (this changes!)' },
       { sa: 'छः', caseRole: '1st (Prathamā)', role: 'result', gloss: 'becomes छ्!' },
-      { sa: 'अटि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'when श् is followed by अट् (extended to अम् = vowel/य्/व्/र्/ल्/nasal by Vārttika!)' },
+      { sa: 'अटि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'when श् is followed by अट् (extended to अम् = vowel / ह्-य्-व्-र्-ल् / Col-5 nasal by Vārttika!)' },
     ],
     anuvritti: [
-      { word: 'झयः', from: '8.4.62', role: 'left', meaning: '5th: AFTER a padānta झय् stop!' },
+      { word: 'झयः', from: '8.4.62', role: 'left', meaning: '5th: AFTER a word-final झय् (Cols 1–4 of क..प)!' },
       { word: 'अन्यतरस्याम्', from: '8.4.62', role: 'mod', meaning: 'OPTIONALLY!' },
       { word: 'पदान्तस्य', from: '8.4.42', role: 'scope', meaning: '6th: at word-end' },
     ],
-    formula: 'Padānta Stop + श् (+ vowel/र/ल/व/न) → Stop + छ् (with त्/द्: 8.2.39→8.4.40→8.4.55→8.4.63 ⇒ च्छ!)',
-    condition: 'After a word-final stop (`झय्`), a following `श्` (itself followed by vowel/semivowel/nasal `अम्`) optionally becomes **`छ्`**!',
+    eq: {
+      kind: 'left_target_right',
+      optional: true,
+      modLabel: 'अन्यतरस्याम् · Optional',
+      left:   { vib: '5th · LEFT', sa: 'झयः (पदान्त)', sub: 'word-final Cols 1–4 (क्..भ्)', from: '8.4.62' },
+      target: { vib: '6th · TARGET', sa: 'शः', sub: 'following श्' },
+      result: { vib: '1st · RESULT', sa: 'छः', sub: 'becomes छ्' },
+      right:  { vib: '7th · RIGHT', sa: 'अटि (अमि)', sub: 'vowel / ह्-य्-व्-र्-ल् / Col-5 nasal' },
+    },
+    formula: 'Padānta Col 1–4 (झय्) + श् (+ vowel/र/ल/व/न) → Col 1 + छ् (with त्/द्: 8.2.39→8.4.40→8.4.55→8.4.63 ⇒ च्छ!)',
+    condition: 'Sandwich of 3 Vibhaktis! **`झयः` (5th LEFT)** = word-final Col 1–4 + **`शः` (6th TARGET)** = `श्` + **`अटि/अमि` (7th RIGHT)** = vowel / `य्-व्-र्-ल्` / Col-5 nasal → `श्` optionally becomes **`छ्` (`1st`)**!',
     mnemonic: '**THE GRAND FINALE 4-STEP TRIPĀDĪ CASCADE!** Watch `तत् + शिवः`: `8.2.39 (त्→द्)` → `8.4.40 (द्→ज्)` → `8.4.55 (ज्→च्)` → `8.4.63 (श्→छ्)` = **`तच्छिवः`**! Every Tripādī rule firing in exact Aṣṭādhyāyī order!',
     trap: 'In `तत् + श्लोकः` or `तत् + श्रुत्वा`, `श्` is followed by `ल्/र्` (in `अम्` via Vārttika `छत्वममीति वाच्यम्`), so `तच्छ्लोकः` & `तच्छ्रुत्वा` are valid!',
     color: '#9F1239',
@@ -1112,7 +1285,7 @@ export function applyHalSandhi(rawW1, rawW2, opts = {}) {
       const prev = `${curBase}${curEnd}् + ${curW2}`;
       curEnd = jash;
       used8239 = true;
-      pushStep('8.2.39', 'jashtva_padanta', 'झलां जशोऽन्ते', prev, `${curBase}${curEnd}् + ${curW2}`, `Tripādī Step 1: Word-final झल् becomes its 3rd voiced unaspirated जश् (${jash}्).`);
+      pushStep('8.2.39', 'jashtva_padanta', 'झलां जशोऽन्ते', prev, `${curBase}${curEnd}् + ${curW2}`, `Tripādī Step 1: Word-final झल् (6th) becomes its Col-3 letter जश् (${jash}्, 1st).`);
     } else if (jash === curEnd) {
       used8239 = true; // already 3rd letter (e.g. उद्, तद्, वाग्)
     }
@@ -1125,7 +1298,7 @@ export function applyHalSandhi(rawW1, rawW2, opts = {}) {
       const formCar = `${curBase}${car}् ${curW2}`;
       const formJash = `${curBase}${curEnd}् ${curW2}`;
       if (preferOptional && car !== curEnd) {
-        pushStep('8.4.56', 'va_avasane', 'वावसाने', formJash, formCar, `At pause (अवसान), padānta ${curEnd}् optionally devoices to 1st stop ${car}्.`);
+        pushStep('8.4.56', 'va_avasane', 'वावसाने', formJash, formCar, `At pause (7th: अवसाने), word-final ${curEnd}् (6th) optionally snaps to Col-1 letter ${car}् (1st).`);
         alternates.push({ form: formJash, code: '8.2.39', note: 'Voiced जश् form when 8.4.56 is not applied' });
         return { ok: true, w1, w2, result: formCar, ruleId: 'va_avasane', steps, alternates, summary: `At pause, 8.4.56 optionally devoices ${curEnd}् → ${car}् (${formCar} or ${formJash}).` };
       } else {
@@ -1291,7 +1464,7 @@ export function applyHalSandhi(rawW1, rawW2, opts = {}) {
       if (isPratyaya || preferOptional) {
         pushStep('8.4.45', 'anunasika', isPratyaya ? 'यरोऽनुनासिके... (प्रत्यये नित्यम्!)' : 'यरोऽनुनासिकेऽनुनासिको वा', `${curBase}${curEnd}् + ${curW2}`, withNasal, `Padānta ${curEnd}् before nasal ${curStart2.cons}् becomes its own 5th nasal (${nas}्)${isPratyaya ? ' OBLIGATORILY (Vārttika)!' : ' optionally.'}`);
         if (!isPratyaya) alternates.push({ form: withoutNasal, code: '8.2.39', note: 'Non-nasalized जश् alternate (8.4.45 optional)' });
-        return { ok: true, w1, w2, result: withNasal, ruleId: /^(णाम्|णवति|णगरी)/.test(curW2) ? 'shtutva_nishedha' : 'anunasika', steps, alternates, summary: `Padānta stop nasalizes before ${curStart2.cons}् by 8.4.45 → ${withNasal}.` };
+        return { ok: true, w1, w2, result: withNasal, ruleId: /^(णाम्|णवति|णगरी)/.test(curW2) ? 'shtutva_nishedha' : 'anunasika', steps, alternates, summary: `Word-final यर् (${curEnd}्, 6th) becomes its own Col-5 nasal (${nas}्, 1st) before ${curStart2.cons}् (7th) by 8.4.45 → ${withNasal}.` };
       } else {
         alternates.push({ form: withNasal, code: '8.4.45', note: 'Optional nasalized form (8.4.45)' });
         return { ok: true, w1, w2, result: withoutNasal, ruleId: 'anunasika', steps, alternates, summary: `Optional 8.4.45 declined → ${withoutNasal} (or ${withNasal}).` };
@@ -1302,14 +1475,14 @@ export function applyHalSandhi(rawW1, rawW2, opts = {}) {
     if (!isPadanta && JHAL.has(curEnd) && JHASH.has(curStart2.cons) && TO_JASH[curEnd] && TO_JASH[curEnd] !== curEnd) {
       const prev = `${curBase}${curEnd}् + ${curW2}`;
       curEnd = TO_JASH[curEnd];
-      pushStep('8.4.53', 'jashtva_apadanta', 'झलां जश् झशि', prev, `${curBase}${curEnd}् + ${curW2}`, `Internal झल् before voiced stop झश् (${curStart2.cons}्) becomes 3rd unaspirated ${curEnd}्!`);
+      pushStep('8.4.53', 'jashtva_apadanta', 'झलां जश् झशि', prev, `${curBase}${curEnd}् + ${curW2}`, `Internal झल् (6th) before Col 3/4 झश् (${curStart2.cons}्, 7th) becomes Col-3 letter ${curEnd}् (1st)!`);
     }
 
     // 8.4.55 खरि च (Devoicing before voiceless खर्!)
     if (JHAL.has(curEnd) && KHAR.has(curStart2.cons) && TO_CAR[curEnd] && TO_CAR[curEnd] !== curEnd) {
       const prev = `${curBase}${curEnd}् + ${curW2}`;
       curEnd = TO_CAR[curEnd];
-      pushStep('8.4.55', 'cartva', 'खरि च', prev, `${curBase}${curEnd}् + ${curW2}`, `Before voiceless खर् (${curStart2.cons}्), ${prev.slice(curBase.length, curBase.length + 2)} devoices to 1st stop चर् (${curEnd}्)!`);
+      pushStep('8.4.55', 'cartva', 'खरि च', prev, `${curBase}${curEnd}् + ${curW2}`, `Before खर् (${curStart2.cons}्, 7th: Col 1–2 / श्-ष्-स्), ${prev.slice(curBase.length, curBase.length + 2)} (6th) snaps to Col-1 letter चर् (${curEnd}्, 1st)!`);
     }
 
     // 8.4.60 तोर्लि (तवर्ग + ल् → ल्ल् / लँल्!)
@@ -1327,23 +1500,23 @@ export function applyHalSandhi(rawW1, rawW2, opts = {}) {
       const with4th = `${curBase}${curEnd}्${asp4}${curStart2.rest}`;
       const withHa  = `${curBase}${curEnd}्${curW2}`;
       if (preferOptional) {
-        pushStep('8.4.62', 'purvasavarna_ha', 'झयो होऽन्यतरस्याम्', `${curBase}${curEnd}् + ${curW2}`, with4th, `After stop ${curEnd}्, following ह् optionally turns into its 4th voiced aspirate (${asp4}्)!`);
+        pushStep('8.4.62', 'purvasavarna_ha', 'झयो होऽन्यतरस्याम्', `${curBase}${curEnd}् + ${curW2}`, with4th, `After ${curEnd}् (5th LEFT), following ह् (6th TARGET) optionally becomes Col 4 of ${curEnd}्'s varga (${asp4}्, 1st RESULT)!`);
         alternates.push({ form: withHa, code: '8.2.39', note: 'Alternate keeping ह् (8.4.62 optional)' });
-        return { ok: true, w1, w2, result: with4th, ruleId: 'purvasavarna_ha', steps, alternates, summary: `Stop + ह् optionally turns ह् into 4th aspirate ${asp4}् (8.4.62) → ${with4th} (or ${withHa}).` };
+        return { ok: true, w1, w2, result: with4th, ruleId: 'purvasavarna_ha', steps, alternates, summary: `After ${curEnd}् (5th), ह् (6th) optionally turns into Col-4 ${asp4}् (8.4.62) → ${with4th} (or ${withHa}).` };
       } else {
-        alternates.push({ form: with4th, code: '8.4.62', note: 'Optional Pūrvasavarṇa 4th-aspirate form' });
+        alternates.push({ form: with4th, code: '8.4.62', note: 'Optional Col-4 Pūrvasavarṇa form' });
         return { ok: true, w1, w2, result: withHa, ruleId: 'purvasavarna_ha', steps, alternates, summary: `Optional 8.4.62 declined → ${withHa} (or ${with4th}).` };
       }
     }
 
-    // 8.4.63 शश्छोऽटि (Padānta झय् + श् (+ अम्) → Stop + छ्!)
+    // 8.4.63 शश्छोऽटि (Padānta झय् + श् (+ अम्) → Col 1 + छ्!)
     if (isPadanta && JHAY.has(curEnd) && curStart2.cons === 'श' && AM.has(curStart2.afterFirst)) {
       const withCh = `${curBase}${curEnd}्छ${curStart2.rest}`;
       const withSh = `${curBase}${curEnd}्${curW2}`;
       if (preferOptional) {
-        pushStep('8.4.63', 'chhatva', 'शश्छोऽटि (+ छत्वममि वार्त्तिक)', `${curBase}${curEnd}् + ${curW2}`, withCh, `After padānta stop ${curEnd}्, following श् (+ अम्) optionally becomes छ्!`);
+        pushStep('8.4.63', 'chhatva', 'शश्छोऽटि (+ छत्वममि वार्त्तिक)', `${curBase}${curEnd}् + ${curW2}`, withCh, `After word-final ${curEnd}् (5th LEFT), following श् (6th TARGET) before अम् (7th RIGHT) optionally becomes छ् (1st RESULT)!`);
         alternates.push({ form: withSh, code: '8.4.55', note: 'Alternate keeping श् (8.4.63 optional)' });
-        return { ok: true, w1, w2, result: withCh, ruleId: 'chhatva', steps, alternates, summary: `Chhatva (8.4.63) turns श् → छ् after stop → ${withCh} (or ${withSh}).` };
+        return { ok: true, w1, w2, result: withCh, ruleId: 'chhatva', steps, alternates, summary: `Chhatva (8.4.63): after ${curEnd}् (5th), श् (6th) → छ् (1st) → ${withCh} (or ${withSh}).` };
       } else {
         alternates.push({ form: withCh, code: '8.4.63', note: 'Optional Chhatva form (श् → छ्)' });
         return { ok: true, w1, w2, result: withSh, ruleId: 'chhatva', steps, alternates, summary: `Optional 8.4.63 declined → ${withSh} (or ${withCh}).` };
@@ -1427,12 +1600,12 @@ export const ANUVRITTI_DRILLS = [
     sutraText: 'खरि च',
     prompt: 'In `खरि च (8.4.55)`, `खरि` is 7th case ("before voiceless खर्"). What Target (6th) and Replacement (1st) arrive via Anuvṛtti from 8.4.53–54?',
     options: [
-      { text: 'झलाम् (6th, from 8.4.53) + चर् (1st, from 8.4.54) → "झल् becomes 1st stop चर् before खर्"', ok: true },
+      { text: 'झलाम् (6th, from 8.4.53) + चर् (1st, from 8.4.54) → "झल् becomes Col-1 चर् (क्/च्/ट्/त्/प्) before खर्"', ok: true },
       { text: 'मः (6th, from 8.3.23) + अनुस्वारः → "म् becomes anusvāra before खर्"', ok: false },
       { text: 'यरः (6th, from 8.4.45) + अनुनासिकः → "यर् becomes nasal before खर्"', ok: false },
       { text: 'तोः (6th, from 8.4.60) + ल् → "Dental becomes ल् before खर्"', ok: false },
     ],
-    exp: '`8.4.53 झलां जश् झशि` supplies `झलाम्`, and `8.4.54 अभ्यासे चर्च` supplies `चर्`! So `8.4.55 खरि च` reads: "Before `खर्`, `झल्` becomes `चर्` (1st voiceless stop)"!',
+    exp: '`8.4.53 झलां जश् झशि` supplies `झलाम्` (6th: target), and `8.4.54 अभ्यासे चर्च` supplies `चर्` (1st: result)! So `8.4.55 खरि च` reads: "Before `खर्` (7th), `झल्` (6th) becomes `चर्` (1st: Col 1 क्/च्/ट्/त्/प्)"!',
   },
   {
     id: 'anuv_8459',
@@ -1442,7 +1615,7 @@ export const ANUVRITTI_DRILLS = [
     options: [
       { text: 'Word-final anusvāra (from 8.3.23) before यय् OPTIONALLY becomes the following letter\'s 5th nasal (`त्वं करोषि / त्वङ्करोषि`)', ok: true },
       { text: 'Word-final तवर्ग optionally becomes ल् (`तल्लयः`)', ok: false },
-      { text: 'Word-final stop optionally devoices at pause (`वाक् / वाग्`)', ok: false },
+      { text: 'Word-final Col-3 letter optionally snaps to Col 1 at pause (`वाक् / वाग्`)', ok: false },
       { text: 'Word-final long vowel optionally inserts तुक् (`लक्ष्मीच्छाया`)', ok: false },
     ],
     exp: 'ALL of `8.4.58 अनुस्वारस्य ययि परसवर्णः` flows into `8.4.59 वा पदान्तस्य`, changing it from obligatory (internal `शङ्करः`) to optional at word-end (`त्वं करोषि` / `त्वङ्करोषि`)!',
@@ -1464,14 +1637,14 @@ export const ANUVRITTI_DRILLS = [
     id: 'anuv_8463',
     sutraCode: '8.4.63',
     sutraText: 'शश्छोऽटि',
-    prompt: 'Why does `8.4.63 शश्छोऽटि` ("श् becomes छ् before अट्/अम्") ONLY happen after a word-final stop (`तत् + शिवः = तच्छिवः`) and NOT at the start of every word like `शिवः`?',
+    prompt: 'Why does `8.4.63 शश्छोऽटि` ("श् becomes छ् before अट्/अम्") ONLY happen after a word-final झय् (Cols 1–4, e.g. `तत् + शिवः = तच्छिवः`) and NOT at the start of every word like `शिवः`?',
     options: [
-      { text: 'Because `झयः` (5th: "after a stop") + `अन्यतरस्याम्` ("optionally") flow down via Anuvṛtti from 8.4.62!', ok: true },
+      { text: 'Because `झयः` (5th LEFT: "after Cols 1–4") + `अन्यतरस्याम्` ("optionally") flow down via Anuvṛtti from 8.4.62!', ok: true },
       { text: 'Because `श` is in 7th case', ok: false },
-      { text: 'Because `अट्` means a stop', ok: false },
+      { text: 'Because `अट्` means Cols 1–4', ok: false },
       { text: 'Because 8.2.39 applies after 8.4.63', ok: false },
     ],
-    exp: 'Both `झयः` (5th case: "after a stop") AND `अन्यतरस्याम्` ("optionally") arrive directly from `8.4.62 झयो होऽन्यतरस्याम्`!',
+    exp: 'Both `झयः` (5th case LEFT: "after Cols 1–4 of क..प") AND `अन्यतरस्याम्` ("optionally") arrive directly from `8.4.62 झयो होऽन्यतरस्याम्`!',
   },
   {
     id: 'anuv_8323',
@@ -1482,7 +1655,7 @@ export const ANUVRITTI_DRILLS = [
       { text: 'हलि (7th, from 8.3.22 हलि सर्वेषाम्) → ONLY before a consonant!', ok: true },
       { text: 'अचि (7th, from 8.3.32) → ONLY before a vowel!', ok: false },
       { text: 'अवसाने (7th, from 8.4.56) → ONLY at pause!', ok: false },
-      { text: 'खरि (7th, from 8.4.55) → ONLY before voiceless stops!', ok: false },
+      { text: 'खरि (7th, from 8.4.55) → ONLY before Cols 1–2 + श्/ष्/स्!', ok: false },
     ],
     exp: '`हलि` ("before a consonant") flows straight from `8.3.22 हलि सर्वेषाम्` into `8.3.23 मोऽनुस्वारः`! Before a vowel (`अच्`), `म्` NEVER becomes anusvāra!',
   },
@@ -1497,7 +1670,7 @@ export const ANUVRITTI_DRILLS = [
       { text: '8.3.24 turns म् into द् via 8.2.39', ok: false },
       { text: '8.3.24 blocks 8.4.58 completely', ok: false },
     ],
-    exp: 'Exact Tripādī chain! `8.3.24` inherits `मः` + `अनुस्वारः` from `8.3.23`, turning internal `न्/म्` before `झल्` into `ं` (`यशांसि`, `गंतव्यम्`), and then `8.4.58` turns `ं → 5th nasal` whenever the next letter is a stop (`गन्तव्यम्`, `शङ्करः`)!',
+    exp: 'Exact Tripādī chain! `8.3.24` inherits `मः` + `अनुस्वारः` from `8.3.23`, turning internal `न्/म्` (6th) before `झल्` (7th) into `ं` (`यशांसि`, `गंतव्यम्`), and then `8.4.58` turns `ं` into the next letter\'s Col-5 nasal whenever the next letter is in `यय्` (`गन्तव्यम्`, `शङ्करः`)!',
   },
   {
     id: 'anuv_tripadi',

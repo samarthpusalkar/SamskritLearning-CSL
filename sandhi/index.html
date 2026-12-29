@@ -741,6 +741,198 @@ header {
   transition: filter 0.16s;
 }
 .anuv-hidden:hover { filter: blur(2px); }
+
+/* Vibhakti Reading Legend Strip & Mini Inline Positional Equation Graph */
+.vib-legend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: #FFFDF8;
+  border: 1.5px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.vl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+.vl-chip.c-left    { background: #FFFBEB; color: #92400E; border-color: #FBBF24; }
+.vl-chip.c-target  { background: #EFF6FF; color: #1E40AF; border-color: #60A5FA; }
+.vl-chip.c-right   { background: #F5F3FF; color: #5B21B6; border-color: #A78BFA; }
+.vl-chip.c-contact { background: #FDF2F8; color: #9D174D; border-color: #F472B6; }
+.vl-chip.c-result  { background: #ECFDF5; color: #065F46; border-color: #34D399; }
+.vl-chip.c-block   { background: #FFF1F2; color: #9F1239; border-color: #FDA4AF; }
+
+.eq-graph {
+  background: linear-gradient(180deg, #FCF9F2 0%, #F7F1E4 100%);
+  border: 1.5px solid #DFD2BC;
+  border-radius: 12px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.eq-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.eq-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 118px;
+  min-width: 104px;
+}
+.eq-node {
+  width: 100%;
+  border-radius: 10px;
+  padding: 6px 8px;
+  border: 1.5px solid var(--border);
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  box-shadow: 0 1px 3px rgba(45, 29, 10, 0.04);
+}
+.eq-node.n-left    { background: #FFFBEB; border-color: #F59E0B; }
+.eq-node.n-target  { background: #EFF6FF; border-color: #3B82F6; box-shadow: 0 0 0 2px rgba(59,130,246,0.12); }
+.eq-node.n-right   { background: #F5F3FF; border-color: #8B5CF6; }
+.eq-node.n-contact { background: #FDF2F8; border-color: #EC4899; }
+.eq-node.n-place   { background: #F8FAFC; border-color: #94A3B8; }
+.eq-node.n-result  { background: #ECFDF5; border-color: #10B981; border-width: 2px; }
+.eq-node.n-insert  { background: #ECFEFF; border-color: #0891B2; border-style: dashed; border-width: 2px; }
+.eq-node.n-blocked { background: #FFF1F2; border-color: #E11D48; border-width: 2px; }
+
+.eq-vib {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.eq-node.n-left .eq-vib    { color: #B45309; }
+.eq-node.n-target .eq-vib  { color: #1D4ED8; }
+.eq-node.n-right .eq-vib   { color: #6D28D9; }
+.eq-node.n-contact .eq-vib { color: #BE185D; }
+.eq-node.n-result .eq-vib  { color: #047857; }
+.eq-node.n-insert .eq-vib  { color: #0E7490; }
+.eq-node.n-blocked .eq-vib { color: #BE123C; }
+
+.eq-anuv {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #F59E0B;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+.eq-sa {
+  font-family: var(--dev);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.eq-sub {
+  font-family: var(--dev), var(--ui);
+  font-size: 11.5px;
+  color: #3E372F;
+  line-height: 1.25;
+}
+.eq-op {
+  align-self: flex-start;
+  margin-top: 22px;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  min-width: 18px;
+}
+.eq-op small {
+  font-size: 8.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.eq-stay {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-style: italic;
+  margin-top: 2px;
+}
+.eq-arrow-down {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #047857;
+  padding: 1px 0;
+}
+.eq-arrow-down.opt { color: #B45309; }
+.eq-arrow-down.blk { color: #BE123C; }
+.eq-mod-pill {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #F59E0B;
+}
+.eq-arrow-down.blk .eq-mod-pill {
+  background: #FFE4E6;
+  color: #9F1239;
+  border-color: #FDA4AF;
+}
+.eq-merge-bridge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+}
+.eq-merge-arms {
+  width: 68%;
+  height: 10px;
+  border-left: 2px solid #10B981;
+  border-right: 2px solid #10B981;
+  border-bottom: 2px solid #10B981;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+.eq-merge-result {
+  width: min(100%, 340px);
+}
 .cascade-list {
   display: flex;
   flex-direction: column;
@@ -895,6 +1087,14 @@ header {
             <button type="button" class="btn sm" id="btn-ac-collapse-all">⊟ Collapse All</button>
             <button type="button" class="btn sm" id="btn-ac-toggle-anuv">🙈 Blur Anuvṛtti</button>
           </div>
+        </div>
+        <div class="vib-legend-strip">
+          <span>🧭 Vibhakti Equation Key:</span>
+          <span class="vl-chip c-left">5th Pañcamī = LEFT (stays)</span>
+          <span class="vl-chip c-target">6th Ṣaṣṭhī = TARGET (changes!)</span>
+          <span class="vl-chip c-right">7th Saptamī = RIGHT (stays)</span>
+          <span class="vl-chip c-result">1st Prathamā = NEW RESULT</span>
+          <span class="vl-chip c-block">न / प्रकृत्या = BLOCKED</span>
         </div>
         <div id="rules-grid"></div>
       </div>
@@ -1227,6 +1427,13 @@ header {
               <button type="button" class="btn sm" id="btn-vis-toggle-anuv">🙈 Blur Anuvṛtti</button>
             </div>
           </div>
+          <div class="vib-legend-strip">
+            <span>🧭 Vibhakti Equation Key:</span>
+            <span class="vl-chip c-left">5th Pañcamī = LEFT (stays)</span>
+            <span class="vl-chip c-target">6th Ṣaṣṭhī = TARGET (changes!)</span>
+            <span class="vl-chip c-right">7th Saptamī = RIGHT (stays)</span>
+            <span class="vl-chip c-result">1st Prathamā = NEW RESULT</span>
+          </div>
           <div id="visarga-rules-stream"></div>
         </div>
       </div>
@@ -1314,7 +1521,7 @@ import {
   romanToDevaSimple,
   applyAcSandhi,
   generateAcQuizQuestion,
-} from './ac_engine.js?v=20261229a';
+} from './ac_engine.js?v=20261229d';
 import {
   HAL_RULES,
   VARGA_TABLE,
@@ -1323,13 +1530,13 @@ import {
   getHalRuleById,
   applyHalSandhi,
   generateHalQuizQuestion,
-} from './hal_engine.js?v=20261229c';
+} from './hal_engine.js?v=20261229d';
 import {
   VISARGA_RULES,
   getVisargaRuleById,
   applyVisargaSandhi,
   generateVisargaQuizQuestion,
-} from './visarga_engine.js?v=20261229a';
+} from './visarga_engine.js?v=20261229d';
 
 (function () {
   'use strict';
@@ -1338,6 +1545,204 @@ import {
 
   function esc(s) {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  /**
+   * Renders a compact, color-coded Vibhakti Positional Equation Graph for any sūtra
+   * so learners immediately see WHICH side is 5th (Left), 6th (Target that changes),
+   * 7th (Right), 3rd (Either Side), and 1st (New Result) without English phonetics jargon!
+   */
+  function renderVibhaktiEqGraph(rule) {
+    const eq = rule && rule.eq;
+    if (!eq) return '';
+
+    const nodeHTML = (n, cls) => {
+      if (!n) return '';
+      return (
+        '<div class="eq-node ' + cls + '">' +
+          '<span class="eq-vib">' + esc(n.vib) + (n.from ? ' <em class="eq-anuv" title="Inherited via Anuvṛtti from ' + esc(n.from) + '">↙ ' + esc(n.from) + '</em>' : '') + '</span>' +
+          '<strong class="eq-sa">' + esc(n.sa) + '</strong>' +
+          (n.sub ? '<span class="eq-sub">' + esc(n.sub) + '</span>' : '') +
+        '</div>'
+      );
+    };
+
+    const arrowHTML = () => {
+      if (eq.blocked) {
+        return '<div class="eq-arrow-down blk">⊘ <span class="eq-mod-pill">' + esc(eq.modLabel || 'BLOCKED (न)') + '</span></div>';
+      }
+      if (eq.optional) {
+        return '<div class="eq-arrow-down opt">▼ <span class="eq-mod-pill">' + esc(eq.modLabel || 'वा · Optional') + '</span></div>';
+      }
+      return '<div class="eq-arrow-down">▼ <span>becomes</span></div>';
+    };
+
+    const resCls = eq.blocked ? 'n-blocked' : 'n-result';
+
+    if (eq.kind === 'target_right') {
+      return (
+        '<div class="eq-graph" aria-label="Vibhakti Positional Equation">' +
+          '<div class="eq-row">' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.target, 'n-target') +
+              arrowHTML() +
+              nodeHTML(eq.result, resCls) +
+            '</div>' +
+            '<div class="eq-op">+</div>' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.right, 'n-right') +
+              '<div class="eq-stay">stays unchanged</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    if (eq.kind === 'left_target') {
+      return (
+        '<div class="eq-graph" aria-label="Vibhakti Positional Equation">' +
+          '<div class="eq-row">' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.left, 'n-left') +
+              '<div class="eq-stay">stays unchanged</div>' +
+            '</div>' +
+            '<div class="eq-op">+</div>' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.target, 'n-target') +
+              arrowHTML() +
+              nodeHTML(eq.result, resCls) +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    if (eq.kind === 'left_target_right') {
+      // Special case: 8.4.2 has Left + In-between tunnel + Right-Target-Transform
+      if (eq.target && eq.target.stayOnly && eq.right && eq.right.isTransform) {
+        return (
+          '<div class="eq-graph" aria-label="Vibhakti Positional Equation">' +
+            '<div class="eq-row">' +
+              '<div class="eq-col">' +
+                nodeHTML(eq.left, 'n-left') +
+                '<div class="eq-stay">trigger</div>' +
+              '</div>' +
+              '<div class="eq-op">+</div>' +
+              '<div class="eq-col">' +
+                nodeHTML(eq.target, 'n-place') +
+                '<div class="eq-stay">tunnel OK!</div>' +
+              '</div>' +
+              '<div class="eq-op">+</div>' +
+              '<div class="eq-col">' +
+                nodeHTML({ vib: '6th · TARGET', sa: 'नः', sub: 'न् inside word', from: eq.right.from }, 'n-target') +
+                '<div class="eq-arrow-down">▼ <span>becomes</span></div>' +
+                nodeHTML({ vib: '1st · RESULT', sa: eq.right.resultSa, sub: eq.right.resultSub, from: eq.right.from }, 'n-result') +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+      return (
+        '<div class="eq-graph" aria-label="Vibhakti Positional Equation">' +
+          '<div class="eq-row">' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.left, 'n-left') +
+              '<div class="eq-stay">left context</div>' +
+            '</div>' +
+            '<div class="eq-op">+</div>' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.target, 'n-target') +
+              arrowHTML() +
+              nodeHTML(eq.result, resCls) +
+            '</div>' +
+            '<div class="eq-op">+</div>' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.right, 'n-right') +
+              '<div class="eq-stay">right context</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    if (eq.kind === 'either_side') {
+      return (
+        '<div class="eq-graph" aria-label="Vibhakti Positional Equation">' +
+          '<div class="eq-row">' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.target, 'n-target') +
+              arrowHTML() +
+              nodeHTML(eq.result, resCls) +
+            '</div>' +
+            '<div class="eq-op">⇄<small>either side</small></div>' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.contact, 'n-contact') +
+              '<div class="eq-stay">touches Left OR Right</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    if (eq.kind === 'merge') {
+      return (
+        '<div class="eq-graph" aria-label="Vibhakti Positional Equation">' +
+          '<div class="eq-row">' +
+            '<div class="eq-col">' + nodeHTML(eq.left, 'n-left') + '</div>' +
+            '<div class="eq-op">+</div>' +
+            '<div class="eq-col">' + nodeHTML(eq.right, 'n-right') + '</div>' +
+          '</div>' +
+          '<div class="eq-merge-bridge">' +
+            '<div class="eq-merge-arms"></div>' +
+            '<div class="eq-arrow-down">▼ <span>BOTH MERGE INTO ONE (एकादेशः · 6.1.84)</span></div>' +
+            '<div class="eq-merge-result">' + nodeHTML(eq.result, 'n-result') + '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    if (eq.kind === 'augment') {
+      return (
+        '<div class="eq-graph" aria-label="Vibhakti Positional Equation">' +
+          '<div class="eq-row">' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.left, 'n-left') +
+              '<div class="eq-stay">stays</div>' +
+            '</div>' +
+            '<div class="eq-op">→</div>' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.insert, 'n-insert') +
+              '<div class="eq-stay">' + (eq.optional ? 'inserted optionally!' : 'inserted in gap!') + '</div>' +
+            '</div>' +
+            '<div class="eq-op">←</div>' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.right, 'n-right') +
+              '<div class="eq-stay">stays</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    if (eq.kind === 'target_place') {
+      return (
+        '<div class="eq-graph" aria-label="Vibhakti Positional Equation">' +
+          '<div class="eq-row">' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.target, 'n-target') +
+              arrowHTML() +
+              nodeHTML(eq.result, resCls) +
+            '</div>' +
+            '<div class="eq-op">@<small>position</small></div>' +
+            '<div class="eq-col">' +
+              nodeHTML(eq.place, 'n-place') +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    return '';
   }
 
   function loadMastery() {
@@ -1576,6 +1981,7 @@ import {
                       ).join('') +
                     '</div>'
                   : '') +
+                renderVibhaktiEqGraph(r) +
                 '<div class="rc-formula">' + esc(r.formula) + '</div>' +
                 '<div style="font-size:12.5px; color:#3E372F;"><strong>When:</strong> ' + esc(r.condition) + '</div>' +
                 '<div class="rc-mnem"><strong>🧠 Remember:</strong> ' + esc(r.mnemonic) + '</div>' +
@@ -2099,10 +2505,10 @@ import {
     descEl.innerHTML = '<span class="dev" style="font-size:19px;">' + esc(active.sa) + '</span> = ' + esc(active.desc);
 
     const extras = [
-      { name: 'अन्तःस्थ (Semivowels)', cells: ['य', 'र', 'ल', 'व', '—'] },
-      { name: 'ऊष्माणः (Sibilants & h)', cells: ['श', 'ष', 'स', 'ह', '—'] },
+      { name: 'अन्तःस्थ (य् र् ल् व्)', cells: ['य', 'र', 'ल', 'व', '—'] },
+      { name: 'ऊष्माणः (श् ष् स् ह्)', cells: ['श', 'ष', 'स', 'ह', '—'] },
     ];
-    let html = '<table class="varga-grid"><thead><tr><th>वर्ग / Class</th><th>1st (खर्/चर्)</th><th>2nd (खर्)</th><th>3rd (जश्/झश्)</th><th>4th (झश्)</th><th>5th (अनुनासिक)</th></tr></thead><tbody>';
+    let html = '<table class="varga-grid"><thead><tr><th>वर्ग / Row</th><th>Col 1 · चर् (क्..प्)</th><th>Col 2 (ख्..फ्)</th><th>Col 3 · जश् (ग्..ब्)</th><th>Col 4 (घ्..भ्)</th><th>Col 5 · Nasal (ङ्..म्)</th></tr></thead><tbody>';
     VARGA_TABLE.forEach(row => {
       const cells = [row.c1, row.c2, row.c3, row.c4, row.c5];
       html += '<tr><td style="font-family:var(--ui); font-size:12px; font-weight:700; text-align:left; background:var(--surface-warm);">' + esc(row.name) + '</td>' +
@@ -2201,6 +2607,7 @@ import {
                   ).join('') +
                 '</div>' +
 
+                renderVibhaktiEqGraph(r) +
                 '<div class="rc-formula">' + esc(r.formula) + '</div>' +
                 '<div style="font-size:12.4px; color:#3E372F;"><strong>When:</strong> ' + esc(r.condition) + '</div>' +
                 '<div class="rc-mnem"><strong>🧠 Zero-to-Hero Tip:</strong> ' + esc(r.mnemonic) + '</div>' +
@@ -2881,6 +3288,7 @@ import {
                     '</span>'
                   ).join('') +
                 '</div>' +
+                renderVibhaktiEqGraph(r) +
                 '<div class="rc-formula">' + esc(r.formula) + '</div>' +
                 '<div style="font-size:12.4px; color:#3E372F;"><strong>When:</strong> ' + esc(r.condition) + '</div>' +
                 '<div class="rc-mnem"><strong>🧠 Zero-to-Hero Tip:</strong> ' + esc(r.mnemonic) + '</div>' +
