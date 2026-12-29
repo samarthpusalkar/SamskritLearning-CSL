@@ -15,8 +15,8 @@
 import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261229o';
 
 export const HF_REPO_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/main';
-export const MODEL_VERSION = 'v5.1';
-const CACHE_NAME = 'paninigraph-70m-v51';
+export const MODEL_VERSION = 'v6.0-rc2';
+const CACHE_NAME = 'paninigraph-70m-v6rc2';
 const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.mjs';
 const ORT_WASM_DIR = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 
@@ -1141,9 +1141,57 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
       }
     }
 
-    // V5.1 SUTRA:1.4.51 Dvikarmaka PRADHANA_KARMA / GAUNA_KARMA Uniqueness Guard (0 params)
+    // V6.0 SUTRA:2.3.2 Cross-Linga AMB-38C Guard (0 params):
+    // A neuter V2 sg O10_QUALITY_GUNA manner adverb CANNOT modify a Masculine/Feminine V2 noun as
+    // VISHESHANA_ATTRIBUTIVE (strict Linga disagreement -> must attach to the finite verb as KRIYA_VISHESHANA!).
+    const kvRidCl = EDGE_LABEL_TO_ID.KRIYA_VISHESHANA;
+    const finiteTins = [];
+    for (let iT = 0; iT < T; iT++) if (selCands[iT].cand.pada_kind === 'TINANTA') finiteTins.push(iT);
+    if (finiteTins.length) {
+      for (let ei = 0; ei < predEdges.length; ei++) {
+        const e = predEdges[ei];
+        if (e.label !== 'VISHESHANA_ATTRIBUTIVE') continue;
+        const dcE = selCands[e.dst].cand;
+        const scE = selCands[e.src].cand;
+        if (dcE.pada_kind === 'SUBANTA' && scE.pada_kind === 'SUBANTA') {
+          const dsub = dcE.subanta || {};
+          const ssub = scE.subanta || {};
+          const dOnts = dsub.ontology_classes || [];
+          if (
+            dsub.pada_vibhakti === 2 && dsub.pada_linga === 'N'
+            && (dsub.pada_vacana ?? 1) === 1 && dOnts.includes('O10_QUALITY_GUNA')
+            && ssub.pada_vibhakti === 2 && (ssub.pada_linga === 'M' || ssub.pada_linga === 'F')
+          ) {
+            const hasAgree = (tokens[e.dst].candidates || []).some(cc =>
+              cc.pada_kind === 'SUBANTA' && cc.subanta?.pada_vibhakti === 2 && cc.subanta?.pada_linga === ssub.pada_linga
+            );
+            if (!hasAgree) {
+              let bestV = finiteTins[0], bestScV = -1, bestRpV = 0;
+              for (const vt of finiteTins) {
+                const rOffV = (vt * T + e.dst) * R;
+                const rSliceV = new Float64Array(R);
+                for (let r = 0; r < R; r++) rSliceV[r] = rData[rOffV + r];
+                const rpV = softmax1D(rSliceV)[kvRidCl];
+                const scV = headProbs[vt + 1][e.dst] * rpV;
+                if (scV > bestScV) { bestScV = scV; bestV = vt; bestRpV = rpV; }
+              }
+              predEdges[ei].src = bestV;
+              predEdges[ei].src_node_id = tokens[bestV].node_id;
+              predEdges[ei].src_deva = tokens[bestV].surface_deva;
+              predEdges[ei].label = 'KRIYA_VISHESHANA';
+              predEdges[ei].vakya_rel = AI_LABEL_TO_VAKYA_REL.KRIYA_VISHESHANA;
+              predEdges[ei].arc_prob = Number(headProbs[bestV + 1][e.dst].toFixed(4));
+              predEdges[ei].rel_prob = Number(bestRpV.toFixed(4));
+              predEdges[ei].paniniResolved = true;
+            }
+          }
+        }
+      }
+    }
+
+    // V5.1/V6.0 SUTRA:1.4.51 Bidirectional Dvikarmaka PRADHANA_KARMA / GAUNA_KARMA Uniqueness Guard (0 params)
     const dvikPradh = new Map();
-    const dvikHasGauna = new Set();
+    const dvikGauna = new Map();
     predEdges.forEach((e, ei) => {
       const scD = selCands[e.src].cand;
       if (scD.pada_kind === 'TINANTA' && scD.tinanta?.karmakatva === 'DVIKARMAKA') {
@@ -1151,28 +1199,110 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
           if (!dvikPradh.has(e.src)) dvikPradh.set(e.src, []);
           dvikPradh.get(e.src).push(ei);
         } else if (e.label === 'GAUNA_KARMA') {
-          dvikHasGauna.add(e.src);
+          if (!dvikGauna.has(e.src)) dvikGauna.set(e.src, []);
+          dvikGauna.get(e.src).push(ei);
         }
       }
     });
-    if (dvikPradh.size) {
+    if (dvikPradh.size || dvikGauna.size) {
       const pradhRid = EDGE_LABEL_TO_ID.PRADHANA_KARMA;
       const gaunaRid = EDGE_LABEL_TO_ID.GAUNA_KARMA;
+      const gaunaScore = (sD, ei) => {
+        const dG = predEdges[ei].dst;
+        const rOffG = (sD * T + dG) * R;
+        const rSliceG = new Float64Array(R);
+        for (let r = 0; r < R; r++) rSliceG[r] = rData[rOffG + r];
+        const rpG = softmax1D(rSliceG);
+        let sc = Math.log(Math.max(1e-6, rpG[gaunaRid])) - Math.log(Math.max(1e-6, rpG[pradhRid]));
+        const ontsI = selCands[dG].cand.pada_kind === 'SUBANTA' ? (selCands[dG].cand.subanta?.ontology_classes || []) : [];
+        if (ontsI.some(o => o === 'O1_HUMAN_DEVA' || o === 'O2_ANIMAL_PRANI' || o === 'O6_PLACE_SPACE')) sc += 0.35;
+        if (ontsI.some(o => o === 'O9_SUBSTANCE_DRAVYA' || o === 'O12_KNOWLEDGE_SPEECH' || o === 'O13_ABSTRACT_VALUE_GOAL' || o === 'O5_TOOL_WEAPON_ARTIFACT')) sc -= 0.35;
+        return { sc, gProb: rpG[gaunaRid], pProb: rpG[pradhRid] };
+      };
       for (const [sD, pkIdxs] of dvikPradh.entries()) {
-        if (pkIdxs.length >= 2 && !dvikHasGauna.has(sD)) {
-          let gEi = pkIdxs[0], bestRatio = -1e9, bestGProb = 0;
-          for (const ei of pkIdxs) {
-            const dG = predEdges[ei].dst;
-            const rOffG = (sD * T + dG) * R;
-            const rSliceG = new Float64Array(R);
-            for (let r = 0; r < R; r++) rSliceG[r] = rData[rOffG + r];
-            const rpG = softmax1D(rSliceG);
-            const ratio = Math.log(Math.max(1e-6, rpG[gaunaRid])) - Math.log(Math.max(1e-6, rpG[pradhRid]));
-            if (ratio > bestRatio) { bestRatio = ratio; gEi = ei; bestGProb = rpG[gaunaRid]; }
+        if (pkIdxs.length >= 2 && !dvikGauna.has(sD)) {
+          let gEi = pkIdxs[0], best = gaunaScore(sD, pkIdxs[0]);
+          for (const ei of pkIdxs.slice(1)) {
+            const cur = gaunaScore(sD, ei);
+            if (cur.sc > best.sc) { best = cur; gEi = ei; }
           }
           predEdges[gEi].label = 'GAUNA_KARMA';
           predEdges[gEi].vakya_rel = AI_LABEL_TO_VAKYA_REL.GAUNA_KARMA;
-          predEdges[gEi].rel_prob = Number(bestGProb.toFixed(4));
+          predEdges[gEi].rel_prob = Number(best.gProb.toFixed(4));
+        }
+      }
+      for (const [sD, gkIdxs] of dvikGauna.entries()) {
+        if (gkIdxs.length >= 2 && !dvikPradh.has(sD)) {
+          let pEi = gkIdxs[0], best = gaunaScore(sD, gkIdxs[0]);
+          for (const ei of gkIdxs.slice(1)) {
+            const cur = gaunaScore(sD, ei);
+            if (cur.sc < best.sc) { best = cur; pEi = ei; }
+          }
+          predEdges[pEi].label = 'PRADHANA_KARMA';
+          predEdges[pEi].vakya_rel = AI_LABEL_TO_VAKYA_REL.PRADHANA_KARMA;
+          predEdges[pEi].rel_prob = Number(best.pProb.toFixed(4));
+        }
+      }
+    }
+
+    // V6.0 DELTA-2.1 SUTRA:2.3.18 AMB-17 Passive V3 KARTA vs KARANA Animacy Swap Guard (0 params)
+    const kartaRidP = EDGE_LABEL_TO_ID.KARTA;
+    const karanaRidP = EDGE_LABEL_TO_ID.KARANA;
+    const passV3Karta = new Map();
+    const passV3Karana = new Map();
+    predEdges.forEach((e, ei) => {
+      const scP = selCands[e.src].cand;
+      const dcP = selCands[e.dst].cand;
+      const isPassHead = (
+        (scP.pada_kind === 'TINANTA' && (scP.tinanta?.abhihita_slot === 'KARMA' || scP.tinanta?.abhihita_slot === 'BHAVA'))
+        || (scP.pada_kind === 'SUBANTA' && ['KTA', 'KRITYA_TAVYAT_ANIYAR_YAT'].includes(scP.subanta?.kridanta_spec?.kridanta_class)
+          && ['KARMA', 'BHAVA'].includes(scP.subanta?.kridanta_spec?.kridanta_abhihita_slot))
+      );
+      if (isPassHead && dcP.pada_kind === 'SUBANTA' && dcP.subanta?.pada_vibhakti === 3) {
+        if (e.label === 'KARTA') {
+          if (!passV3Karta.has(e.src)) passV3Karta.set(e.src, []);
+          passV3Karta.get(e.src).push(ei);
+        } else if (e.label === 'KARANA') {
+          if (!passV3Karana.has(e.src)) passV3Karana.set(e.src, []);
+          passV3Karana.get(e.src).push(ei);
+        }
+      }
+    });
+    const v3AnimTier = (dIdx) => {
+      const ontsV = selCands[dIdx].cand.subanta?.ontology_classes || [];
+      if (ontsV.includes('O1_HUMAN_DEVA') || ontsV.includes('O2_ANIMAL_PRANI')) return 2;
+      if (ontsV.includes('O5_TOOL_WEAPON_ARTIFACT') || ontsV.includes('O9_SUBSTANCE_DRAVYA') || ontsV.includes('O4_BODY_PART')) return 0;
+      return 1;
+    };
+    for (const [sP, kIdxs] of passV3Karta.entries()) {
+      if (kIdxs.length === 1 && passV3Karana.has(sP)) {
+        const kEi = kIdxs[0];
+        if (v3AnimTier(predEdges[kEi].dst) === 0) {
+          const animKaranas = passV3Karana.get(sP).filter(ei => v3AnimTier(predEdges[ei].dst) === 2);
+          if (animKaranas.length) {
+            const getRp = (srcI, dstI, rid) => {
+              const rOff = (srcI * T + dstI) * R;
+              const rSl = new Float64Array(R);
+              for (let r = 0; r < R; r++) rSl[r] = rData[rOff + r];
+              return softmax1D(rSl)[rid];
+            };
+            let aEi = animKaranas[0], bestA = getRp(sP, predEdges[aEi].dst, kartaRidP);
+            for (const ei of animKaranas.slice(1)) {
+              const p = getRp(sP, predEdges[ei].dst, kartaRidP);
+              if (p > bestA) { bestA = p; aEi = ei; }
+            }
+            const rpT = getRp(sP, predEdges[kEi].dst, karanaRidP);
+            if (bestA >= 0.03 && rpT >= 0.03) {
+              predEdges[aEi].label = 'KARTA';
+              predEdges[aEi].vakya_rel = AI_LABEL_TO_VAKYA_REL.KARTA;
+              predEdges[aEi].rel_prob = Number(bestA.toFixed(4));
+              predEdges[aEi].paniniResolved = true;
+              predEdges[kEi].label = 'KARANA';
+              predEdges[kEi].vakya_rel = AI_LABEL_TO_VAKYA_REL.KARANA;
+              predEdges[kEi].rel_prob = Number(rpT.toFixed(4));
+              predEdges[kEi].paniniResolved = true;
+            }
+          }
         }
       }
     }
@@ -1710,7 +1840,7 @@ export const PaniniGraphClient = {
         const sOut = await this.samasaSession.run(sFeeds);
         const mData = sOut.samasa_macro_logits.data;
         const cData = sOut.samasa_case_logits.data;
-        const T_SAM = 1.2;
+        const T_SAM = 1.1;
         for (let si = 0; si < S; si++) {
           const mSlice = new Float64Array(12);
           for (let j = 0; j < 12; j++) mSlice[j] = mData[si * 12 + j] / T_SAM;
@@ -1835,8 +1965,12 @@ export function applyAIPredictionToGraph(graph, aiRes, recompileFn = null) {
   const KARAKA_RELS = new Set(['karta', 'karma', 'karana', 'sampradana', 'apadana', 'adhikarana']);
 
   for (const [dstId, candAiEdges] of aiEdgesByDst.entries()) {
-    // Pick highest-confidence AI edge into dstId
-    candAiEdges.sort((a, b) => (b.arc_prob * b.rel_prob) - (a.arc_prob * a.rel_prob));
+    // Pick highest-confidence AI edge into dstId — always prioritize Panini-constraint-resolved
+    // primary edges (GAP-7 Rule B bipartite, GAP-V5-A, AMB-17/38C) over secondary DAG bridges!
+    candAiEdges.sort((a, b) => {
+      if (!!a.paniniResolved !== !!b.paniniResolved) return a.paniniResolved ? -1 : 1;
+      return (b.arc_prob * b.rel_prob) - (a.arc_prob * a.rel_prob);
+    });
     const bestAi = candAiEdges[0];
 
     const existingEdges = graph.edges.filter(e => e.targetId === dstId);
