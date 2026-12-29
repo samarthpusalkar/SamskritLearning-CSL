@@ -4285,7 +4285,9 @@ class PaniniEngineImpl {
       if (!verifies && !extra.allowStemMatch) return;
       // Suppress Sambodhana-only bogus compound-tail hallucinations (e.g. पुत्रला + भाय 8/1)
       if (extra.isCompoundGuess && verifies && !nonSambVerifies) return;
-      const score = baseScore + (nonSambVerifies ? 240 : (verifies ? 120 : 0)) + (evalRes.stages.length * 12);
+      // Penalize traces that require a forced fixed-gender Liṅga shift so natural base-Liṅga traces always rank #1!
+      const shiftPenalty = evalRes.lingaConversion?.isForcedShift ? -180 : 0;
+      const score = baseScore + shiftPenalty + (nonSambVerifies ? 240 : (verifies ? 120 : 0)) + (evalRes.stages.length * 10);
       traces.push({
         id: `tr_${traces.length}`,
         key,
@@ -4328,15 +4330,19 @@ class PaniniEngineImpl {
         ? (pfxs.length ? 'Compound + Upasarga + Kṛdanta + Sup' : 'Compound + Kṛdanta + Sup')
         : (pfxs.length ? 'Upasarga + Kṛdanta + Sup' : (PRATYAYA_VIDYUT_MAP[h.pratyayaId]?.avyaya ? 'Kṛdanta Avyaya' : 'Kṛdanta + Sup'));
       const badge = isComp ? 'समास + कृदन्त' : (pfxs.length ? 'उपसर्ग + कृदन्त' : 'कृदन्त');
-      // Penalize rare kvip/namul below standard ghaN/trc/kta/etc.; boost true Upasarga+Kṛdanta over unsplit compound guesses
-      const pratBoost = h.pratyayaId === 'kvip' ? -80 : (h.pratyayaId === 'namul' ? -120 : (h.isCourse ? 60 : 0));
+      // Penalize rare kvip/namul/ka/da_krt and tiny 2-char stems (e.g. गा beating गो → गाम्); boost true Upasarga+Kṛdanta
+      const pratBoost = h.pratyayaId === 'kvip' ? -80
+        : (h.pratyayaId === 'namul' ? -120
+        : ((h.pratyayaId === 'ka' || h.pratyayaId === 'da_krt' || h.pratyayaId === 'ta_krt') ? -110
+        : (h.isCourse ? 60 : 0)));
+      const tinyStemPenalty = (!isComp && !pfxs.length && (h.formSlp || '').length <= 2) ? -120 : 0;
       const upBoost = (!isComp && pfxs.length) ? 140 : 0;
       addTrace(
         `krd|${headD}|${pfxs.join(',')}|${h.dhatu.r}|${h.pratyayaId}`,
         title,
         badge,
-        (h.score || 700) + pratBoost + upBoost,
-        { mode: 'krdanta', headDeva: headD, prefixes: pfxs, dhatuCode: h.dhatu.c, krtId: h.pratyayaId, linga: 'm' },
+        (h.score || 700) + pratBoost + tinyStemPenalty + upBoost,
+        { mode: 'krdanta', headDeva: headD, prefixes: pfxs, dhatuCode: h.dhatu.c, krtId: h.pratyayaId },
         { altDhatuCodes: altCodes, allowStemMatch: h.matchType === 'exact' || h.matchType === 'upasarga', isCompoundGuess: isComp }
       );
     }
@@ -4359,17 +4365,20 @@ class PaniniEngineImpl {
             pfxs.length ? 'Compound + Upasarga + Kṛdanta + Sup' : 'Compound + Kṛdanta + Sup',
             'समास + कृदन्त',
             960 + (kh.isCourse ? 50 : 0),
-            { mode: 'krdanta', headDeva: sam.headDeva, prefixes: pfxs, dhatuCode: kh.dhatu.c, krtId: kh.pratyayaId, linga: s.linga }
+            { mode: 'krdanta', headDeva: sam.headDeva, prefixes: pfxs, dhatuCode: kh.dhatu.c, krtId: kh.pratyayaId }
           );
         }
       }
-      // Also include the direct Prātipadika / Samāsa Subanta trace (ranks high for real Kośa stems like भगवान्, गो, देव, राम)
+      // Verified precomputed irregulars (गो→गाम्, राजन्→राज्ञा, नदी→नद्याम्) and exact Kośa headwords (रमा, सीता, नदी, सम्पद्)
+      const isPrecompIrreg = s.source === 'subanta-index';
+      const isExactHeadword = isDirectKosha && (s.stem === searchedDeva);
+      const subBaseScore = (isPrecompIrreg || isExactHeadword) ? 1160 : (isDirectKosha ? 1040 : (sam ? 820 : 880));
       addTrace(
         `sub|${s.stem}`,
         sam ? 'Samāsa Compound + Sup' : 'Prātipadika / Taddhita + Sup',
         sam ? 'समास + सुबन्त' : 'सुबन्त',
-        isDirectKosha ? 1020 : (sam ? 820 : 880),
-        { mode: 'subanta', stemDeva: s.stem, linga: s.linga }
+        subBaseScore,
+        { mode: 'subanta', stemDeva: s.stem }
       );
     }
 

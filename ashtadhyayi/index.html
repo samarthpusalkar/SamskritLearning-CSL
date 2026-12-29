@@ -1150,7 +1150,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261229n';
+} from '../panini/engine.js?v=20261229o';
 
 (function () {
   'use strict';
@@ -1378,13 +1378,21 @@ import {
     renderWorkbench();
   }
 
-  function selectWord(word, linga = 'm', meta = null, opts = {}) {
+  function selectWord(word, linga = '', meta = null, opts = {}) {
     pushWbHistory();
     state.wb.kind = 'word';
     state.wb.word = word.trim();
     state.wb.wordMeta = meta || PaniniEngine.getKoshaEntry(state.wb.word);
-    const inferredLg = linga || (state.wb.wordMeta && ['m', 'f', 'n'].includes(state.wb.wordMeta.l) ? state.wb.wordMeta.l : 'm');
-    state.wb.wordLinga = (inferredLg === 'f' || inferredLg === 'n') ? inferredLg : 'm';
+    // Default to canonical Paninian base Liṅga (e.g. स्त्री. for सम्पद्/आपद्/रमा/नदी/इष्टि, नपुं. for फल/भोजन)
+    // unless caller explicitly passed a specific m/f/n gender (e.g. from a verified Subanta cell click)!
+    const explicitLg = (linga === 'm' || linga === 'f' || linga === 'n') ? linga : '';
+    const basePolicy = typeof PaniniEngine._inferCanonicalLingaPolicy === 'function'
+      ? PaniniEngine._inferCanonicalLingaPolicy(state.wb.word, {})
+      : null;
+    const baseDefault = (basePolicy && ['m', 'f', 'n'].includes(basePolicy.defaultLinga))
+      ? basePolicy.defaultLinga
+      : (state.wb.wordMeta && ['m', 'f', 'n'].includes(state.wb.wordMeta.l) ? state.wb.wordMeta.l : 'm');
+    state.wb.wordLinga = explicitLg || baseDefault;
     state.wb.inspectedForm = null;
     state.wb.autoInspectCell = opts.autoInspectCell || null;
     renderWorkbench();
@@ -1813,7 +1821,7 @@ import {
 
       document.getElementById('btn-custom-decline').addEventListener('click', () => {
         const val = document.getElementById('custom-word-in').value.trim();
-        if (val) selectWord(isDevanagari(val) ? val : slp1ToDeva(val), state.koshaLinga || 'm');
+        if (val) selectWord(isDevanagari(val) ? val : slp1ToDeva(val), state.koshaLinga || '');
       });
       document.getElementById('custom-word-in').addEventListener('keydown', e => {
         if (e.key === 'Enter') document.getElementById('btn-custom-decline').click();
@@ -2497,7 +2505,7 @@ import {
       bodyEl.innerHTML =
         '<div class="warn-box">No direct dictionary hit for "<strong>' + esc(q) + '</strong>". You can still decline <strong class="dev">' + esc(asDeva) + '</strong> directly in the Vidyut Subanta Lab! ' +
         '<button type="button" class="f-pill active" id="btn-force-decline" style="margin-left:6px;">Decline "' + esc(asDeva) + '" in Vidyut →</button></div>';
-      document.getElementById('btn-force-decline').addEventListener('click', () => selectWord(asDeva, 'm'));
+      document.getElementById('btn-force-decline').addEventListener('click', () => selectWord(asDeva, ''));
       return;
     }
 
@@ -2538,7 +2546,7 @@ import {
       }));
       bodyEl.querySelectorAll('[data-hero-stem]').forEach(b => b.addEventListener('click', () => {
         const st = b.getAttribute('data-hero-stem');
-        if (st) selectWord(st, 'm');
+        if (st) selectWord(st, '');
       }));
       bodyEl.querySelectorAll('[data-hero-word]').forEach(b => b.addEventListener('click', () => {
         const w = b.getAttribute('data-hero-word');
@@ -3507,7 +3515,7 @@ import {
 
       if (prevS) wbEl.querySelector('#btn-prev-s')?.addEventListener('click', () => selectSutra(prevS.c));
       if (nextS) wbEl.querySelector('#btn-next-s')?.addEventListener('click', () => selectSutra(nextS.c));
-      wbEl.querySelectorAll('[data-gm-w]').forEach(b => b.addEventListener('click', () => selectWord(b.getAttribute('data-gm-w'), 'm')));
+      wbEl.querySelectorAll('[data-gm-w]').forEach(b => b.addEventListener('click', () => selectWord(b.getAttribute('data-gm-w'), '')));
       return;
     }
 
@@ -3536,7 +3544,7 @@ import {
 
       const gsBtn = wbEl.querySelector('#btn-gana-sutra');
       if (gsBtn) gsBtn.addEventListener('click', () => selectSutra(g.sutra));
-      wbEl.querySelectorAll('[data-gm-w]').forEach(b => b.addEventListener('click', () => selectWord(b.getAttribute('data-gm-w'), 'm')));
+      wbEl.querySelectorAll('[data-gm-w]').forEach(b => b.addEventListener('click', () => selectWord(b.getAttribute('data-gm-w'), '')));
     }
   }
 
