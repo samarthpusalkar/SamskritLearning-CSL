@@ -227,7 +227,7 @@ header {
   background: var(--surface-soft);
 }
 
-/* ── TAB 1: INTERACTIVE MINDMAP GRAPH + DOCKED INSPECTOR ── */
+/* ── TAB 1: CLEAN VAKYA-STYLE FULL-WIDTH GRAPH + BELOW-GRAPH ANALYZER ── */
 .graph-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -236,9 +236,9 @@ header {
   gap: 8px;
   background: var(--surface);
   border: 1.5px solid var(--border-strong);
-  border-radius: 14px;
-  padding: 9px 12px;
-  margin-bottom: 12px;
+  border-radius: 13px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
 }
 
 .toolbar-group {
@@ -256,7 +256,7 @@ header {
   border: 1.5px solid var(--border-strong);
   background: #FFFDF9;
   color: var(--ink);
-  min-width: 230px;
+  min-width: 240px;
   outline: none;
 }
 
@@ -266,28 +266,20 @@ header {
 }
 
 .mindmap-workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(330px, 0.85fr);
+  display: flex;
+  flex-direction: column;
   gap: 14px;
-  align-items: stretch;
-}
-
-@media (max-width: 1060px) {
-  .mindmap-workspace {
-    grid-template-columns: 1fr;
-  }
 }
 
 .graph-stage-wrap {
   position: relative;
+  width: 100%;
   background: radial-gradient(circle at 50% 45%, #FFFDF9 0%, #F7F1E5 100%);
   border: 2px solid var(--border-strong);
   border-radius: 16px;
   overflow: hidden;
-  min-height: 670px;
-  height: calc(100vh - 220px);
-  max-height: 820px;
-  box-shadow: inset 0 0 28px rgba(95, 75, 48, 0.06);
+  height: clamp(420px, 56vh, 580px);
+  box-shadow: inset 0 0 28px rgba(95, 75, 48, 0.055);
   user-select: none;
   touch-action: none;
 }
@@ -314,33 +306,15 @@ header {
   pointer-events: none;
 }
 
-.hud-legend {
+.hud-hint-pill {
   pointer-events: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
   background: rgba(255, 253, 249, 0.92);
   backdrop-filter: blur(6px);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  padding: 5px 8px;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.legend-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 5px;
-  border-radius: 6px;
-}
-
-.legend-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  display: inline-block;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
 }
 
 .hud-controls {
@@ -368,23 +342,10 @@ header {
 
 .hud-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
 
-.graph-hud-bottom {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-  pointer-events: none;
-  background: rgba(255, 253, 249, 0.9);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 4px 9px;
-  font-size: 11px;
-  color: var(--ink-muted);
-}
-
 /* SVG Graph Styling */
 .edge-tree {
   fill: none;
-  stroke: #C6B69C;
+  stroke: #C8B89E;
   stroke-width: 2.2;
   transition: stroke 0.16s, stroke-width 0.16s, opacity 0.16s;
 }
@@ -460,18 +421,93 @@ header {
   fill: #FFFFFF;
 }
 
-/* Docked Inspector Drawer */
+/* Below-Graph Clean Inspector Deck (Vakya Style) */
 .inspector-card {
   background: var(--surface);
-  border: 2px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   border-radius: 16px;
-  padding: 16px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
+  gap: 13px;
+  box-shadow: 0 4px 16px rgba(45, 29, 10, 0.045);
+}
+
+.insp-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid var(--border);
+}
+
+.insp-cards-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 11px;
-  max-height: 820px;
-  overflow-y: auto;
-  box-shadow: 0 4px 16px rgba(45, 29, 10, 0.05);
+}
+
+.example-deck {
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 13px;
+  padding: 13px 15px;
+}
+
+.example-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.ex-chip {
+  font-family: var(--dev);
+  font-size: 17px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.ex-chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ex-chip.active {
+  background: var(--accent);
+  border-color: var(--accent-dark);
+  color: #FFFFFF;
+}
+
+.ex-stage {
+  margin-top: 11px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.ex-blurred {
+  filter: blur(6px);
+  user-select: none;
+  transition: filter 0.18s ease;
+  cursor: pointer;
+}
+
+.ex-blurred:hover {
+  filter: blur(3px);
 }
 
 .crumb-row {
@@ -1058,24 +1094,22 @@ header {
   <section id="tab-mindmap" class="tab-panel">
     <div class="graph-toolbar">
       <div class="toolbar-group">
-        <input type="text" id="graphSearch" class="search-input" placeholder="Search Samāsa, sūtra (2.1.52), or example (pitambara, dvigu)...">
-        <button type="button" class="btn active" id="layoutTreeBtn" title="Horizontal Pāṇinian hierarchy">🌳 Hierarchy</button>
-        <button type="button" class="btn" id="layoutRadialBtn" title="360° Radial mindmap">☀️ Radial</button>
-        <button type="button" class="btn active" id="toggleCrossBtn" title="Show dashed cross-branch traps & interactions">⚡ Cross-Links / Traps</button>
+        <input type="text" id="graphSearch" class="search-input" placeholder="Search Samāsa, sūtra (2.1.52), or example...">
+        <button type="button" class="btn active" id="focusModeBtn" title="Auto-fold unrelated branches when you click a node to keep the graph uncluttered">🎯 Focus Mode</button>
+        <button type="button" class="btn subtle" id="focusTopBtn" title="Reset cleanly to the 5 primary Samāsa branches">↺ Top 5</button>
+        <button type="button" class="btn subtle" id="focusAllBtn" title="Show all 39 nodes at once">Expand All</button>
       </div>
       <div class="toolbar-group">
-        <button type="button" class="btn subtle" id="focusAllBtn">Expand All</button>
-        <button type="button" class="btn subtle" id="focusTopBtn">Top 5 Overview</button>
-        <button type="button" class="btn subtle" id="focusTpBtn">Focus: Tatpuruṣa</button>
-        <button type="button" class="btn subtle" id="focusBvBtn">Focus: Bahuvrīhi</button>
-        <button type="button" class="btn subtle" id="resetLayoutBtn">↺ Reset Positions</button>
+        <button type="button" class="btn" id="toggleCrossBtn" title="Overlay dashed confusion/trap links between branches">⚡ Traps Overlay</button>
+        <button type="button" class="btn active" id="layoutTreeBtn" title="Left-to-right hierarchy">🌳 Tree</button>
+        <button type="button" class="btn" id="layoutRadialBtn" title="360° radial mindmap">☀️ Radial</button>
       </div>
     </div>
 
     <div class="mindmap-workspace">
-      <!-- Interactive Pan/Zoom/Drag SVG Graph -->
+      <!-- Full-Width Vakya-Style Interactive SVG Graph -->
       <div class="graph-stage-wrap" id="graphStageWrap">
-        <svg id="samasaSvg" class="graph-svg" viewBox="0 0 1100 760" aria-label="Interactive Samasa Mindmap Graph">
+        <svg id="samasaSvg" class="graph-svg" viewBox="0 0 1200 580" aria-label="Interactive Samasa Mindmap Graph">
           <defs>
             <marker id="arrowCross" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"></path>
@@ -1092,29 +1126,22 @@ header {
         </svg>
 
         <div class="graph-hud-top">
-          <div class="hud-legend">
-            <span class="legend-chip"><span class="legend-dot" style="background:#0F766E;"></span>Avyayībhāva (1st)</span>
-            <span class="legend-chip"><span class="legend-dot" style="background:#1D4ED8;"></span>Tatpuruṣa (2nd)</span>
-            <span class="legend-chip"><span class="legend-dot" style="background:#6D28D9;"></span>Karmadhāraya ⊂ TP</span>
-            <span class="legend-chip"><span class="legend-dot" style="background:#9F1239;"></span>Bahuvrīhi (3rd)</span>
-            <span class="legend-chip"><span class="legend-dot" style="background:#B45309;"></span>Dvandva (Both)</span>
+          <div class="hud-hint-pill" id="graphHintPill">
+            <strong>Click any node</strong> to reveal its sub-types &amp; analyze below · Drag to pan · Scroll to zoom
           </div>
           <div class="hud-controls">
             <button type="button" class="hud-btn" id="zoomInBtn" title="Zoom In">+</button>
             <button type="button" class="hud-btn" id="zoomOutBtn" title="Zoom Out">−</button>
             <button type="button" class="hud-btn" id="fitViewBtn" title="Fit Mindmap to Canvas">⊡ Fit</button>
+            <button type="button" class="hud-btn" id="resetLayoutBtn" title="Reset Dragged Positions">↺</button>
           </div>
-        </div>
-
-        <div class="graph-hud-bottom">
-          <strong>Interact:</strong> Click any node to inspect · Click <strong>+/−</strong> to fold branches · Drag canvas to pan · Scroll to zoom · Drag any node to reposition · Click orange dashed traps!
         </div>
       </div>
 
-      <!-- Docked Live Inspector -->
-      <aside class="inspector-card" id="inspectorPanel" aria-label="Selected Samasa Node Details">
+      <!-- Clean Below-Graph Node Analyzer & Interactive Examples Deck -->
+      <section class="inspector-card" id="inspectorPanel" aria-label="Selected Samasa Node Details">
         <!-- Populated dynamically -->
-      </aside>
+      </section>
     </div>
   </section>
 
@@ -1465,23 +1492,85 @@ const nodesLayer = document.getElementById("nodesLayer");
 const inspectorPanel = document.getElementById("inspectorPanel");
 const graphSearch = document.getElementById("graphSearch");
 
-const NODE_W = 196;
-const NODE_H = 60;
+const NODE_W = 200;
+const NODE_H = 62;
+
+function getTop5CollapsedSet() {
+  return new Set(SAMASA_NODES.filter((n) => n.id !== "samasa" && n.children.length > 0).map((n) => n.id));
+}
 
 const graphState = {
   layout: "tree", // "tree" | "radial"
-  showCrossLinks: true,
-  selectedId: "tp_karmadharaya",
+  focusMode: true, // Auto-fold unrelated sibling branches to keep graph clean
+  showCrossLinks: false, // Clean canvas by default; toggleable via ⚡ Traps Overlay
+  selectedId: "samasa",
   activeCrossId: null,
-  collapsed: new Set(["tp_vyadhi"]), // Clean initial view: show Karmadhāraya + Dvigu & Bahuvrīhi subtypes, fold 6 case leaves until clicked!
+  selectedExIdx: 0,
+  quizHideVigraha: false,
+  collapsed: getTop5CollapsedSet(), // Start clean: Root + 5 primary Samāsa branches!
   customPos: new Map(), // nodeId -> {x, y} when user drags a node
   computedPos: new Map(),
   searchHits: new Set(),
   // Camera transform
-  tx: 40,
-  ty: 40,
-  scale: 0.82,
+  tx: 60,
+  ty: 60,
+  scale: 0.92,
 };
+
+function collapseSubtree(id) {
+  const n = nodeById.get(id);
+  if (!n || !n.children.length) return;
+  graphState.collapsed.add(id);
+  for (const cid of n.children) collapseSubtree(cid);
+}
+
+function handleNodeClick(nodeId) {
+  const n = nodeById.get(nodeId);
+  if (!n) return;
+  const wasSelected = graphState.selectedId === nodeId;
+  let structureChanged = false;
+
+  if (n.children.length > 0 && n.id !== "samasa") {
+    if (graphState.collapsed.has(nodeId)) {
+      // Expand ONLY immediate children (keep grandchildren folded for calm step-by-step discovery!)
+      graphState.collapsed.delete(nodeId);
+      for (const cid of n.children) {
+        const ch = nodeById.get(cid);
+        if (ch && ch.children.length > 0) graphState.collapsed.add(cid);
+      }
+      // In Focus Mode, fold sibling branches so the screen stays uncluttered
+      if (graphState.focusMode && n.parentId) {
+        const parent = nodeById.get(n.parentId);
+        if (parent) {
+          for (const sibId of parent.children) {
+            if (sibId !== nodeId) collapseSubtree(sibId);
+          }
+        }
+      }
+      graphState.customPos.clear();
+      structureChanged = true;
+    } else if (wasSelected) {
+      // Clicking an already-selected expanded branch folds it back neatly
+      collapseSubtree(nodeId);
+      graphState.customPos.clear();
+      structureChanged = true;
+    }
+  } else if (n.id === "samasa" && wasSelected) {
+    // Clicking root resets cleanly to Top 5
+    graphState.collapsed = getTop5CollapsedSet();
+    graphState.customPos.clear();
+    structureChanged = true;
+  }
+
+  graphState.selectedId = nodeId;
+  graphState.activeCrossId = null;
+  graphState.selectedExIdx = 0;
+  renderGraph();
+  renderInspector();
+  if (structureChanged) {
+    fitView();
+  }
+}
 
 function isVisible(id) {
   let cur = nodeById.get(id);
@@ -1806,11 +1895,18 @@ function renderGraph() {
         e.stopPropagation();
         if (graphState.collapsed.has(n.id)) {
           graphState.collapsed.delete(n.id);
+          for (const cid of n.children) {
+            const ch = nodeById.get(cid);
+            if (ch && ch.children.length > 0) graphState.collapsed.add(cid);
+          }
+          graphState.selectedId = n.id;
         } else {
-          graphState.collapsed.add(n.id);
+          collapseSubtree(n.id);
         }
         graphState.customPos.clear();
         renderGraph();
+        renderInspector();
+        fitView();
       });
       g.appendChild(cg);
     }
@@ -1898,10 +1994,7 @@ svg.addEventListener("pointerup", (e) => {
   dragState = null;
   svg.classList.remove("panning");
   if (st.type === "node" && !st.moved) {
-    graphState.selectedId = st.nodeId;
-    graphState.activeCrossId = null;
-    renderGraph();
-    renderInspector();
+    handleNodeClick(st.nodeId);
   }
 });
 
@@ -1939,28 +2032,62 @@ function fitView(focusIds = null) {
 }
 
 function selectAndFocusNode(id) {
-  // Expand all ancestors of id so it becomes visible
-  let cur = nodeById.get(id);
+  const target = nodeById.get(id);
+  if (!target) return;
+  // In Focus Mode, keep only the ancestor path expanded cleanly
+  if (graphState.focusMode) {
+    graphState.collapsed = getTop5CollapsedSet();
+  }
+  const ancestors = [];
+  let cur = target;
   while (cur && cur.parentId) {
-    graphState.collapsed.delete(cur.parentId);
+    ancestors.push(cur.parentId);
     cur = nodeById.get(cur.parentId);
   }
+  for (const aid of ancestors) {
+    graphState.collapsed.delete(aid);
+  }
+  if (target.children.length > 0 && target.id !== "samasa") {
+    graphState.collapsed.delete(target.id);
+    for (const cid of target.children) {
+      const ch = nodeById.get(cid);
+      if (ch && ch.children.length > 0) graphState.collapsed.add(cid);
+    }
+  }
+  graphState.customPos.clear();
   graphState.selectedId = id;
   graphState.activeCrossId = null;
+  graphState.selectedExIdx = 0;
   renderGraph();
   renderInspector();
-  const p = getPos(id);
-  const vb = svg.viewBox.baseVal;
-  graphState.scale = Math.max(graphState.scale, 0.85);
-  graphState.tx = vb.width / 2 - p.x * graphState.scale;
-  graphState.ty = vb.height / 2 - p.y * graphState.scale;
-  applyCamera();
+  fitView();
 }
 
-// ── Inspector Drawer Renderer ──
+// Helper to map node or example word -> matching Prakriya walkthrough index or Sutra X-Ray index
+const NODE_TO_PRAKRIYA = {
+  tp_shashthi: "rajapurusha",
+  tatpurusha: "rajapurusha",
+  kd_visheshana: "maharaja",
+  tp_karmadharaya: "pitambara_kd",
+  bv_samana: "pitambara_bv",
+  bahuvrihi: "pitambara_bv",
+  avyayibhava: "upakrishnam",
+  avy_vibhakti: "upakrishnam",
+  avy_nadi: "panchagangam",
+  tp_upapada: "kumbhakarah",
+  tp_aluk: "yudhishthirah",
+  dvandva: "ramalakshmanau",
+  dv_itaretara: "ramalakshmanau",
+  bv_vyatihara: "keshakeshi",
+};
+
+// ── Clean Below-Graph Node Analyzer & Interactive Examples Deck ──
 function renderInspector(activeCross = null) {
   const n = nodeById.get(graphState.selectedId) || nodeById.get("samasa");
   const meta = PRADHANYA_META[n.family] || PRADHANYA_META.uttara;
+  const exList = n.examples || [];
+  if (graphState.selectedExIdx >= exList.length) graphState.selectedExIdx = 0;
+  const activeEx = exList[graphState.selectedExIdx] || null;
 
   // Build lineage breadcrumbs
   const crumbs = [];
@@ -1971,27 +2098,57 @@ function renderInspector(activeCross = null) {
   }
 
   const relatedCross = CROSS_LINKS.filter((c) => c.from === n.id || c.to === n.id);
+  const matchingPrakriyaId = NODE_TO_PRAKRIYA[n.id] || null;
+  const matchingPrakriyaIdx = matchingPrakriyaId
+    ? PRAKRIYA_WALKTHROUGHS.findIndex((p) => p.id === matchingPrakriyaId)
+    : -1;
+  const matchingXrayIdx = SUTRA_XRAY_LIST.findIndex((x) => x.id === n.sutraId);
+  const isLeaf = n.children.length === 0;
+
+  // Update subtle top-left hint pill on canvas
+  const hintEl = document.getElementById("graphHintPill");
+  if (hintEl) {
+    const visibleCount = SAMASA_NODES.filter((x) => isVisible(x.id)).length;
+    hintEl.innerHTML = isLeaf
+      ? `<strong>Leaf Node:</strong> <span class="dev" style="font-size:13.5px;">${n.sa}</span> (${visibleCount} nodes shown) · Explore its examples &amp; self-test below`
+      : `<strong>Viewing:</strong> <span class="dev" style="font-size:13.5px;">${n.sa}</span> (${visibleCount} nodes shown) · Click any node to expand/fold its sub-types`;
+  }
 
   inspectorPanel.innerHTML = `
-    <div class="crumb-row">
-      ${crumbs
-        .map(
-          (c, i) =>
-            `<button type="button" class="crumb-btn" data-jump="${c.id}">${c.sa}</button>${
-              i < crumbs.length - 1 ? "<span>→</span>" : ""
-            }`
-        )
-        .join("")}
-    </div>
+    <div class="insp-top-bar">
+      <div>
+        <div class="crumb-row" style="margin-bottom:5px;">
+          ${crumbs
+            .map(
+              (c, i) =>
+                `<button type="button" class="crumb-btn" data-jump="${c.id}">${c.sa}</button>${
+                  i < crumbs.length - 1 ? "<span>→</span>" : ""
+                }`
+            )
+            .join("")}
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:10px;">
+          <span class="insp-title">${n.sa}</span>
+          <span class="insp-roman">${n.roman}</span>
+          <span style="font-size:12.5px; color:var(--ink-muted);">${n.sub}</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px;">
+          <span class="pradhanya-badge" style="background:${meta.bg}; color:${meta.color}; border-color:${meta.border};">
+            <span>●</span>
+            <span>${meta.label} — ${meta.en}</span>
+          </span>
+          <span class="dev" style="font-size:16px; font-weight:700; color:var(--blue); background:var(--blue-bg); border:1px solid var(--blue-bdr); padding:2px 10px; border-radius:999px;">
+            📜 ${n.sutra}
+          </span>
+        </div>
+      </div>
 
-    <div>
-      <div class="insp-title">${n.sa}</div>
-      <div class="insp-roman">${n.roman} · <span style="color:var(--ink-muted); font-weight:600;">${n.sub}</span></div>
-    </div>
-
-    <div class="pradhanya-badge" style="background:${meta.bg}; color:${meta.color}; border-color:${meta.border};">
-      <span>●</span>
-      <span>${meta.label} — ${meta.en}</span>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <a class="btn" href="../ashtadhyayi/?q=${encodeURIComponent(n.sutraId)}">📜 Sūtra ${n.sutraId}</a>
+        ${matchingXrayIdx >= 0 ? `<button type="button" class="btn" id="jumpXrayBtn">🔑 Sūtra X-Ray</button>` : ""}
+        ${matchingPrakriyaIdx >= 0 ? `<button type="button" class="btn" id="jumpPrakriyaBtn">🏛️ 6-Step Prakriyā</button>` : ""}
+        ${n.id === "tp_upapada" ? `<button type="button" class="btn active" id="jumpUpapadaLabBtn">💡 Upapada Experiment Lab →</button>` : ""}
+      </div>
     </div>
 
     ${
@@ -2007,76 +2164,99 @@ function renderInspector(activeCross = null) {
         : ""
     }
 
-    <div class="insp-box sutra">
-      <div class="insp-box-title">📜 Primary Pāṇini Sūtra</div>
-      <div class="dev" style="font-size:18px; font-weight:700; color:var(--ink);">${n.sutra}</div>
-      <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px;">
-        <a class="btn" href="../ashtadhyayi/?q=${encodeURIComponent(n.sutraId)}" style="font-size:11.5px; padding:4px 9px;">Open Sūtra ${n.sutraId} in Aṣṭādhyāyī →</a>
-        ${n.id === "tp_upapada" ? `<button type="button" class="btn active" id="jumpUpapadaLabBtn" style="font-size:11.5px; padding:4px 9px;">💡 Open Upapada Explanation Lab →</button>` : ""}
+    <!-- 3 Clean Scannable Insight Cards -->
+    <div class="insp-cards-row">
+      <div class="insp-box">
+        <div class="insp-box-title">🎯 Dominance &amp; Final Linga</div>
+        <div><strong>Prādhānya:</strong> ${n.pradhanya}</div>
+        <div style="margin-top:5px;"><strong>Linga:</strong> ${n.lingaRule}</div>
+      </div>
+
+      <div class="insp-box mnemonic">
+        <div class="insp-box-title">🧠 Quick Mnemonic</div>
+        <div>${n.mnemonic}</div>
+      </div>
+
+      <div class="insp-box trap">
+        <div class="insp-box-title">⚠️ Watch Out / Interaction</div>
+        <div>${n.trap}</div>
+        ${
+          relatedCross.length
+            ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:7px;">
+                ${relatedCross
+                  .map((c) => {
+                    const otherId = c.from === n.id ? c.to : c.from;
+                    const other = nodeById.get(otherId);
+                    return `<button type="button" class="btn" data-jump="${otherId}">⚡ Compare: ${other.sa} →</button>`;
+                  })
+                  .join("")}
+              </div>`
+            : ""
+        }
       </div>
     </div>
 
-    <div class="insp-box">
-      <div class="insp-box-title">🎯 Dominance &amp; Final Linga Rule</div>
-      <div><strong>Prādhānya:</strong> ${n.pradhanya}</div>
-      <div style="margin-top:5px;"><strong>Linga / Form:</strong> ${n.lingaRule}</div>
-    </div>
-
-    <div class="insp-box mnemonic">
-      <div class="insp-box-title">🧠 Quick Mnemonic</div>
-      <div>${n.mnemonic}</div>
-    </div>
-
-    <div class="insp-box">
-      <div class="insp-box-title">🧩 Laukika &amp; Alaukika Vigraha</div>
-      <div class="dev" style="font-size:17px; font-weight:700; color:var(--accent-dark);">${n.laukika}</div>
-      <div class="dev" style="font-size:14.5px; color:var(--ink-muted); margin-top:4px;"><strong>Alaukika:</strong> ${n.alaukika}</div>
-    </div>
-
-    <div class="insp-box">
-      <div class="insp-box-title">✨ Key Examples (${n.examples.length})</div>
-      ${n.examples
-        .map(
-          (ex) => `
-          <div class="example-row">
-            <div class="example-word">${ex.word}</div>
-            <div class="example-vigraha">${ex.vigraha}</div>
-            <div class="example-gloss">${ex.gloss}</div>
-          </div>`
-        )
-        .join("")}
-    </div>
-
-    <div class="insp-box trap">
-      <div class="insp-box-title">⚠️ Watch Out / Key Interaction</div>
-      <div>${n.trap}</div>
-      ${
-        relatedCross.length
-          ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
-              ${relatedCross
-                .map((c) => {
-                  const otherId = c.from === n.id ? c.to : c.from;
-                  const other = nodeById.get(otherId);
-                  return `<button type="button" class="btn" data-jump="${otherId}">⚡ Compare with ${other.sa} →</button>`;
-                })
-                .join("")}
-            </div>`
-          : ""
-      }
-    </div>
-
+    <!-- Interactive Examples & Self-Test Deck -->
     ${
-      n.children.length
-        ? `<div class="insp-box">
-            <div class="insp-box-title">🌿 Sub-Branches Inside ${n.sa} (${n.children.length})</div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:5px;">
-              ${n.children
-                .map((cid) => {
-                  const ch = nodeById.get(cid);
-                  return `<button type="button" class="btn subtle" data-jump="${cid}">${ch.sa} (${ch.roman})</button>`;
-                })
+      activeEx
+        ? `<div class="example-deck">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <div>
+                <div class="insp-box-title" style="margin-bottom:1px;">🔬 Interactive Example Analyzer (${exList.length} Examples)</div>
+                <div style="font-size:12px; color:var(--ink-muted);">Click any compound below to inspect its Vigraha, test yourself, or open in Vāgdhenu / Aṣṭādhyāyī.</div>
+              </div>
+              <button type="button" class="btn${graphState.quizHideVigraha ? " active" : ""}" id="toggleQuizVigrahaBtn">
+                ${graphState.quizHideVigraha ? "👁️ Reveal Vigraha" : "🙈 Self-Test (Hide Vigraha)"}
+              </button>
+            </div>
+
+            <div class="example-chips">
+              ${exList
+                .map(
+                  (ex, i) =>
+                    `<button type="button" class="ex-chip${i === graphState.selectedExIdx ? " active" : ""}" data-ex-idx="${i}">${ex.word}</button>`
+                )
                 .join("")}
             </div>
+
+            <div class="ex-stage">
+              <div>
+                <div class="insp-box-title">Samasta-Pada</div>
+                <div class="dev" style="font-size:27px; font-weight:700; color:var(--accent-dark); line-height:1.15;">${activeEx.word}</div>
+                <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;">
+                  <a class="btn" style="font-size:11.5px; padding:4px 8px;" href="../vagdhenu/?text=${encodeURIComponent(activeEx.word.replace(/ \(.*\)/, ""))}&meter=gadya">🎙️ Hear</a>
+                  <a class="btn" style="font-size:11.5px; padding:4px 8px;" href="../ashtadhyayi/?q=${encodeURIComponent(activeEx.word.replace(/ \(.*\)/, ""))}">📜 Lookup</a>
+                </div>
+              </div>
+
+              <div>
+                <div class="insp-box-title">Laukika Vigraha ${graphState.quizHideVigraha ? "(Click to peek)" : ""}</div>
+                <div class="dev ${graphState.quizHideVigraha ? "ex-blurred" : ""}" id="vigrahaRevealBox" style="font-size:21px; font-weight:700; color:var(--ink);">${activeEx.vigraha}</div>
+                <div class="${graphState.quizHideVigraha ? "ex-blurred" : ""}" id="glossRevealBox" style="font-size:13px; color:var(--ink-muted); margin-top:4px;">"${activeEx.gloss}"</div>
+              </div>
+
+              <div>
+                <div class="insp-box-title">Alaukika Structure (Template)</div>
+                <div class="dev" style="font-size:16px; color:var(--ink);">${n.alaukika}</div>
+                <div class="dev" style="font-size:14.5px; color:var(--ink-muted); margin-top:4px;"><strong>Pattern:</strong> ${n.laukika}</div>
+              </div>
+            </div>
+          </div>`
+        : ""
+    }
+
+    <!-- Direct Sub-Branch Drilldown Chips -->
+    ${
+      n.children.length
+        ? `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px; padding-top:4px;">
+            <span style="font-size:11.5px; font-weight:800; text-transform:uppercase; color:var(--ink-muted);">🌿 Explore Sub-Types Inside ${n.sa}:</span>
+            ${n.children
+              .map((cid) => {
+                const ch = nodeById.get(cid);
+                const chMeta = PRADHANYA_META[ch.family] || PRADHANYA_META.uttara;
+                return `<button type="button" class="btn" data-jump="${cid}" style="border-color:${chMeta.border}; background:${chMeta.bg}; color:${chMeta.color};"><span class="dev" style="font-size:15.5px;">${ch.sa}</span> <span style="font-size:11px; opacity:0.85;">(${ch.roman})</span></button>`;
+              })
+              .join("")}
           </div>`
         : ""
     }
@@ -2085,15 +2265,62 @@ function renderInspector(activeCross = null) {
   inspectorPanel.querySelectorAll("[data-jump]").forEach((btn) => {
     btn.addEventListener("click", () => selectAndFocusNode(btn.dataset.jump));
   });
+  inspectorPanel.querySelectorAll("[data-ex-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      graphState.selectedExIdx = Number(btn.dataset.exIdx) || 0;
+      renderInspector(activeCross);
+    });
+  });
+  const quizToggle = inspectorPanel.querySelector("#toggleQuizVigrahaBtn");
+  if (quizToggle) {
+    quizToggle.addEventListener("click", () => {
+      graphState.quizHideVigraha = !graphState.quizHideVigraha;
+      renderInspector(activeCross);
+    });
+  }
+  const peek1 = inspectorPanel.querySelector("#vigrahaRevealBox");
+  const peek2 = inspectorPanel.querySelector("#glossRevealBox");
+  [peek1, peek2].forEach((el) => {
+    if (el && graphState.quizHideVigraha) {
+      el.addEventListener("click", () => {
+        graphState.quizHideVigraha = false;
+        renderInspector(activeCross);
+      });
+    }
+  });
   const labJump = inspectorPanel.querySelector("#jumpUpapadaLabBtn");
   if (labJump) {
     labJump.addEventListener("click", () => {
       document.querySelector('.tab-btn[data-tab="explanation"]')?.click();
     });
   }
+  const prakJump = inspectorPanel.querySelector("#jumpPrakriyaBtn");
+  if (prakJump && matchingPrakriyaIdx >= 0) {
+    prakJump.addEventListener("click", () => {
+      activePrakriyaIdx = matchingPrakriyaIdx;
+      revealedStep = 1;
+      renderPrakriya();
+      document.querySelector('.tab-btn[data-tab="theory"]')?.click();
+      document.getElementById("prakriyaPills")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+  const xrayJump = inspectorPanel.querySelector("#jumpXrayBtn");
+  if (xrayJump && matchingXrayIdx >= 0) {
+    xrayJump.addEventListener("click", () => {
+      activeXrayIdx = matchingXrayIdx;
+      renderXray();
+      document.querySelector('.tab-btn[data-tab="decoder"]')?.click();
+      document.getElementById("xrayPills")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
 }
 
 // ── Toolbar Actions ──
+document.getElementById("focusModeBtn").addEventListener("click", (e) => {
+  graphState.focusMode = !graphState.focusMode;
+  e.currentTarget.classList.toggle("active", graphState.focusMode);
+});
+
 document.getElementById("layoutTreeBtn").addEventListener("click", (e) => {
   graphState.layout = "tree";
   graphState.customPos.clear();
@@ -2122,34 +2349,18 @@ document.getElementById("focusAllBtn").addEventListener("click", () => {
   graphState.collapsed.clear();
   graphState.customPos.clear();
   renderGraph();
+  renderInspector();
   fitView();
 });
 
 document.getElementById("focusTopBtn").addEventListener("click", () => {
-  graphState.collapsed = new Set(["avyayibhava", "tatpurusha", "bahuvrihi", "dvandva"]);
+  graphState.collapsed = getTop5CollapsedSet();
   graphState.customPos.clear();
   graphState.selectedId = "samasa";
+  graphState.selectedExIdx = 0;
   renderGraph();
   renderInspector();
   fitView();
-});
-
-document.getElementById("focusTpBtn").addEventListener("click", () => {
-  graphState.collapsed = new Set(["avyayibhava", "bahuvrihi", "dvandva"]);
-  graphState.customPos.clear();
-  graphState.selectedId = "tp_karmadharaya";
-  renderGraph();
-  renderInspector();
-  fitView(["tatpurusha", "tp_vyadhi", "tp_karmadharaya", "kd_dvigu", "tp_upapada", "tp_aluk"]);
-});
-
-document.getElementById("focusBvBtn").addEventListener("click", () => {
-  graphState.collapsed = new Set(["avyayibhava", "tatpurusha", "dvandva"]);
-  graphState.customPos.clear();
-  graphState.selectedId = "bahuvrihi";
-  renderGraph();
-  renderInspector();
-  fitView(["bahuvrihi", "bv_samana", "bv_vyadhi", "bv_nan", "bv_saha", "bv_sankhya", "bv_dik", "bv_vyatihara", "bv_pradi"]);
 });
 
 document.getElementById("resetLayoutBtn").addEventListener("click", () => {
