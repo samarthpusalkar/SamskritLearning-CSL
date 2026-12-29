@@ -123,7 +123,8 @@ export const VISARGA_RULES = [
     padaccheda: [
       { sa: 'एतत्-तदोः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'for pronouns एषः and सः' },
       { sa: 'सुलोपः', caseRole: '1st (Prathamā)', role: 'result', gloss: 'deletion of 1st Sg. सु (so NO Visarga/ओ/स्!)' },
-      { sa: 'अकोः अनञ्समासे', caseRole: 'Condition', role: 'mod', gloss: 'without -क- suffix and not in Nañ-compound (असः)' },
+      { sa: 'अकोः', caseRole: '6th (Ṣaṣṭhī)', role: 'mod', gloss: 'without -क- suffix (not एषकः/सकः)' },
+      { sa: 'अनञ्समासे', caseRole: '7th (Saptamī)', role: 'mod', gloss: 'not in a Nañ-compound (not असः)' },
       { sa: 'हलि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before ANY consonant (हल्)' },
     ],
     anuvritti: [
@@ -198,7 +199,7 @@ export const VISARGA_RULES = [
     nameSa: 'रेफलोपः + पूर्वदीर्घः',
     nameEn: 'r + r → First r Drops & Preceding Short Vowel Lengthens!',
     padaccheda: [
-      { sa: 'रोः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of र्' },
+      { sa: 'रः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of र् (any रेफ — both original र् and रुँ!)' },
       { sa: 'रि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'when followed by another र्!' },
     ],
     anuvritti: [
@@ -206,8 +207,8 @@ export const VISARGA_RULES = [
     ],
     eq: {
       kind: 'target_right',
-      target: { vib: '6th · TARGET', sa: 'रोः', sub: '1st र् (or ः→र्)' },
-      result: { vib: '1st · RESULT', sa: 'लोपः + दीर्घः', sub: '1st र् drops; अ/इ/उ → आ/ई/ऊ', from: '8.3.13' },
+      target: { vib: '6th · TARGET', sa: 'रः', sub: '1st र् (original र् or ः→र्)' },
+      result: { vib: '1st · RESULT', sa: 'लोपः + दीर्घः', sub: '1st र् drops; अ/इ/उ → आ/ई/ऊ (6.3.111)', from: '8.3.13' },
       right:  { vib: '7th · RIGHT', sa: 'रि', sub: 'following र्' },
     },
     formula: '(अ/इ/उ + ः/र्) + र् → (आ/ई/ऊ) + र्!  (Two र्\'s never collide!)',
@@ -272,19 +273,19 @@ export const VISARGA_RULES = [
     nameEn: 'Visarga Drop after āḥ (+ aś) & aḥ (+ non-a Vowel)',
     padaccheda: [
       { sa: 'भो-भगो-अघो-अ-पूर्वस्य', caseRole: '6th (Ṣaṣṭhī)', role: 'left', gloss: 'of रुँ preceded by भो/भगो/अघो or अ/आ' },
-      { sa: 'यः', caseRole: '1st (Prathamā)', role: 'result', gloss: 'becomes य् (which then DROPS via 8.3.19 / 8.3.22!)' },
-      { sa: 'अशि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before अश् (any vowel or Cols 3–5 + ह्/य्/र्/ल्/व्)' },
+      { sa: 'यः', caseRole: '1st (Prathamā)', role: 'result', gloss: 'becomes य् (later dropped by 8.3.19 before vowels & 8.3.22 before हश्!)' },
+      { sa: 'अशि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before अश् (any vowel or Cols 3–5 + ह्/य्/व्/र्/ल्)' },
     ],
     anuvritti: [
-      { word: 'रोः', from: '8.3.14', role: 'target', meaning: '6th: in place of रुँ' },
-      { word: 'लोपः', from: '8.3.19 & 8.3.22', role: 'result', meaning: '1st: य् drops optionally before vowel (8.3.19) & OBLIGATORILY before Cols 3–5 + ह्/य्/र्/ल्/व् (8.3.22)!' },
+      { word: 'रोः', from: '8.3.16', role: 'target', meaning: '6th: in place of रुँ (from 8.3.16 रोः सुपि ← 8.2.66)' },
+      { word: 'पदस्य', from: '8.1.16', role: 'scope', meaning: '6th: at word-end' },
     ],
     eq: {
       kind: 'left_target_right',
-      left:   { vib: '5th/6th · LEFT', sa: 'भो/भगो/अघो/अ/आ', sub: 'preceded by आ or अ' },
-      target: { vib: '6th · TARGET', sa: 'रोः', sub: 'रुँ (ः)', from: '8.3.14' },
-      result: { vib: '1st · RESULT', sa: 'यः → लोपः', sub: 'य् drops (∅ · NO re-sandhi!)' },
-      right:  { vib: '7th · RIGHT', sa: 'अशि', sub: 'vowel or Cols 3–5 + ह्/य्/र्/ल्/व्' },
+      left:   { vib: '6th · LEFT-CONTEXT', sa: 'भो/भगो/अघो/अ/आ', sub: 'preceded by आ or अ' },
+      target: { vib: '6th · TARGET', sa: 'रोः', sub: 'रुँ (ः)', from: '8.3.16' },
+      result: { vib: '1st · RESULT', sa: 'यः (→ ∅ by 8.3.19/22)', sub: 'becomes य्, then drops (NO re-sandhi!)' },
+      right:  { vib: '7th · RIGHT', sa: 'अशि', sub: 'vowel or Cols 3–5 + ह्/य्/व्/र्/ल्' },
     },
     formula: 'आः + अश् (Vowel / Cols 3–5 + ह्/य्/र्/ल्/व्) → आ (drop ः) • अः + Non-अ Vowel → अ (drop ः, NO re-sandhi!)',
     condition: '1) `आः` + ANY vowel OR `हश्` (Cols 3–5 + `ह्/य्/र्/ल्/व्`) → drops `ः` (`देवाः + इह = देवा इह`, `बालाः + गच्छन्ति = बाला गच्छन्ति`). 2) `अः` + any vowel EXCEPT short `अ` → drops `ः` (`रामः + आगच्छति = राम आगच्छति`, `अतः + एव = अत एव`)!',
@@ -393,7 +394,8 @@ export const VISARGA_RULES = [
       { sa: '≍क≍पौ च', caseRole: '1st (Prathamā)', role: 'result', gloss: 'Jihvāmūlīya / Upadhmānīya OR Visarga (ः)!' },
     ],
     anuvritti: [
-      { word: 'विसर्जनीयस्य', from: '8.3.34', role: 'target', meaning: '6th: of Visarga (stays ः normally — EXCEPT 8.3.41 इ/उ-prefixes → ष् & 8.3.40 नमस् → स्!)' },
+      { word: 'विसर्जनीयस्य', from: '8.3.34', role: 'target', meaning: '6th: in place of Visarga' },
+      { word: 'विसर्जनीयः', from: '8.3.35', role: 'result', meaning: '1st: OR remains Visarga (ः) via च (EXCEPT 8.3.41 निः/दुः → ष् & 8.3.40 नमस् → स्!)' },
     ],
     eq: {
       kind: 'target_right',

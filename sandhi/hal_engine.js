@@ -39,7 +39,8 @@ export const PRATYAHARA_GLOSSARY = [
   { id: 'shar',  sa: 'शर्',  desc: 'The 3 hissing letters (ऊष्मन्): श्, ष्, स्', letters: ['श','ष','स'] },
   { id: 'chav',  sa: 'छव्',  desc: 'Cols 1 & 2 of middle 3 vargas (च-ट-त): च्, छ्, ट्, ठ्, त्, थ्', letters: ['च','छ','ट','ठ','त','थ'] },
   { id: 'ngam',  sa: 'ङम्',  desc: 'The 3 Col-5 nasals that double after a short vowel: ङ्, ण्, न्', letters: ['ङ','ण','न'] },
-  { id: 'am',    sa: 'अम्',  desc: 'All vowels + ह्, य्, व्, र्, ल् + all 5 Col-5 nasals (ङ्, ञ्, ण्, न्, म्)', letters: ['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','ह','य','व','र','ल','ङ','ञ','ण','न','म'] },
+  { id: 'at',    sa: 'अट्',  desc: 'All vowels + ह्, य्, व्, र् ONLY (Maheśvara Sūtras 1–5 — NO ल्, NO nasals!)', letters: ['अ','आ','इ','ई','उ','ऊ','ऋ','ॠ','ऌ','ए','ऐ','ओ','औ','ह','य','व','र'] },
+  { id: 'am',    sa: 'अम्',  desc: 'All vowels + ह्, य्, व्, र्, ल् + all 5 Col-5 nasals (ञ्, म्, ङ्, ण्, न् — Maheśvara Sūtras 1–7)', letters: ['अ','आ','इ','ई','उ','ऊ','ऋ','ॠ','ऌ','ए','ऐ','ओ','औ','ह','य','व','र','ल','ङ','ञ','ण','न','म'] },
 ];
 
 const JHAL  = new Set(PRATYAHARA_GLOSSARY.find(p => p.id === 'jhal').letters);
@@ -52,6 +53,7 @@ const SHAR  = new Set(PRATYAHARA_GLOSSARY.find(p => p.id === 'shar').letters);
 const CHAV  = new Set(PRATYAHARA_GLOSSARY.find(p => p.id === 'chav').letters);
 const NGAM  = new Set(['ङ','ण','न']);
 const NASALS = new Set(['ङ','ञ','ण','न','म']);
+const AT    = new Set(PRATYAHARA_GLOSSARY.find(p => p.id === 'at').letters);
 const AM    = new Set(PRATYAHARA_GLOSSARY.find(p => p.id === 'am').letters);
 const ALL_CONS = new Set([
   'क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण',
@@ -232,14 +234,14 @@ export const HAL_RULES = [
     ],
     anuvritti: [
       { word: 'रुः', from: '8.3.1', role: 'result', meaning: '1st: becomes रुँ (→ ं + विसर्ग → ंस् via 8.3.34!)' },
-      { word: 'अमि', from: '8.3.3', role: 'right', meaning: '7th: when the छव् letter is followed by अम् (vowel / ह्-य्-व्-र्-ल् / Col-5 nasal)' },
+      { word: 'अम्परे', from: '8.3.6', role: 'right', meaning: '7th: when the छव् letter is followed by अम् (vowels + ह्, य्, व्, र्, ल् + ञ्, म्, ङ्, ण्, न् — from 8.3.6 पुमः खय्यम्परे!)' },
       { word: 'पदस्य', from: '8.1.16', role: 'scope', meaning: '6th: word-final' },
     ],
     eq: {
       kind: 'target_right',
       target: { vib: '6th · TARGET', sa: 'नः (अप्रशान्)', sub: 'word-final न् (not प्रशान्)' },
       result: { vib: '1st · RESULT', sa: 'रुः → ंश् / ंष् / ंस्', sub: 'dot (ं) + श्/ष्/स्', from: '8.3.1' },
-      right:  { vib: '7th · RIGHT', sa: 'छवि (+ अमि)', sub: 'च्/छ्, ट्/ठ्, त्/थ् (+ vowel/ह्-य्-र्-ल्-व्-nasal)' },
+      right:  { vib: '7th · RIGHT', sa: 'छवि (+ अम्परे)', sub: 'च्/छ्, ट्/ठ्, त्/थ् (+ अम्: vowel/ह्-य्-व्-र्-ल्/nasal)', from: '8.3.6' },
     },
     formula: 'Padānta न् + च्/छ् → ंश्च्/ंश्छ् • + ट्/ठ् → ंष्ट्/ंष्ठ् • + त्/थ् → ंस्त्/ंस्थ्',
     condition: 'Word-final `न्` (`6th`, except `प्रशान्`) followed by `छव्` (`7th`: `च्/छ्`, `ट्/ठ्`, `त्/थ्`, itself followed by `अम्` = vowel / `ह्-य्-व्-र्-ल्` / Col-5 nasal)!',
@@ -496,7 +498,7 @@ export const HAL_RULES = [
     nameSa: 'ओषधि-वनस्पति-वन-णत्वम् (वा)',
     nameEn: 'Optional Compound Natva in vana after Herb / Tree Names',
     padaccheda: [
-      { sa: 'विभाषा', caseRole: 'Avyaya', role: 'mod', gloss: 'OPTIONALLY!' },
+      { sa: 'विभाषा', caseRole: '1st (Optional)', role: 'mod', gloss: 'OPTIONALLY!' },
       { sa: 'ओषधि-वनस्पतिभ्यः', caseRole: '5th (Pañcamī)', role: 'left', gloss: 'after compound 1st-members naming herbs (ओषधि) or trees (वनस्पति) containing र्/ष्!' },
     ],
     anuvritti: [
@@ -733,7 +735,7 @@ export const HAL_RULES = [
       { sa: 'वा', caseRole: 'Avyaya', role: 'mod', gloss: 'optionally (obligatory before प्रत्यय like मयट्/मात्रच्!)' },
     ],
     anuvritti: [
-      { word: 'पदान्तस्य', from: '8.4.42', role: 'scope', meaning: '6th: at word-end' },
+      { word: 'पदान्तस्य', from: '8.4.37', role: 'scope', meaning: '6th: at word-end (matching 6th-case यरः!)' },
     ],
     eq: {
       kind: 'target_right',
@@ -996,9 +998,9 @@ export const HAL_RULES = [
     nameSa: 'पूर्वसवर्ण-सन्धिः (हकारस्य)',
     nameEn: 'After झय् (Cols 1–4): Following ह् → Left\'s Col 4 (Optional)',
     padaccheda: [
-      { sa: 'झयः', caseRole: '5th (Pañcamī)', role: 'left', gloss: 'AFTER झय् (Cols 1–4 of क-च-ट-त-प — already Col 3 via 8.2.39!)' },
+      { sa: 'झयः', caseRole: '5th (Pañcamī)', role: 'left', gloss: 'AFTER झय् (Cols 1–4 of क-च-ट-त-प — at word-end already Col 3 via 8.2.39!)' },
       { sa: 'हः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of the FOLLOWING ह् (this is what changes!)' },
-      { sa: 'अन्यतरस्याम्', caseRole: 'Avyaya', role: 'mod', gloss: 'OPTIONALLY!' },
+      { sa: 'अन्यतरस्याम्', caseRole: '7th (Optional)', role: 'mod', gloss: 'OPTIONALLY!' },
     ],
     anuvritti: [
       { word: 'पूर्वस्य', from: '8.4.61', role: 'result', meaning: '6th: matching the PRECEDING letter\'s varga row (picking Col 4: घ्, झ्, ढ्, ध्, भ्!)' },
@@ -1008,12 +1010,12 @@ export const HAL_RULES = [
       kind: 'left_target',
       optional: true,
       modLabel: 'अन्यतरस्याम् · Optional',
-      left:   { vib: '5th · LEFT', sa: 'झयः', sub: 'Cols 1–4 (now Col 3: ग्/ज्/ड्/द्/ब्)' },
+      left:   { vib: '5th · LEFT', sa: 'झयः', sub: 'Cols 1–4 (at word-end Col 3: ग्/ज्/ड्/द्/ब्)' },
       target: { vib: '6th · TARGET', sa: 'हः', sub: 'following ह्' },
       result: { vib: '1st · RESULT', sa: 'पूर्वसवर्णः', sub: 'Col 4 of LEFT\'s row (घ्, झ्, ढ्, ध्, भ्)', from: '8.4.61' },
     },
     formula: 'ग्+ह्→ग्घ् • ज्+ह्→ज्झ् • ड्+ह्→ड्ढ् • द्+ह्→द्ध् • ब्+ह्→ब्भ्  (optional!)',
-    condition: 'Vibhakti check: **`झयः` is 5th (LEFT anchor)** = word-final Col 1–4 (already turned to Col 3 `ग्/ज्/ड्/द्/ब्` by `8.2.39`). **`हः` is 6th (TARGET)** = the following `ह्`! So `ह्` optionally transforms into **Col 4 (`घ्, झ्, ढ्, ध्, भ्`)** of the left letter\'s varga row!',
+    condition: 'Vibhakti check: **`झयः` is 5th (LEFT anchor)** = Col 1–4 of क..प (at word-end already Col 3 `ग्/ज्/ड्/द्/ब्` via `8.2.39`). **`हः` is 6th (TARGET)** = the following `ह्`! So `ह्` optionally transforms into **Col 4 (`घ्, झ्, ढ्, ध्, भ्`)** of the left letter\'s varga row!',
     mnemonic: '**Col 3 + `ह्` → Col 3 + Col 4 (same varga row)!** Look at the 5×5 table: `ग्+ह्→ग्घ्` (क-row), `ज्+ह्→ज्झ्` (च-row), `ड्+ह्→ड्ढ्` (ट-row), `द्+ह्→द्ध्` (त-row), `ब्+ह्→ब्भ्` (प-row)! (`उद् + हारः = उद्धारः`, `तत् + हितम् = तद्धितम्`, `वाक् + हरिः = वाग्घरिः`)!',
     trap: 'Don\'t touch the 1st word here — **`झयः` is 5th case (LEFT)** so it stays `ग्/ज्/ड्/द्/ब्`; **`हः` is 6th case (TARGET)** so ONLY `ह्` changes into Col 4!',
     color: '#9F1239',
@@ -1034,30 +1036,30 @@ export const HAL_RULES = [
     sutra: 'शश्छोऽटि',
     roman: 'śaś cho \'ṭi',
     nameSa: 'छत्व-सन्धिः (शकारस्य छः)',
-    nameEn: 'Chhatva (After झय्: श् → छ् before Vowel/य्-र्-ल्-व्-Nasal, Optional)',
+    nameEn: 'Chhatva (After Padānta झय्: श् → छ् before अट् [Vowels + ह्/य्/व्/र्], Optional)',
     padaccheda: [
       { sa: 'शः', caseRole: '6th (Ṣaṣṭhī)', role: 'target', gloss: 'in place of the FOLLOWING श् (this changes!)' },
       { sa: 'छः', caseRole: '1st (Prathamā)', role: 'result', gloss: 'becomes छ्!' },
-      { sa: 'अटि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'when श् is followed by अट् (extended to अम् = vowel / ह्-य्-व्-र्-ल् / Col-5 nasal by Vārttika!)' },
+      { sa: 'अटि', caseRole: '7th (Saptamī)', role: 'right', gloss: 'before अट् = vowels + ह्, य्, व्, र्! (Vārttika छत्वममीति वाच्यम् extends to अम् = + ल्, ञ्, म्, ङ्, ण्, न्)' },
     ],
     anuvritti: [
-      { word: 'झयः', from: '8.4.62', role: 'left', meaning: '5th: AFTER a word-final झय् (Cols 1–4 of क..प)!' },
-      { word: 'अन्यतरस्याम्', from: '8.4.62', role: 'mod', meaning: 'OPTIONALLY!' },
-      { word: 'पदान्तस्य', from: '8.4.42', role: 'scope', meaning: '6th: at word-end' },
+      { word: 'झयः', from: '8.4.62', role: 'left', meaning: '5th: AFTER a झय् (Cols 1–4 of क..प)!' },
+      { word: 'अन्यतरस्याम्', from: '8.4.62', role: 'mod', meaning: '7th (Optional): OPTIONALLY!' },
+      { word: 'पदान्तात्', from: '8.4.42', role: 'scope', meaning: '5th: word-final (qualifying 5th-case झयः!)' },
     ],
     eq: {
       kind: 'left_target_right',
       optional: true,
       modLabel: 'अन्यतरस्याम् · Optional',
-      left:   { vib: '5th · LEFT', sa: 'झयः (पदान्त)', sub: 'word-final Cols 1–4 (क्..भ्)', from: '8.4.62' },
+      left:   { vib: '5th · LEFT', sa: 'पदान्तात् झयः', sub: 'word-final Cols 1–4 (क्..भ्)', from: '8.4.62' },
       target: { vib: '6th · TARGET', sa: 'शः', sub: 'following श्' },
       result: { vib: '1st · RESULT', sa: 'छः', sub: 'becomes छ्' },
-      right:  { vib: '7th · RIGHT', sa: 'अटि (अमि)', sub: 'vowel / ह्-य्-व्-र्-ल् / Col-5 nasal' },
+      right:  { vib: '7th · RIGHT', sa: 'अटि (वार्त्तिक: अमि)', sub: 'अट् = vowels + ह्, य्, व्, र् (Vārttika adds ल् + Col-5 nasals)' },
     },
-    formula: 'Padānta Col 1–4 (झय्) + श् (+ vowel/र/ल/व/न) → Col 1 + छ् (with त्/द्: 8.2.39→8.4.40→8.4.55→8.4.63 ⇒ च्छ!)',
-    condition: 'Sandwich of 3 Vibhaktis! **`झयः` (5th LEFT)** = word-final Col 1–4 + **`शः` (6th TARGET)** = `श्` + **`अटि/अमि` (7th RIGHT)** = vowel / `य्-व्-र्-ल्` / Col-5 nasal → `श्` optionally becomes **`छ्` (`1st`)**!',
+    formula: 'Padānta झय् + श् + अट् (vowels, ह्, य्, व्, र्) → Col 1 + छ्  [Vārttika अम् adds ल् + ञ्/म्/ङ्/ण्/न्!]',
+    condition: 'Sandwich of 3 Vibhaktis! **`पदान्तात् झयः` (5th LEFT)** = word-final Col 1–4 + **`शः` (6th TARGET)** = `श्` + **`अटि` (7th RIGHT)** = **vowels + `ह्, य्, व्, र्`** (Maheśvara Sūtras 1–5; NO `ल्` in `अट्`!) → `श्` optionally becomes **`छ्` (`1st`)**. Kātyāyana\'s Vārttika `छत्वममीति वाच्यम्` extends `अट्` → **`अम्`** (adding **`ल्`** + Col-5 nasals `ञ्, म्, ङ्, ण्, न्`)!',
     mnemonic: '**THE GRAND FINALE 4-STEP TRIPĀDĪ CASCADE!** Watch `तत् + शिवः`: `8.2.39 (त्→द्)` → `8.4.40 (द्→ज्)` → `8.4.55 (ज्→च्)` → `8.4.63 (श्→छ्)` = **`तच्छिवः`**! Every Tripādī rule firing in exact Aṣṭādhyāyī order!',
-    trap: 'In `तत् + श्लोकः` or `तत् + श्रुत्वा`, `श्` is followed by `ल्/र्` (in `अम्` via Vārttika `छत्वममीति वाच्यम्`), so `तच्छ्लोकः` & `तच्छ्रुत्वा` are valid!',
+    trap: 'Exact Maheśvara Sūtra check: **`अट्` = vowels + `ह्, य्, व्, र्`** (`तत् + श्रुत्वा = तच्छ्रुत्वा` works by pure `8.4.63`!). **`ल्` and nasals are NOT in `अट्`** — forms like `तत् + श्लोकः = तच्छ्लोकः` or `तत् + श्मश्रु = तच्छ्मश्रु` work ONLY because of Vārttika `छत्वममीति वाच्यम्` (extending `अट् → अम्`)!',
     color: '#9F1239',
     bg: '#FFF1F2',
     examples: [
@@ -1509,14 +1511,19 @@ export function applyHalSandhi(rawW1, rawW2, opts = {}) {
       }
     }
 
-    // 8.4.63 शश्छोऽटि (Padānta झय् + श् (+ अम्) → Col 1 + छ्!)
+    // 8.4.63 शश्छोऽटि (Padānta झय् + श् + अट् [vowels + ह्, य्, व्, र्], extended to अम् [+ ल्, ञ्/म्/ङ्/ण्/न्] by Vārttika!)
     if (isPadanta && JHAY.has(curEnd) && curStart2.cons === 'श' && AM.has(curStart2.afterFirst)) {
+      const viaPureAt = AT.has(curStart2.afterFirst);
       const withCh = `${curBase}${curEnd}्छ${curStart2.rest}`;
       const withSh = `${curBase}${curEnd}्${curW2}`;
+      const stepLabel = viaPureAt ? 'शश्छोऽटि' : 'शश्छोऽटि (+ वार्त्तिक: छत्वममीति वाच्यम्)';
+      const rightWhy = viaPureAt
+        ? `अट् (${curStart2.afterFirst} — vowels + ह्/य्/व्/र्)`
+        : `अम् (${curStart2.afterFirst} — via Vārttika छत्वममीति वाच्यम् extending अट् → अम्!)`;
       if (preferOptional) {
-        pushStep('8.4.63', 'chhatva', 'शश्छोऽटि (+ छत्वममि वार्त्तिक)', `${curBase}${curEnd}् + ${curW2}`, withCh, `After word-final ${curEnd}् (5th LEFT), following श् (6th TARGET) before अम् (7th RIGHT) optionally becomes छ् (1st RESULT)!`);
+        pushStep('8.4.63', 'chhatva', stepLabel, `${curBase}${curEnd}् + ${curW2}`, withCh, `After word-final ${curEnd}् (5th LEFT), following श् (6th TARGET) before ${rightWhy} (7th RIGHT) optionally becomes छ् (1st RESULT)!`);
         alternates.push({ form: withSh, code: '8.4.55', note: 'Alternate keeping श् (8.4.63 optional)' });
-        return { ok: true, w1, w2, result: withCh, ruleId: 'chhatva', steps, alternates, summary: `Chhatva (8.4.63): after ${curEnd}् (5th), श् (6th) → छ् (1st) → ${withCh} (or ${withSh}).` };
+        return { ok: true, w1, w2, result: withCh, ruleId: 'chhatva', steps, alternates, summary: `Chhatva (8.4.63): after ${curEnd}् (5th), श् (6th) before ${rightWhy} → छ् (1st) → ${withCh} (or ${withSh}).` };
       } else {
         alternates.push({ form: withCh, code: '8.4.63', note: 'Optional Chhatva form (श् → छ्)' });
         return { ok: true, w1, w2, result: withSh, ruleId: 'chhatva', steps, alternates, summary: `Optional 8.4.63 declined → ${withSh} (or ${withCh}).` };
