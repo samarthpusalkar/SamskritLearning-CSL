@@ -15,8 +15,8 @@
 import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261229p';
 
 export const HF_REPO_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/main';
-export const MODEL_VERSION = 'v6.0-rc2';
-const CACHE_NAME = 'paninigraph-70m-v6rc2';
+export const MODEL_VERSION = 'v6.0';
+const CACHE_NAME = 'paninigraph-70m-v6';
 const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.mjs';
 const ORT_WASM_DIR = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 
@@ -809,10 +809,13 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
           allowed.delete('KARMA'); allowed.delete('PRADHANA_KARMA'); allowed.delete('GAUNA_KARMA');
         }
       }
-      // Active Kartari Tinanta cannot assign KARMA to a V1 nominative; non-Kriya V2 noun cannot head V1 KARTA/KARMA
+      // Active Kartari Tinanta cannot assign KARMA to a V1 nominative; passive KARMA-abhihita Tinanta cannot assign KARTA to V1 (2.3.46/3.4.69/INV-02); non-Kriya V2 noun cannot head V1 KARTA/KARMA
       if (depVib === 1) {
-        if (srcC.pada_kind === 'TINANTA' && srcC.tinanta?.abhihita_slot === 'KARTA') {
+        const srcAbhV1 = srcC.pada_kind === 'TINANTA' ? srcC.tinanta?.abhihita_slot : null;
+        if (srcAbhV1 === 'KARTA') {
           allowed.delete('KARMA'); allowed.delete('PRADHANA_KARMA'); allowed.delete('GAUNA_KARMA');
+        } else if (srcAbhV1 === 'KARMA') {
+          allowed.delete('KARTA');
         } else if (srcC.pada_kind === 'SUBANTA' && srcC.subanta && !srcC.subanta.vritti_flags?.is_kridanta && srcC.subanta.pada_vibhakti === 2) {
           allowed.delete('KARTA'); allowed.delete('KARMA'); allowed.delete('PRADHANA_KARMA'); allowed.delete('GAUNA_KARMA');
         }
@@ -1327,6 +1330,34 @@ export function decodePaninianSentence(rec, outputs, opts = {}) {
         }
       }
     }
+
+    // V6.0 DELTA-2.2 SUTRA:2.3.23 (hetau) Abstract-Cause V3 HETU vs KARANA Guard (0 params)
+    const hetuRid = EDGE_LABEL_TO_ID.HETU;
+    if (hetuRid !== undefined) {
+      const HETU_ABSTRACT_SET = new Set(['O13_ABSTRACT_VALUE_GOAL', 'O11_ACTION_BHAVA']);
+      for (let ei = 0; ei < predEdges.length; ei++) {
+        const e = predEdges[ei];
+        if (e.label !== 'KARANA') continue;
+        const scH = selCands[e.src].cand;
+        const dcH = selCands[e.dst].cand;
+        if (scH.pada_kind === 'TINANTA' && scH.tinanta?.abhihita_slot === 'KARTA'
+            && dcH.pada_kind === 'SUBANTA' && dcH.subanta?.pada_vibhakti === 3) {
+          const dOntsH = dcH.subanta?.ontology_classes || [];
+          if (dOntsH.length && dOntsH.every(o => HETU_ABSTRACT_SET.has(o))) {
+            const rOffH = (e.src * T + e.dst) * R;
+            const rSlH = new Float64Array(R);
+            for (let r = 0; r < R; r++) rSlH[r] = rData[rOffH + r];
+            const pHetu = softmax1D(rSlH)[hetuRid];
+            if (pHetu >= 0.12) {
+              predEdges[ei].label = 'HETU';
+              predEdges[ei].vakya_rel = AI_LABEL_TO_VAKYA_REL.HETU;
+              predEdges[ei].rel_prob = Number(pHetu.toFixed(4));
+              predEdges[ei].paniniResolved = true;
+            }
+          }
+        }
+      }
+    }
   }
 
   // 2d. v5.1 GAP-V5-A: Copular 'sati' promotion + Orphan / Double-Participle Sati-Saptami (2.3.37) V7 Subject Attachment
@@ -1627,14 +1658,14 @@ export const PaniniGraphClient = {
 
   async loadSamasa(onStatus = () => {}) {
     if (this.samasaReady) return true;
-    if (!this.ready || !this.ort) throw new Error('Load main PaniniGraph-70M v5.1 first');
+    if (!this.ready || !this.ort) throw new Error('Load main PaniniGraph-70M v6.0 first');
     if (this.samasaLoading) return false;
     this.samasaLoading = true;
     try {
       const ort = this.ort;
       const preferWeb = this.activeVariant === 'web_int8';
       const primaryUrl = `${HF_REPO_BASE}/${preferWeb ? 'paninigraph_70m_samasa_web_int8.onnx' : 'paninigraph_70m_samasa_int8.onnx'}`;
-      onStatus(`Fetching Samasa CKY v5.1 ONNX (${preferWeb ? '41 MB' : '22.7 MB'})…`);
+      onStatus(`Fetching Samasa CKY v6.0 ONNX (${preferWeb ? '41.3 MB' : '22.8 MB'})…`);
       const sBytes = await fetchCachedBytes(primaryUrl, (pct, fromCache, loaded, total) => {
         if (fromCache) onStatus('Loading Samasa ONNX from local cache…');
         else if (total) onStatus(`Downloading Samasa ONNX… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
@@ -1658,7 +1689,7 @@ export const PaniniGraphClient = {
       }
       this.samasaReady = true;
       this.samasaCachedLocally = true;
-      onStatus('✓ Dual ONNX Ready (Main + Nested Samasa CKY v5.1)');
+      onStatus('✓ Dual ONNX Ready (Main + Nested Samasa CKY v6.0)');
       return true;
     } finally {
       this.samasaLoading = false;
@@ -1773,13 +1804,28 @@ export const PaniniGraphClient = {
     if (!rec.tokens.length) return null;
     // v5.1/v6 Pillar 1 Rule 3: Primary-Sense Amarakosha fallback when caller ontology is empty or generic default (O9/O13)
     if (this.amarakoshaMap) {
+      const SUF_FALLBACKS = [
+        ['ena', 'a'], ['eRa', 'a'], ['asya', 'a'], ['AnAm', 'a'], ['eByaH', 'a'],
+        ['ezu', 'a'], ['Aya', 'a'], ['At', 'a'], ['Am', 'a'], ['An', 'a'],
+        ['AH', 'a'], ['aH', 'a'], ['am', 'a'], ['aM', 'a'], ['e', 'a'], ['O', 'a'],
+        ['iH', 'i'], ['im', 'i'], ['uH', 'u'], ['um', 'u'], ['H', ''], ['m', ''], ['M', ''],
+      ];
       for (const tok of rec.tokens) {
+        const surfC = (tok.surface_slp1 || '').replace(/M$/, 'm');
         for (const c of tok.candidates) {
           if (c.pada_kind === 'SUBANTA' && c.subanta) {
             const stem = (c.subanta.pratipadika_id || '').split(':')[1] || '';
             const cur = c.subanta.ontology_classes || [];
             const isGeneric = cur.length === 0 || (cur.length === 1 && (cur[0] === 'O9_SUBSTANCE_DRAVYA' || cur[0] === 'O13_ABSTRACT_VALUE_GOAL'));
-            const idxs = this.amarakoshaMap[stem];
+            let idxs = this.amarakoshaMap[stem] || this.amarakoshaMap[stem.replace(/M$/, 'm')];
+            if (isGeneric && !idxs && surfC) {
+              for (const [suf, addCh] of SUF_FALLBACKS) {
+                if (surfC.length > suf.length + 2 && surfC.endsWith(suf)) {
+                  const tryIdxs = this.amarakoshaMap[surfC.slice(0, -suf.length) + addCh];
+                  if (tryIdxs) { idxs = tryIdxs; break; }
+                }
+              }
+            }
             if (isGeneric && Array.isArray(idxs) && idxs.length) {
               c.subanta.ontology_classes = idxs.map(i => ONTOLOGY_LIST[i]).filter(Boolean);
             }
@@ -1861,7 +1907,7 @@ export const PaniniGraphClient = {
         const sOut = await this.samasaSession.run(sFeeds);
         const mData = sOut.samasa_macro_logits.data;
         const cData = sOut.samasa_case_logits.data;
-        const T_SAM = 1.1;
+        const T_SAM = 1.15;
         for (let si = 0; si < S; si++) {
           const mSlice = new Float64Array(12);
           for (let j = 0; j < 12; j++) mSlice[j] = mData[si * 12 + j] / T_SAM;
