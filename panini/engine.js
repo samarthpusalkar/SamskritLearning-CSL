@@ -3715,6 +3715,9 @@ class PaniniEngineImpl {
     }
 
     const meta = this.getKoshaEntry(stemDeva);
+    if (meta && (meta.vyut || '').includes('ल्युट्') && (meta.l === 'n' || meta.l === 't')) {
+      return { baseType: 'fixed', canonicalLingas: ['n'], defaultLinga: 'n', sutra: '३.३.११५ ल्युट् च', label: 'नित्य-नपुंसकलिङ्ग (Fixed n.)', note: 'ल्युट् action nouns (भाव/करण) are canonically Neuter.' };
+    }
     if (meta && (meta.l === 'm' || meta.l === 'f' || meta.l === 'n')) {
       return {
         baseType: 'fixed', canonicalLingas: [meta.l], defaultLinga: meta.l,
