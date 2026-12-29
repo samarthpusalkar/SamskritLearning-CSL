@@ -736,8 +736,15 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
   // DETERMINISTIC VYAKARANA EDGES (Zero Neural Params)
   const fixedEdges = []; // { src, dst, label, prob }
   const fixedDsts = new Set(mainKriyas);
-  // Prefer the outer/primary main Kriya (important for embedded iti clauses: rAmaH vanaM gacCati iti sItA jAnAti!)
-  const primaryMain = mainKriyas.find(k => toks[canonToOrig[k]]?.is_primary_kriya)
+  // Prefer quotative/cognition outer verb when `iti` is present (100% order-invariant for embedded iti clauses!),
+  // else primary main Kriya!
+  const hasItiTok = nodes.some(n => n.stem_slp1 === 'iti');
+  const QUOTATIVE_DHATUS = new Set([
+    'DHATU:09.0043', 'DHATU:01.1164', 'DHATU:02.0039', 'DHATU:02.0058', 'DHATU:10.0397',
+    'DHATU:05.0024', 'DHATU:04.0073', 'DHATU:10.0002', 'DHATU:01.1143', 'DHATU:06.0149', 'DHATU:01.1082',
+  ]);
+  const primaryMain = (hasItiTok ? mainKriyas.find(k => QUOTATIVE_DHATUS.has(nodes[k].dhatu_str)) : undefined)
+    ?? mainKriyas.find(k => toks[canonToOrig[k]]?.is_primary_kriya)
     ?? mainKriyas.find(k => !toks[canonToOrig[k]]?.is_iti_clause)
     ?? (mainKriyas.length ? mainKriyas[0] : null);
 
@@ -869,6 +876,10 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
   }
 
   // Head 2 Legal Pairs (HeadNoun H, ModNoun M)
+  const SUPERLATIVE_RE = /(tama|izWa|SrezWa|uttama|aDama|pramuKa|varizWa|garizWa|jyezWa|kanizWa)$/;
+  const isSuperlativeNode = (n) => SUPERLATIVE_RE.test(n.stem_slp1 || '');
+  const hasCorrelPair = nodes.some(n => CORREL_AVYS.has(n.stem_slp1));
+
   const h2H = [], h2M = [], h2Fl = [], h2Meta = [];
   const nominalHeads = [];
   for (let i = 0; i < T; i++) {
@@ -886,14 +897,21 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
       if ((satiSet.has(hI) && mvb === 7) || satiSet.has(mI)) continue;
       const hn = nodes[hI];
       if (mvb === 6) {
-        const legalMrels = (hn.node_vritti_flags[1] > 0.5 || ['TRIN_NVUL', 'LYUT_GHAN_KTIN'].includes(hn.krt_class_str))
+        const legalMrels = (hn.node_vritti_flags[1] > 0.5 || ['TRIN_NVUL', 'LYUT_GHAN_KTIN', 'KRITYA_TAVYAT_ANIYAR_YAT'].includes(hn.krt_class_str))
           ? [MOD_REL_TO_ID.KARMA_2_3_65, MOD_REL_TO_ID.KARTA_2_3_65, MOD_REL_TO_ID.SHESHA_SHASHTHI_SVASVAMI, MOD_REL_TO_ID.SHESHA_SHASHTHI_AVAYAVA, MOD_REL_TO_ID.SHESHA_SHASHTHI_JANYAJANAKA, MOD_REL_TO_ID.SHESHA_SHASHTHI_VIKARA, MOD_REL_TO_ID.SHESHA_SHASHTHI_OTHER]
           : [MOD_REL_TO_ID.SHESHA_SHASHTHI_SVASVAMI, MOD_REL_TO_ID.SHESHA_SHASHTHI_AVAYAVA, MOD_REL_TO_ID.SHESHA_SHASHTHI_JANYAJANAKA, MOD_REL_TO_ID.SHESHA_SHASHTHI_VIKARA, MOD_REL_TO_ID.SHESHA_SHASHTHI_OTHER];
         h2H.push(hI); h2M.push(mI); h2Fl.push(computeH2CompatFlags(hn, mn));
         h2Meta.push({ hI, mI, legalMrels });
+      } else if (mvb === 7 && mn.node_vacana === 3 && isSuperlativeNode(hn)) {
+        // Panini 2.3.41 (yataSca nirDAraRam): V7/3 plural group (narezu, parvatezu) modifying superlative adjective (uttamaH, unnatatamaH)!
+        const legalMrels = [MOD_REL_TO_ID.SHESHA_SHASHTHI_OTHER];
+        h2H.push(hI); h2M.push(mI); h2Fl.push(computeH2CompatFlags(hn, mn));
+        h2Meta.push({ hI, mI, legalMrels, isNirdharana2341: true });
       } else if (hn.node_vibhakti === mvb && hn.node_vacana === mn.node_vacana && hn.node_linga_used === mn.node_linga_used) {
         // Never let a SHATRI participle act as head of a non-verbal noun (bAlakaH heads paWan, not vice-versa!)
         if (nonV7ShatriSet.has(hI) && !nonV7ShatriSet.has(mI)) continue;
+        // In copula-less correlative clauses (yatra DUmaH tatra vahniH asti), two distinct concrete V1 non-O10 nouns are separate clause subjects, NOT Visheshana!
+        if (hasCorrelPair && mvb === 1 && !TRILINGA_ADJ_STEMS.has(mn.stem_slp1) && mn.node_ont_mh[ONTOLOGY_TO_ID.O10_QUALITY_GUNA] < 0.5 && mn.node_krt_class_id === 0) continue;
         const legalMrels = [
           MOD_REL_TO_ID.VISHESHANA_ATTRIBUTIVE,
           MOD_REL_TO_ID.VIDHEYA_VISHESHANA,
@@ -998,7 +1016,7 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
   }
 
   for (let i = 0; i < h2Meta.length; i++) {
-    const { hI, mI, legalMrels } = h2Meta[i];
+    const { hI, mI, legalMrels, isNirdharana2341 } = h2Meta[i];
     const attS = Number(h2Att[i]);
     const off = i * 12;
     let bestMrid = legalMrels[0];
@@ -1014,10 +1032,23 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
         bestMrid = k2365;
       }
     }
-    const sc = attS + 0.45 * ((lsmAll.get(bestMrid) ?? 0) - (lsmAll.get(0) ?? 0));
+    // Panini 2.3.71 (kftyAnAM kartari vA): for KRITYA predicates (kartavyam, paWitavyaH) + human/pronoun V6 (mama, tava),
+    // prefer KARTA_2_3_65!
+    let paniniBoost = 0.0;
+    if (nodes[hI].krt_class_str === 'KRITYA_TAVYAT_ANIYAR_YAT' && nodes[mI].node_vibhakti === 6
+        && legalMrels.includes(MOD_REL_TO_ID.KARTA_2_3_65)
+        && (nodes[mI].node_ont_mh[ONTOLOGY_TO_ID.O1_HUMAN_DEVA] > 0.5 || ['mama', 'tava', 'asmAkam', 'yuzmAkam'].includes(nodes[mI].surface_slp1))) {
+      bestMrid = MOD_REL_TO_ID.KARTA_2_3_65;
+      paniniBoost += 2.2;
+    }
+    // Panini 2.3.41 (yataSca nirDAraRam): V6/3 or V7/3 plural group -> superlative adjective head (kavInAM SrezWaH, narezu uttamaH, parvatezu unnatatamaH)!
+    if ((isNirdharana2341 || (nodes[mI].node_vibhakti === 6 && nodes[mI].node_vacana === 3 && isSuperlativeNode(nodes[hI])))) {
+      paniniBoost += 2.8;
+    }
+    const sc = attS + 0.45 * ((lsmAll.get(bestMrid) ?? 0) - (lsmAll.get(0) ?? 0)) + paniniBoost;
     const mrelStr = MOD_REL_LABELS[bestMrid];
-    const outLabel = mrelStr === 'KARMA_2_3_65' ? 'KARMA' : (mrelStr === 'KARTA_2_3_65' ? 'KARTA' : mrelStr);
-    const prob = sigmoid(attS);
+    const outLabel = isNirdharana2341 ? 'NIRDHARANA' : (mrelStr === 'KARMA_2_3_65' ? 'KARMA' : (mrelStr === 'KARTA_2_3_65' ? 'KARTA' : mrelStr));
+    const prob = sigmoid(attS + paniniBoost * 0.5);
     if (!optionsPerTok.has(mI)) optionsPerTok.set(mI, []);
     optionsPerTok.get(mI).push({ kind: 'MOD', parent: hI, label: outLabel, sc, prob, attS });
   }

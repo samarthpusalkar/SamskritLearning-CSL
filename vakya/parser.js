@@ -911,6 +911,8 @@ export function parseVakyaToGraph(rawText) {
       { match: (s, i) => s[i] === 'o', pairs: (s, i) => [[s.slice(0, i) + 'a', 'u' + s.slice(i + 1)], [s.slice(0, i) + 'A', 'u' + s.slice(i + 1)]] },
       // Vrddhi (6.1.88): E -> a/A + e (तत्रैव -> तत्र + एव, तेनैव -> तेन + एव)
       { match: (s, i) => s[i] === 'E', pairs: (s, i) => [[s.slice(0, i) + 'a', 'e' + s.slice(i + 1)], [s.slice(0, i) + 'A', 'e' + s.slice(i + 1)]] },
+      // Hal-Ac merge: -m + vowel (सत्यमेव -> सत्यम् + एव, अहमपि -> अहम् + अपि, इदमस्ति -> इदम् + अस्ति)
+      { match: (s, i) => s[i] === 'm' && 'aAiIuUeEoO'.includes(s[i + 1] || ''), pairs: (s, i) => [[s.slice(0, i + 1), s.slice(i + 1)]] },
     ];
     const validSplits = [];
     for (let i = 1; i < slp.length - 1; i++) {
