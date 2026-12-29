@@ -1324,9 +1324,13 @@ class PaniniEngineImpl {
         ['iH',    [['i','m'],['i','f']]], ['uH', [['u','m'],['u','f'],['f','m'],['f','f']]],
         ['Im',    [['I','f']]], ['IH', [['I','f']]],
         ['yAH',   [['I','f'],['i','f']]], ['yAm', [['I','f'],['i','f']]], ['yE', [['I','f'],['i','f']]], ['yA', [['I','f'],['i','f']]],
-        ['tAram', [['tf','m']]], ['tAraH', [['tf','m']]], ['tA', [['tf','m']]],
-        ['vantam', [['vat','m']]], ['vantaH', [['vat','m']]], ['vAn', [['vat','m']]], ['vatI', [['vat','f']]],
-        ['ntam',  [['t','m']]], ['ntaH', [['t','m']]], ['ntI', [['t','f']]],
+        ['tAram', [['tf','m']]], ['tArO', [['tf','m']]], ['tAraH', [['tf','m']]], ['tA', [['tf','m']]],
+        ['Aram', [['f','m'],['f','f']]], ['ArO', [['f','m'],['f','f']]], ['AraH', [['f','m'],['f','f']]],
+        ['aram', [['f','m'],['f','f']]], ['arO', [['f','m'],['f','f']]], ['araH', [['f','m'],['f','f']]],
+        ['wA', [['wf','m']]], ['DA', [['Df','m']]], ['QA', [['Qf','m']]], ['WA', [['Wf','m']]],
+        ['trI', [['tf','f']]], ['trIm', [['tf','f']]], ['tryO', [['tf','f']]], ['tryAH', [['tf','f']]], ['tryA', [['tf','f']]],
+        ['vantam', [['vat','m']]], ['vantO', [['vat','m']]], ['vantaH', [['vat','m']]], ['vAn', [['vat','m']]], ['vatI', [['vat','f']]], ['vatIm', [['vat','f']]],
+        ['ntam',  [['t','m']]], ['ntO', [['t','m']]], ['ntaH', [['t','m']]], ['ntI', [['t','f']]], ['ntIm', [['t','f']]],
       ];
 
       const hyps = [];
@@ -2228,6 +2232,65 @@ class PaniniEngineImpl {
   }
 
   /**
+   * Closed Paninian set of ऋ-ending stems that keep short 'अ' (अर्) in sarvanāmasthāna
+   * (NOT lengthened to आर् by 6.4.11 अप्तृन्तृच्स्वसृनप्तृनेष्टृत्वष्टृक्षत्तृहोतृपोतृप्रशास्तॄणाम्).
+   * Note: मातृ (mother) & यातृ (husband's brother's wife) are short in स्त्रीलिङ्गम्,
+   * whereas masculine मातृ (मा + तृच् "measurer") & यातृ (या + तृच् "goer") take 6.4.11!
+   */
+  _isShortRKinshipStem(slp, genderKey = 'm') {
+    if (!slp || !slp.endsWith('f')) return false;
+    if (slp === 'f' || slp === 'nf') return true;
+    const ALWAYS_SHORT = ['pitf', 'BrAtf', 'duhitf', 'jAmAtf', 'devf', 'nanAndf', 'nanandf', 'nanaMdf', 'tisf', 'catasf'];
+    for (const suf of ALWAYS_SHORT) {
+      if (slp === suf || slp.endsWith(suf)) return true;
+    }
+    if (genderKey === 'f') {
+      if (slp === 'mAtf' || slp.endsWith('mAtf') || slp === 'yAtf' || slp.endsWith('yAtf')) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Upgrade a `{ basic: stem }` prātipadika to its true Vidyut `{ krdanta }` spec whenever
+   * the stem is a तृच् / शतृ / क्तवतु kṛdanta whose Paninian इत्-markers (6.4.11, 7.1.70,
+   * 6.4.14, 4.1.6) are invisible to Vidyut's `{ basic }` path (e.g. अपहर्तृ → अपहर्तारम्,
+   * दातृ → दातारम्, गच्छत् → गच्छन्तम्, गतवत् → गतवान् / गतवन्तम्).
+   */
+  _resolveKrdantaForBasicStem(slp, genderKey = 'm') {
+    if (!slp || !this.reverse || !this.dhatus || !this.vidyut) return null;
+    const isR = slp.endsWith('f') && slp.length >= 3;
+    const isAt = slp.endsWith('at') && slp.length >= 4;
+    if (!isR && !isAt) return null;
+    if (isR && this._isShortRKinshipStem(slp, genderKey)) return null;
+    // महत् uses 6.4.10 (महान् / महान्तम्), NOT मह् + शतृ (महन् / महन्तम्)
+    if (slp === 'mahat' || slp.endsWith('mahat')) return null;
+
+    if (!this._basicToKrdantaCache) this._basicToKrdantaCache = new Map();
+    const cacheKey = `${slp}|${genderKey}`;
+    if (this._basicToKrdantaCache.has(cacheKey)) return this._basicToKrdantaCache.get(cacheKey);
+
+    let resolved = null;
+    try {
+      const hits = this.reverseTraceKrdanta(slp1ToDeva(slp), { limit: 8 });
+      for (const h of hits) {
+        if (h.matchType !== 'exact' && h.matchType !== 'upasarga') continue;
+        if (isR && h.pratyayaId !== 'trch') continue;
+        if (isAt && h.pratyayaId !== 'shatr' && h.pratyayaId !== 'ktavatu') continue;
+        const prefixes = h.prefix ? h.prefix.split(',').map(x => x.trim()).filter(Boolean) : [];
+        const kRes = this.deriveKrdanta(h.dhatu, h.pratyayaId, { prefixes });
+        if (kRes && kRes.krdantaArgs && (kRes.forms || []).some(f => f.slp1 === slp)) {
+          resolved = kRes.krdantaArgs;
+          break;
+        }
+      }
+    } catch (_) {
+      resolved = null;
+    }
+    this._basicToKrdantaCache.set(cacheKey, resolved);
+    return resolved;
+  }
+
+  /**
    * Derive a full 7x3 or 8x3 Subanta table WITH step-by-step Prakriya for every cell!
    * pratipadikaSpec: either { basic: "राम" } or { krdanta: krdantaArgs }
    */
@@ -2237,13 +2300,26 @@ class PaniniEngineImpl {
     if (linga === undefined) return null;
 
     let pratipadika = pratipadikaSpec;
+    let basicSlp = '';
+    let needs6411Fallback = false;
     if (pratipadikaSpec.basic) {
       const slp = isDevanagari(pratipadikaSpec.basic) ? devaToSlp1(pratipadikaSpec.basic) : pratipadikaSpec.basic;
+      basicSlp = slp;
       // Paninian nyap (टाप्/ङीप्) feminine stems ending in आ/ई (e.g. रमा, बालिका, नदी)
       if (genderKey === 'f' && (slp.endsWith('A') || slp.endsWith('I')) && slp.length >= 2) {
         pratipadika = { nyap: slp };
       } else {
-        pratipadika = { basic: slp };
+        const krdArgs = this._resolveKrdantaForBasicStem(slp, genderKey);
+        if (krdArgs) {
+          pratipadika = { krdanta: krdArgs };
+        } else {
+          pratipadika = { basic: slp };
+          // Fallback for 6.4.11 stems not in single/double-upasarga reverse index:
+          // compounds (विश्वकर्तृ, अकर्तृ), causatives (भावयितृ), and explicit 6.4.11 stems (नेष्टृ, त्वष्टृ, क्षत्तृ)
+          if (genderKey === 'm' && slp.length >= 3 && /(tf|wf|Df|Qf|Wf)$/.test(slp) && !this._isShortRKinshipStem(slp, genderKey)) {
+            needs6411Fallback = true;
+          }
+        }
       }
     }
 
@@ -2256,12 +2332,39 @@ class PaniniEngineImpl {
         let cells = [];
         try {
           const res = this.vidyut.deriveSubantas({ pratipadika, linga, vibhakti, vacana });
+          const is6411Cell = needs6411Fallback && (
+            (vibhakti === Vibhakti.Prathama && vacana !== Vacana.Eka) ||
+            (vibhakti === Vibhakti.Dvitiya && vacana !== Vacana.Bahu) ||
+            (vibhakti === Vibhakti.Sambodhana && vacana !== Vacana.Eka)
+          );
+          const stemBase = basicSlp ? basicSlp.slice(0, -1) : '';
           const seen = new Set();
           for (const p of res) {
-            const deva = slp1ToDeva(p.text);
+            let slpText = p.text;
+            let steps = this._formatSteps(p.history);
+            if (is6411Cell && stemBase && !steps.some(st => st.code === '6.4.11')) {
+              for (const suf of ['O', 'aH', 'am']) {
+                if (slpText === `${stemBase}ar${suf}`) {
+                  slpText = `${stemBase}Ar${suf}`;
+                  const sk6411 = this.sutraByCode.get('6.4.11');
+                  const step6411 = {
+                    code: '6.4.11',
+                    source: 'ashtadhyayi',
+                    sutraDeva: (sk6411 ? sk6411.s : '') || this.getSutraText('6.4.11') || 'अप्तृन्तृच्स्वसृनप्तृनेष्टृत्वष्टृक्षत्तृहोतृपोतृप्रशास्तॄणाम्',
+                    sutraEn: (sk6411 && sk6411.en) || 'Lengthens the penultimate vowel (अ → आ) before non-sambuddhi sarvanāmasthāna suffixes for तृच्/तृन् stems and listed nouns.',
+                    resultDeva: `${slp1ToDeva(stemBase + 'Ar')} + ${slp1ToDeva(suf === 'aH' ? 'as' : suf)}`,
+                  };
+                  const idx73110 = steps.findIndex(st => st.code === '7.3.110');
+                  if (idx73110 >= 0) steps.splice(idx73110 + 1, 0, step6411);
+                  else steps.push(step6411);
+                  break;
+                }
+              }
+            }
+            const deva = slp1ToDeva(slpText);
             if (!deva || seen.has(deva)) continue;
             seen.add(deva);
-            cells.push({ slp1: p.text, deva, steps: this._formatSteps(p.history) });
+            cells.push({ slp1: slpText, deva, steps });
           }
         } catch (_) {
           cells = [];

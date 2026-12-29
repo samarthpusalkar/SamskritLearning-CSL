@@ -1035,7 +1035,7 @@ import {
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261229i';
+} from '../panini/engine.js?v=20261229j';
 
 (function () {
   'use strict';
@@ -2705,9 +2705,14 @@ import {
 
       if (krdTraces.length) {
         const h0 = krdTraces[0];
+        const preParts = [];
+        if (h0.upapadaDeva) preParts.push(esc(h0.upapadaDeva));
+        if (h0.prefixDeva) preParts.push(esc(h0.prefixDeva));
+        const preStr = preParts.length ? (preParts.join(' + ') + ' + ') : '';
+        const outWord = (h0.prefixDeva || h0.upapadaDeva) ? w : h0.formDeva;
         inner +=
           '<div class="abhihita-banner">' +
-            '<span><strong>Kṛdanta Origin Detected:</strong> <span class="dev" style="font-size:16px; font-weight:700;">' + esc(h0.dhatu.r) + ' (' + esc(h0.dhatu.ad) + ') + ' + esc(h0.pratyayaDeva) + ' ⇒ ' + esc(h0.formDeva) + '</span></span>' +
+            '<span><strong>Kṛdanta Origin Detected:</strong> <span class="dev" style="font-size:16px; font-weight:700;">' + preStr + esc(h0.dhatu.r) + ' (' + esc(h0.dhatu.ad) + ') + ' + esc(h0.pratyayaDeva) + ' ⇒ ' + esc(outWord) + '</span></span>' +
             '<button type="button" class="f-pill active" id="btn-jump-origin-dhatu">Open Dhātu Lab →</button>' +
           '</div>';
       }
@@ -2771,7 +2776,7 @@ import {
       }));
       const originBtn = wbEl.querySelector('#btn-jump-origin-dhatu');
       if (originBtn && krdTraces.length) {
-        originBtn.addEventListener('click', () => selectDhatu(krdTraces[0].dhatu.c, { dhatuTab: 'krdanta', krtId: krdTraces[0].pratyayaId }));
+        originBtn.addEventListener('click', () => selectDhatu(krdTraces[0].dhatu.c, { dhatuTab: 'krdanta', krtId: krdTraces[0].pratyayaId, prefix: krdTraces[0].prefix || '' }));
       }
       bindPrakriyaEvents(wbEl);
       return;
