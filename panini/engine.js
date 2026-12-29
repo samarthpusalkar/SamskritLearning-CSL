@@ -3184,14 +3184,19 @@ class PaniniEngineImpl {
     const slp = devaToSlp1(stemDeva);
     if (slp.length < 5) { this._samasaSplitCache.set(stemDeva, null); return null; }
 
+    // Exclude bare upasargas from acting as Samāsa Pūrvapada (e.g. अप + हर्तृ is उपसर्ग + कृदन्त, NOT a Samāsa!)
+    const UPASARGA_SET = new Set(UPASARGAS.map(u => u[0]));
+
     let best = null;
     const consider = (headSlp, tailSlp, sandhiSutra, sandhiLabel) => {
       if (headSlp.length < 2 || tailSlp.length < 2) return;
+      if (UPASARGA_SET.has(headSlp)) return;
       const headDeva = slp1ToDeva(headSlp);
       const tailDeva = slp1ToDeva(tailSlp);
       const headMeta = this.getKoshaEntry(headDeva);
       const tailMeta = this.getKoshaEntry(tailDeva);
       if (!headMeta || !tailMeta) return;
+      if (headMeta.l === 'a' && headSlp.length <= 3) return; // avoid short indeclinables/particles as bogus compound heads
       // Avoid bogus 1-syllable head/tail splits when better multi-syllable splits exist
       const score =
         (headMeta.en ? 15 : 0) + (tailMeta.en ? 15 : 0) +
@@ -3579,6 +3584,586 @@ class PaniniEngineImpl {
 
     out.sort((a, b) => (b.isSelected ? 1 : 0) - (a.isSelected ? 1 : 0) || (b.dhatu.cm || 0) - (a.dhatu.cm || 0));
     return out.slice(0, limit);
+  }
+
+  /**
+   * Forward Paninian Ac-Sandhi & Samāsa junction (6.1.101, 6.1.87, 6.1.88, 6.1.77, 8.2.7)
+   * e.g. लोक + अभिराम → लोकाभिराम (6.1.101), सूर्य + उदय → सूर्योदय (6.1.87), राजन् + पुत्र → राजपुत्र (8.2.7)
+   */
+  joinCompoundWithSandhi(headDeva, tailDeva) {
+    const hRaw = (headDeva || '').trim();
+    const tRaw = (tailDeva || '').trim();
+    if (!hRaw) return { joinedSlp: devaToSlp1(tRaw), joinedDeva: tRaw, sutra: '', ruleLabel: '' };
+    if (!tRaw) return { joinedSlp: devaToSlp1(hRaw), joinedDeva: hRaw, sutra: '', ruleLabel: '' };
+    let h = isDevanagari(hRaw) ? devaToSlp1(hRaw) : hRaw;
+    const t = isDevanagari(tRaw) ? devaToSlp1(tRaw) : tRaw;
+    let sutra = '';
+    let ruleLabel = '';
+    let joinedSlp = '';
+
+    // 8.2.7 नलोपः प्रातिपदिकान्तस्य (राजन् + पुत्र → राजपुत्र, आत्मन् + ज्ञान → आत्मज्ञान)
+    if (h.endsWith('an') && h.length >= 4 && !/^[aAiIuUfFxXeEoO]/.test(t)) {
+      h = h.slice(0, -1);
+      sutra = '८.२.७';
+      ruleLabel = 'नलोपः प्रातिपदिकान्तस्य (अन् → अ)';
+    }
+
+    const hLast = h[h.length - 1];
+    const hPre = h.slice(0, -1);
+    const t0 = t[0];
+    const tRest = t.slice(1);
+    const isVowel = (ch) => /^[aAiIuUfFxXeEoO]$/.test(ch || '');
+
+    if ((hLast === 'a' || hLast === 'A') && (t0 === 'a' || t0 === 'A')) {
+      joinedSlp = hPre + 'A' + tRest;
+      sutra = '६.१.१०१';
+      ruleLabel = `अकः सवर्णे दीर्घः (${slp1ToDeva(hLast)} + ${slp1ToDeva(t0)} → आ)`;
+    } else if ((hLast === 'i' || hLast === 'I') && (t0 === 'i' || t0 === 'I')) {
+      joinedSlp = hPre + 'I' + tRest;
+      sutra = '६.१.१०१';
+      ruleLabel = `अकः सवर्णे दीर्घः (${slp1ToDeva(hLast)} + ${slp1ToDeva(t0)} → ई)`;
+    } else if ((hLast === 'u' || hLast === 'U') && (t0 === 'u' || t0 === 'U')) {
+      joinedSlp = hPre + 'U' + tRest;
+      sutra = '६.१.१०१';
+      ruleLabel = `अकः सवर्णे दीर्घः (${slp1ToDeva(hLast)} + ${slp1ToDeva(t0)} → ऊ)`;
+    } else if ((hLast === 'a' || hLast === 'A') && (t0 === 'i' || t0 === 'I')) {
+      joinedSlp = hPre + 'e' + tRest;
+      sutra = '६.१.८७';
+      ruleLabel = `आद्गुणः (${slp1ToDeva(hLast)} + ${slp1ToDeva(t0)} → ए)`;
+    } else if ((hLast === 'a' || hLast === 'A') && (t0 === 'u' || t0 === 'U')) {
+      joinedSlp = hPre + 'o' + tRest;
+      sutra = '६.१.८७';
+      ruleLabel = `आद्गुणः (${slp1ToDeva(hLast)} + ${slp1ToDeva(t0)} → ओ)`;
+    } else if ((hLast === 'a' || hLast === 'A') && (t0 === 'f' || t0 === 'F')) {
+      joinedSlp = hPre + 'ar' + tRest;
+      sutra = '६.१.८७ + १.१.५१';
+      ruleLabel = `आद्गुणः + उरण् रपरः (${slp1ToDeva(hLast)} + ऋ → अर्)`;
+    } else if ((hLast === 'a' || hLast === 'A') && (t0 === 'e' || t0 === 'E')) {
+      joinedSlp = hPre + 'E' + tRest;
+      sutra = '६.१.८८';
+      ruleLabel = `वृद्धिरेचि (${slp1ToDeva(hLast)} + ${slp1ToDeva(t0)} → ऐ)`;
+    } else if ((hLast === 'a' || hLast === 'A') && (t0 === 'o' || t0 === 'O')) {
+      joinedSlp = hPre + 'O' + tRest;
+      sutra = '६.१.८८';
+      ruleLabel = `वृद्धिरेचि (${slp1ToDeva(hLast)} + ${slp1ToDeva(t0)} → औ)`;
+    } else if ((hLast === 'i' || hLast === 'I') && isVowel(t0)) {
+      joinedSlp = hPre + 'y' + t;
+      sutra = '६.१.७७';
+      ruleLabel = `इको यणचि (${slp1ToDeva(hLast)} + ${slp1ToDeva(t0)} → य्)`;
+    } else if ((hLast === 'u' || hLast === 'U') && isVowel(t0)) {
+      joinedSlp = hPre + 'v' + t;
+      sutra = '६.१.७७';
+      ruleLabel = `इको यणचि (${slp1ToDeva(hLast)} + ${slp1ToDeva(t0)} → व्)`;
+    } else if ((hLast === 'f' || hLast === 'F') && isVowel(t0)) {
+      joinedSlp = hPre + 'r' + t;
+      sutra = '६.१.७७';
+      ruleLabel = `इको यणचि (ऋ + ${slp1ToDeva(t0)} → र्)`;
+    } else {
+      joinedSlp = h + t;
+    }
+
+    return { joinedSlp, joinedDeva: slp1ToDeva(joinedSlp), sutra, ruleLabel };
+  }
+
+  /**
+   * Live interactive Paninian pipeline evaluator (like Pada Builder, for ANY searched word trace!).
+   * Evaluates: Dhātu / Prātipadika → + Upasarga(s) → + Sanādi → + Kṛt / Taddhita → + Samāsa Head (with Sandhi)
+   *            → Pre-Sup/Pre-Tiṅ Stem → Full 8x3 Subanta or 3x3 Tiṅanta Table with step-by-step meaning transformations!
+   */
+  recomputeWordTrace(cfg = {}) {
+    const mode = cfg.mode || 'krdanta'; // 'krdanta' | 'tinanta' | 'subanta'
+    const searchedDeva = (cfg.searchedDeva || '').trim();
+    const searchedNorm = searchedDeva.endsWith('ं') ? (searchedDeva.slice(0, -1) + 'म्') : searchedDeva;
+    const headDeva = (cfg.headDeva || '').trim();
+    const prefixes = (Array.isArray(cfg.prefixes) ? cfg.prefixes : String(cfg.prefixes || '').split(','))
+      .map(s => s.trim()).filter(Boolean);
+    const sanadiChain = (Array.isArray(cfg.sanadiChain) ? cfg.sanadiChain : []).filter(Boolean);
+    const dhatu = cfg.dhatu || (cfg.dhatuCode ? this.getDhatuByCode(cfg.dhatuCode) : null);
+    const krtId = cfg.krtId || 'ghan';
+    let linga = cfg.linga || 'm';
+    const lakara = cfg.lakara || 'Lat';
+    const prayoga = cfg.prayoga || 'Kartari';
+
+    const cleanGloss = (s) => {
+      let t = (s || '').replace(/^\{\d+\}\s*/g, '').split(/[;,]/)[0].trim();
+      if (/^(see under|see |cf\.|enc\.|an affix)/i.test(t)) return '';
+      return t;
+    };
+    const upObjs = prefixes.map(p => UPASARGA_LIST.find(u => u.slp1 === p || u.deva === p) || { slp1: p, deva: slp1ToDeva(p), en: 'verbal prefix' });
+    const stages = [];
+    let curMeaning = '';
+    let preInflectionStemDeva = '';
+    let krdantaForms = [];
+    let krdantaSteps = [];
+    let isAvyaya = false;
+    let allowedLingas = ['m', 'f', 'n'];
+    let grid = null;
+    let allLingaMatches = [];
+    let matchedCells = [];
+    let errorMsg = '';
+
+    if ((mode === 'krdanta' || mode === 'tinanta') && dhatu) {
+      // Stage 1: Aupadeśika Dhātu (1.3.1)
+      const dEn = cleanGloss(dhatu.en) || dhatu.ar || 'verbal action';
+      const upaInfo = this.parseDhatuUpadesha(dhatu);
+      const itSummary = (upaInfo?.markers || []).map(m => `${m.sa} (${m.sutra})`).join(', ');
+      curMeaning = dEn;
+      stages.push({
+        stageNum: stages.length + 1,
+        kind: 'dhatu',
+        badge: 'धातुः (Verbal Root)',
+        sutra: '१.३.१ भूवादयो धातवः',
+        inputDeva: '',
+        operatorDeva: `${dhatu.r} (${dhatu.ad})`,
+        outputDeva: dhatu.r,
+        meta: `${dhatu.c} • ${upaInfo?.ganaName || ''} • ${dhatu.p === 'A' ? 'आत्मनेपदी' : (dhatu.p === 'U' ? 'उभयपदी' : 'परस्मैपदी')}${itSummary ? ' • इत्: ' + itSummary : ''}`,
+        meaningBefore: '',
+        meaningAfter: `"${dEn}"` + (dhatu.ar ? ` (${dhatu.ar})` : ''),
+      });
+
+      // Stage 2: Upasarga(s) (1.4.59)
+      if (upObjs.length) {
+        const upDevaChain = upObjs.map(u => u.deva).join(' + ');
+        const upEnChain = upObjs.map(u => cleanGloss(u.en)).filter(Boolean).join(' + ');
+        const prevM = curMeaning;
+        const verbCore = prevM.replace(/^to\s+/i, '');
+        curMeaning = upEnChain ? `to ${verbCore} (${upEnChain})` : prevM;
+        stages.push({
+          stageNum: stages.length + 1,
+          kind: 'upasarga',
+          badge: upObjs.length > 1 ? `उपसर्गाः (${upObjs.length} Prefixes)` : 'उपसर्गः (Prefix)',
+          sutra: '१.४.५९ उपसर्गाः क्रियायोगे',
+          inputDeva: dhatu.r,
+          operatorDeva: upDevaChain,
+          outputDeva: `${upDevaChain} + ${dhatu.r}`,
+          meta: upObjs.map(u => `${u.deva} = ${cleanGloss(u.en)}`).join(' • '),
+          meaningBefore: `"${prevM}"`,
+          meaningAfter: `"${curMeaning}"`,
+        });
+      }
+
+      // Stage 2b: Sanādi (3.1.32) if present
+      if (sanadiChain.length) {
+        const dStages = this.deriveDhatuChainStages(dhatu, sanadiChain, prefixes);
+        const lastD = dStages[dStages.length - 1];
+        const sanNames = sanadiChain.map(sid => SANADI_ATOMS.find(a => a.id === sid)?.sa || sid).join(' + ');
+        const prevM = curMeaning;
+        let act = prevM.replace(/^to\s+/i, '');
+        for (const sid of sanadiChain) {
+          const atom = SANADI_ATOMS.find(a => a.id === sid);
+          if (atom?.wrap) act = atom.wrap(act);
+        }
+        curMeaning = `to ${act}`;
+        stages.push({
+          stageNum: stages.length + 1,
+          kind: 'sanadi',
+          badge: 'सनादि (Derived Dhātu)',
+          sutra: '३.१.३२ सनाद्यन्ता धातवः',
+          inputDeva: stages[stages.length - 1].outputDeva,
+          operatorDeva: sanNames,
+          outputDeva: lastD?.stemDeva || `${dhatu.r} + ${sanNames}`,
+          meta: sanadiChain.map(sid => { const a = SANADI_ATOMS.find(x => x.id === sid); return a ? `${a.sa}: ${a.en}` : sid; }).join(' • '),
+          meaningBefore: `"${prevM}"`,
+          meaningAfter: `"${curMeaning}"`,
+        });
+      }
+
+      if (mode === 'tinanta') {
+        // Stage 3 (Tiṅanta): Lakāra + Prayoga + Tiṅ Table
+        const lakInfo = LAKARA_ENGLISH[lakara] || LAKARA_ENGLISH.Lat;
+        const prayLabel = prayoga === 'Karmani' ? 'कर्मणि (Passive)' : (prayoga === 'Bhave' ? 'भावे (Impersonal)' : 'कर्तरि (Active)');
+        grid = this.deriveTinantaTable(dhatu, { lakara, prayoga, prefixes, sanadi: sanadiChain });
+        if (!grid) errorMsg = `Vidyut produced no Tiṅanta forms for ${dhatu.r} in ${lakInfo.sa} (${prayLabel}).`;
+        else {
+          for (let ri = 0; ri < grid.length; ri++) {
+            for (let ci = 0; ci < 3; ci++) {
+              const hit = (grid[ri][ci] || []).find(c => c.deva === searchedNorm || c.deva === searchedDeva);
+              if (hit) matchedCells.push({ ri, ci, deva: hit.deva, slp1: hit.slp1, steps: hit.steps });
+            }
+          }
+        }
+        const tinComp = this.composeEnglishMeaning({
+          kind: 'tinanta', dhatu, prefix: prefixes.join(','), sanadiChain, lakara, prayoga,
+          purusha: matchedCells[0]?.ri ?? 0, vacana: matchedCells[0]?.ci ?? 0,
+        });
+        preInflectionStemDeva = (upObjs.length ? upObjs.map(u => u.deva).join('+') + '+' : '') + dhatu.r;
+        stages.push({
+          stageNum: stages.length + 1,
+          kind: 'tin',
+          badge: 'लकारः + तिङ् (Conjugation)',
+          sutra: '३.४.७८ तिप्तस्झि…',
+          inputDeva: stages[stages.length - 1].outputDeva,
+          operatorDeva: `${lakInfo.sa} • ${prayLabel}`,
+          outputDeva: matchedCells[0]?.deva || grid?.[0]?.[0]?.[0]?.deva || '—',
+          meta: `${lakInfo.en} • ${prayLabel}`,
+          meaningBefore: `"${curMeaning}"`,
+          meaningAfter: tinComp?.finalEn ? `"${tinComp.finalEn}"` : `"${curMeaning}"`,
+        });
+        return {
+          mode, cfg: { ...cfg, prefixes, sanadiChain, lakara, prayoga, dhatuCode: dhatu.c },
+          stages, preInflectionStemDeva, krdantaForms, krdantaSteps, isAvyaya: false,
+          allowedLingas: [], grid, matchedCells, allLingaMatches: [],
+          overallMeaningEn: tinComp?.finalEn || curMeaning, errorMsg,
+        };
+      }
+
+      // Stage 3 (Kṛdanta): + Kṛt Pratyaya (3.1.91)
+      const kOpts = {};
+      if (prefixes.length) kOpts.prefixes = prefixes;
+      if (sanadiChain.length) kOpts.sanadi = sanadiChain;
+      const kRes = this.deriveKrdanta(dhatu, krtId, kOpts);
+      const kSpec = PRATYAYA_VIDYUT_MAP[krtId] || { deva: krtId };
+      const kGloss = KRT_SEMANTIC_GLOSS[krtId === 'ghan' ? 'ghany' : krtId] || null;
+
+      if (!kRes || !kRes.forms.length) {
+        errorMsg = `Vidyut did not derive a Kṛdanta for ${(upObjs.length ? upObjs.map(u => u.deva).join('+') + ' + ' : '')}${dhatu.r} + ${kSpec.deva}. Try another Kṛt pratyaya or upasarga.`;
+        return {
+          mode, cfg: { ...cfg, prefixes, sanadiChain, krtId, headDeva, linga, dhatuCode: dhatu.c },
+          stages, preInflectionStemDeva: '', krdantaForms: [], krdantaSteps: [], isAvyaya: false,
+          allowedLingas: ['m', 'f', 'n'], grid: null, matchedCells: [], allLingaMatches: [],
+          overallMeaningEn: curMeaning, errorMsg,
+        };
+      }
+
+      krdantaForms = kRes.forms;
+      // Pick the derived form that best aligns with searchedNorm when multiple forms exist (e.g. अभिराम over अभिरम)
+      let pickedForm = kRes.forms[0];
+      if (searchedNorm && kRes.forms.length > 1) {
+        const sSlp = devaToSlp1(searchedNorm);
+        const better = kRes.forms.find(f => sSlp.includes(f.slp1.slice(0, Math.max(3, f.slp1.length - 1))));
+        if (better) pickedForm = better;
+      }
+      krdantaSteps = pickedForm.steps || [];
+      isAvyaya = !!kRes.isAvyaya;
+      allowedLingas = kRes.lingas && kRes.lingas.length ? kRes.lingas : ['m', 'f', 'n'];
+
+      const krtStemDeva = pickedForm.deva;
+      const koshaTailEn = this.getWordEnglish(krtStemDeva);
+      const krtComp = this.composeEnglishMeaning({
+        kind: 'subanta', stem: krtStemDeva, isKrdanta: true, isAvyaya: true,
+        dhatu, prefix: prefixes.join(','), sanadiChain, krtId: krtId === 'ghan' ? 'ghany' : krtId,
+      });
+      const prevM3 = curMeaning;
+      curMeaning = koshaTailEn ? cleanGloss(koshaTailEn) : (krtComp?.finalEn || `${kGloss?.en || kSpec.deva} of "${prevM3}"`);
+
+      stages.push({
+        stageNum: stages.length + 1,
+        kind: 'krt',
+        badge: `कृत्-प्रत्ययः (${kSpec.deva})`,
+        sutra: kGloss?.sutra || '३.१.९१ धातोः',
+        inputDeva: stages[stages.length - 1].outputDeva,
+        operatorDeva: kSpec.deva,
+        outputDeva: krtStemDeva,
+        meta: (kGloss ? `${kGloss.en}` : kSpec.deva) + (krdantaSteps.length ? ` • ${krdantaSteps.length} Vidyut sūtra steps` : ''),
+        meaningBefore: `"${prevM3}"`,
+        meaningAfter: `"${curMeaning}"` + (koshaTailEn && krtComp?.finalEn && cleanGloss(koshaTailEn).toLowerCase() !== krtComp.finalEn.toLowerCase() ? ` (lit. ${krtComp.finalEn})` : ''),
+        steps: krdantaSteps,
+      });
+
+      preInflectionStemDeva = krtStemDeva;
+
+      // Stage 4 (Optional Samāsa Pūrvapada + Ac-Sandhi!)
+      if (headDeva && !isAvyaya) {
+        const joined = this.joinCompoundWithSandhi(headDeva, krtStemDeva);
+        const headEn = cleanGloss(this.getWordEnglish(headDeva)) || headDeva;
+        const prevM4 = curMeaning;
+        curMeaning = `${prevM4} [of/to/for ${headEn}]`;
+        preInflectionStemDeva = joined.joinedDeva;
+        stages.push({
+          stageNum: stages.length + 1,
+          kind: 'samasa',
+          badge: 'समासः (Compound Head + Sandhi)',
+          sutra: joined.sutra ? `${joined.sutra} + २.४.२६` : '२.१.३ प्राक्कडारात्समासः',
+          inputDeva: krtStemDeva,
+          operatorDeva: `${headDeva} +`,
+          outputDeva: joined.joinedDeva,
+          meta: (joined.ruleLabel ? `Sandhi: ${joined.ruleLabel} • ` : '') + `${headDeva} = "${headEn}"`,
+          meaningBefore: `"${prevM4}"`,
+          meaningAfter: `"${curMeaning}"`,
+        });
+      }
+
+      // Stage 5: Pre-Sup Subanta Table (or Avyaya final output)
+      if (isAvyaya) {
+        const exactMatch = krdantaForms.some(f => f.deva === searchedNorm || f.deva === searchedDeva);
+        if (exactMatch) matchedCells.push({ ri: -1, ci: -1, deva: pickedForm.deva, slp1: pickedForm.slp1, steps: krdantaSteps });
+      } else {
+        // Scan all allowed lingas to find EVERY cell matching searchedNorm!
+        const scanLingas = headDeva ? ['m', 'f', 'n'] : allowedLingas;
+        const gridByLinga = {};
+        for (const lg of scanLingas) {
+          const gTbl = headDeva
+            ? this.deriveSubantaTableWithSteps({ basic: preInflectionStemDeva }, lg, { includeSambodhana: true })
+            : this.deriveSubantaTableWithSteps({ krdanta: kRes.krdantaArgs }, lg, { includeSambodhana: true });
+          if (!gTbl) continue;
+          gridByLinga[lg] = gTbl;
+          if (searchedNorm) {
+            for (let ri = 0; ri < gTbl.length; ri++) {
+              for (let ci = 0; ci < 3; ci++) {
+                const hit = (gTbl[ri][ci] || []).find(c => c.deva === searchedNorm || c.deva === searchedDeva);
+                if (hit) allLingaMatches.push({ linga: lg, ri, ci, deva: hit.deva, slp1: hit.slp1, steps: hit.steps });
+              }
+            }
+          }
+        }
+        // If current linga has no match for searchedNorm but another linga does (and user didn't explicitly lock linga), prefer matching linga
+        if (!cfg.lingaLocked && allLingaMatches.length && !allLingaMatches.some(m => m.linga === linga)) {
+          const nonSamb = allLingaMatches.find(m => m.ri !== 7) || allLingaMatches[0];
+          linga = nonSamb.linga;
+        }
+        if (!gridByLinga[linga] && Object.keys(gridByLinga).length) {
+          linga = Object.keys(gridByLinga)[0];
+        }
+        grid = gridByLinga[linga] || null;
+        matchedCells = allLingaMatches.filter(m => m.linga === linga);
+        allowedLingas = Object.keys(gridByLinga).length ? Object.keys(gridByLinga) : allowedLingas;
+
+        const bestMatch = matchedCells.find(m => m.ri !== 7) || matchedCells[0] || null;
+        const supComp = bestMatch ? this.composeEnglishMeaning({
+          kind: 'subanta', stem: preInflectionStemDeva, linga, vibhakti: bestMatch.ri, vacana: bestMatch.ci, customEn: curMeaning,
+        }) : null;
+        stages.push({
+          stageNum: stages.length + 1,
+          kind: 'sup',
+          badge: 'सुप्-विभक्तिः (Nominal Inflection)',
+          sutra: '४.१.२ स्वौजसमौट्…',
+          inputDeva: preInflectionStemDeva,
+          operatorDeva: bestMatch ? `${linga === 'f' ? 'स्त्री.' : (linga === 'n' ? 'नपुं.' : 'पुं.')} • ${bestMatch.ri + 1}/${bestMatch.ci + 1}` : 'Interactive 8×3 Table',
+          outputDeva: bestMatch ? bestMatch.deva : preInflectionStemDeva,
+          meta: allLingaMatches.length
+            ? `Matches "${searchedNorm}" in ${allLingaMatches.filter(m => m.ri !== 7).slice(0, 4).map(m => `${m.linga === 'f' ? 'स्त्री.' : (m.linga === 'n' ? 'नपुं.' : 'पुं.')} ${m.ri + 1}/${m.ci + 1}`).join(' / ') || 'Sambodhana'}`
+            : `Pre-Sup stem ready — click any cell below for Sūtra Prakriyā`,
+          meaningBefore: `"${curMeaning}"`,
+          meaningAfter: supComp?.finalEn ? `"${supComp.finalEn}"` : `"${curMeaning}"`,
+        });
+      }
+
+      return {
+        mode, cfg: { ...cfg, prefixes, sanadiChain, krtId, headDeva, linga, dhatuCode: dhatu.c },
+        stages, preInflectionStemDeva, krdantaForms, krdantaSteps, isAvyaya,
+        allowedLingas, grid, matchedCells, allLingaMatches,
+        overallMeaningEn: stages[stages.length - 1]?.meaningAfter?.replace(/^"|"$/g, '') || curMeaning,
+        errorMsg,
+      };
+    }
+
+    // Mode === 'subanta' (Direct Prātipadika / Taddhita / Samāsa without Kṛt-Dhātu)
+    const rawStem = (cfg.stemDeva || searchedNorm || '').trim();
+    const rawKosha = this.getKoshaEntry(rawStem);
+    const sam = (headDeva || rawKosha)
+      ? null
+      : this.splitSamasaCompound(rawStem);
+    const effHead = headDeva || sam?.headDeva || '';
+    const effTail = headDeva ? rawStem : (sam?.tailDeva || rawStem);
+
+    if (effHead && effTail && effTail !== rawStem) {
+      const hEn = cleanGloss(this.getWordEnglish(effHead)) || effHead;
+      const tEn = cleanGloss(this.getWordEnglish(effTail)) || effTail;
+      const joined = this.joinCompoundWithSandhi(effHead, effTail);
+      preInflectionStemDeva = joined.joinedDeva;
+      curMeaning = `${tEn} [of/with ${hEn}]`;
+      stages.push({
+        stageNum: 1, kind: 'pratipadika', badge: 'उत्तरपदम् (Base Stem)', sutra: '१.२.४५ अर्थवदधातुरप्रत्ययः',
+        inputDeva: '', operatorDeva: effTail, outputDeva: effTail,
+        meta: this.getKoshaEntry(effTail)?.vyut ? `व्युत्पत्तिः: ${this.getKoshaEntry(effTail).vyut}` : 'Kośa Prātipadika',
+        meaningBefore: '', meaningAfter: `"${tEn}"`,
+      });
+      stages.push({
+        stageNum: 2, kind: 'samasa', badge: 'समासः (Compound + Sandhi)', sutra: joined.sutra ? `${joined.sutra} + २.४.२६` : '२.१.३ समासः',
+        inputDeva: effTail, operatorDeva: `${effHead} +`, outputDeva: joined.joinedDeva,
+        meta: (joined.ruleLabel ? `Sandhi: ${joined.ruleLabel} • ` : '') + `${effHead} = "${hEn}"`,
+        meaningBefore: `"${tEn}"`, meaningAfter: `"${curMeaning}"`,
+      });
+    } else {
+      preInflectionStemDeva = rawStem;
+      const meta = this.getKoshaEntry(rawStem);
+      curMeaning = cleanGloss(meta?.en || this.getWordEnglish(rawStem)) || rawStem;
+      stages.push({
+        stageNum: 1, kind: 'pratipadika', badge: 'प्रातिपदिकम् (Nominal Stem)', sutra: '१.२.४५ / १.२.४६',
+        inputDeva: '', operatorDeva: rawStem, outputDeva: rawStem,
+        meta: meta?.vyut ? `व्युत्पत्तिः: ${meta.vyut}` : 'Nominal / Taddhita / Pronoun Stem',
+        meaningBefore: '', meaningAfter: `"${curMeaning}"`,
+      });
+    }
+
+    const gridByLinga = {};
+    for (const lg of ['m', 'f', 'n']) {
+      const gTbl = this.deriveSubantaTableWithSteps({ basic: preInflectionStemDeva }, lg, { includeSambodhana: true });
+      if (!gTbl) continue;
+      gridByLinga[lg] = gTbl;
+      if (searchedNorm) {
+        for (let ri = 0; ri < gTbl.length; ri++) {
+          for (let ci = 0; ci < 3; ci++) {
+            const hit = (gTbl[ri][ci] || []).find(c => c.deva === searchedNorm || c.deva === searchedDeva);
+            if (hit) allLingaMatches.push({ linga: lg, ri, ci, deva: hit.deva, slp1: hit.slp1, steps: hit.steps });
+          }
+        }
+      }
+    }
+    if (!cfg.lingaLocked && allLingaMatches.length && !allLingaMatches.some(m => m.linga === linga)) {
+      const nonSamb = allLingaMatches.find(m => m.ri !== 7) || allLingaMatches[0];
+      linga = nonSamb.linga;
+    }
+    grid = gridByLinga[linga] || gridByLinga.m || gridByLinga.f || gridByLinga.n || null;
+    matchedCells = allLingaMatches.filter(m => m.linga === linga);
+    allowedLingas = Object.keys(gridByLinga).length ? Object.keys(gridByLinga) : ['m', 'f', 'n'];
+
+    const bestMatch = matchedCells.find(m => m.ri !== 7) || matchedCells[0] || null;
+    const supComp = bestMatch ? this.composeEnglishMeaning({
+      kind: 'subanta', stem: preInflectionStemDeva, linga, vibhakti: bestMatch.ri, vacana: bestMatch.ci, customEn: curMeaning,
+    }) : null;
+    stages.push({
+      stageNum: stages.length + 1, kind: 'sup', badge: 'सुप्-विभक्तिः (Nominal Inflection)', sutra: '४.१.२ स्वौजसमौट्…',
+      inputDeva: preInflectionStemDeva,
+      operatorDeva: bestMatch ? `${linga === 'f' ? 'स्त्री.' : (linga === 'n' ? 'नपुं.' : 'पुं.')} • ${bestMatch.ri + 1}/${bestMatch.ci + 1}` : '8×3 Table',
+      outputDeva: bestMatch ? bestMatch.deva : preInflectionStemDeva,
+      meta: allLingaMatches.length ? `Verified match for "${searchedNorm}"` : 'Interactive 8×3 Subanta Table',
+      meaningBefore: `"${curMeaning}"`,
+      meaningAfter: supComp?.finalEn ? `"${supComp.finalEn}"` : `"${curMeaning}"`,
+    });
+
+    return {
+      mode: 'subanta', cfg: { ...cfg, stemDeva: effTail, headDeva: effHead, linga },
+      stages, preInflectionStemDeva, krdantaForms: [], krdantaSteps: [], isAvyaya: false,
+      allowedLingas, grid, matchedCells, allLingaMatches,
+      overallMeaningEn: stages[stages.length - 1]?.meaningAfter?.replace(/^"|"$/g, '') || curMeaning,
+      errorMsg,
+    };
+  }
+
+  /**
+   * Build ALL exhaustive, end-to-end verified high-level derivation traces for any searched Sanskrit word.
+   * Each trace maps the full path from Dhātu/Prātipadika + Upasargas + Pratyayas + Samāsa Head → Searched Form!
+   */
+  buildExhaustiveWordTraces(query) {
+    const p = this.analyzePada(query);
+    if (!p || !p.word) return { pada: p, traces: [] };
+    const searchedDeva = p.word;
+    const traces = [];
+    const seenKeys = new Set();
+
+    const addTrace = (key, title, badge, baseScore, cfg, extra = {}) => {
+      if (seenKeys.has(key)) return;
+      seenKeys.add(key);
+      const evalRes = this.recomputeWordTrace({ ...cfg, searchedDeva });
+      if (!evalRes || evalRes.errorMsg) return;
+      const allM = evalRes.allLingaMatches && evalRes.allLingaMatches.length ? evalRes.allLingaMatches : (evalRes.matchedCells || []);
+      const verifies = allM.length > 0;
+      const nonSambVerifies = allM.some(m => m.ri !== 7);
+      if (!verifies && !extra.allowStemMatch) return;
+      // Suppress Sambodhana-only bogus compound-tail hallucinations (e.g. पुत्रला + भाय 8/1)
+      if (extra.isCompoundGuess && verifies && !nonSambVerifies) return;
+      const score = baseScore + (nonSambVerifies ? 240 : (verifies ? 120 : 0)) + (evalRes.stages.length * 12);
+      traces.push({
+        id: `tr_${traces.length}`,
+        key,
+        title,
+        badge,
+        score,
+        verifies,
+        altDhatuCodes: extra.altDhatuCodes || [],
+        result: evalRes,
+      });
+    };
+
+    // 1. Kṛdanta traces (deduplicated by root text + pratyaya + prefix + compound head, preferring canonical dhātu)
+    const krdGroups = new Map();
+    for (const h of (p.krdantas || [])) {
+      if (h.matchType === 'compound-head') continue;
+      const headD = (h.matchType === 'compound-upasarga' || h.matchType === 'compound-tail') ? (h.upapadaDeva || '') : '';
+      const gk = `${headD}|${h.prefix || ''}|${h.dhatu.r}|${h.pratyayaId}`;
+      if (!krdGroups.has(gk)) {
+        krdGroups.set(gk, { hit: h, headD, altCodes: [] });
+      } else {
+        const g = krdGroups.get(gk);
+        // Prefer canonical 01.0989 over 01.0953 etc., or higher score
+        if (h.dhatu.c === '01.0989' || h.dhatu.c === '08.0010' || h.dhatu.c === '01.1046') {
+          g.altCodes.push(g.hit.dhatu.c);
+          g.hit = h;
+        } else if (g.hit.dhatu.c !== h.dhatu.c && g.altCodes.length < 2) {
+          g.altCodes.push(h.dhatu.c);
+        }
+      }
+    }
+
+    let kCount = 0;
+    for (const { hit: h, headD, altCodes } of krdGroups.values()) {
+      if (kCount >= 10) break;
+      kCount++;
+      const pfxs = h.prefix ? h.prefix.split(',').map(x => x.trim()).filter(Boolean) : [];
+      const isComp = !!headD;
+      const title = isComp
+        ? (pfxs.length ? 'Compound + Upasarga + Kṛdanta + Sup' : 'Compound + Kṛdanta + Sup')
+        : (pfxs.length ? 'Upasarga + Kṛdanta + Sup' : (PRATYAYA_VIDYUT_MAP[h.pratyayaId]?.avyaya ? 'Kṛdanta Avyaya' : 'Kṛdanta + Sup'));
+      const badge = isComp ? 'समास + कृदन्त' : (pfxs.length ? 'उपसर्ग + कृदन्त' : 'कृदन्त');
+      // Penalize rare kvip/namul below standard ghaN/trc/kta/etc.; boost true Upasarga+Kṛdanta over unsplit compound guesses
+      const pratBoost = h.pratyayaId === 'kvip' ? -80 : (h.pratyayaId === 'namul' ? -120 : (h.isCourse ? 60 : 0));
+      const upBoost = (!isComp && pfxs.length) ? 140 : 0;
+      addTrace(
+        `krd|${headD}|${pfxs.join(',')}|${h.dhatu.r}|${h.pratyayaId}`,
+        title,
+        badge,
+        (h.score || 700) + pratBoost + upBoost,
+        { mode: 'krdanta', headDeva: headD, prefixes: pfxs, dhatuCode: h.dhatu.c, krtId: h.pratyayaId, linga: 'm' },
+        { altDhatuCodes: altCodes, allowStemMatch: h.matchType === 'exact' || h.matchType === 'upasarga', isCompoundGuess: isComp }
+      );
+    }
+
+    // 2. Subanta & Compound-Subanta traces (also trace inner Kṛdanta of Samāsa tail if present — e.g. सर्व + सम्पद् → सर्व + सम् + पद् + क्विप्!)
+    const seenStems = new Set();
+    for (const s of (p.subantas || [])) {
+      if (seenStems.has(s.stem)) continue;
+      seenStems.add(s.stem);
+      const isDirectKosha = !!this.getKoshaEntry(s.stem);
+      const sam = isDirectKosha ? null : (s.samasa || this.splitSamasaCompound(s.stem));
+      if (sam && this.reverse) {
+        // Check if tail itself is a Kṛdanta (e.g. सम्पद् = सम् + पद् + क्विप्, अभिराम = अभि + रम् + घञ्, लाभ = लभ् + घञ्, उदय = उद् + इ + अच्)
+        const tailK = this.reverseTraceKrdanta(sam.tailDeva, { limit: 4 })
+          .filter(kh => kh.matchType === 'exact' || kh.matchType === 'upasarga');
+        for (const kh of tailK.slice(0, 2)) {
+          const pfxs = kh.prefix ? kh.prefix.split(',').map(x => x.trim()).filter(Boolean) : [];
+          addTrace(
+            `krd|${sam.headDeva}|${pfxs.join(',')}|${kh.dhatu.r}|${kh.pratyayaId}`,
+            pfxs.length ? 'Compound + Upasarga + Kṛdanta + Sup' : 'Compound + Kṛdanta + Sup',
+            'समास + कृदन्त',
+            960 + (kh.isCourse ? 50 : 0),
+            { mode: 'krdanta', headDeva: sam.headDeva, prefixes: pfxs, dhatuCode: kh.dhatu.c, krtId: kh.pratyayaId, linga: s.linga }
+          );
+        }
+      }
+      // Also include the direct Prātipadika / Samāsa Subanta trace (ranks high for real Kośa stems like भगवान्, गो, देव, राम)
+      addTrace(
+        `sub|${s.stem}`,
+        sam ? 'Samāsa Compound + Sup' : 'Prātipadika / Taddhita + Sup',
+        sam ? 'समास + सुबन्त' : 'सुबन्त',
+        isDirectKosha ? 1020 : (sam ? 820 : 880),
+        { mode: 'subanta', stemDeva: s.stem, linga: s.linga }
+      );
+    }
+
+    // 3. Tiṅanta traces (ALL matching verb roots / lakāras)
+    const seenTin = new Set();
+    for (const t of (p.tinantas || []).slice(0, 8)) {
+      const tk = `tin|${t.prefix || ''}|${t.dhatu.c}|${t.lakara}|${t.prayoga}`;
+      if (seenTin.has(tk)) continue;
+      seenTin.add(tk);
+      const pfxs = t.prefix ? t.prefix.split(',').map(x => x.trim()).filter(Boolean) : [];
+      addTrace(
+        tk,
+        pfxs.length ? 'Upasarga + Dhātu + Tiṅ (Verb)' : 'Dhātu + Tiṅ (Verb)',
+        'तिङन्त',
+        940 + (t.dhatu.cm ? 30 : 0),
+        { mode: 'tinanta', prefixes: pfxs, dhatuCode: t.dhatu.c, lakara: t.lakara, prayoga: t.prayoga }
+      );
+    }
+
+    traces.sort((a, b) => b.score - a.score);
+    traces.forEach((tr, i) => {
+      tr.rank = i + 1;
+      tr.confidence = i === 0 ? 'primary' : (tr.score >= traces[0].score - 120 ? 'alternate' : 'secondary');
+    });
+
+    return { pada: p, traces };
   }
 }
 

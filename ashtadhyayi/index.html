@@ -954,6 +954,54 @@ mark.hl {
 .pada-hero-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
 .pada-sandhi-strip { font-size: 11.5px; color: #5B21B6; background: #F5F3FF; border: 1px solid #DDD6FE; border-radius: 7px; padding: 4px 8px; }
 
+/* Exhaustive Trace Cards (Left Panel) + Interactive End-to-End Trace Workbench (Right Panel) */
+.trace-list { display: flex; flex-direction: column; gap: 6px; }
+.trace-card {
+  width: 100%;
+  text-align: left;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 9px 11px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 0.14s ease;
+}
+.trace-card:hover { border-color: var(--accent); background: #FFFDF8; }
+.trace-card.selected { border-color: var(--accent); background: #FFFBF0; box-shadow: 0 0 0 2px rgba(178, 92, 34, 0.18); }
+.trace-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.trace-rank { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+.trace-rank.primary { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+.trace-rank.alternate { background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
+.trace-rank.secondary { background: #F3F4F6; color: #4B5563; border: 1px solid #D1D5DB; }
+
+.tr-stage-list { display: flex; flex-direction: column; gap: 8px; }
+.tr-stage {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-strong);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.tr-stage.kind-dhatu { border-left-color: #15803D; }
+.tr-stage.kind-upasarga { border-left-color: #1D4ED8; }
+.tr-stage.kind-sanadi { border-left-color: #0F766E; }
+.tr-stage.kind-krt { border-left-color: #6D28D9; }
+.tr-stage.kind-samasa { border-left-color: #B45309; }
+.tr-stage.kind-sup, .tr-stage.kind-tin { border-left-color: #B25C22; background: #FFFDF7; }
+.tr-stage-hdr { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.tr-stage-formula { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-family: 'Noto Serif Devanagari', serif; font-size: 16.5px; font-weight: 800; color: var(--ink); }
+.tr-stage-meaning { font-size: 12px; color: #1E3A2F; background: #F3FAF5; border: 1px solid #CDE7D4; border-radius: 7px; padding: 4px 8px; }
+.tr-stage-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 3px; border-top: 1px dashed var(--border); }
+.tr-mini-input { font-family: 'Noto Serif Devanagari', sans-serif; font-size: 13px; padding: 4px 8px; border: 1px solid var(--border-strong); border-radius: 7px; background: #FFFDF9; color: var(--ink); width: 120px; }
+.tr-mini-select { font-size: 12px; padding: 4px 7px; border: 1px solid var(--border-strong); border-radius: 7px; background: #FFFDF9; color: var(--ink); cursor: pointer; }
+.form-btn.matched-hit { background: #FEF3C7 !important; border: 2px solid #D97706 !important; color: #92400E !important; font-weight: 800 !important; }
+
 .pada-group-lbl {
   font-size: 11px;
   font-weight: 800;
@@ -1036,11 +1084,11 @@ mark.hl {
 
     <div class="quick-strip" id="quick-strip">
       <strong>Try:</strong>
-      <button class="q-chip" type="button" data-try="गाम्">गाम् (गो 2/1!)</button>
-      <button class="q-chip" type="button" data-try="अध्यापक">अध्यापक (54k Kośa)</button>
-      <button class="q-chip" type="button" data-try="अध्यापकेन">अध्यापकेन (Subanta)</button>
-      <button class="q-chip" type="button" data-try="विकसन्ति">विकसन्ति (Verb)</button>
-      <button class="q-chip" type="button" data-try="dAtAram">dAtAram (दा+तृच्)</button>
+      <button class="q-chip" type="button" data-try="लोकाभिरामं">लोकाभिरामं (लोक+अभि+रम्+घञ्!)</button>
+      <button class="q-chip" type="button" data-try="अपहर्तारं">अपहर्तारं (6.4.11 तृच्)</button>
+      <button class="q-chip" type="button" data-try="सर्वसम्पदाम्">सर्वसम्पदाम् (समास+क्विप्)</button>
+      <button class="q-chip" type="button" data-try="गाम्">गाम् (गो 2/1)</button>
+      <button class="q-chip" type="button" data-try="भगवान्">भगवान् (मतुप्)</button>
       <button class="q-chip" type="button" data-try="पठ्यते">पठ्यते (यक्+कर्मणि)</button>
       <button class="q-chip" type="button" data-try="राज्ञा">राज्ञा (राजन् 3/1)</button>
       <button class="q-chip" type="button" data-try="3.1.93">3.1.93 कृदतिङ्</button>
@@ -1082,10 +1130,12 @@ import {
   PaniniEngine,
   LAKARA_LIST,
   KRT_SEMANTIC_GLOSS,
+  UPASARGA_LIST,
+  SANADI_ATOMS,
   slp1ToDeva,
   devaToSlp1,
   isDevanagari,
-} from '../panini/engine.js?v=20261229l';
+} from '../panini/engine.js?v=20261229m';
 
 (function () {
   'use strict';
@@ -1197,10 +1247,16 @@ import {
     // Expanded pillar sets in Cross-Search ("Show all N matches")
     expandedPillars: new Set(),
     wbHistory: [],
+    lastAutoTracedQuery: '',
+    traceCache: { q: '', traces: [] },
 
     // Selected entity for Right Workbench
     wb: {
-      kind: 'dhatu', // 'dhatu' | 'word' | 'sutra' | 'gana'
+      kind: 'dhatu', // 'trace' | 'dhatu' | 'word' | 'sutra' | 'gana'
+      traceId: '',
+      traceTitle: '',
+      traceCfg: null,
+      traceOrigCfg: null,
       dhatuCode: '01.1136', // start on णमँ (नम्)!
       dhatuTab: 'tinanta',  // 'tinanta' | 'krdanta'
       lakara: 'Lat',
@@ -1269,6 +1325,9 @@ import {
   function pushWbHistory() {
     const snap = {
       kind: state.wb.kind,
+      traceId: state.wb.traceId, traceTitle: state.wb.traceTitle,
+      traceCfg: state.wb.traceCfg ? JSON.parse(JSON.stringify(state.wb.traceCfg)) : null,
+      traceOrigCfg: state.wb.traceOrigCfg ? JSON.parse(JSON.stringify(state.wb.traceOrigCfg)) : null,
       dhatuCode: state.wb.dhatuCode, dhatuTab: state.wb.dhatuTab, lakara: state.wb.lakara, prayoga: state.wb.prayoga,
       prefix: state.wb.prefix, pickedKrtId: state.wb.pickedKrtId,
       word: state.wb.word, wordLinga: state.wb.wordLinga, wordMeta: state.wb.wordMeta,
@@ -1331,6 +1390,19 @@ import {
     state.wb.ganaIdx = idx;
     state.wb.inspectedForm = null;
     state.wb.autoInspectCell = null;
+    renderWorkbench();
+  }
+
+  function selectTrace(traceObj, { pushHist = true } = {}) {
+    if (!traceObj || !traceObj.result) return;
+    if (pushHist) pushWbHistory();
+    state.wb.kind = 'trace';
+    state.wb.traceId = traceObj.id;
+    state.wb.traceTitle = traceObj.title;
+    state.wb.traceCfg = JSON.parse(JSON.stringify(traceObj.result.cfg));
+    state.wb.traceOrigCfg = JSON.parse(JSON.stringify(traceObj.result.cfg));
+    state.wb.inspectedForm = null;
+    state.wb.autoInspectCell = { type: 'trace_matched' };
     renderWorkbench();
   }
 
@@ -2054,7 +2126,7 @@ import {
       ? '<button type="button" class="f-pill" data-exp-pillar="' + key + '" style="margin-left:auto;">' + (state.expandedPillars.has(key) ? 'Show less ▴' : 'Show all ' + total + ' matches ▾') + '</button>'
       : '';
 
-    // 0. UNIFIED PADA DISAMBIGUATOR ("What is this word?" — Exact Breakdown Hero + Subanta / Tiṅanta / Kṛdanta / Avyaya)
+    // 0. UNIFIED PADA DISAMBIGUATOR + EXHAUSTIVE END-TO-END DERIVATION TRACES
     const p = res.pada;
     const MATCH_TYPE_LABELS = {
       'exact': 'Exact Kṛdanta Stem',
@@ -2066,6 +2138,25 @@ import {
       'compound-tail': 'Compound + Kṛdanta',
       'compound-head': 'Compound Head Kṛdanta',
     };
+
+    // Build exhaustive verified end-to-end traces (cached per query)
+    let exhaustiveTraces = [];
+    if (state.wasmReady && p && p.word && !/\s/.test(q)) {
+      if (state.traceCache.q !== q) {
+        try {
+          const tb = PaniniEngine.buildExhaustiveWordTraces(q);
+          state.traceCache = { q, traces: tb.traces || [] };
+        } catch (_) {
+          state.traceCache = { q, traces: [] };
+        }
+      }
+      exhaustiveTraces = state.traceCache.traces;
+      // Auto-open Trace #1 into the Right Interactive Trace Workbench on every new word search!
+      if (exhaustiveTraces.length && state.lastAutoTracedQuery !== q) {
+        state.lastAutoTracedQuery = q;
+        selectTrace(exhaustiveTraces[0], { pushHist: false });
+      }
+    }
 
     // Deduplicate visually identical Kṛdanta rows (same root text + pratyaya + prefix + upapada) while keeping primary canonical dhātu
     let dedupKrd = [];
@@ -2084,19 +2175,61 @@ import {
       }
     }
 
-    if (p && (p.subantas.length || p.tinantas.length || dedupKrd.length || p.avyayas.length)) {
+    if (p && (exhaustiveTraces.length || p.subantas.length || p.tinantas.length || dedupKrd.length || p.avyayas.length)) {
       const subShown = slicePillar('p_sub', p.subantas, 6);
       const tinShown = slicePillar('p_tin', p.tinantas, 6);
       const krdShown = slicePillar('p_krd', dedupKrd, 6);
 
-      // Build Top "Exact Morphological Breakdown" Hero Card so users immediately pinpoint Root + Upasarga + Pratyaya + Matched Form!
+      let pBody = '';
+
+      // Exhaustive End-to-End Trace Selector (every verified path from Root/Stem + Upasargas + Pratyayas + Compound → Searched Word!)
+      if (exhaustiveTraces.length) {
+        const tracesShown = slicePillar('p_traces', exhaustiveTraces, 6);
+        pBody +=
+          '<div>' +
+            '<div class="pada-group-lbl" style="display:flex; align-items:center; gap:6px;">🧭 Exhaustive Derivation Traces (' + exhaustiveTraces.length + ' verified paths → click any to open interactive pipeline &amp; table →)' + expandBtn('p_traces', exhaustiveTraces.length, 6) + '</div>' +
+            '<div class="trace-list">' + tracesShown.map((tr, idx) => {
+              const isSel = state.wb.kind === 'trace' && state.wb.traceId === tr.id;
+              const r = tr.result;
+              const chainDeva = r.stages.map(st => {
+                if (st.kind === 'dhatu') return `<span style="color:#166534;">${esc(st.outputDeva)}</span>`;
+                if (st.kind === 'upasarga') return `<span style="color:#1D4ED8;">${esc(st.operatorDeva)}</span>`;
+                if (st.kind === 'krt') return `<span style="color:var(--purple);">+${esc(st.operatorDeva)}</span> ⇒ ${esc(st.outputDeva)}`;
+                if (st.kind === 'samasa') return `<span style="color:#92400E;">${esc(st.operatorDeva)}</span> ⇒ ${esc(st.outputDeva)}`;
+                if (st.kind === 'sup' || st.kind === 'tin') return `<strong style="color:var(--accent-dark);">⇒ ${esc(st.outputDeva)}</strong>`;
+                return esc(st.outputDeva);
+              }).join(' <span style="color:var(--ink-muted);">→</span> ');
+              const rankLbl = tr.confidence === 'primary' ? `#${tr.rank} Primary` : (tr.confidence === 'alternate' ? `#${tr.rank} Alternate` : `#${tr.rank} Secondary`);
+              const altStr = tr.altDhatuCodes && tr.altDhatuCodes.length ? ` • alt roots: ${tr.altDhatuCodes.join(', ')}` : '';
+              return (
+                '<button type="button" class="trace-card' + (isSel ? ' selected' : '') + '" data-pick-trace="' + idx + '">' +
+                  '<div class="trace-card-top">' +
+                    '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">' +
+                      '<span class="trace-rank ' + tr.confidence + '">' + rankLbl + '</span>' +
+                      '<span class="etag krd">' + esc(tr.badge) + '</span>' +
+                      '<strong style="font-size:12.5px; color:var(--ink);">' + esc(tr.title) + '</strong>' +
+                    '</div>' +
+                    '<span style="font-size:11px; font-weight:700; color:var(--accent);">' + (isSel ? '● Active in Workbench' : 'Inspect Full Trace →') + '</span>' +
+                  '</div>' +
+                  '<div class="dev" style="font-size:15.5px; font-weight:700; line-height:1.45;">' + chainDeva + '</div>' +
+                  '<div style="font-size:11.5px; color:#332D26;">' +
+                    (r.overallMeaningEn ? '<strong>Meaning:</strong> “' + esc(r.overallMeaningEn) + '”' : '') +
+                    (altStr ? '<span style="color:var(--ink-muted);">' + esc(altStr) + '</span>' : '') +
+                  '</div>' +
+                '</button>'
+              );
+            }).join('') + '</div>' +
+          '</div>';
+      }
+
+      // Build Top "Exact Morphological Breakdown" Hero Card only if traces didn't render (e.g. WASM still loading)
       const topSub = p.subantas[0] || null;
       const topKrd = dedupKrd.find(h => h.matchType !== 'compound-head') || dedupKrd[0] || null;
       const topTin = p.tinantas[0] || null;
       const topSam = topSub?.samasa || (topSub ? PaniniEngine.splitSamasaCompound(topSub.stem) : null);
 
       let heroHtml = '';
-      if (topSub || topKrd || topTin) {
+      if (!exhaustiveTraces.length && (topSub || topKrd || topTin)) {
         const pieces = [];
         const addPiece = (cls, lbl, val, sub = '') => {
           pieces.push(
@@ -2183,7 +2316,7 @@ import {
           '</div>';
       }
 
-      let pBody = heroHtml;
+      pBody += heroHtml;
       if (subShown.length) {
         pBody +=
           '<div>' +
@@ -2364,6 +2497,14 @@ import {
 
     // Bind Pada Disambiguator clicks (auto-highlight exact cell + auto-open Aṣṭādhyāyī Sūtra Prakriyā!)
     if (p) {
+      const tracesShown = slicePillar('p_traces', exhaustiveTraces, 6);
+      bodyEl.querySelectorAll('[data-pick-trace]').forEach(b => b.addEventListener('click', () => {
+        const tr = tracesShown[Number(b.getAttribute('data-pick-trace'))];
+        if (tr) {
+          selectTrace(tr);
+          renderBrowser();
+        }
+      }));
       const subShown = slicePillar('p_sub', p.subantas, 6);
       const tinShown = slicePillar('p_tin', p.tinantas, 6);
       const krdShown = slicePillar('p_krd', dedupKrd, 6);
@@ -2462,6 +2603,7 @@ import {
 
     if (modeStrip) {
       const modes = [
+        ['trace', '🧭 Interactive Trace'],
         ['dhatu', '🌱 Dhātu / Tiṅanta / Kṛdanta'],
         ['word',  '📖 Word / Subanta'],
         ['sutra', '📜 Sūtra'],
@@ -2475,6 +2617,303 @@ import {
 
     if (!state.ready) {
       wbEl.innerHTML = '<div class="info-box">⏳ Initializing Vidyut-Prakriya WebAssembly Engine…</div>';
+      return;
+    }
+
+    // --- 0. INTERACTIVE END-TO-END TRACE & EXPLORER WORKBENCH (Pada-Builder style!) ---
+    if (state.wb.kind === 'trace' && state.wb.traceCfg) {
+      const cfg = state.wb.traceCfg;
+      const origCfg = state.wb.traceOrigCfg || cfg;
+      const trRes = PaniniEngine.recomputeWordTrace(cfg);
+      const isModified = JSON.stringify({ ...cfg, lingaLocked: undefined }) !== JSON.stringify({ ...origCfg, lingaLocked: undefined });
+      const searchedW = cfg.searchedDeva || '';
+      const hasMatchNow = (trRes.allLingaMatches && trRes.allLingaMatches.length > 0) || (trRes.matchedCells && trRes.matchedCells.length > 0);
+      const dObj = cfg.dhatuCode ? PaniniEngine.getDhatuByCode(cfg.dhatuCode) : null;
+
+      titleEl.textContent = '🧭 Interactive Trace • ' + (trRes.preInflectionStemDeva || searchedW);
+      badgeEl.className = 'etag ' + (cfg.mode === 'tinanta' ? 'dhatu' : (cfg.mode === 'krdanta' ? 'krd' : 'kosha'));
+      badgeEl.textContent = state.wb.traceTitle || 'End-to-End Trace';
+
+      const vakyaUrl = cfg.mode === 'tinanta' && dObj
+        ? '../vakya/?build_dhatu=' + encodeURIComponent(dObj.c) + '&lakara=' + encodeURIComponent(cfg.lakara || 'Lat') + ((cfg.prefixes || []).length ? '&prefix=' + encodeURIComponent(cfg.prefixes.join(',')) : '')
+        : '../vakya/?build_stem=' + encodeURIComponent(trRes.preInflectionStemDeva || searchedW) + '&linga=' + encodeURIComponent(trRes.cfg.linga || 'm');
+
+      let inner =
+        '<div class="wb-hero">' +
+          '<div class="wb-hero-top">' +
+            '<div>' +
+              '<div style="font-size:11px; font-weight:800; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.4px;">End-to-End Derivation Trace' + (searchedW ? ' for <span class="dev" style="font-size:14px; color:var(--ink);">' + esc(searchedW) + '</span>' : '') + '</div>' +
+              '<div class="wb-title">' + esc(trRes.preInflectionStemDeva || searchedW) + (trRes.matchedCells[0] && trRes.matchedCells[0].deva !== trRes.preInflectionStemDeva ? ' <span style="font-size:22px; color:var(--accent-dark);">⇒ ' + esc(trRes.matchedCells[0].deva) + '</span>' : '') + '</div>' +
+            '</div>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">' +
+              (hasMatchNow
+                ? '<span class="etag" style="background:#ECFDF5; color:#166534; border:1px solid #86EFAC;">✓ Verified Match for ' + esc(searchedW) + '</span>'
+                : '<span class="etag" style="background:#FFFBEB; color:#B45309; border:1px solid #FDE68A;">⚡ Exploring Modified Variant</span>') +
+              (isModified ? '<button type="button" class="f-pill" id="btn-tr-reset">↺ Reset to ' + esc(searchedW) + '</button>' : '') +
+              '<a href="' + esc(vakyaUrl) + '" target="_blank" rel="noopener" class="f-pill active" style="text-decoration:none;">↗ Use in Vākya Builder</a>' +
+            '</div>' +
+          '</div>' +
+          (trRes.overallMeaningEn ? '<div style="font-size:13.5px; color:#166534; font-weight:700;"><strong>Overall Meaning:</strong> “' + esc(trRes.overallMeaningEn) + '”</div>' : '') +
+          '<div style="font-size:11.5px; color:var(--ink-muted);">Change any Upasarga, Sanādi, Kṛt Pratyaya, Compound Head, or Gender/Lakāra below to live-recompute related Sanskrit forms!</div>' +
+        '</div>';
+
+      // Render Step-by-Step Transformation Pipeline WITH Inline Interactive Controls!
+      inner += '<div class="tr-stage-list">';
+      for (const st of trRes.stages) {
+        let ctrlHtml = '';
+        if (st.kind === 'dhatu' && dObj) {
+          ctrlHtml =
+            '<div class="tr-stage-controls">' +
+              '<button type="button" class="f-pill" id="btn-tr-open-dhatu">🌱 Open ' + esc(dObj.r) + ' in Dhātu Lab →</button>' +
+              (!(cfg.prefixes || []).length
+                ? '<select class="tr-mini-select" id="tr-add-upasarga-init"><option value="">+ Add Upasarga…</option>' +
+                    UPASARGA_LIST.map(u => '<option value="' + esc(u.slp1) + '">' + esc(u.deva) + ' (' + esc(u.en.split(',')[0]) + ')</option>').join('') +
+                  '</select>'
+                : '') +
+              (!(cfg.sanadiChain || []).length
+                ? '<select class="tr-mini-select" id="tr-add-sanadi-init"><option value="">+ Add Sanādi (णिच्/सन्/यङ्)…</option>' +
+                    SANADI_ATOMS.map(a => '<option value="' + esc(a.id) + '">' + esc(a.sa) + ' — ' + esc(a.en) + '</option>').join('') +
+                  '</select>'
+                : '') +
+            '</div>';
+        } else if (st.kind === 'upasarga') {
+          ctrlHtml =
+            '<div class="tr-stage-controls">' +
+              '<span style="font-size:11px; font-weight:700; color:var(--ink-muted);">Upasargas:</span>' +
+              (cfg.prefixes || []).map((pSlp, pi) => {
+                const uObj = UPASARGA_LIST.find(u => u.slp1 === pSlp);
+                return '<button type="button" class="f-pill active" data-tr-rm-up="' + pi + '" title="Click to remove this upasarga">' + esc(uObj ? uObj.deva : slp1ToDeva(pSlp)) + ' ✕</button>';
+              }).join('') +
+              '<select class="tr-mini-select" id="tr-add-upasarga"><option value="">+ Add Upasarga…</option>' +
+                UPASARGA_LIST.map(u => '<option value="' + esc(u.slp1) + '">' + esc(u.deva) + ' (' + esc(u.en.split(',')[0]) + ')</option>').join('') +
+              '</select>' +
+            '</div>';
+        } else if (st.kind === 'sanadi') {
+          ctrlHtml =
+            '<div class="tr-stage-controls">' +
+              '<span style="font-size:11px; font-weight:700; color:var(--ink-muted);">Sanādi Chain:</span>' +
+              (cfg.sanadiChain || []).map((sid, si) => {
+                const a = SANADI_ATOMS.find(x => x.id === sid);
+                return '<button type="button" class="f-pill active" data-tr-rm-san="' + si + '">' + esc(a ? a.sa : sid) + ' ✕</button>';
+              }).join('') +
+              '<select class="tr-mini-select" id="tr-add-sanadi"><option value="">+ Chain Sanādi…</option>' +
+                SANADI_ATOMS.map(a => '<option value="' + esc(a.id) + '">' + esc(a.sa) + ' — ' + esc(a.en) + '</option>').join('') +
+              '</select>' +
+            '</div>';
+        } else if (st.kind === 'krt') {
+          const allKrtOpts = WB_KRTS.some(k => k.id === cfg.krtId)
+            ? WB_KRTS
+            : [{ id: cfg.krtId, name: (trRes.stages.find(x => x.kind === 'krt')?.operatorDeva || cfg.krtId), abhi: 'Active' }, ...WB_KRTS];
+          ctrlHtml =
+            '<div class="tr-stage-controls">' +
+              '<span style="font-size:11px; font-weight:700; color:var(--ink-muted);">Swap Kṛt Pratyaya:</span>' +
+              '<select class="tr-mini-select" id="tr-swap-krt">' +
+                allKrtOpts.map(k => '<option value="' + esc(k.id) + '"' + (k.id === cfg.krtId ? ' selected' : '') + '>' + esc(k.name) + ' (' + esc(k.abhi) + ')</option>').join('') +
+              '</select>' +
+              (trRes.krdantaSteps && trRes.krdantaSteps.length
+                ? '<button type="button" class="f-pill" id="btn-tr-krt-steps">📜 Kṛdanta Sūtras (' + trRes.krdantaSteps.length + ')</button>'
+                : '') +
+              (!cfg.headDeva && !trRes.isAvyaya
+                ? '<input type="text" class="tr-mini-input" id="tr-head-input" placeholder="+ Compound head (e.g. लोक)…" value="">' +
+                  '<button type="button" class="f-pill" id="btn-tr-head-apply">+ Prefix Head</button>'
+                : '') +
+            '</div>';
+        } else if (st.kind === 'samasa') {
+          ctrlHtml =
+            '<div class="tr-stage-controls">' +
+              '<span style="font-size:11px; font-weight:700; color:var(--ink-muted);">Compound Head (पूर्वपद):</span>' +
+              '<input type="text" class="tr-mini-input" id="tr-head-input" value="' + esc(cfg.headDeva || '') + '" placeholder="e.g. लोक, देव…">' +
+              '<button type="button" class="f-pill active" id="btn-tr-head-apply">Apply Sandhi</button>' +
+              '<button type="button" class="f-pill" id="btn-tr-head-clear">✕ Remove Head</button>' +
+            '</div>';
+        } else if (st.kind === 'pratipadika') {
+          ctrlHtml =
+            '<div class="tr-stage-controls">' +
+              '<button type="button" class="f-pill" id="btn-tr-open-word">📖 Open ' + esc(st.outputDeva) + ' in Word Lab →</button>' +
+              (!cfg.headDeva
+                ? '<input type="text" class="tr-mini-input" id="tr-head-input" placeholder="+ Compound head…" value="">' +
+                  '<button type="button" class="f-pill" id="btn-tr-head-apply">+ Prefix Head</button>'
+                : '') +
+            '</div>';
+        }
+
+        inner +=
+          '<div class="tr-stage kind-' + esc(st.kind) + '">' +
+            '<div class="tr-stage-hdr">' +
+              '<span style="font-size:11.5px; font-weight:800; color:var(--ink);">Stage ' + st.stageNum + ' • ' + esc(st.badge) + '</span>' +
+              '<span class="etag sutra">' + esc(st.sutra) + '</span>' +
+            '</div>' +
+            '<div class="tr-stage-formula">' +
+              (st.inputDeva ? '<span style="color:var(--ink-muted);">' + esc(st.inputDeva) + '</span> <span style="color:var(--accent-dark);">+</span> ' : '') +
+              '<span style="color:var(--purple);">' + esc(st.operatorDeva) + '</span>' +
+              ' <span style="color:var(--accent-dark);">⇒</span> ' +
+              '<span style="color:#166534;">' + esc(st.outputDeva) + '</span>' +
+            '</div>' +
+            (st.meta ? '<div style="font-size:11.5px; color:var(--ink-muted);">' + esc(st.meta) + '</div>' : '') +
+            '<div class="tr-stage-meaning"><strong>Meaning Transformation:</strong> ' +
+              (st.meaningBefore ? '<span style="color:var(--ink-muted);">' + esc(st.meaningBefore) + '</span> → ' : '') +
+              '<strong>' + esc(st.meaningAfter) + '</strong>' +
+            '</div>' +
+            ctrlHtml +
+          '</div>';
+      }
+      inner += '</div>';
+
+      if (trRes.errorMsg) {
+        inner += '<div class="warn-box">' + esc(trRes.errorMsg) + '</div>';
+      }
+
+      // Pre-Sup / Pre-Tiṅ Interactive Inflection Table (highlighting the EXACT searched form!)
+      const traceCellLookup = [];
+      if (cfg.mode === 'tinanta') {
+        inner +=
+          '<div class="ctrl-row">' +
+            '<span class="ctrl-lbl">लकारः:</span>' +
+            LAKARA_LIST.map(l => '<button type="button" class="f-pill' + (trRes.cfg.lakara === l.key ? ' active' : '') + '" data-tr-lak="' + l.key + '">' + l.sa + '</button>').join('') +
+          '</div>' +
+          '<div class="ctrl-row">' +
+            '<span class="ctrl-lbl">प्रयोगः:</span>' +
+            PRAYOGAS.map(p => '<button type="button" class="f-pill' + (trRes.cfg.prayoga === p.key ? ' active' : '') + '" data-tr-pray="' + p.key + '">' + p.sa + '</button>').join('') +
+          '</div>';
+        if (trRes.grid) {
+          inner +=
+            '<div class="tbl-scroll"><table class="v-table">' +
+              '<thead><tr><th>पुरुषः</th><th>एकवचनम्</th><th>द्विवचनम्</th><th>बहुवचनम्</th></tr></thead>' +
+              '<tbody>' + trRes.grid.map((row, ri) =>
+                '<tr><td class="row-hdr">' + PURUSHA_LABELS[ri] + '</td>' + row.map((cells, ci) => {
+                  if (!cells.length) return '<td style="color:var(--ink-muted);">—</td>';
+                  return '<td>' + cells.slice(0, 2).map(c => {
+                    const id = traceCellLookup.length;
+                    const isHit = trRes.matchedCells.some(m => m.ri === ri && m.ci === ci && m.deva === c.deva);
+                    const cMeaning = PaniniEngine.composeEnglishMeaning({
+                      kind: 'tinanta', dhatu: dObj, prefix: (cfg.prefixes || []).join(','), sanadiChain: cfg.sanadiChain || [],
+                      lakara: trRes.cfg.lakara, prayoga: trRes.cfg.prayoga, purusha: ri, vacana: ci,
+                    });
+                    const entryObj = { label: (LAKARA_LIST.find(x => x.key === trRes.cfg.lakara)?.sa || trRes.cfg.lakara) + ' • ' + PURUSHA_LABELS[ri].split(' ')[0] + ' ' + ['एक.', 'द्वि.', 'बहु.'][ci], deva: c.deva, steps: c.steps, meaning: cMeaning };
+                    traceCellLookup.push(entryObj);
+                    if (state.wb.autoInspectCell?.type === 'trace_matched' && isHit && !state.wb.inspectedForm) {
+                      state.wb.inspectedForm = entryObj;
+                      state.wb.autoInspectCell = null;
+                    }
+                    const picked = state.wb.inspectedForm && state.wb.inspectedForm.deva === c.deva;
+                    return '<button type="button" class="form-btn' + (isHit ? ' matched-hit' : '') + (picked ? ' picked' : '') + '" data-trcell-id="' + id + '">' + (isHit ? '★ ' : '') + esc(c.deva) + '</button>';
+                  }).join('') + '</td>';
+                }).join('') + '</tr>'
+              ).join('') + '</tbody></table></div>';
+        }
+      } else if (trRes.isAvyaya) {
+        inner += '<div class="info-box">✦ <strong>अव्ययम् (Indeclinable):</strong> Final form is <strong class="dev" style="font-size:19px;">' + esc(trRes.preInflectionStemDeva) + '</strong> (takes no सुप् declension). Click <strong>Kṛdanta Sūtras</strong> above to inspect every Pāṇinian step.</div>';
+        if (state.wb.autoInspectCell?.type === 'trace_matched' && trRes.krdantaSteps?.length && !state.wb.inspectedForm) {
+          state.wb.inspectedForm = { label: 'Kṛdanta Avyaya Prakriyā', deva: trRes.preInflectionStemDeva, steps: trRes.krdantaSteps };
+          state.wb.autoInspectCell = null;
+        }
+      } else if (trRes.grid) {
+        const activeLg = trRes.cfg.linga || 'm';
+        inner +=
+          '<div class="ctrl-row">' +
+            '<span class="ctrl-lbl">लिङ्गम् (Pre-Sup Table for <span class="dev" style="font-size:15px;">' + esc(trRes.preInflectionStemDeva) + '</span>):</span>' +
+            [['m','पुंल्लिङ्गम्'], ['f','स्त्रीलिङ्गम्'], ['n','नपुंसकलिङ्गम्']].map(([g, lbl]) => {
+              const hasLgHit = (trRes.allLingaMatches || []).some(m => m.linga === g && m.ri !== 7);
+              const ok = trRes.allowedLingas.includes(g);
+              return '<button type="button" class="f-pill' + (activeLg === g ? ' active' : '') + '" data-tr-lg="' + g + '"' + (ok ? '' : ' disabled style="opacity:0.4;"') + '>' + lbl + (hasLgHit ? ' ★' : '') + '</button>';
+            }).join('') +
+            '<span style="margin-left:auto; font-size:11px; color:var(--ink-muted);">★ = Searched form • Click any cell → Sūtras</span>' +
+          '</div>' +
+          '<div class="tbl-scroll"><table class="v-table">' +
+            '<thead><tr><th>विभक्तिः</th><th>एकवचनम्</th><th>द्विवचनम्</th><th>बहुवचनम्</th></tr></thead>' +
+            '<tbody>' + trRes.grid.map((row, ri) =>
+              '<tr><td class="row-hdr">' + VIB_LABELS[ri] + '<span class="vib-karaka-hint">' + VIB_KARAKA_HINTS[ri] + '</span></td>' + row.map((cells, ci) => {
+                if (!cells.length) return '<td style="color:var(--ink-muted);">—</td>';
+                return '<td>' + cells.slice(0, 2).map(c => {
+                  const id = traceCellLookup.length;
+                  const isHit = trRes.matchedCells.some(m => m.ri === ri && m.ci === ci && m.deva === c.deva);
+                  const stemStage = trRes.stages.filter(s => s.kind !== 'sup').slice(-1)[0];
+                  const baseM = stemStage ? stemStage.meaningAfter.replace(/^"|"$/g, '') : trRes.overallMeaningEn;
+                  const cMeaning = PaniniEngine.composeEnglishMeaning({
+                    kind: 'subanta', stem: trRes.preInflectionStemDeva, linga: activeLg, vibhakti: ri, vacana: ci, customEn: baseM,
+                  });
+                  const entryObj = { label: lingaLabel(activeLg) + ' • ' + VIB_LABELS[ri] + ' ' + ['एक.', 'द्वि.', 'बहु.'][ci], deva: c.deva, steps: c.steps, meaning: cMeaning };
+                  traceCellLookup.push(entryObj);
+                  if (state.wb.autoInspectCell?.type === 'trace_matched' && isHit && ri !== 7 && !state.wb.inspectedForm) {
+                    state.wb.inspectedForm = entryObj;
+                    state.wb.autoInspectCell = null;
+                  }
+                  const picked = state.wb.inspectedForm && state.wb.inspectedForm.deva === c.deva && state.wb.inspectedForm.label === entryObj.label;
+                  return '<button type="button" class="form-btn' + (isHit ? ' matched-hit' : '') + (picked ? ' picked' : '') + '" data-trcell-id="' + id + '">' + (isHit ? '★ ' : '') + esc(c.deva) + '</button>';
+                }).join('') + '</td>';
+              }).join('') + '</tr>'
+            ).join('') + '</tbody></table></div>';
+      }
+
+      inner += renderPrakriyaBox(state.wb.inspectedForm);
+      wbEl.innerHTML = inner;
+
+      // Bind interactive Trace Workbench controls!
+      const updateTraceCfg = (patch) => {
+        state.wb.traceCfg = { ...state.wb.traceCfg, ...patch };
+        state.wb.inspectedForm = null;
+        state.wb.autoInspectCell = { type: 'trace_matched' };
+        renderWorkbench();
+      };
+
+      wbEl.querySelector('#btn-tr-reset')?.addEventListener('click', () => {
+        state.wb.traceCfg = JSON.parse(JSON.stringify(origCfg));
+        state.wb.inspectedForm = null;
+        state.wb.autoInspectCell = { type: 'trace_matched' };
+        renderWorkbench();
+      });
+      wbEl.querySelector('#btn-tr-open-dhatu')?.addEventListener('click', () => {
+        if (dObj) selectDhatu(dObj.c, { dhatuTab: cfg.mode === 'tinanta' ? 'tinanta' : 'krdanta', krtId: cfg.krtId, prefix: (cfg.prefixes || []).join(','), lakara: cfg.lakara, prayoga: cfg.prayoga });
+      });
+      wbEl.querySelector('#btn-tr-open-word')?.addEventListener('click', () => {
+        selectWord(trRes.preInflectionStemDeva || searchedW, trRes.cfg.linga || 'm');
+      });
+      wbEl.querySelector('#tr-add-upasarga-init')?.addEventListener('change', (e) => {
+        if (e.target.value) updateTraceCfg({ prefixes: [...(cfg.prefixes || []), e.target.value] });
+      });
+      wbEl.querySelector('#tr-add-upasarga')?.addEventListener('change', (e) => {
+        if (e.target.value) updateTraceCfg({ prefixes: [...(cfg.prefixes || []), e.target.value] });
+      });
+      wbEl.querySelectorAll('[data-tr-rm-up]').forEach(b => b.addEventListener('click', () => {
+        const idx = Number(b.getAttribute('data-tr-rm-up'));
+        const next = (cfg.prefixes || []).filter((_, i) => i !== idx);
+        updateTraceCfg({ prefixes: next });
+      }));
+      wbEl.querySelector('#tr-add-sanadi-init')?.addEventListener('change', (e) => {
+        if (e.target.value) updateTraceCfg({ sanadiChain: [...(cfg.sanadiChain || []), e.target.value] });
+      });
+      wbEl.querySelector('#tr-add-sanadi')?.addEventListener('change', (e) => {
+        if (e.target.value) updateTraceCfg({ sanadiChain: [...(cfg.sanadiChain || []), e.target.value] });
+      });
+      wbEl.querySelectorAll('[data-tr-rm-san]').forEach(b => b.addEventListener('click', () => {
+        const idx = Number(b.getAttribute('data-tr-rm-san'));
+        const next = (cfg.sanadiChain || []).filter((_, i) => i !== idx);
+        updateTraceCfg({ sanadiChain: next });
+      }));
+      wbEl.querySelector('#tr-swap-krt')?.addEventListener('change', (e) => {
+        if (e.target.value) updateTraceCfg({ krtId: e.target.value, lingaLocked: false });
+      });
+      wbEl.querySelector('#btn-tr-krt-steps')?.addEventListener('click', () => {
+        const kSt = trRes.stages.find(s => s.kind === 'krt');
+        state.wb.inspectedForm = { label: `Kṛdanta Derivation (${kSt?.operatorDeva || cfg.krtId})`, deva: kSt?.outputDeva || trRes.preInflectionStemDeva, steps: trRes.krdantaSteps };
+        renderWorkbench();
+      });
+      const applyHead = () => {
+        const raw = (wbEl.querySelector('#tr-head-input')?.value || '').trim();
+        const headDeva = raw ? (isDevanagari(raw) ? raw : slp1ToDeva(raw)) : '';
+        updateTraceCfg({ headDeva, lingaLocked: false });
+      };
+      wbEl.querySelector('#btn-tr-head-apply')?.addEventListener('click', applyHead);
+      wbEl.querySelector('#tr-head-input')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyHead(); } });
+      wbEl.querySelector('#btn-tr-head-clear')?.addEventListener('click', () => updateTraceCfg({ headDeva: '', lingaLocked: false }));
+      wbEl.querySelectorAll('[data-tr-lg]').forEach(b => b.addEventListener('click', () => updateTraceCfg({ linga: b.getAttribute('data-tr-lg'), lingaLocked: true })));
+      wbEl.querySelectorAll('[data-tr-lak]').forEach(b => b.addEventListener('click', () => updateTraceCfg({ lakara: b.getAttribute('data-tr-lak') })));
+      wbEl.querySelectorAll('[data-tr-pray]').forEach(b => b.addEventListener('click', () => updateTraceCfg({ prayoga: b.getAttribute('data-tr-pray') })));
+      wbEl.querySelectorAll('[data-trcell-id]').forEach(b => b.addEventListener('click', () => {
+        state.wb.inspectedForm = traceCellLookup[Number(b.getAttribute('data-trcell-id'))];
+        renderWorkbench();
+      }));
+      bindPrakriyaEvents(wbEl);
       return;
     }
 
