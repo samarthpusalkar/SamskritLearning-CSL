@@ -314,6 +314,7 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
         const kcls = mapKrtClassFromMode(n.manifestMode, n.krdPratyayaId);
         let stemSlp1 = toSlp1Safe(n.krdPratipadika || n.surface || dh?.r || '');
         if (kcls === 'KTAVATU') stemSlp1 = stemSlp1.replace(/(vAn|vatI|vantaH|vantam)$/g, 'vat');
+        else if (kcls === 'TRIN_NVUL') stemSlp1 = stemSlp1.replace(/(tAram|tAraM|tAraH|tArO|tA|tArA|tfByAm|tfBiH|tfByaH|tFRAM|tFzu)$/g, 'tf');
         const lgUsed = isAvy ? 'AVY' : mapLingaCanon(n.krdLinga || 'm');
         const vib = isAvy ? 0 : ((n.krdVib ?? 0) + 1);
         const vac = isAvy ? 0 : ((n.krdVac ?? 0) + 1);

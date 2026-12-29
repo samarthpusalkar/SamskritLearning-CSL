@@ -464,6 +464,10 @@ export function analyzeSubanta(surfaceDeva) {
       const sh = PaniniEngine.shabdas.find(x => x.w === stemDeva && (x.l === linga || x.l === 't'));
       if (sh) score += (sh.src === 'sp' ? 120 : 80);
     }
+    if (score < 80 && !candidates.some(c => c.stem === stemDeva) && !PaniniEngine.shabdas?.some(x => x.w === stemDeva) && PaniniEngine.koshaFull?.[stemDeva]) {
+      const kL = String(PaniniEngine.koshaFull[stemDeva]).split('|')[0];
+      if (kL === linga || kL === 't' || kL.includes(linga)) score += 85;
+    }
     // Pāṇini 2.4.26 परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः: boost compound's inherited उत्तरपद gender (e.g. रात्रिभोजन → नपुं. from भोजन!)
     if (score < 80 && stemDeva.length >= 5 && typeof PaniniEngine.analyzeSamasaAndVyutpatti === 'function') {
       const sam = PaniniEngine.analyzeSamasaAndVyutpatti(stemDeva);

@@ -1,13 +1,13 @@
 /**
- * PaniniGraph v7.0 Browser Client — Pure Order-Invariant Paninian Yogyata & Sub-Clause Solver
+ * PaniniGraph v7.1 Browser Client — Pure Order-Invariant Paninian Yogyata & Sub-Clause Solver
  * ============================================================================================
- * Runs CodeIsAbstract/PaniniGraph-70M v7.0 (31.3 MB INT8 ONNX / 44.5 MB WASM-safe Web-INT8,
- * ~0.5-1.1 ms/sent, 27.15M params, ZERO positional features -> mathematically 0.00% free-word-order drop!)
+ * Runs CodeIsAbstract/PaniniGraph-70M v7.1 (35.0 MB INT8 ONNX / 44.9 MB WASM-safe Web-INT8,
+ * ~0.6-1.4 ms/sent, 27.15M params, ZERO positional features -> mathematically 0.00% free-word-order drop!)
  * 100% client-side in the browser alongside our deterministic Stage 1/2/4 Paninian Sub-Clause
  * Factorizer & Exact Global Akanksha Beam Solver.
  *
  * Locked 28-Input / 6-Output ONNX Contract (V7_DESIGN_CONFIRMATION.md):
- *   - Shared Lexical + CharCNN + Primary-Sense Amarakosha Ontology Encoder (E_lex)
+ *   - Shared Lexical + CharCNN + Audited 306/306 Amarakosha Ontology Encoder (E_lex)
  *   - Head 1 (yogyata_kriya_arg):     Pairwise (Kriya, Role, Arg) semantic plausibility (Tinanta + Kridanta!)
  *   - Head 2 (samarthya_mod_pair):    Order-invariant Noun-Modifier / 5-Way Shashthi / 2.3.65 scorer
  *   - Head 3 (subclause_reranker):    4-Layer Set-Transformer global multi-Kriya sub-clause reranker
@@ -20,10 +20,10 @@ import {
   AI_LABEL_TO_VAKYA_REL,
   buildVakyaRecordFromGraph,
   applyAIPredictionToGraph,
-} from './paninigraph_client.js?v=20261229v7';
+} from './paninigraph_client.js?v=20261229v71';
 
-export const V7_MODEL_VERSION = 'v7.0';
-const V7_CACHE_NAME = 'paninigraph-v7-0';
+export const V7_MODEL_VERSION = 'v7.1';
+const V7_CACHE_NAME = 'paninigraph-v7-1';
 const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.mjs';
 const ORT_WASM_DIR = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 const MAX_CHARS = 20;
@@ -70,7 +70,7 @@ const PANINI_3_4_72_ROOTS = new Set([
   'dru', 'DAv', 'kram', 'tF', 'tf', 'svap', 'mf', 'jIv', 'has', 'rud', 'krIq',
   'tuz', 'kup', 'BI', 'lajj', 'rAj', 'SuB', 'dIp', 'BAs', 'naS', 'ram', 'sAd',
   'sad', 'Sram', 'klam', 'mfz', 'kzuB', 'sru', 'syand', 'prAp', 'Ap', 'nam',
-  'ud+i', 'A+gam', 'pra+viS', 'ni+vas', 'upa+viS', 'prati+sTA',
+  'ud+i', 'A+gam', 'pra+viS', 'ni+vas', 'upa+viS', 'prati+sTA', 'kas', 'vi+kas', 'Bram',
 ]);
 const UPASARGA_1_4_48_SET = new Set(['upa', 'anu', 'aDi', 'A', 'AN']);
 const UPASARGA_1_4_46_ROOTS = new Set(['SI', 'SIN', 'sTA', 'As']);
@@ -89,6 +89,7 @@ const TRILINGA_ADJ_STEMS = new Set([
   'paRqita', 'mUrKa', 'Dfzwa', 'SAnta', 'krudDa', 'prIta', 'duHKita', 'suKita',
   'pItAmbara', 'caturBuja', 'nIlakaRWa', 'mahAbAhu', 'daSAnana', 'jitendriya',
   'kftakftya', 'prAptakAla', 'DarmAtman', 'mahAtman', 'lokABirAma', 'parama', 'kARa', 'KaYja',
+  'SrezWa', 'varizWa', 'pramuKa', 'aDama', 'baDira', 'anDa', 'pavitra', 'pavitratama', 'unnatatama',
 ]);
 
 // Audited v7.0 Amarakosha ontology overlay (24 verified mismatches/omissions reported in v7_1_upgrade_prompt.txt)
@@ -226,7 +227,9 @@ function computeEffectiveKarmakatva(dhatuId, upasargas, sanadi, dhatuMeta) {
       break;
     }
   }
-  if (root === 'gE' || root === 'raca' || root === 'rac') baseK = 'SAKARMAKA';
+  if (root === 'gE' || root === 'raca' || root === 'rac' || root === 'ji' || dhatuId === 'DHATU:01.0642' || dhatuId === 'DHATU:01.1096') baseK = 'SAKARMAKA';
+  if ((root === 'kas' || aup === 'kasa') && (!upasargas.length || upasargas.includes('vi'))) baseK = 'AKARMAKA';
+  if (['sru', 'Sram', 'Bram'].includes(root) && !upasargas.length) baseK = 'AKARMAKA';
   if (root === 'vas' || aup === 'vas' || aup === 'vasa') {
     baseK = upasargas.some(u => UPASARGA_1_4_48_SET.has(u)) ? 'SAKARMAKA' : 'AKARMAKA';
   }
@@ -265,8 +268,8 @@ function resolveCompoundTail(stem, compSplit, pVocab, ontMap) {
     const candT = canonicalizeSlp1Surface(compSplit[compSplit.length - 1]);
     if (candT && candT !== stC && candT.length >= 2) tailStr = candT;
   } else if (stC && stC.length >= 7) {
-    // Only heuristic-split genuinely unknown long compounds (NEVER atomic known nouns like putra!)
-    const isKnown = Boolean(pVocab?.[`PRAT:${stC}:1`]) && Boolean(ontMap?.[stC]);
+    // v7.1 Upgrade 4 Fix 1: NEVER heuristic-split atomic known nouns in ontMap (putra, etc.)!
+    const isKnown = Boolean(ontMap?.[stem] || ontMap?.[stC]);
     if (!isKnown) {
       for (let cut = 2; cut <= stC.length - 3; cut++) {
         const candTail = stC.slice(cut);
@@ -411,7 +414,7 @@ export function featurizeV7Node(tok, cand, dVocab, pVocab, ontMap, dhatuMeta) {
 
   let karmStr = '<NA>', abhStr = '<NA>', karmId = 0, abhId = 0;
   if (isKrd && (didStr || krtClsStr !== '<NA>')) {
-    karmStr = ks?.karmakatva || computeEffectiveKarmakatva(didStr, upasList, sanList, dhatuMeta);
+    karmStr = dhatuMeta ? computeEffectiveKarmakatva(didStr, upasList, sanList, dhatuMeta) : (ks?.karmakatva || 'SAKARMAKA');
     abhStr = computeKridantaAbhihita(krtClsStr, didStr, karmStr, ks?.kridanta_abhihita_slot, dhatuMeta);
     karmId = KARMAKATVA_TO_ID[karmStr] ?? 2;
     abhId = ABHIHITA_TO_ID[abhStr] ?? 1;
@@ -420,7 +423,8 @@ export function featurizeV7Node(tok, cand, dVocab, pVocab, ontMap, dhatuMeta) {
   const pk = isVerbalKrd ? 3 : (isAvy ? 4 : 2);
   const vib = Math.min(8, Math.max(0, Number(sub.pada_vibhakti ?? (isAvy ? 0 : 1))));
   const vac = Math.min(3, Math.max(0, Number(sub.pada_vacana ?? (isAvy ? 0 : 1))));
-  const lBase = LINGA_BASE_TO_ID[sub.pratipadika_linga || (isAvy ? 'AVY' : 'M')] ?? 1;
+  const rawLBase = LINGA_BASE_TO_ID[sub.pratipadika_linga || (isAvy ? 'AVY' : 'M')] ?? 1;
+  const lBase = (!isAvy && !isVerbalKrd && TRILINGA_ADJ_STEMS.has(stemC)) ? LINGA_BASE_TO_ID.TRI : rawLBase;
   const lUsed = LINGA_USED_TO_ID[sub.pada_linga || (isAvy ? 'AVY' : 'M')] ?? 1;
 
   return {
@@ -1050,12 +1054,37 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
   const h2RelL = pass1.h2_mod_rel_logits;
 
   const optionsPerTok = new Map();
+  // Paninian 2-Clause Correlative Scope (yad/yadi/yadA/yatra ... tad/tarhi/tadA/tatra with >=2 finite Tinantas)
+  // Aligns symmetric V1 subjects with their respective protasis/apodosis clause without affecting single-clause free word order!
+  const Y_CORREL = new Set(['yad', 'yadi', 'yadA', 'yatra', 'yaTA', 'yAvat']);
+  const T_CORREL = new Set(['tad', 'tarhi', 'tadA', 'tatra', 'taTA', 'tAvat']);
+  let correlSplitOrig = -1;
+  if (tinantas.length >= 2) {
+    const yOrigs = [], tOrigs = [];
+    for (let i = 0; i < T; i++) {
+      if (Y_CORREL.has(nodes[i].stem_slp1)) yOrigs.push(canonToOrig[i]);
+      if (T_CORREL.has(nodes[i].stem_slp1)) tOrigs.push(canonToOrig[i]);
+    }
+    if (yOrigs.length && tOrigs.length) {
+      const minY = Math.min(...yOrigs), minT = Math.min(...tOrigs);
+      if (minT > minY) {
+        const hasTinBefore = tinantas.some(k => canonToOrig[k] < minT);
+        const hasTinAfter = tinantas.some(k => canonToOrig[k] >= minT);
+        if (hasTinBefore && hasTinAfter) correlSplitOrig = minT;
+      }
+    }
+  }
+
   for (let i = 0; i < h1Meta.length; i++) {
     const { kI, aI, rStr, legalRids } = h1Meta[i];
     const rid = EDGE_LABEL_TO_ID[rStr];
     const yogS = Number(h1Yog[i]);
     const lsm = legalRids.length > 1 ? logSoftmaxMasked(h1RoleL, i * 44, legalRids) : new Map([[rid, 0.0]]);
-    const sc = yogS + 0.55 * (lsm.get(rid) ?? 0);
+    let sc = yogS + 0.55 * (lsm.get(rid) ?? 0);
+    if (correlSplitOrig > 0 && (rStr === 'KARTA' || rStr === 'KRIYA_VISHESHANA' || rStr === 'ADHIKARANA_AUPASHLESHIKA')) {
+      const sameClause = (canonToOrig[aI] < correlSplitOrig) === (canonToOrig[kI] < correlSplitOrig);
+      sc += sameClause ? 1.6 : -1.6;
+    }
     const prob = sigmoid(yogS);
     if (!optionsPerTok.has(aI)) optionsPerTok.set(aI, []);
     optionsPerTok.get(aI).push({ kind: 'KRIYA', parent: kI, label: rStr, sc, prob, yogS });
@@ -1206,20 +1235,25 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
           } else if (opt.label === 'PRAYOJYA_KARTA' && curRoles.includes('PRAYOJYA_KARTA')) {
             continue;
           } else if (opt.label === 'KARTA' || opt.label === 'PRAYOJAKA_KARTA') {
-            if (curRoles.some(r => r === 'KARTA' || r === 'PRAYOJAKA_KARTA')) {
+            if (Array.from(st.asgn.values()).some(v => v.parent === opt.parent && (v.label === 'KARTA' || v.label === 'PRAYOJAKA_KARTA'))) {
               if (!hasCoordParticle) continue;
               pen -= 0.15;
             }
+          } else if (opt.label === 'VIDHEYA_VISHESHANA') {
+            if (!hasCoordParticle && curRoles.includes('VIDHEYA_VISHESHANA')) continue;
           } else if (curRoles.includes(opt.label) && ['KARANA', 'SAMPRADANA', 'APADANA', 'ADHIKARANA_AUPASHLESHIKA'].includes(opt.label)) {
             pen -= 1.2;
           }
         } else if (opt.kind === 'MOD' && opt.label === 'KARMA') {
-          // Panini 2.3.65 (kartfkarmaRoH kfti): a TRIN_NVUL / Kridanta head (apahartAraM, dAtAraM) takes at most 1 Genitive KARMA!
-          for (const v of st.asgn.values()) {
-            if (v.kind === 'MOD' && v.parent === opt.parent && v.label === 'KARMA') {
-              pen -= 4.5;
-              break;
-            }
+          // v7.1 Upgrade 4 Fix 5: Panini 2.3.65 unique KARMA per TRIN_NVUL head!
+          if (!hasCoordParticle && nodes[opt.parent].krt_class_str === 'TRIN_NVUL'
+              && Array.from(st.asgn.values()).some(v => v.kind === 'MOD' && v.parent === opt.parent && v.label === 'KARMA')) {
+            continue;
+          }
+        } else if (opt.kind === 'MOD' && opt.label === 'KARTA') {
+          // v7.1 Panini 2.3.71: at most 1 KARTA per KRITYA/Kridanta head across V6 MOD & V3 KRIYA edges!
+          if (!hasCoordParticle && Array.from(st.asgn.values()).some(v => v.parent === opt.parent && (v.label === 'KARTA' || v.label === 'PRAYOJAKA_KARTA'))) {
+            continue;
           }
         }
         const na = new Map(st.asgn); na.set(aI, opt);
@@ -1245,25 +1279,30 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
       const kn = nodes[kI];
       const kRoles = new Set();
       for (const v of st.asgn.values()) if (v.kind === 'KRIYA' && v.parent === kI) kRoles.add(v.label);
-      // Primary Karma satisfaction (+2.2 per verb -> prevents any Sakarmaka verb, including SHATRI, from being starved!)
-      if (kn.karmakatva_str === 'SAKARMAKA' && (kRoles.has('KARMA') || kRoles.has('PRADHANA_KARMA'))) akBonus += 2.2;
+      // Primary Karma satisfaction (+2.2 for main/ktvA/tumun; +1.0 for optional SHATRI so it never starves main verb!)
+      if (kn.karmakatva_str === 'SAKARMAKA' && (kRoles.has('KARMA') || kRoles.has('PRADHANA_KARMA'))) {
+        akBonus += nonV7ShatriSet.has(kI) ? 1.0 : 2.2;
+      }
       if (kn.karmakatva_str === 'DVIKARMAKA') {
         if (kRoles.has('PRADHANA_KARMA') && kRoles.has('GAUNA_KARMA')) akBonus += 3.0;
         else if (kRoles.has('PRAYOJYA_KARTA') && kRoles.has('KARMA')) akBonus += 3.0;
-        else if (kRoles.has('KARMA')) akBonus += 2.2;
-        else if (kRoles.has('PRADHANA_KARMA') || kRoles.has('GAUNA_KARMA')) akBonus += 0.6;
+        else if (kRoles.has('KARMA')) akBonus += nonV7ShatriSet.has(kI) ? 1.0 : 2.2;
+        else if (kRoles.has('PRADHANA_KARMA') || kRoles.has('GAUNA_KARMA')) akBonus -= 2.0;
       }
       if (kn.abhihita_str === 'KARMA' && kRoles.has('KARTA')) akBonus += 2.2;
+      // Paninian Akanksha: an active finite verb (as/BU/etc.) cannot take an orphaned VIDHEYA_VISHESHANA with NO KARTA!
+      if (kn.is_tinanta && kn.abhihita_str === 'KARTA') {
+        if (kRoles.has('KARTA') || kRoles.has('PRAYOJAKA_KARTA')) akBonus += 2.2;
+        else if (kRoles.has('VIDHEYA_VISHESHANA')) akBonus -= 25.0;
+      }
       if (satiSet.has(kI) && (kRoles.has('KARTA') || kRoles.has('KARMA'))) akBonus += 2.8;
-      // Multiple finite Tinantas (correlative clauses: yaH paWati saH jAnAti): each finite verb prefers its own Karta!
-      if (tinantas.length >= 2 && kn.is_tinanta && kn.abhihita_str === 'KARTA' && kRoles.has('KARTA')) akBonus += 2.0;
     }
-    // Panini 2.3.65 Akanksha: Sakarmaka TRIN_NVUL agent nouns (apahartAraM, dAtAraM) prefer each receiving a V6 Karma if available!
+    // Panini 2.3.65 & 2.3.71 Akanksha: TRIN_NVUL unique V6 KARMA (+1.8) & KRITYA optional V6 KARTA (+1.5)
     for (let i = 0; i < T; i++) {
       if (nodes[i].krt_class_str === 'TRIN_NVUL') {
-        let has2365 = false;
-        for (const v of st.asgn.values()) if (v.kind === 'MOD' && v.parent === i && v.label === 'KARMA') { has2365 = true; break; }
-        if (has2365) akBonus += 1.8;
+        for (const v of st.asgn.values()) if (v.kind === 'MOD' && v.parent === i && v.label === 'KARMA') { akBonus += 1.8; break; }
+      } else if (nodes[i].krt_class_str === 'KRITYA_TAVYAT_ANIYAR_YAT') {
+        for (const v of st.asgn.values()) if (v.kind === 'MOD' && v.parent === i && v.label === 'KARTA') { akBonus += 1.5; break; }
       }
     }
     scoredCands.push({ sc: st.sc + akBonus, asgn: st.asgn });
@@ -1287,6 +1326,7 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
 
   let usedH3 = false;
   let bestAsgn = topK[0]?.asgn || new Map();
+  const nonShatriLive = liveKriyas.filter(kI => !nonV7ShatriSet.has(kI));
   if (topK.length >= 2 && liveKriyas.length >= 2 && lambdaH3 > 0) {
     const C = topK.length;
     const M = liveKriyas.length;
@@ -1305,39 +1345,44 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
       });
     });
 
-    const h3K = new BigInt64Array(C * M);
-    const h3A = new BigInt64Array(C * M * maxS);
-    const h3R = new BigInt64Array(C * M * maxS);
-    const h3Sm = new Uint8Array(C * M * maxS);
-    const h3Cm = new Uint8Array(C * M).fill(1);
-    for (let ci = 0; ci < C; ci++) {
-      for (let mi = 0; mi < M; mi++) {
-        const { kI, slots } = clauseLists[ci][mi];
-        h3K[ci * M + mi] = BigInt(kI);
-        for (let si = 0; si < slots.length; si++) {
-          const idx = (ci * M + mi) * maxS + si;
-          h3A[idx] = BigInt(slots[si][0]);
-          h3R[idx] = BigInt(slots[si][1]);
-          h3Sm[idx] = 1;
+    // v7.1 empty-SHATRI Head 3 guard: only invoke Head 3 when >=2 non-SHATRI Kriyas OR all top-K use >=2 non-empty clauses!
+    const shouldRunH3 = nonShatriLive.length >= 2 || clauseLists.every(cl => cl.filter(x => x.slots.length > 0).length >= 2);
+    if (shouldRunH3) {
+      const h3K = new BigInt64Array(C * M);
+      const h3A = new BigInt64Array(C * M * maxS);
+      const h3R = new BigInt64Array(C * M * maxS);
+      const h3Sm = new Uint8Array(C * M * maxS);
+      const h3Cm = new Uint8Array(C * M).fill(1);
+      for (let ci = 0; ci < C; ci++) {
+        for (let mi = 0; mi < M; mi++) {
+          const { kI, slots } = clauseLists[ci][mi];
+          h3K[ci * M + mi] = BigInt(kI);
+          if (nonV7ShatriSet.has(kI) && !slots.length) h3Cm[ci * M + mi] = 0;
+          for (let si = 0; si < slots.length; si++) {
+            const idx = (ci * M + mi) * maxS + si;
+            h3A[idx] = BigInt(slots[si][0]);
+            h3R[idx] = BigInt(slots[si][1]);
+            h3Sm[idx] = 1;
+          }
         }
       }
-    }
-    const pass2 = await runNeuralFn({
-      ...nt,
-      P1: 1, h1_kriya_idx: new BigInt64Array(1), h1_arg_idx: new BigInt64Array(1), h1_role_id: new BigInt64Array(1),
-      P2: 1, h2_head_idx: new BigInt64Array(1), h2_mod_idx: new BigInt64Array(1), h2_compat_flags: new Float32Array(8),
-      C, M, S: maxS,
-      h3_kriya_idx: h3K, h3_arg_idx: h3A, h3_role_id: h3R, h3_slot_mask: h3Sm, h3_clause_mask: h3Cm,
-    });
-    usedH3 = true;
-    const h3Coh = pass2.h3_coherence_logits;
-    let meanH3 = 0;
-    for (let ci = 0; ci < C; ci++) meanH3 += Number(h3Coh[ci]);
-    meanH3 /= C;
-    let bestTot = -Infinity;
-    for (let ci = 0; ci < C; ci++) {
-      const tot = topK[ci].sc + lambdaH3 * (Number(h3Coh[ci]) - meanH3);
-      if (tot > bestTot) { bestTot = tot; bestAsgn = topK[ci].asgn; }
+      const pass2 = await runNeuralFn({
+        ...nt,
+        P1: 1, h1_kriya_idx: new BigInt64Array(1), h1_arg_idx: new BigInt64Array(1), h1_role_id: new BigInt64Array(1),
+        P2: 1, h2_head_idx: new BigInt64Array(1), h2_mod_idx: new BigInt64Array(1), h2_compat_flags: new Float32Array(8),
+        C, M, S: maxS,
+        h3_kriya_idx: h3K, h3_arg_idx: h3A, h3_role_id: h3R, h3_slot_mask: h3Sm, h3_clause_mask: h3Cm,
+      });
+      usedH3 = true;
+      const h3Coh = pass2.h3_coherence_logits;
+      let meanH3 = 0;
+      for (let ci = 0; ci < C; ci++) meanH3 += Number(h3Coh[ci]);
+      meanH3 /= C;
+      let bestTot = -Infinity;
+      for (let ci = 0; ci < C; ci++) {
+        const tot = topK[ci].sc + lambdaH3 * (Number(h3Coh[ci]) - meanH3);
+        if (tot > bestTot) { bestTot = tot; bestAsgn = topK[ci].asgn; }
+      }
     }
   }
 
@@ -1509,12 +1554,12 @@ export const PaniniGraphV7Client = {
       this.amarakoshaMap = JSON.parse(td.decode(amBytes));
       this.dhatuMeta = JSON.parse(td.decode(dmBytes));
 
-      onStatus('Fetching PaniniGraph v7.0 Yogyata ONNX (31.3 MB)…');
+      onStatus('Fetching PaniniGraph v7.1 Yogyata ONNX (35.0 MB)…');
       const int8Url = `${HF_REPO_BASE}/paninigraph_v7_yogyata_int8.onnx`;
       const webUrl = `${HF_REPO_BASE}/paninigraph_v7_yogyata_web_int8.onnx`;
       let bytes = await fetchCachedBytes(int8Url, (pct, fromCache, loaded, total) => {
-        if (fromCache) onStatus('Loading PaniniGraph v7.0 from local cache…');
-        else if (total) onStatus(`Downloading PaniniGraph v7.0… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
+        if (fromCache) onStatus('Loading PaniniGraph v7.1 from local cache…');
+        else if (total) onStatus(`Downloading PaniniGraph v7.1… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
       });
       try {
         this.session = await ort.InferenceSession.create(bytes, {
@@ -1523,10 +1568,10 @@ export const PaniniGraphV7Client = {
         });
         this.activeVariant = 'int8';
       } catch (_) {
-        onStatus('Switching to WASM-safe PaniniGraph v7.0 Web-INT8 (44.5 MB)…');
+        onStatus('Switching to WASM-safe PaniniGraph v7.1 Web-INT8 (44.9 MB)…');
         bytes = await fetchCachedBytes(webUrl, (pct, fromCache, loaded, total) => {
-          if (fromCache) onStatus('Loading v7.0 Web-INT8 from local cache…');
-          else if (total) onStatus(`Downloading v7.0 Web-INT8… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
+          if (fromCache) onStatus('Loading v7.1 Web-INT8 from local cache…');
+          else if (total) onStatus(`Downloading v7.1 Web-INT8… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
         });
         this.session = await ort.InferenceSession.create(bytes, {
           executionProviders: ['wasm'],
@@ -1536,7 +1581,7 @@ export const PaniniGraphV7Client = {
       }
       this.ready = true;
       this.cachedLocally = true;
-      onStatus(`✓ PaniniGraph v7.0 Ready (${this.activeVariant === 'web_int8' ? 'Web-INT8 44.5 MB' : 'INT8 31.3 MB'} • 0% Order Drop)`);
+      onStatus(`✓ PaniniGraph v7.1 Ready (${this.activeVariant === 'web_int8' ? 'Web-INT8 44.9 MB' : 'INT8 35.0 MB'} • 0% Order Drop)`);
       return true;
     } catch (err) {
       this.lastError = err?.message || String(err);
