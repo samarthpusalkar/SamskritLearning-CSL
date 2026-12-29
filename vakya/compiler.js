@@ -11,7 +11,7 @@
  *      every surface Sanskrit word live via Vidyut-Prakriya WASM, producing full traceability!
  */
 
-import { PaniniEngine, slp1ToDeva, LAKARA_LIST } from '../panini/engine.js';
+import { PaniniEngine, slp1ToDeva, LAKARA_LIST } from '../panini/engine.js?v=20261229k';
 
 export const VIB_NAMES = [
   'प्रथमा (1)', 'द्वितीया (2)', 'तृतीया (3)', 'चतुर्थी (4)',

@@ -17,6 +17,7 @@ import {
   initWasm,
   Vidyut,
   Gana,
+  Antargana,
   Krt,
   Sanadi,
   Linga,
@@ -1330,6 +1331,10 @@ class PaniniEngineImpl {
         ['wA', [['wf','m']]], ['DA', [['Df','m']]], ['QA', [['Qf','m']]], ['WA', [['Wf','m']]],
         ['trI', [['tf','f']]], ['trIm', [['tf','f']]], ['tryO', [['tf','f']]], ['tryAH', [['tf','f']]], ['tryA', [['tf','f']]],
         ['vantam', [['vat','m']]], ['vantO', [['vat','m']]], ['vantaH', [['vat','m']]], ['vAn', [['vat','m']]], ['vatI', [['vat','f']]], ['vatIm', [['vat','f']]],
+        ['mantam', [['mat','m']]], ['mantO', [['mat','m']]], ['mantaH', [['mat','m']]], ['mAn', [['mat','m']]], ['matI', [['mat','f']]], ['matIm', [['mat','f']]],
+        ['Antam', [['at','m']]], ['AntO', [['at','m']]], ['AntaH', [['at','m']]], ['An', [['at','m']]],
+        ['yAMsam', [['yas','m']]], ['yAMsO', [['yas','m']]], ['yAMsaH', [['yas','m']]], ['yAn', [['yas','m']]], ['yasI', [['yas','f']]],
+        ['vAMsam', [['vas','m']]], ['vAMsO', [['vas','m']]], ['vAMsaH', [['vas','m']]], ['uzA', [['vas','m']]], ['uzI', [['vas','f']]],
         ['ntam',  [['t','m']]], ['ntO', [['t','m']]], ['ntaH', [['t','m']]], ['ntI', [['t','f']]], ['ntIm', [['t','f']]],
       ];
 
@@ -1890,6 +1895,30 @@ class PaniniEngineImpl {
   }
 
   /**
+   * Resolve canonical Paninian Antargana from Dhātupāṭha code (dhatupatha.tsv):
+   *  - Ghatadi  (01.0867–01.0932): घटादयो मितः (6.4.92 → घटयति, व्यथयति, not घाटयति)
+   *  - Kutadi   (06.0093–06.0137): गाङ्कुटादिभ्योऽञ्णिन्ङित् (1.2.1 → कुटितृ, not कोटितृ)
+   *  - Akusmiya (10.0192–10.0236): आ कुस्मादात्मनेपदिनः (strictly Ātmanepada)
+   *  - Asvadiya (10.0302–10.0337): आ स्वदः सकर्मकात् (optional णिच्)
+   *  - Adhrshiya(10.0338–10.0388): आ धृषाद्वा (optional णिच् → धर्षति/धर्षयति)
+   */
+  _getDhatuAntargana(dhatuObj) {
+    if (!dhatuObj) return undefined;
+    if (dhatuObj.antargana !== undefined) return dhatuObj.antargana;
+    const code = dhatuObj.c || '';
+    const m = /^(\d{2})\.(\d{4})$/.exec(code);
+    if (!m) return undefined;
+    const g = Number(m[1]);
+    const n = Number(m[2]);
+    if (g === 1 && n >= 867 && n <= 932) return Antargana.Ghatadi;
+    if (g === 6 && n >= 93 && n <= 137) return Antargana.Kutadi;
+    if (g === 10 && n >= 192 && n <= 236) return Antargana.Akusmiya;
+    if (g === 10 && n >= 302 && n <= 337) return Antargana.Asvadiya;
+    if (g === 10 && n >= 338 && n <= 388) return Antargana.Adhrshiya;
+    return undefined;
+  }
+
+  /**
    * Build a Vidyut WASM dhatu spec from either an Aupadeśika Dhātu object OR a Nāma-Dhātu spec
    * ({ isNamaDhatu: true, namaStem: 'पुत्र', namaSanadi: 'kyac' }).
    */
@@ -1911,12 +1940,15 @@ class PaniniEngineImpl {
     if (!dhatuOrNama) return null;
     const gana = GANA_ENUM[dhatuOrNama.g];
     if (gana === undefined) return null;
-    return {
+    const antargana = this._getDhatuAntargana(dhatuOrNama);
+    const spec = {
       aupadeshika: dhatuOrNama.a,
       gana,
       sanadi: cleanSan,
       prefixes: cleanPfx,
     };
+    if (antargana !== undefined) spec.antargana = antargana;
+    return spec;
   }
 
   /**
@@ -2160,7 +2192,7 @@ class PaniniEngineImpl {
             }
             rows.push(row);
           }
-          if (any) grid = rows;
+          if (any) grid = this._repairStriNadiShashthiBahu(rows, finalLinga);
         }
       } catch (_) {}
     }
@@ -2291,6 +2323,201 @@ class PaniniEngineImpl {
   }
 
   /**
+   * Non-ङ्याप् feminine ई-stems that keep visarga (ः) in 1/1 (6.1.68 हल्ङ्याब्भ्यो दीर्घात्
+   * सुतिस्यपृक्तं हल् does NOT delete सु for non-ङ्याप् stems like लक्ष्मीः, तन्त्रीः, तरीः, अवीः).
+   */
+  _isNonNyapFeminineI(slp) {
+    if (!slp || !slp.endsWith('I')) return false;
+    const EXACT = new Set(['lakzmI', 'tantrI', 'tarI', 'avI', 'SrI', 'DI', 'suDI', 'hrI', 'BI', 'pramI']);
+    if (EXACT.has(slp)) return true;
+    return slp.endsWith('lakzmI') || slp.endsWith('tantrI');
+  }
+
+  /**
+   * Resolve canonical Paninian Kṛdanta / Uṇādi / Taddhita specs for `{ basic }` stems whose
+   * Paninian इत्-markers or धातु-conditioned rules (6.4.10, 6.4.11, 6.4.14, 6.4.77, 6.4.131,
+   * 6.4.138, 7.1.36, 7.1.70, 8.2.36, 8.2.62, 4.1.6) are lost if passed as opaque `{ basic }`.
+   * Returns either:
+   *   - `{ pratipadika: { krdanta: ... }, filterFn?: fn }`
+   *   - `{ lispExpr: "(sup ...)", filterFn?: fn }`
+   *   - `null` (use standard `{ basic }` / `{ nyap }`)
+   */
+  _resolvePaninianSubantaSpec(slp, genderKey = 'm') {
+    if (!slp || !this.vidyut) return null;
+    if (!this._basicSubantaSpecCache) this._basicSubantaSpecCache = new Map();
+    const cacheKey = `${slp}|${genderKey}`;
+    if (this._basicSubantaSpecCache.has(cacheKey)) return this._basicSubantaSpecCache.get(cacheKey);
+
+    const remember = (val) => {
+      this._basicSubantaSpecCache.set(cacheKey, val);
+      return val;
+    };
+
+    const lingaLisp = genderKey === 'f' ? 'strI' : (genderKey === 'n' ? 'napuMsaka' : 'puM');
+
+    // 1. Canonical Uṇādi / Kṛdanta stems requiring धातु-conditioned Tripādī / इत् rules
+    if (slp === 'mahat') {
+      return remember({
+        pratipadika: { krdanta: { dhatu: { aupadeshika: 'maha~', gana: Gana.Bhvadi, sanadi: [], prefixes: [] }, unadi: Unadi.ati } },
+      });
+    }
+    if (slp === 'Bavat') {
+      // Honorific pronoun भवत् (भा + डवतुँ → भवान्, भवन्तौ, भवन्तः, भवन्तम्, भवती)
+      return remember({ lispExpr: `(sup (:kft (:DAtu (BA adAdi)) qavatu~) ${lingaLisp})` });
+    }
+    if (slp === 'vidvas') {
+      // 7.1.36 विदेः शतुर्वसुः (विद्वान्, विद्वांसौ, विद्वांसम्, विदुषा, विदुषी)
+      return remember({
+        pratipadika: { krdanta: { dhatu: { aupadeshika: 'vida~', gana: Gana.Adadi, sanadi: [], prefixes: [] }, krt: Krt.Satf, lakara: Lakara.Lat, prayoga: Prayoga.Kartari } },
+        filterFn: (txt) => txt.startsWith('vidv') || txt.startsWith('viduz') || txt.startsWith('vidva'),
+      });
+    }
+
+    // 1b. Canonical क्वसुँ participles (6.4.131 वसोः सम्प्रसारणम् + 7.1.70 + 6.4.10)
+    const KVASU_MAP = {
+      jagmivas: { dhatu: '(gamx~ BvAdi)', pre: 'jagm' },
+      jaganvas: { dhatu: '(gamx~ BvAdi)', pre: 'jagan' },
+      sedivas:  { dhatu: '(za\\dx~ BvAdi)', pre: 'sed' },
+      tasTivas: { dhatu: '(zWA BvAdi)', pre: 'tasT' },
+      cakrivas: { dhatu: '(qukf\\Y tanAdi)', pre: 'cakr' },
+      pecivas:  { dhatu: '(qupa\\ca~^z BvAdi)', pre: 'pec' },
+      SuSruvas: { dhatu: '(Sru\\ BvAdi)', pre: 'SuSr' },
+      tenivas:  { dhatu: '(tanu~^ tanAdi)', pre: 'ten' },
+      Ucivas:   { dhatu: '(va\\ca~ adAdi)', pre: 'Uc' },
+    };
+    if (KVASU_MAP[slp]) {
+      const km = KVASU_MAP[slp];
+      return remember({
+        lispExpr: `(sup (:kft (:DAtu ${km.dhatu}) kvasu~) ${lingaLisp})`,
+        filterFn: (txt) => txt.startsWith(km.pre),
+      });
+    }
+
+    // 1c. Canonical क्विप् / क्विन् root-nouns (8.2.36, 8.2.62, 6.4.77, 6.4.138)
+    if (slp === 'diS') {
+      return remember({ lispExpr: `(sup (:kft (:DAtu (diSa~ tudAdi)) kvi~n) ${lingaLisp})` });
+    }
+    const RAJ_PREFIX = { rAj: '', samrAj: ' (upasarga sam)', saMrAj: ' (upasarga sam)', virAj: ' (upasarga vi)' };
+    if (RAJ_PREFIX[slp] !== undefined) {
+      return remember({ lispExpr: `(sup (:kft (:DAtu (rAjf~ BvAdi)${RAJ_PREFIX[slp]}) kvip) ${lingaLisp})` });
+    }
+    const ANC_PREFIX = { prAc: 'pra', pratyac: 'prati', udac: 'ud', avAc: 'ava', anvac: 'anu', nyac: 'ni', samyac: 'sam' };
+    if (ANC_PREFIX[slp] !== undefined) {
+      return remember({ lispExpr: `(sup (:kft (:DAtu (ancu~ BvAdi) (upasarga ${ANC_PREFIX[slp]})) kvi~n) ${lingaLisp})` });
+    }
+    if (genderKey === 'f') {
+      const FEM_KVIP = {
+        SrI:  { aup: 'SriY', gana: Gana.Bhvadi, pfx: [] },
+        DI:   { aup: 'DI\\N', gana: Gana.Divadi, pfx: [] },
+        suDI: { aup: 'DI\\N', gana: Gana.Divadi, pfx: ['su'] },
+        hrI:  { aup: 'hrI', gana: Gana.Juhotyadi, pfx: [] },
+        BI:   { aup: 'YiBI', gana: Gana.Juhotyadi, pfx: [] },
+        BU:   { aup: 'BU', gana: Gana.Bhvadi, pfx: [] },
+      };
+      if (FEM_KVIP[slp]) {
+        const fk = FEM_KVIP[slp];
+        return remember({
+          pratipadika: { krdanta: { dhatu: { aupadeshika: fk.aup, gana: fk.gana, sanadi: [], prefixes: fk.pfx }, krt: Krt.kvip } },
+        });
+      }
+    }
+
+    // 2. Kṛdanta stems from reverse index (तृच् 6.4.11, शतृ 7.1.70, क्तवतु 6.4.14 + 7.1.70)
+    const krdArgs = this._resolveKrdantaForBasicStem(slp, genderKey);
+    if (krdArgs) {
+      return remember({ pratipadika: { krdanta: krdArgs } });
+    }
+
+    // 3. Taddhita वतुप् pronouns (5.2.39) & मतुप् stems (5.2.94 + 8.2.9 + 6.4.14 + 7.1.70 + 4.1.6)
+    const VATUP_MAP = { yAvat: 'yad', tAvat: 'tad', etAvat: 'etad' };
+    if (VATUP_MAP[slp]) {
+      return remember({ lispExpr: `(sup (:tadDita (:prAtipadika ${VATUP_MAP[slp]}) vatup) ${lingaLisp})` });
+    }
+    if ((slp.endsWith('mat') || slp.endsWith('vat')) && slp.length >= 5) {
+      const rawBase = slp.slice(0, -3);
+      const baseCands = [rawBase];
+      if (rawBase.endsWith('z')) baseCands.push(rawBase.slice(0, -1) + 's');
+      if (rawBase.endsWith('o')) baseCands.push(rawBase.slice(0, -1) + 'as');
+      const foldS = (x) => x.replace(/z/g, 's');
+      for (const base of baseCands) {
+        if (!/^[a-zA-Z]+$/.test(base) || base.length < 2) continue;
+        const expr = `(sup (:tadDita (:prAtipadika ${base}) matup) ${lingaLisp})`;
+        try {
+          const r = this.vidyut.evaluateLisp(expr);
+          const tbl = r?.blocks?.[0]?.sections?.find(s => s.kind === 'table')?.table;
+          if (!tbl?.cells) continue;
+          const ok = genderKey === 'f'
+            ? (tbl.cells[0]?.[0] || []).some(c => foldS(c) === foldS(slp + 'I'))
+            : (tbl.cells[2]?.[0] || []).some(c => foldS(c) === foldS(slp + 'A'));
+          if (ok) return remember({ lispExpr: expr });
+        } catch (_) {}
+      }
+    }
+
+    // 4. Taddhita ईयसुँन् comparatives (5.3.57–65 + 7.1.70 + 6.4.10 + 4.1.6)
+    if (slp.endsWith('yas') && slp.length >= 5) {
+      const IYASUN_BASE = {
+        Sreyas: 'praSasya', jyAyas: 'praSasya', garIyas: 'guru', varIyas: 'uru',
+        varzIyas: 'vfdDa', kanIyas: 'yuvan', yavIyas: 'yuvan', BUyas: 'bahu',
+        preyas: 'priya', sTAvIyas: 'sTUla', nedIyas: 'antika', davIyas: 'dUra',
+        drAGIyas: 'dIrGa', laGIyas: 'laGu', aRIyas: 'aRu', alpIyas: 'alpa',
+        mahIyas: 'mahat', sADIyas: 'sADu', paWIyas: 'pawu', mradIyas: 'mfdu',
+        kzodIyas: 'kzudra', kzepIyas: 'kzipra', sPeyas: 'sPira', balIyas: 'balavat',
+        banDIyas: 'bahula', tejIyas: 'tigma', javIyas: 'javas',
+      };
+      const base = IYASUN_BASE[slp];
+      if (base) {
+        const stemPrefix = slp.slice(0, -2); // e.g. 'Srey', 'garIy', 'jyAy'
+        const expr = `(sup (:tadDita (:prAtipadika ${base}) Iyasu~n) ${lingaLisp})`;
+        return remember({
+          lispExpr: expr,
+          filterFn: (txt) => txt.startsWith(stemPrefix),
+        });
+      }
+    }
+
+    return remember(null);
+  }
+
+  /**
+   * Repair upstream Vidyut WASM bug where dynamically-suffixed feminine ङीप् (4.1.5/4.1.6)
+   * stems (गच्छन्ती, गतवती, महती, भगवती, श्रीमती, श्रेयसी, विदुषी, गुणिनी, यशस्विनी) emit
+   * '...याम्' instead of '...ईनाम्/ईणाम्' (7.1.54 ह्रस्वनद्यापो नुट् + 8.4.2) in 6/3 षष्ठी बहुवचनम्.
+   */
+  _repairStriNadiShashthiBahu(rows, genderKey) {
+    if (genderKey !== 'f' || !rows || rows.length < 6 || !this.vidyut) return rows;
+    const cell11 = rows[0]?.[0] || [];
+    const cell63 = rows[5]?.[2] || [];
+    if (!cell11.length || !cell63.length) return rows;
+    const femI = cell11.find(c => c.slp1 && c.slp1.endsWith('I') && c.slp1.length >= 3);
+    if (!femI) return rows;
+    // Detect the exact bug: 6/3 ends in 'yAm' (identical to 7/1 Saptami Eka) instead of 'InAm'/'IRAm'
+    const allBadYAm = cell63.every(c => c.slp1 && c.slp1.endsWith('yAm'));
+    if (!allBadYAm) return rows;
+    try {
+      const fixed = [];
+      const seen = new Set();
+      for (const f11 of cell11) {
+        if (!f11.slp1 || !f11.slp1.endsWith('I')) continue;
+        const res = this.vidyut.deriveSubantas({
+          pratipadika: { nyap: f11.slp1 },
+          linga: Linga.Stri,
+          vibhakti: Vibhakti.Sasthi,
+          vacana: Vacana.Bahu,
+        });
+        for (const p of res) {
+          const deva = slp1ToDeva(p.text);
+          if (!deva || seen.has(deva)) continue;
+          seen.add(deva);
+          fixed.push({ slp1: p.text, deva, steps: this._formatSteps(p.history) });
+        }
+      }
+      if (fixed.length) rows[5][2] = fixed;
+    } catch (_) {}
+    return rows;
+  }
+
+  /**
    * Derive a full 7x3 or 8x3 Subanta table WITH step-by-step Prakriya for every cell!
    * pratipadikaSpec: either { basic: "राम" } or { krdanta: krdantaArgs }
    */
@@ -2302,23 +2529,58 @@ class PaniniEngineImpl {
     let pratipadika = pratipadikaSpec;
     let basicSlp = '';
     let needs6411Fallback = false;
+    let filterFn = null;
+
     if (pratipadikaSpec.basic) {
       const slp = isDevanagari(pratipadikaSpec.basic) ? devaToSlp1(pratipadikaSpec.basic) : pratipadikaSpec.basic;
       basicSlp = slp;
-      // Paninian nyap (टाप्/ङीप्) feminine stems ending in आ/ई (e.g. रमा, बालिका, नदी)
-      if (genderKey === 'f' && (slp.endsWith('A') || slp.endsWith('I')) && slp.length >= 2) {
+
+      // 1. Check canonical Paninian Kṛdanta / Uṇādi / Taddhita resolution FIRST so no इत्-markers are lost
+      const resolved = this._resolvePaninianSubantaSpec(slp, genderKey);
+      if (resolved && resolved.lispExpr) {
+        try {
+          const r = this.vidyut.evaluateLisp(resolved.lispExpr);
+          const tbl = r?.blocks?.[0]?.sections?.find(s => s.kind === 'table')?.table;
+          if (tbl && tbl.derivations && tbl.derivations.length) {
+            const maxRows = includeSambodhana ? Math.min(8, tbl.derivations.length) : Math.min(7, tbl.derivations.length);
+            const rows = [];
+            let any = false;
+            for (let ri = 0; ri < maxRows; ri++) {
+              const row = [];
+              for (let ci = 0; ci < 3; ci++) {
+                const rawCell = tbl.derivations[ri]?.[ci] || [];
+                const seen = new Set();
+                const cells = [];
+                for (const p of rawCell) {
+                  if (resolved.filterFn && !resolved.filterFn(p.text)) continue;
+                  const deva = slp1ToDeva(p.text);
+                  if (!deva || seen.has(deva)) continue;
+                  seen.add(deva);
+                  cells.push({ slp1: p.text, deva, steps: this._formatSteps(p.history) });
+                }
+                if (cells.length) any = true;
+                row.push(cells);
+              }
+              rows.push(row);
+            }
+            if (any) return this._repairStriNadiShashthiBahu(rows, genderKey);
+          }
+        } catch (_) {}
+      }
+
+      if (resolved && resolved.pratipadika) {
+        pratipadika = resolved.pratipadika;
+        filterFn = resolved.filterFn || null;
+      } else if (genderKey === 'f' && slp.length >= 2 && (slp.endsWith('A') || (slp.endsWith('I') && !this._isNonNyapFeminineI(slp)))) {
+        // Paninian nyap (टाप्/ङीप्) feminine stems ending in आ/ई (e.g. रमा, बालिका, नदी)
+        // excluding non-ङ्याप् ई-stems like लक्ष्मीः, तन्त्रीः, तरीः, अवीः (6.1.68)
         pratipadika = { nyap: slp };
       } else {
-        const krdArgs = this._resolveKrdantaForBasicStem(slp, genderKey);
-        if (krdArgs) {
-          pratipadika = { krdanta: krdArgs };
-        } else {
-          pratipadika = { basic: slp };
-          // Fallback for 6.4.11 stems not in single/double-upasarga reverse index:
-          // compounds (विश्वकर्तृ, अकर्तृ), causatives (भावयितृ), and explicit 6.4.11 stems (नेष्टृ, त्वष्टृ, क्षत्तृ)
-          if (genderKey === 'm' && slp.length >= 3 && /(tf|wf|Df|Qf|Wf)$/.test(slp) && !this._isShortRKinshipStem(slp, genderKey)) {
-            needs6411Fallback = true;
-          }
+        pratipadika = { basic: slp };
+        // Fallback for 6.4.11 stems not in single/double-upasarga reverse index:
+        // compounds (विश्वकर्तृ, अकर्तृ), causatives (भावयितृ), and explicit 6.4.11 stems (नेष्टृ, त्वष्टृ, क्षत्तृ)
+        if (genderKey === 'm' && slp.length >= 3 && /(tf|wf|Df|Qf|Wf)$/.test(slp) && !this._isShortRKinshipStem(slp, genderKey)) {
+          needs6411Fallback = true;
         }
       }
     }
@@ -2340,6 +2602,7 @@ class PaniniEngineImpl {
           const stemBase = basicSlp ? basicSlp.slice(0, -1) : '';
           const seen = new Set();
           for (const p of res) {
+            if (filterFn && !filterFn(p.text)) continue;
             let slpText = p.text;
             let steps = this._formatSteps(p.history);
             if (is6411Cell && stemBase && !steps.some(st => st.code === '6.4.11')) {
@@ -2374,7 +2637,7 @@ class PaniniEngineImpl {
       }
       rows.push(row);
     }
-    return anyFound ? rows : null;
+    return anyFound ? this._repairStriNadiShashthiBahu(rows, genderKey) : null;
   }
 
   getSutraText(code, source = 'ashtadhyayi') {
@@ -2538,70 +2801,22 @@ class PaniniEngineImpl {
 
   /**
    * Derive a full 7x3 Subanta declension table via Vidyut WASM.
-   * Returns 7 rows of 3 Devanagari strings (or null if empty).
+   * Delegates to deriveSubantaTableWithSteps so all Paninian repairs (e.g. 7.1.54 feminine 6/3) apply uniformly.
    */
   deriveSubantaTable(krdantaArgs, genderKey = 'm') {
-    if (!this.vidyut || !krdantaArgs) return null;
-    const linga = LINGA_MAP[genderKey];
-    if (linga === undefined) return null;
-
-    const table = [];
-    let anyFound = false;
-    for (const vibhakti of VIBHAKTIS) {
-      const row = [];
-      for (const vacana of VACANAS) {
-        let forms = [];
-        try {
-          const res = this.vidyut.deriveSubantas({
-            pratipadika: { krdanta: krdantaArgs },
-            linga,
-            vibhakti,
-            vacana,
-          });
-          forms = [...new Set(res.map(p => slp1ToDeva(p.text)))];
-        } catch (_) {
-          forms = [];
-        }
-        if (forms.length > 0) anyFound = true;
-        row.push(forms.slice(0, 2).join(' / ') || '—');
-      }
-      table.push(row);
-    }
-    return anyFound ? table : null;
+    const grid = this.deriveSubantaTableWithSteps({ krdanta: krdantaArgs }, genderKey, { includeSambodhana: false });
+    if (!grid) return null;
+    return grid.map(row => row.map(cells => cells.slice(0, 2).map(c => c.deva).join(' / ') || '—'));
   }
 
   /**
    * Derive Subanta table for any basic pratipadika string (Devanagari or SLP1).
+   * Delegates to deriveSubantaTableWithSteps so Kṛdanta/Taddhita/Uṇādi/6.4.11/ङ्याप् resolution applies uniformly.
    */
   deriveBasicSubantaTable(stem, genderKey = 'm') {
-    if (!this.vidyut || !stem) return null;
-    const slp = isDevanagari(stem) ? devaToSlp1(stem) : stem;
-    const linga = LINGA_MAP[genderKey];
-    const pratipadika = (genderKey === 'f' && (slp.endsWith('A') || slp.endsWith('I')) && slp.length >= 2)
-      ? { nyap: slp }
-      : { basic: slp };
-    const table = [];
-    let anyFound = false;
-    for (const vibhakti of VIBHAKTIS) {
-      const row = [];
-      for (const vacana of VACANAS) {
-        try {
-          const res = this.vidyut.deriveSubantas({
-            pratipadika,
-            linga,
-            vibhakti,
-            vacana,
-          });
-          const forms = [...new Set(res.map(p => slp1ToDeva(p.text)))];
-          if (forms.length) anyFound = true;
-          row.push(forms.slice(0, 2).join(' / ') || '—');
-        } catch (_) {
-          row.push('—');
-        }
-      }
-      table.push(row);
-    }
-    return anyFound ? table : null;
+    const grid = this.deriveSubantaTableWithSteps({ basic: stem }, genderKey, { includeSambodhana: false });
+    if (!grid) return null;
+    return grid.map(row => row.map(cells => cells.slice(0, 2).map(c => c.deva).join(' / ') || '—'));
   }
 
   /**
