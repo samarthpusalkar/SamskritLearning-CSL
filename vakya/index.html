@@ -1408,14 +1408,14 @@ import {
       : (n.role === 'avyaya'
           ? 'अव्ययम्'
           : (cand ? (cand.stem + ' • ' + (VIB_SHORT[cand.vibhakti] || '')) : 'पदम्'));
-    const w = Math.max(142, Math.max(dispWord.length * 14.5, sub.length * 7.2) + 30);
+    const w = Math.max(n.isVirtual ? 168 : 142, Math.max(dispWord.length * 14.5, sub.length * 7.2) + 30);
     const h = 66;
     const ambigExtraW = (n.candidates?.length || 0) > 1 ? 26 : 10;
     return {
       w,
       h,
       effW: w + ambigExtraW,
-      effH: h + 24,
+      effH: h + (n.isVirtual ? 34 : 24),
     };
   }
 
@@ -2548,14 +2548,20 @@ import {
       const { w, h } = boxMap.get(n.id) || { w: Math.max(142, Math.max(dispWord.length * 14.5, sub.length * 7.2) + 30), h: 66 };
 
       const isConnSrc = connMode && connSrcId === n.id;
-      const isUnverifiedOov = n.role === 'entity' && Array.isArray(n.candidates) && n.candidates.length > 0 && n.candidates.every(c => !c.verified);
+      const isVirtEnt = !!n.isVirtual;
+      const virtModeTag = isVirtEnt ? String(n.virtualMode || 'inferred').toUpperCase() : '';
+      const isUnverifiedOov = !isVirtEnt && n.role === 'entity' && Array.isArray(n.candidates) && n.candidates.length > 0 && n.candidates.every(c => !c.verified);
       return (
         '<g class="svg-node" data-node-id="' + n.id + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
-          (isUnverifiedOov ? '<title>Unverified word (OOV stem or possible spelling typo — click to inspect/override)</title>' : '') +
+          (isVirtEnt ? '<title>Virtual / Adhyahara entity (' + esc(virtModeTag) + ' — unexpressed in surface text)</title>' : (isUnverifiedOov ? '<title>Unverified word (OOV stem or possible spelling typo — click to inspect/override)</title>' : '')) +
           (isConnSrc ? '<rect x="' + (-w / 2 - 5) + '" y="' + (-h / 2 - 5) + '" width="' + (w + 10) + '" height="' + (h + 10) + '" rx="17" fill="none" stroke="#1B428A" stroke-width="2.5" stroke-dasharray="6 4"/>' : '') +
           '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="13" ' +
-            'fill="' + (isSel ? rel.bg : ((isUnexpectedDiff || isUnverifiedOov) ? '#FFFBEB' : (changed ? '#F0FDF4' : '#FFFFFF'))) + '" stroke="' + (isSel ? rel.color : ((isUnexpectedDiff || isUnverifiedOov) ? '#D97706' : (changed ? '#166534' : '#CBBCA6'))) + '" stroke-width="' + (isSel ? 3 : 1.9) + '"' + (isUnverifiedOov && !isSel ? ' stroke-dasharray="5,3"' : '') + '/>' +
-          '<text x="0" y="2" text-anchor="middle" font-family="Shobhika, serif" font-size="22" font-weight="700" fill="#1D1B18">' + esc(dispWord) + '</text>' +
+            'fill="' + (isSel ? rel.bg : (isVirtEnt ? '#F8FAFC' : ((isUnexpectedDiff || isUnverifiedOov) ? '#FFFBEB' : (changed ? '#F0FDF4' : '#FFFFFF')))) + '" stroke="' + (isSel ? rel.color : (isVirtEnt ? '#475569' : ((isUnexpectedDiff || isUnverifiedOov) ? '#D97706' : (changed ? '#166534' : '#CBBCA6')))) + '" stroke-width="' + (isSel ? 3 : 1.9) + '"' + ((isVirtEnt || (isUnverifiedOov && !isSel)) ? ' stroke-dasharray="6,4"' : '') + '/>' +
+          (isVirtEnt
+            ? '<rect x="-74" y="' + (-h / 2 - 10) + '" width="148" height="18" rx="9" fill="#475569"/>' +
+              '<text x="0" y="' + (-h / 2 + 2) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF" letter-spacing="0.3">अध्याहारः (' + esc(virtModeTag) + ')</text>'
+            : '') +
+          '<text x="0" y="2" text-anchor="middle" font-family="Shobhika, serif" font-size="22" font-weight="700" fill="' + (isVirtEnt ? '#334155' : '#1D1B18') + '">' + esc(dispWord) + '</text>' +
           '<text x="0" y="22" text-anchor="middle" font-family="Shobhika, serif" font-size="12.5" font-weight="700" fill="#6C6459">' + esc(sub) + '</text>' +
           (isUnverifiedOov
             ? '<g transform="translate(0,' + (h / 2 + 1) + ')">' +

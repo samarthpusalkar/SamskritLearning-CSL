@@ -46,6 +46,7 @@ export const DSL_VERSION = 1;
 // ============================================================================
 const VALID_LAKARAS = new Set(LAKARA_LIST.map(l => l.key));
 const VALID_LINGAS = new Set(['m', 'f', 'n', 't']);
+const VALID_VIRTUAL_MODES = new Set(['grammatical', 'inferred', 'discourse', 'vivaksha', 'ambiguous']);
 const VACANA_TO_IDX = { sg: 0, eka: 0, '1': 0, du: 1, dvi: 1, '2': 1, pl: 2, bahu: 2, '3': 2 };
 const IDX_TO_VACANA = ['sg', 'du', 'pl'];
 const PURUSHA_TO_IDX = { prathama: 0, '3p': 0, madhyama: 1, '2p': 1, uttama: 2, '1p': 2 };
@@ -68,8 +69,8 @@ export const NODE_SCHEMAS = {
   },
   'kriya.sub': {
     label: 'Subordinate Kriya (Ktva / Lyap / Tumun / Sati-Saptami / Iti-Clause)',
-    allowed: new Set(['dhatu', 'root', 'manifest', 'lakara', 'prefix', 'sanadi', 'pada', 'purusha', 'vacana', 'clause', 'surface', 'norm', 'pos', 'meta']),
-    requiredAny: [['dhatu', 'root']],
+    allowed: new Set(['dhatu', 'root', 'manifest', 'lakara', 'prefix', 'sanadi', 'pada', 'purusha', 'vacana', 'clause', 'virtual', 'surface', 'norm', 'pos', 'meta']),
+    requiredAny: [['dhatu', 'root', 'virtual']],
     allowedManifests: SUB_MODES,
   },
   'kriya.visheshana': {
@@ -79,9 +80,9 @@ export const NODE_SCHEMAS = {
     allowedManifests: VISH_MODES,
   },
   entity: {
-    label: 'Entity (Subanta Nominal / Pronoun)',
-    allowed: new Set(['stem', 'linga', 'vacana', 'vibhakti', 'quoted', 'override', 'surface', 'norm', 'pos', 'meta']),
-    requiredAny: [['stem', 'surface']],
+    label: 'Entity (Subanta Nominal / Pronoun — supports virtual Adhyahara)',
+    allowed: new Set(['stem', 'linga', 'vacana', 'vibhakti', 'quoted', 'override', 'virtual', 'surface', 'norm', 'pos', 'meta']),
+    requiredAny: [['stem', 'surface', 'virtual']],
   },
   avyaya: {
     label: 'Avyaya (Indeclinable Particle / Adverb)',
@@ -642,6 +643,12 @@ export function validateVakyaDslDoc(doc) {
     if (p.clause !== undefined && p.clause !== 'iti' && p.clause !== 'sub') {
       errors.push({ line: n.lineNo, message: `Invalid clause '${p.clause}' on '${n.id}' (allowed: iti, sub)` });
     }
+    if (p.virtual !== undefined && typeof p.virtual !== 'boolean' && !VALID_VIRTUAL_MODES.has(String(p.virtual))) {
+      errors.push({
+        line: n.lineNo,
+        message: `Invalid virtual '${p.virtual}' on '${n.id}' (allowed: true, false, ${[...VALID_VIRTUAL_MODES].join(', ')})`,
+      });
+    }
     if (p.sanadi !== undefined && !Array.isArray(p.sanadi)) {
       errors.push({ line: n.lineNo, message: `Property 'sanadi' on '${n.id}' must be a list, e.g. [nic]` });
     }
@@ -850,7 +857,9 @@ export function exportGraphToDsl(graph, opts = {}) {
         if (Number.isInteger(n.vacana) && IDX_TO_VACANA[n.vacana]) props.vacana = IDX_TO_VACANA[n.vacana];
       }
       if (Array.isArray(n.sanadiChain) && n.sanadiChain.length) props.sanadi = [...n.sanadiChain];
-      if (kind === 'kriya.primary' && n.isVirtual) props.virtual = true;
+      if ((kind === 'kriya.primary' || kind === 'kriya.sub') && n.isVirtual) {
+        props.virtual = n.virtualMode && VALID_VIRTUAL_MODES.has(n.virtualMode) ? n.virtualMode : true;
+      }
       if (kind === 'kriya.sub') {
         if (n.isItiClause) props.clause = 'iti';
         else if (n.isSubClauseTinanta) props.clause = 'sub';
@@ -864,6 +873,7 @@ export function exportGraphToDsl(graph, opts = {}) {
       if (Number.isInteger(cand?.vibhakti)) props.vibhakti = cand.vibhakti + 1;
       if (n.isQuoted) props.quoted = true;
       if (n.userOverriddenMorph) props.override = true;
+      if (n.isVirtual) props.virtual = n.virtualMode && VALID_VIRTUAL_MODES.has(n.virtualMode) ? n.virtualMode : true;
       if (n.surface) props.surface = convertTextOut(n.surface, script);
     } else if (kind === 'avyaya') {
       if (n.surface) props.surface = convertTextOut(n.surface, script);
@@ -997,7 +1007,8 @@ function hydrateDocToGraph(doc) {
         purusha: p.purusha !== undefined ? (PURUSHA_TO_IDX[String(p.purusha)] ?? 0) : 0,
         vacana: p.vacana !== undefined ? (VACANA_TO_IDX[String(p.vacana)] ?? 0) : 0,
         sanadiChain: Array.isArray(p.sanadi) ? [...p.sanadi] : [],
-        isVirtual: !!p.virtual,
+        isVirtual: Boolean(p.virtual),
+        virtualMode: typeof p.virtual === 'string' && VALID_VIRTUAL_MODES.has(p.virtual) ? p.virtual : (p.virtual ? 'grammatical' : undefined),
         isItiClause: p.clause === 'iti',
         isSubClauseTinanta: p.clause === 'sub',
         kriyaCandidates: [],
@@ -1045,6 +1056,8 @@ function hydrateDocToGraph(doc) {
         norm,
         role: 'entity',
         isQuoted: !!p.quoted,
+        isVirtual: Boolean(p.virtual),
+        virtualMode: typeof p.virtual === 'string' && VALID_VIRTUAL_MODES.has(p.virtual) ? p.virtual : (p.virtual ? 'inferred' : undefined),
         userOverriddenMorph: p.override !== undefined ? !!p.override : true,
         candidates,
         selectedCandidateIdx,
