@@ -1325,35 +1325,529 @@ table.cs-table tbody tr.cs-hl { background: #ECFDF5 !important; outline: 2px sol
   line-height: 1.48;
 }
 .mnem-card ul { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+
+/* =========================================================================
+   KRIDANTA MASTERY STUDIO (6-FAMILY MAP, INLINE EQ GRAPHS, BLUEPRINT & QUIZ)
+   ========================================================================= */
+.studio-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 6-Family Visual Decision Mindmap */
+.fam-map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 11px;
+}
+.fam-node {
+  text-align: left;
+  font-family: inherit;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-top: 5px solid var(--fn-col, var(--accent));
+  border-radius: 13px;
+  padding: 11px 13px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+.fam-node:hover {
+  transform: translateY(-2px);
+  border-color: var(--fn-col, var(--accent));
+  box-shadow: 0 6px 18px rgba(45, 29, 10, 0.08);
+}
+.fam-node.active {
+  background: var(--fn-bg, var(--accent-soft));
+  border-color: var(--fn-col, var(--accent));
+  box-shadow: 0 0 0 2px rgba(140, 74, 34, 0.14);
+}
+.fam-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fam-sa {
+  font-family: var(--dev);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.fam-en {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--fn-col, var(--accent-dark));
+}
+.fam-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+.fam-mini-chip {
+  font-family: var(--dev);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #FAF7F1;
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+}
+
+/* Collapsible Family Accordions (Matches /sandhi/ Adhyāya Accordions) */
+.k-acc {
+  border: 1.5px solid var(--border-strong);
+  border-left: 5px solid var(--acc-col, var(--accent));
+  border-radius: 13px;
+  background: var(--surface);
+  margin-top: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(45, 29, 10, 0.04);
+}
+.k-acc > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 11px 14px;
+  background: linear-gradient(180deg, #FDF9F1 0%, #F5ECDC 100%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  user-select: none;
+}
+.k-acc > summary::-webkit-details-marker { display: none; }
+.k-acc[open] > summary { border-bottom: 1.5px solid var(--border); }
+.k-acc-chev {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent-dark);
+  width: 16px;
+  transition: transform 0.15s ease;
+}
+.k-acc[open] .k-acc-chev { transform: rotate(90deg); }
+.k-acc-body {
+  padding: 13px 14px 15px;
+  background: #FCF9F3;
+}
+.k-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 13px;
+}
+@media (max-width: 520px) {
+  .k-cards-grid { grid-template-columns: 1fr; }
+}
+.k-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-top: 4px solid var(--kc-col, var(--accent));
+  border-radius: 13px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 3px 10px rgba(45, 29, 10, 0.04);
+}
+.k-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.k-sutra-link {
+  font-family: var(--dev);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--blue);
+  background: var(--blue-bg);
+  border: 1px solid var(--blue-bdr);
+  padding: 2px 8px;
+  border-radius: 7px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.k-sutra-link:hover { text-decoration: underline; }
+
+/* 4-Node Inline Transformation Equation Graph inside Every Pratyaya Card */
+.keq-graph {
+  background: linear-gradient(180deg, #FCF9F2 0%, #F6EFE1 100%);
+  border: 1.5px solid #DFD2BC;
+  border-radius: 11px;
+  padding: 8px 9px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px;
+  align-items: stretch;
+}
+.keq-node {
+  border-radius: 8px;
+  padding: 5px 7px;
+  border: 1.5px solid var(--border);
+  background: #FFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1px;
+}
+.keq-node.n-in   { background: #FFFBEB; border-color: #F59E0B; }
+.keq-node.n-pr   { background: #EFF6FF; border-color: #3B82F6; }
+.keq-node.n-out  { background: #ECFDF5; border-color: #10B981; }
+.keq-node.n-avy  { background: #F5F3FF; border-color: #8B5CF6; }
+.keq-node.n-fix  { background: #FFF1F2; border-color: #F43F5E; }
+.keq-node.n-syn  { background: #F8FAFC; border-color: #64748B; }
+.keq-tag {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+.keq-node.n-in .keq-tag  { color: #B45309; }
+.keq-node.n-pr .keq-tag  { color: #1D4ED8; }
+.keq-node.n-out .keq-tag { color: #047857; }
+.keq-node.n-avy .keq-tag { color: #6D28D9; }
+.keq-node.n-fix .keq-tag { color: #BE123C; }
+.keq-sa {
+  font-family: var(--dev);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.keq-sub {
+  font-family: var(--dev), var(--ui);
+  font-size: 11px;
+  color: #463E35;
+  line-height: 1.22;
+}
+.keq-op {
+  align-self: center;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--accent);
+}
+.keq-bottom-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px;
+  align-items: stretch;
+  padding-top: 4px;
+  border-top: 1px dashed #DFC8A8;
+}
+.k-spot-box {
+  font-size: 12px;
+  background: #FAF6EE;
+  border: 1px solid #E5D7BF;
+  border-radius: 8px;
+  padding: 5px 9px;
+  color: var(--ink);
+}
+.k-mnem-box {
+  font-size: 12px;
+  background: var(--green-bg);
+  border: 1px solid var(--green-bdr);
+  color: #14532D;
+  border-radius: 8px;
+  padding: 6px 9px;
+}
+.k-trap-box {
+  font-size: 11.8px;
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-bdr);
+  color: #92400E;
+  border-radius: 8px;
+  padding: 5px 9px;
+}
+.k-ex-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.k-ex-chip {
+  font-family: var(--dev);
+  font-size: 14.5px;
+  background: #FFFDF8;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 3px 8px;
+  cursor: pointer;
+  color: var(--ink);
+  transition: all 0.1s ease;
+}
+.k-ex-chip:hover { border-color: var(--kc-col, var(--accent)); background: var(--accent-soft); }
+
+/* Interactive Blueprint (1-Hot Slot Flow & इत् Decoder) */
+.bp-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.bp-flow-card {
+  background: linear-gradient(180deg, #FFFDF9 0%, #FAF5EB 100%);
+  border: 2px solid var(--bp-col, var(--accent));
+  border-radius: 13px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.bp-arrows-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 9px;
+}
+.bp-arrow-box {
+  background: #FFF;
+  border: 1.5px solid var(--border);
+  border-left: 4px solid var(--ba-col, var(--accent));
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.it-dec-card {
+  background: var(--it-bg, #FFFDF8);
+  border: 2px solid var(--it-col, var(--accent));
+  border-radius: 13px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Adaptive Quiz & 30-Pratyaya Mastery Grid (Matches /sandhi/ Studio) */
+.q-stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--surface-warm);
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+}
+.q-stat-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.q-card {
+  background: #FFFDF8;
+  border: 2px solid var(--border-strong);
+  border-radius: 15px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.q-prompt-big {
+  font-family: var(--dev);
+  font-size: clamp(23px, 3.6vw, 34px);
+  font-weight: 700;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.3;
+  padding: 6px 4px;
+}
+.q-hl-bracket {
+  display: inline-block;
+  background: #FEF3C7;
+  color: #92400E;
+  border: 2px solid #F59E0B;
+  border-radius: 8px;
+  padding: 0 8px;
+}
+.q-mcq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 9px;
+}
+.q-mcq-btn {
+  text-align: left;
+  font-family: var(--dev), var(--ui);
+  font-size: 15.5px;
+  font-weight: 700;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  transition: all 0.12s;
+}
+.q-mcq-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.q-mcq-btn.correct { background: var(--green-bg); border-color: var(--green); color: #064E3B; }
+.q-mcq-btn.wrong   { background: var(--red-bg); border-color: var(--red); color: #7F1D1D; }
+.q-mcq-key {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #F3ECDF;
+  color: var(--accent-dark);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.q-type-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.q-type-in {
+  flex: 1 1 260px;
+  max-width: 420px;
+  font-family: var(--dev), var(--ui);
+  font-size: 20px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border: 2px solid var(--border-strong);
+  border-radius: 11px;
+  background: #FFF;
+}
+.q-type-in:focus { outline: none; border-color: var(--accent); }
+.q-fb {
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+}
+.q-fb.ok  { background: var(--green-bg); border: 1.5px solid var(--green-bdr); color: #14532D; }
+.q-fb.bad { background: var(--red-bg); border: 1.5px solid var(--red-bdr); color: #7F1D1D; }
+.q-mastery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 7px;
+}
+.q-m-cell {
+  text-align: left;
+  font-family: inherit;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 9px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.12s, background 0.12s;
+}
+.q-m-cell:hover { border-color: var(--accent); background: var(--accent-soft); }
+.q-m-bar-bg { height: 5px; background: #EAE2D5; border-radius: 999px; overflow: hidden; }
+.q-m-bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>कृदन्त • कृत्-प्रत्ययाः</h1>
-      <div class="brand-sub">Course Kṛdanta Explorer (30 slide pratyayas • 1-hot Kāraka • इत्/अनुनासिक • Full 2,229-Dhātu Pāṇinian Kosh + Vidyut WASM + Reverse Tracer)</div>
+      <h1>कृदन्त-पटलम् • Kṛdanta Mastery Studio</h1>
+      <div class="brand-sub">6-Family Visual Map • Inline Equation Graphs • 2,229-Dhātu Vidyut WASM Lab &amp; Reverse Tracer • Vibhakti/इत् Blueprint • 6-Mode Quiz</div>
     </div>
     <nav class="nav-links">
       <a class="nav-pill" href="../index.html">← मुख्यपटलम्</a>
-      <a class="nav-pill" href="../ashtadhyayi/">अष्टाध्यायी-प्रवेशः</a>
-      <a class="nav-pill" href="../vakya/">वाक्य-विश्लेषणम्</a>
+      <a class="nav-pill" href="../sandhi/">सन्धिः</a>
       <a class="nav-pill" href="../samasa/">समासः</a>
-      <a class="nav-pill" href="../pratyahar/">प्रत्याहारः</a>
+      <a class="nav-pill" href="../ashtadhyayi/">अष्टाध्यायी</a>
+      <a class="nav-pill" href="../vakya/">वाक्यम्</a>
       <a class="nav-pill" href="../transliterate/">लिप्यन्तरणम्</a>
     </nav>
   </header>
 
-  <!-- Top Mode Switcher: Explorer vs Full Master Cheatsheet -->
-  <div class="mode-bar" role="tablist" aria-label="Kṛdanta page mode">
+  <!-- 4-Tab Mastery Studio Switcher (Matches /sandhi/ Studio!) -->
+  <div class="mode-bar" role="tablist" aria-label="Kṛdanta studio tabs">
     <div class="mode-tabs">
-      <button type="button" class="mode-btn active" id="mode-explorer" role="tab" aria-selected="true">🔍 Pratyaya Explorer &amp; Vidyut Lab</button>
-      <button type="button" class="mode-btn" id="mode-cheatsheet" role="tab" aria-selected="false">📋 Master Cheatsheet (Tense × Kāraka + Liṅga &amp; Mnemonics)</button>
+      <button type="button" class="mode-btn active" id="mode-studio" role="tab" aria-selected="true">🧭 1. Visual Map &amp; 30 Pratyayas</button>
+      <button type="button" class="mode-btn" id="mode-explorer" role="tab" aria-selected="false">🧪 2. Vidyut Lab &amp; Reverse Tracer</button>
+      <button type="button" class="mode-btn" id="mode-cheatsheet" role="tab" aria-selected="false">⚡ 3. Vibhakti, Liṅga &amp; इत् Blueprint</button>
+      <button type="button" class="mode-btn" id="mode-quiz" role="tab" aria-selected="false">🎯 4. Adaptive Quiz &amp; Mastery</button>
     </div>
-    <span style="font-size:12px; color:var(--ink-muted);" id="mode-hint">Switch to Cheatsheet for quick revision, Tense × Kāraka matrix &amp; reverse-recall mnemonics</span>
+    <span id="studio-engine-pill" class="engine-badge loading" style="font-size:11.5px;">⏳ Loading Vidyut WASM…</span>
   </div>
 
-  <div id="view-explorer">
+  <!-- =====================================================================
+       TAB 1: VISUAL 6-FAMILY MAP & COLLAPSIBLE 30-PRATYAYA STUDIO (DEFAULT!)
+       ===================================================================== -->
+  <section id="view-studio" class="studio-shell" aria-label="Kṛdanta Visual Map and Organized Pratyayas">
+    <!-- 1A. 6-Family Interactive Decision Map -->
+    <div class="cs-panel">
+      <div class="cs-panel-head">
+        <div>
+          <div class="cs-panel-title">🧭 6-Family Kṛdanta Mindmap — "What Do You Want to Express?"</div>
+          <div style="font-size:12px; color:var(--ink-muted);">Click any family card below to jump straight to its collapsible Pratyaya equations • Every card shows Input + इत्-Effect → Liṅga → Vibhakti!</div>
+        </div>
+        <button type="button" class="kpill active" id="btn-fam-all">All 6 Families (30)</button>
+      </div>
+      <div class="cs-panel-body">
+        <div class="fam-map-grid" id="fam-map-grid"></div>
+      </div>
+    </div>
+
+    <!-- 1B. Collapsible 1-Click Tense x Karaka Matrix -->
+    <details class="k-acc" style="--acc-col:#6D28D9;">
+      <summary>
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span class="k-acc-chev">▸</span>
+          <strong style="font-size:13.5px; color:var(--accent-dark);">🗺️ Quick Tense (कालः) × अभिहित-कारक Matrix (Click to Expand)</strong>
+          <span class="tag green">Green = 3-Liṅga</span>
+          <span class="tag amber">Amber = Fixed Liṅga</span>
+          <span class="tag purple">Purple = अव्यय</span>
+        </div>
+        <span style="font-size:11.5px; color:var(--ink-muted);">Click any pill inside to jump to its card</span>
+      </summary>
+      <div class="k-acc-body">
+        <div class="tbl-scroll" id="studio-matrix-wrap"></div>
+      </div>
+    </details>
+
+    <!-- 1C. All 30 Pratyayas in 6 Collapsible Family Accordions -->
+    <div class="cs-panel">
+      <div class="cs-panel-head">
+        <div>
+          <div class="cs-panel-title">📜 All 30 Course Kṛt Pratyayas — Organized by Family</div>
+          <div style="font-size:12px; color:var(--ink-muted);">Each card has color-coded <span class="an-core" style="font-family:var(--dev);">अवशिष्ट</span> / <span class="an-it" style="font-family:var(--dev);">इत्</span> / <span class="an-anu" style="font-family:var(--dev);">अच्-इत्</span> + 4-Node Equation Graph + Reverse-Spotter + Mnemonic!</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="kpill" id="btn-k-expand-all">⊞ Expand All</button>
+          <button type="button" class="kpill" id="btn-k-collapse-all">⊟ Collapse All</button>
+        </div>
+      </div>
+      <div class="cs-panel-body">
+        <div style="display:flex; flex-wrap:wrap; gap:7px; align-items:center;">
+          <button type="button" class="kpill active" data-st-lg="all">All Liṅgas (30)</button>
+          <button type="button" class="kpill" data-st-lg="3lg">विशेष्यनिघ्न · 3-Liṅga (20)</button>
+          <button type="button" class="kpill" data-st-lg="fixed">नित्यलिङ्ग · Fixed (7)</button>
+          <button type="button" class="kpill" data-st-lg="avy">अव्यय · Indeclinable (3)</button>
+          <input id="studio-search" type="search" class="search-box" placeholder="Search pratyaya, ending (-तव्य, -अक, -तिः), sūtra, example..." autocomplete="off">
+        </div>
+        <div id="studio-families-stream"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="view-explorer" class="hidden">
   <!-- Clean 3-Level Conceptual Filter Hierarchy -->
   <section class="hier-bar" aria-label="Pratyaya hierarchy and filters">
     <div class="hier-row">
@@ -1458,33 +1952,50 @@ table.cs-table tbody tr.cs-hl { background: #ECFDF5 !important; outline: 2px sol
   </div><!-- /#view-explorer -->
 
   <!-- =====================================================================
-       MASTER KRIDANTA CHEATSHEET SECTION (Tense × Kāraka + Liṅga + Mnemonics)
+       TAB 3: INTERACTIVE VIBHAKTI, LIṄGA & इत् BLUEPRINT (+ COLLAPSIBLE MASTER TABLE)
        ===================================================================== -->
-  <section id="view-cheatsheet" class="cs-shell hidden" aria-label="Master Kṛdanta Cheatsheet">
-    <!-- Part A: 2D Matrix (Rows = Tense / कालः, Columns = Abhihita Kāraka / Bhāva) -->
+  <section id="view-cheatsheet" class="cs-shell hidden" aria-label="Vibhakti, Liṅga and इत् Blueprint">
+    <!-- 3A. Interactive 1-Hot Latent Slot -> Vibhakti Flow Graph -->
     <div class="cs-panel">
       <div class="cs-panel-head">
         <div>
-          <div class="cs-panel-title">🗺️ कालः (Tense) × अभिहित-कारक / भाव Matrix</div>
-          <div style="font-size:12px; color:var(--ink-muted);">Click any pratyaya pill below to jump straight to its detailed row • Green = 3-Liṅga (विशेष्यनिघ्न) • Amber = Fixed Liṅga (नित्यलिङ्ग) • Purple = अव्यय (Indeclinable)</div>
+          <div class="cs-panel-title">⚡ Interactive 1-Hot Latent (अभिहित) Slot → Vibhakti Flow</div>
+          <div style="font-size:12px; color:var(--ink-muted);">Click WHICH slot is <strong>1</strong> in the Kṛdanta — instantly see exact अनभिहित कर्ता/कर्म Vibhakti (२.३.६५ / ६६ / ६९ / ७१) &amp; समानाधिकरणम्!</div>
         </div>
         <button type="button" class="btn-sm" id="btn-cs-print" title="Print or save cheatsheet as PDF">🖨️ Print / PDF</button>
       </div>
       <div class="cs-panel-body">
-        <div class="tbl-scroll" id="cs-matrix-wrap"></div>
+        <div class="bp-pill-row" id="bp-slot-pills"></div>
+        <div id="bp-slot-stage"></div>
       </div>
     </div>
 
-    <!-- Part A2: 1-Hot Latent (Abhihita) Slot Mindmap + Multi-Kriyā 3-Step Recipe + Gaṇa/Lakāra Map -->
+    <!-- 3B. Interactive इत्-Marker Superpower Decoder -->
     <div class="cs-panel">
       <div class="cs-panel-head">
         <div>
-          <div class="cs-panel-title">🧭 1-Hot Latent (अभिहित) Slot → Vibhakti Mindmap &amp; Multi-Kriyā Recipe</div>
-          <div style="font-size:12px; color:var(--ink-muted);">Zero vague labels: just look at WHICH slot is <strong>1</strong> in the 1-hot vector (BHAVA / KARTA / KARMA / AVYAYA) to deduce every अनभिहित vibhakti &amp; समानाधिकरणम्!</div>
+          <div class="cs-panel-title">✂️ Interactive इत्-Marker Superpower Decoder</div>
+          <div style="font-size:12px; color:var(--ink-muted);">Click any इत्-letter below to see WHY Pāṇini put it on a pratyaya (Blocks Guṇa? Forces Vṛddhi? Flips च्/ज्→क्/ग्? Adds ं?)</div>
         </div>
-        <span class="tag blue">२.३.६५ • २.३.६६ • २.३.६९ • २.३.७१</span>
+        <span class="tag blue">१.१.५ • ६.१.७१ • ६.३.६७ • ७.१.१ • ७.३.५२</span>
       </div>
       <div class="cs-panel-body">
+        <div class="bp-pill-row" id="it-dec-pills"></div>
+        <div id="it-dec-stage"></div>
+      </div>
+    </div>
+
+    <!-- 3C. Collapsible Deep Reference Drawers (Zero Clutter!) -->
+    <details class="k-acc" style="--acc-col:#1B428A;">
+      <summary>
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span class="k-acc-chev">▸</span>
+          <strong style="font-size:13.5px; color:var(--accent-dark);">🎯 How to Tell कर्ता vs कर्म vs भाव (३.४.६९ / ३.४.७०) + Full 1-Hot Table &amp; Gaṇa Rules</strong>
+        </div>
+        <span style="font-size:11.5px; color:var(--ink-muted);">Click to expand comparison tables</span>
+      </summary>
+      <div class="k-acc-body" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="tbl-scroll" id="cs-matrix-wrap"></div>
         <div style="background:#FFF8EE; border:1.5px solid #DFC39B; border-radius:10px; padding:10px 13px; font-size:13px; color:#3E2718;">
           <strong>Core Principle:</strong> Every Kriyā-pada (Tiṅanta or Kṛdanta) sets <strong>exactly ONE latent (अभिहित) slot = 1</strong>. Every other Kāraka attached to it is <strong>अनभिहित (unexpressed)</strong>. With a <strong>तिङन्त (लकार verb: <span class="dev">पठति / पठ्यते</span>)</strong>, अनभिहित कर्ता is ALWAYS <strong>तृतीया</strong> and अनभिहित कर्म is ALWAYS <strong>द्वितीया</strong> (NEVER षष्ठी!). With a <strong>कृदन्त</strong>, just check which slot is <strong>1</strong>:
         </div>
@@ -1677,15 +2188,19 @@ table.cs-table tbody tr.cs-hl { background: #ECFDF5 !important; outline: 2px sol
           </div>
         </div>
       </div>
-    </div>
+    </details>
 
-    <!-- Part B: 5 Practical Golden Mnemonics -->
-    <div class="cs-panel">
-      <div class="cs-panel-head">
-        <div class="cs-panel-title">🧠 5 Golden Mnemonics (Liṅga, इत्-Effects, Vibhakti &amp; Reverse-Recall)</div>
-        <span class="tag accent">Practical rules you actually need while reading</span>
-      </div>
-      <div class="cs-panel-body">
+    <!-- 3D. Collapsible 5 Golden Mnemonics + Full 30-Row Printable Master Table -->
+    <details class="k-acc" style="--acc-col:#0E5C4E;">
+      <summary>
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span class="k-acc-chev">▸</span>
+          <strong style="font-size:13.5px; color:var(--accent-dark);">📋 Printable 30-Row Master Cheatsheet Table &amp; 5 Golden Mnemonics</strong>
+          <span class="tag green" id="cs-row-count">30 / 30 pratyayas</span>
+        </div>
+        <span style="font-size:11.5px; color:var(--ink-muted);">Click to expand full filterable table</span>
+      </summary>
+      <div class="k-acc-body" style="display:flex; flex-direction:column; gap:14px;">
         <div class="mnem-grid">
           <div class="mnem-card" style="--mc-col:#0E5C4E;">
             <h3>1. लिङ्ग-प्रभावः (Gender Cheat Rule)</h3>
@@ -1739,19 +2254,6 @@ table.cs-table tbody tr.cs-hl { background: #ECFDF5 !important; outline: 2px sol
             </ul>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Part C: Full Row-per-Pratyaya Master Cheatsheet Table -->
-    <div class="cs-panel">
-      <div class="cs-panel-head">
-        <div>
-          <div class="cs-panel-title">📋 Complete Kṛdanta Pratyaya Master Table (All 30 Course Pratyayas)</div>
-          <div style="font-size:12px; color:var(--ink-muted);">Filter by Tense, Abhihita Kāraka, Liṅga/Avyaya type, or search any ending cue (`-मान`, `-तव्य`, `-अक`, `-तिः`, `वृद्धि`)</div>
-        </div>
-        <span class="tag green" id="cs-row-count">30 / 30 pratyayas</span>
-      </div>
-      <div class="cs-panel-body">
         <div class="cs-filters">
           <div class="cs-frow" id="cs-f-tense">
             <span class="cs-flbl">कालः (Tense)</span>
@@ -1795,6 +2297,57 @@ table.cs-table tbody tr.cs-hl { background: #ECFDF5 !important; outline: 2px sol
           </table>
         </div>
       </div>
+    </details>
+  </section>
+
+  <!-- =====================================================================
+       TAB 4: ADAPTIVE 6-MODE KṚDANTA QUIZ & 30-PRATYAYA MASTERY TRACKER
+       ===================================================================== -->
+  <section id="view-quiz" class="studio-shell hidden" aria-label="Adaptive Kṛdanta Quiz and Mastery">
+    <div class="cs-panel">
+      <div class="cs-panel-head">
+        <div>
+          <div class="cs-panel-title">🎯 Adaptive Kṛdanta Quiz &amp; 30-Pratyaya Mastery</div>
+          <div style="font-size:12px; color:var(--ink-muted);">Practice spotting pratyayas, deriving forms, decoding इत्-markers, Liṅga locks, and 1-Hot Vibhakti traps! Shortcuts: A/B/C/D &amp; Enter</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="kpill active" id="kq-style-mcq">🔘 Multiple Choice</button>
+          <button type="button" class="kpill" id="kq-style-type">⌨️ Type Answer (Derive)</button>
+        </div>
+      </div>
+      <div class="cs-panel-body">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            <strong style="font-size:12px; color:var(--ink-muted); min-width:86px;">Quiz Mode:</strong>
+            <button type="button" class="kpill active" data-kqmode="mixed">🎲 All Mixed (6 Types)</button>
+            <button type="button" class="kpill" data-kqmode="spot">🔎 Spot Pratyaya</button>
+            <button type="button" class="kpill" data-kqmode="derive">⚡ Derive Form</button>
+            <button type="button" class="kpill" data-kqmode="vibhakti">🎯 1-Hot Vibhakti Trap</button>
+            <button type="button" class="kpill" data-kqmode="it">✂️ इत् &amp; What Survives</button>
+            <button type="button" class="kpill" data-kqmode="linga">⚧ Liṅga / Avyaya</button>
+            <button type="button" class="kpill" data-kqmode="sentence">📖 In-Sentence</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;" id="kq-scope-row"></div>
+        </div>
+
+        <div class="q-stats-bar">
+          <div class="q-stat-group" id="kq-stats-pills"></div>
+          <div class="q-stat-group">
+            <button type="button" class="kpill" id="btn-kq-weak">🔥 Drill Weak Pratyayas</button>
+            <button type="button" class="kpill active" id="btn-kq-next">Next Question →</button>
+          </div>
+        </div>
+
+        <div class="q-card" id="kq-card"></div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+            <strong style="font-size:13.5px; color:var(--accent-dark);">📊 Your 30-Pratyaya Mastery Grid (Click Any Pratyaya to Focus-Drill!)</strong>
+            <button type="button" class="kpill" id="btn-kq-reset" style="color:var(--red); border-color:var(--red-bdr);">↺ Reset Progress</button>
+          </div>
+          <div class="q-mastery-grid" id="kq-mastery-grid"></div>
+        </div>
+      </div>
     </div>
   </section>
 </div>
@@ -1835,6 +2388,15 @@ table.cs-table tbody tr.cs-hl { background: #ECFDF5 !important; outline: 2px sol
 
 <script type="module">
 import { PaniniEngine, slp1ToDeva } from '../panini/engine.js?v=20261230a';
+import {
+  KRIDANTA_FAMILIES,
+  PR_EQ,
+  IT_DECODER,
+  VIBHAKTI_BLUEPRINT,
+  normalizeKrdInput,
+  getFamilyForPratyaya,
+  generateKridantaQuizQuestion,
+} from './kridanta_studio.js?v=20261230a';
 
 (function () {
   'use strict';
@@ -3573,7 +4135,9 @@ import { PaniniEngine, slp1ToDeva } from '../panini/engine.js?v=20261230a';
   };
 
   const csState = {
-    mode: location.hash === '#cheatsheet' ? 'cheatsheet' : 'explorer',
+    mode: location.hash === '#cheatsheet' ? 'cheatsheet'
+        : (location.hash === '#lab' || location.hash === '#explorer' ? 'explorer'
+        : (location.hash === '#quiz' ? 'quiz' : 'studio')),
     tense: 'all',
     karaka: 'all',
     lgType: 'all',
@@ -3583,18 +4147,699 @@ import { PaniniEngine, slp1ToDeva } from '../panini/engine.js?v=20261230a';
 
   function setPageMode(mode) {
     csState.mode = mode;
-    const isCs = mode === 'cheatsheet';
-    document.getElementById('view-explorer').classList.toggle('hidden', isCs);
-    document.getElementById('view-cheatsheet').classList.toggle('hidden', !isCs);
-    document.getElementById('mode-explorer').classList.toggle('active', !isCs);
-    document.getElementById('mode-cheatsheet').classList.toggle('active', isCs);
-    document.getElementById('mode-explorer').setAttribute('aria-selected', String(!isCs));
-    document.getElementById('mode-cheatsheet').setAttribute('aria-selected', String(isCs));
-    if (isCs) {
+    const views = {
+      studio: 'view-studio',
+      explorer: 'view-explorer',
+      cheatsheet: 'view-cheatsheet',
+      quiz: 'view-quiz',
+    };
+    const btns = {
+      studio: 'mode-studio',
+      explorer: 'mode-explorer',
+      cheatsheet: 'mode-cheatsheet',
+      quiz: 'mode-quiz',
+    };
+    Object.keys(views).forEach(k => {
+      document.getElementById(views[k]).classList.toggle('hidden', k !== mode);
+      const b = document.getElementById(btns[k]);
+      b.classList.toggle('active', k === mode);
+      b.setAttribute('aria-selected', String(k === mode));
+    });
+    if (mode === 'cheatsheet') {
+      renderBlueprintSlots();
+      renderItDecoder();
       renderCheatsheetMatrix();
       renderCheatsheetTable();
+    } else if (mode === 'quiz') {
+      if (!kqState.currentQ) nextKridantaQuestion();
+      renderKridantaMasteryGrid();
     }
+    try { history.replaceState(null, '', '#' + mode); } catch (_) {}
   }
+
+  // =========================================================================
+  // 5B. TAB 1 (VISUAL 6-FAMILY MAP & COLLAPSIBLE 30-PRATYAYA STUDIO)
+  // =========================================================================
+  const stState = {
+    famFilter: 'all',
+    lgFilter: 'all',
+    query: '',
+    openFams: new Set(['ongoing', 'past', 'avyaya']),
+    activeSlot: VIBHAKTI_BLUEPRINT[0].id,
+    activeIt: IT_DECODER[0].id,
+  };
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function openPratyayaInLab(prId) {
+    state.selectedPrId = prId;
+    state.karaka = 'all';
+    state.search = '';
+    document.getElementById('pr-search').value = '';
+    syncKarakaPills();
+    setPageMode('explorer');
+    renderList();
+    renderDetail();
+    document.getElementById('detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderPrEqGraph(prId) {
+    const eq = PR_EQ[prId];
+    if (!eq) return '';
+    const outCls = eq.output.lg === 'avy' ? 'n-avy' : (eq.output.lg === 'fixed' ? 'n-fix' : 'n-out');
+    return (
+      '<div class="keq-graph" aria-label="Kṛdanta Transformation Equation">' +
+        '<div class="keq-node n-in">' +
+          '<span class="keq-tag">' + escHtml(eq.input.tag) + '</span>' +
+          '<strong class="keq-sa">' + escHtml(eq.input.sa) + '</strong>' +
+          '<span class="keq-sub">' + escHtml(eq.input.sub) + '</span>' +
+        '</div>' +
+        '<div class="keq-op">+</div>' +
+        '<div class="keq-node n-pr">' +
+          '<span class="keq-tag">' + escHtml(eq.suffix.tag) + '</span>' +
+          '<strong class="keq-sa">' + escHtml(eq.suffix.sa) + '</strong>' +
+          '<span class="keq-sub">' + escHtml(eq.suffix.sub) + '</span>' +
+        '</div>' +
+        '<div class="keq-bottom-row">' +
+          '<div class="keq-node ' + outCls + '">' +
+            '<span class="keq-tag">' + escHtml(eq.output.tag) + '</span>' +
+            '<strong class="keq-sa">' + escHtml(eq.output.sa) + '</strong>' +
+            '<span class="keq-sub">' + escHtml(eq.output.sub) + '</span>' +
+          '</div>' +
+          '<div class="keq-op">⇒</div>' +
+          '<div class="keq-node n-syn">' +
+            '<span class="keq-tag">' + escHtml(eq.syntax.tag) + '</span>' +
+            '<strong class="keq-sa">' + escHtml(eq.syntax.sa) + '</strong>' +
+            '<span class="keq-sub">' + escHtml(eq.syntax.sub) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderFamilyMap() {
+    const grid = document.getElementById('fam-map-grid');
+    if (!grid) return;
+    const byId = new Map(PRATYAYAS.map(p => [p.id, p]));
+    grid.innerHTML = KRIDANTA_FAMILIES.map(f => {
+      const active = stState.famFilter === f.id;
+      return (
+        '<button type="button" class="fam-node' + (active ? ' active' : '') + '" data-fam-pick="' + f.id + '" style="--fn-col:' + f.color + '; --fn-bg:' + f.bg + ';">' +
+          '<div class="fam-head">' +
+            '<div>' +
+              '<div class="fam-sa">' + f.icon + ' ' + escHtml(f.sa) + '</div>' +
+              '<div class="fam-en">' + escHtml(f.en) + '</div>' +
+            '</div>' +
+            '<span class="tag" style="background:' + f.bg + '; color:' + f.color + '; border-color:' + f.color + '; font-size:10.5px;">' + f.ids.length + '</span>' +
+          '</div>' +
+          '<div style="font-size:11.8px; color:#4A4239; line-height:1.38;">' + escHtml(f.hook) + '</div>' +
+          '<div class="fam-pills">' +
+            f.ids.map(id => {
+              const p = byId.get(id);
+              return p ? '<span class="fam-mini-chip">' + escHtml(p.name) + '</span>' : '';
+            }).join('') +
+          '</div>' +
+        '</button>'
+      );
+    }).join('');
+
+    document.getElementById('btn-fam-all').classList.toggle('active', stState.famFilter === 'all');
+    grid.querySelectorAll('[data-fam-pick]').forEach(b => b.addEventListener('click', () => {
+      const fid = b.getAttribute('data-fam-pick');
+      stState.famFilter = stState.famFilter === fid ? 'all' : fid;
+      if (stState.famFilter !== 'all') stState.openFams.add(stState.famFilter);
+      renderFamilyMap();
+      renderStudioFamilies();
+      document.getElementById('studio-families-stream').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+  }
+
+  function renderStudioMatrix() {
+    const wrap = document.getElementById('studio-matrix-wrap');
+    if (!wrap) return;
+    const cols = [
+      { key: 'karta', sa: 'कर्तृ ★ (Agent)' },
+      { key: 'karma', sa: 'कर्म ★ (Object)' },
+      { key: 'bhava', sa: 'भाव ★ (Action / अव्यय)' },
+      { key: 'other', sa: 'करण / अधिकरण ★' },
+    ];
+    const rowOrder = ['present', 'past', 'future', 'samanya'];
+    let html = '<table class="cs-matrix"><thead><tr><th>कालः (Tense)</th>' +
+      cols.map(c => '<th>' + c.sa + '</th>').join('') +
+      '</tr></thead><tbody>' +
+      rowOrder.map(rk => {
+        const tm = TENSE_META[rk];
+        return '<tr><td class="tense-col"><span class="cs-tense ' + tm.cls + '">' + tm.sa + '</span><div style="font-size:11px; color:var(--ink-muted); margin-top:3px;">' + tm.en + '</div></td>' +
+          cols.map(col => {
+            const matching = PRATYAYAS.filter(p => CHEATSHEET_META[p.id] && CHEATSHEET_META[p.id].tense === rk && CHEATSHEET_META[p.id].cols.includes(col.key));
+            if (!matching.length) return '<td style="color:#B5AC9E; font-size:12px;">—</td>';
+            return '<td><div class="mx-chips">' + matching.map(p => {
+              const cm = CHEATSHEET_META[p.id];
+              const cls = cm.lgType === 'avy' ? 'is-avy' : (cm.lgType === 'fixed' ? 'is-fixed' : 'is-3lg');
+              return '<button type="button" class="mx-chip ' + cls + '" data-stmx-pr="' + p.id + '" title="' + escHtml(cm.meaning) + '">' +
+                '<span class="dev">' + escHtml(p.name) + '</span>' +
+                '<span class="mx-end">' + escHtml(cm.endShort) + '</span>' +
+              '</button>';
+            }).join('') + '</div></td>';
+          }).join('') + '</tr>';
+      }).join('') + '</tbody></table>';
+    wrap.innerHTML = html;
+    wrap.querySelectorAll('[data-stmx-pr]').forEach(btn => btn.addEventListener('click', () => {
+      const pid = btn.getAttribute('data-stmx-pr');
+      const fam = getFamilyForPratyaya(pid);
+      stState.famFilter = 'all';
+      stState.lgFilter = 'all';
+      stState.query = '';
+      document.getElementById('studio-search').value = '';
+      stState.openFams.add(fam.id);
+      renderFamilyMap();
+      renderStudioFamilies();
+      const card = document.getElementById('k-card-' + pid);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }));
+  }
+
+  function renderStudioFamilies() {
+    const el = document.getElementById('studio-families-stream');
+    if (!el) return;
+    const byId = new Map(PRATYAYAS.map(p => [p.id, p]));
+    const q = stState.query.trim().toLowerCase();
+    const forceOpen = Boolean(q) || stState.famFilter !== 'all' || stState.lgFilter !== 'all';
+
+    const sections = KRIDANTA_FAMILIES.map(f => {
+      if (stState.famFilter !== 'all' && f.id !== stState.famFilter) return null;
+      const items = f.ids.map(id => byId.get(id)).filter(p => {
+        if (!p) return false;
+        const cm = CHEATSHEET_META[p.id];
+        const eq = PR_EQ[p.id];
+        if (stState.lgFilter !== 'all' && cm && cm.lgType !== stState.lgFilter) return false;
+        if (q) {
+          const hay = [
+            p.name, p.rom, p.added, p.brief, p.vrtti,
+            cm?.meaning, cm?.cue, cm?.mnem, cm?.ex,
+            eq?.sutra, eq?.sutraSa, eq?.trap,
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (!items.length) return null;
+      return { f, items };
+    }).filter(Boolean);
+
+    if (!sections.length) {
+      el.innerHTML = '<div style="padding:14px; text-align:center; color:var(--ink-muted); font-size:13px;">No pratyayas match your filter. Clear search or switch Liṅga filter above.</div>';
+      return;
+    }
+
+    el.innerHTML = sections.map(({ f, items }) => {
+      const isOpen = forceOpen || stState.openFams.has(f.id);
+      return (
+        '<details class="k-acc" data-kfam="' + f.id + '" style="--acc-col:' + f.color + ';"' + (isOpen ? ' open' : '') + '>' +
+          '<summary>' +
+            '<div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">' +
+              '<span class="k-acc-chev">▸</span>' +
+              '<strong style="font-size:14px; color:var(--accent-dark);">' + f.icon + ' ' + escHtml(f.order + '. ' + f.sa + ' · ' + f.en) + '</strong>' +
+              '<span class="tag" style="background:' + f.bg + '; color:' + f.color + '; border-color:' + f.color + '; font-size:11px;">' + items.length + ' Pratyaya' + (items.length > 1 ? 's' : '') + '</span>' +
+              '<span class="tag accent" style="font-size:11px;">' + escHtml(f.tag) + '</span>' +
+            '</div>' +
+            '<div class="fam-pills">' +
+              items.map(p => '<span class="fam-mini-chip">' + escHtml(p.name) + '</span>').join('') +
+            '</div>' +
+          '</summary>' +
+          '<div class="k-acc-body"><div class="k-cards-grid">' +
+            items.map(p => {
+              const cm = CHEATSHEET_META[p.id];
+              const eq = PR_EQ[p.id];
+              const exList = (cm?.ex || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4);
+              return (
+                '<article class="k-card" id="k-card-' + p.id + '" style="--kc-col:' + f.color + ';">' +
+                  '<div class="k-card-head">' +
+                    '<div>' +
+                      '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                        renderAnatomy(p.parts, 'an-lg') +
+                      '</div>' +
+                      '<div style="font-size:12px; font-weight:700; color:var(--ink-muted); margin-top:2px;">' + escHtml(cm?.meaning || p.brief) + '</div>' +
+                    '</div>' +
+                    (eq ? '<a class="k-sutra-link" href="../ashtadhyayi/?sutra=' + encodeURIComponent(eq.sutra) + '" target="_blank" rel="noopener">' + escHtml(eq.sutra) + ' ↗</a>' : '') +
+                  '</div>' +
+
+                  renderPrEqGraph(p.id) +
+
+                  '<div class="k-spot-box"><strong>🔎 Spot it:</strong> <span class="dev" style="font-size:15px; font-weight:700; color:var(--accent-dark);">' + escHtml(cm?.cue || p.added) + '</span> &nbsp;•&nbsp; <span class="dev" style="font-size:13.5px; color:var(--ink-muted);">' + escHtml(p.vrtti || '') + '</span></div>' +
+                  '<div class="k-mnem-box"><strong>🧠 Memory Hook:</strong> ' + (cm?.mnem || escHtml(p.brief)) + '</div>' +
+                  (eq?.trap ? '<div class="k-trap-box"><strong>⚠ Watch Out:</strong> ' + escHtml(eq.trap) + '</div>' : '') +
+
+                  '<div class="k-ex-chips">' +
+                    exList.map(ex =>
+                      '<button type="button" class="k-ex-chip" data-open-lab="' + p.id + '" title="Click to inflect ' + escHtml(p.name) + ' across 2,229 roots in Vidyut Lab">' + escHtml(ex) + '</button>'
+                    ).join('') +
+                  '</div>' +
+
+                  '<div style="margin-top:auto; padding-top:6px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">' +
+                    '<button type="button" class="kpill" data-open-lab="' + p.id + '">🧪 Vidyut Lab →</button>' +
+                    '<button type="button" class="kpill active" data-practice-pr="' + p.id + '">🎯 Practice ' + escHtml(p.name) + ' →</button>' +
+                  '</div>' +
+                '</article>'
+              );
+            }).join('') +
+          '</div></div>' +
+        '</details>'
+      );
+    }).join('');
+
+    el.querySelectorAll('details[data-kfam]').forEach(det => det.addEventListener('toggle', () => {
+      const fid = det.getAttribute('data-kfam');
+      if (det.open) stState.openFams.add(fid);
+      else stState.openFams.delete(fid);
+    }));
+    el.querySelectorAll('[data-open-lab]').forEach(b => b.addEventListener('click', () => {
+      openPratyayaInLab(b.getAttribute('data-open-lab'));
+    }));
+    el.querySelectorAll('[data-practice-pr]').forEach(b => b.addEventListener('click', () => {
+      kqState.scope = b.getAttribute('data-practice-pr');
+      setPageMode('quiz');
+      renderKridantaScopeRow();
+      nextKridantaQuestion();
+    }));
+  }
+
+  // =========================================================================
+  // 5C. TAB 3 INTERACTIVE BLUEPRINT (1-HOT SLOT FLOW + इत् DECODER)
+  // =========================================================================
+  function renderBlueprintSlots() {
+    const pills = document.getElementById('bp-slot-pills');
+    const stage = document.getElementById('bp-slot-stage');
+    if (!pills || !stage) return;
+
+    pills.innerHTML = VIBHAKTI_BLUEPRINT.map(s =>
+      '<button type="button" class="kpill' + (s.id === stState.activeSlot ? ' active' : '') + '" data-bp-slot="' + s.id + '">' + escHtml(s.badge) + '</button>'
+    ).join('');
+    pills.querySelectorAll('[data-bp-slot]').forEach(b => b.addEventListener('click', () => {
+      stState.activeSlot = b.getAttribute('data-bp-slot');
+      renderBlueprintSlots();
+    }));
+
+    const cur = VIBHAKTI_BLUEPRINT.find(s => s.id === stState.activeSlot) || VIBHAKTI_BLUEPRINT[0];
+    stage.innerHTML =
+      '<div class="bp-flow-card" style="--bp-col:' + cur.color + ';">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+          '<div>' +
+            '<strong style="font-size:15px; color:' + cur.color + ';">' + escHtml(cur.title) + '</strong>' +
+            '<div class="mono" style="font-size:11.5px; color:var(--ink-muted); margin-top:2px;">1-Hot Vector: <strong>' + escHtml(cur.vec) + '</strong> • ' + escHtml(cur.sutras) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bp-arrows-grid">' +
+          '<div class="bp-arrow-box" style="--ba-col:#15803D;">' +
+            '<span style="font-size:10.5px; font-weight:800; text-transform:uppercase; color:#15803D;">कर्ता (Agent) →</span>' +
+            '<strong class="dev" style="font-size:15px;">' + escHtml(cur.kartaVib) + '</strong>' +
+          '</div>' +
+          '<div class="bp-arrow-box" style="--ba-col:#1D4ED8;">' +
+            '<span style="font-size:10.5px; font-weight:800; text-transform:uppercase; color:#1D4ED8;">कर्म (Object) →</span>' +
+            '<strong class="dev" style="font-size:15px;">' + escHtml(cur.karmaVib) + '</strong>' +
+          '</div>' +
+          '<div class="bp-arrow-box" style="--ba-col:#6D28D9;">' +
+            '<span style="font-size:10.5px; font-weight:800; text-transform:uppercase; color:#6D28D9;">समानाधिकरणम् (Agreement?) →</span>' +
+            '<strong style="font-size:13px;">' + escHtml(cur.samanadhikaranam) + '</strong>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px;">' +
+          cur.examples.map(ex =>
+            '<div style="background:#FFF; border:1px solid var(--border); border-radius:9px; padding:7px 10px;">' +
+              '<div class="dev" style="font-size:16.5px; font-weight:700; color:var(--ink);">' + escHtml(ex.sa) + '</div>' +
+              '<div style="font-size:11.8px; color:var(--ink-muted);">' + escHtml(ex.en) + '</div>' +
+            '</div>'
+          ).join('') +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderItDecoder() {
+    const pills = document.getElementById('it-dec-pills');
+    const stage = document.getElementById('it-dec-stage');
+    if (!pills || !stage) return;
+    const byId = new Map(PRATYAYAS.map(p => [p.id, p]));
+
+    pills.innerHTML = IT_DECODER.map(item =>
+      '<button type="button" class="kpill' + (item.id === stState.activeIt ? ' active' : '') + '" data-it-pick="' + item.id + '"><span class="dev" style="font-size:15px;">' + escHtml(item.ch) + '</span></button>'
+    ).join('');
+    pills.querySelectorAll('[data-it-pick]').forEach(b => b.addEventListener('click', () => {
+      stState.activeIt = b.getAttribute('data-it-pick');
+      renderItDecoder();
+    }));
+
+    const cur = IT_DECODER.find(x => x.id === stState.activeIt) || IT_DECODER[0];
+    stage.innerHTML =
+      '<div class="it-dec-card" style="--it-col:' + cur.color + '; --it-bg:' + cur.bg + ';">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+          '<strong style="font-size:15.5px; color:' + cur.color + ';"><span class="dev" style="font-size:19px;">' + escHtml(cur.ch) + '</span> — ' + escHtml(cur.title) + '</strong>' +
+          '<span class="tag blue">' + escHtml(cur.sutra) + '</span>' +
+        '</div>' +
+        '<div style="font-size:13px; color:#2C2620;">' + escHtml(cur.desc) + '</div>' +
+        '<div style="display:flex; flex-wrap:wrap; gap:6px;">' +
+          cur.examples.map(e => '<span style="background:#FFF; border:1px solid var(--border-strong); border-radius:7px; padding:3px 9px; font-family:var(--dev); font-size:15px; font-weight:700;">' + escHtml(e) + '</span>').join('') +
+        '</div>' +
+        '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-top:4px; border-top:1px dashed var(--border-strong);">' +
+          '<span style="font-size:11.5px; font-weight:800; color:var(--ink-muted);">Pratyayas with this marker (click to test in Vidyut):</span>' +
+          cur.prIds.map(pid => {
+            const p = byId.get(pid);
+            return p ? '<button type="button" class="k-ex-chip" data-it-open="' + pid + '">' + escHtml(p.name) + ' (' + escHtml(p.added) + ')</button>' : '';
+          }).join('') +
+        '</div>' +
+      '</div>';
+
+    stage.querySelectorAll('[data-it-open]').forEach(b => b.addEventListener('click', () => {
+      openPratyayaInLab(b.getAttribute('data-it-open'));
+    }));
+  }
+
+  // =========================================================================
+  // 5D. TAB 4: ADAPTIVE 6-MODE KṚDANTA QUIZ & 30-PRATYAYA MASTERY TRACKER
+  // =========================================================================
+  const KQ_STORAGE_KEY = 'samskrit_kridanta_mastery_v1';
+  function loadKqMastery() {
+    try {
+      const raw = localStorage.getItem(KQ_STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return { streak: 0, bestStreak: 0, totalCorrect: 0, totalAttempts: 0, byPr: {} };
+  }
+  function saveKqMastery(m) {
+    try { localStorage.setItem(KQ_STORAGE_KEY, JSON.stringify(m)); } catch (_) {}
+  }
+
+  const kqState = {
+    mode: 'mixed',
+    scope: 'all', // 'all' | 'weak' | familyId | pratyayaId
+    answerStyle: 'mcq', // 'mcq' | 'type'
+    currentQ: null,
+    answered: false,
+    lastWasCorrect: false,
+    lastChosenText: '',
+    lastWhyWrong: '',
+    recentKeys: [],
+    mastery: loadKqMastery(),
+  };
+
+  function getWeakPratyayaIds() {
+    const m = kqState.mastery.byPr;
+    const scored = PRATYAYAS.map(p => {
+      const s = m[p.id] || { correct: 0, attempts: 0 };
+      const acc = s.attempts ? (s.correct / s.attempts) : 0.45;
+      return { id: p.id, acc, attempts: s.attempts };
+    }).sort((a, b) => a.acc - b.acc || a.attempts - b.attempts);
+    return scored.slice(0, 6).map(x => x.id);
+  }
+
+  function renderKridantaScopeRow() {
+    const el = document.getElementById('kq-scope-row');
+    if (!el) return;
+    const activePr = PRATYAYAS.find(p => p.id === kqState.scope);
+    el.innerHTML =
+      '<strong style="font-size:12px; color:var(--ink-muted); min-width:86px;">Scope:</strong>' +
+      '<button type="button" class="kpill' + (kqState.scope === 'all' ? ' active' : '') + '" data-kqscope="all">All 30</button>' +
+      KRIDANTA_FAMILIES.map(f =>
+        '<button type="button" class="kpill' + (kqState.scope === f.id ? ' active' : '') + '" data-kqscope="' + f.id + '">' + f.icon + ' ' + escHtml(f.en.split('(')[0].trim()) + '</button>'
+      ).join('') +
+      (kqState.scope === 'weak' ? '<span class="tag amber">🔥 Weak Pratyayas</span>' : '') +
+      (activePr ? '<span class="tag purple">🎯 Focused: ' + escHtml(activePr.name) + '</span>' : '');
+
+    el.querySelectorAll('[data-kqscope]').forEach(b => b.addEventListener('click', () => {
+      kqState.scope = b.getAttribute('data-kqscope');
+      renderKridantaScopeRow();
+      nextKridantaQuestion();
+    }));
+  }
+
+  function renderKridantaStatsBar() {
+    const el = document.getElementById('kq-stats-pills');
+    if (!el) return;
+    const m = kqState.mastery;
+    const pct = m.totalAttempts ? Math.round((m.totalCorrect / m.totalAttempts) * 100) : 0;
+    const mastered = PRATYAYAS.filter(p => {
+      const s = m.byPr[p.id];
+      return s && s.attempts >= 2 && (s.correct / s.attempts) >= 0.8;
+    }).length;
+    el.innerHTML =
+      '<span class="tag green">✓ ' + m.totalCorrect + '/' + m.totalAttempts + ' (' + pct + '%)</span>' +
+      '<span class="tag amber">🔥 Streak: ' + m.streak + ' (Best: ' + m.bestStreak + ')</span>' +
+      '<span class="tag purple">🏆 Mastered: ' + mastered + ' / ' + PRATYAYAS.length + '</span>';
+  }
+
+  function renderKridantaMasteryGrid() {
+    const el = document.getElementById('kq-mastery-grid');
+    if (!el) return;
+    el.innerHTML = PRATYAYAS.map(p => {
+      const s = kqState.mastery.byPr[p.id] || { correct: 0, attempts: 0 };
+      const pct = s.attempts ? Math.round((s.correct / s.attempts) * 100) : 0;
+      const col = s.attempts === 0 ? '#94A3B8' : (pct >= 80 ? '#15803D' : (pct >= 50 ? '#B45309' : '#9F1C14'));
+      const lbl = s.attempts === 0 ? 'New' : (pct >= 80 && s.attempts >= 2 ? '★ Mastered' : pct + '%');
+      return (
+        '<button type="button" class="q-m-cell" data-km-pr="' + p.id + '" title="Click to drill ' + escHtml(p.name) + '">' +
+          '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:4px;">' +
+            '<strong class="dev" style="font-size:17px;">' + escHtml(p.name) + '</strong>' +
+            '<span style="font-size:10.5px; font-weight:800; color:' + col + ';">' + escHtml(lbl) + '</span>' +
+          '</div>' +
+          '<div style="font-size:11px; color:var(--ink-muted);">' + escHtml(CHEATSHEET_META[p.id]?.endShort || p.added) + ' • ' + s.correct + '/' + s.attempts + '</div>' +
+          '<div class="q-m-bar-bg"><div class="q-m-bar-fill" style="width:' + pct + '%; background:' + col + ';"></div></div>' +
+        '</button>'
+      );
+    }).join('');
+    el.querySelectorAll('[data-km-pr]').forEach(b => b.addEventListener('click', () => {
+      kqState.scope = b.getAttribute('data-km-pr');
+      renderKridantaScopeRow();
+      nextKridantaQuestion();
+    }));
+  }
+
+  function recordKqResult(prId, isOk) {
+    const m = kqState.mastery;
+    m.totalAttempts += 1;
+    if (isOk) {
+      m.totalCorrect += 1;
+      m.streak += 1;
+      if (m.streak > m.bestStreak) m.bestStreak = m.streak;
+    } else {
+      m.streak = 0;
+    }
+    if (!m.byPr[prId]) m.byPr[prId] = { correct: 0, attempts: 0 };
+    m.byPr[prId].attempts += 1;
+    if (isOk) m.byPr[prId].correct += 1;
+    saveKqMastery(m);
+    renderKridantaStatsBar();
+    renderKridantaMasteryGrid();
+  }
+
+  function nextKridantaQuestion() {
+    const scope = kqState.scope === 'weak' ? getWeakPratyayaIds() : kqState.scope;
+    const q = generateKridantaQuizQuestion({
+      pratyayas: PRATYAYAS,
+      cheatsheetMeta: CHEATSHEET_META,
+      mode: kqState.mode,
+      scope,
+      recentKeys: kqState.recentKeys,
+    });
+    kqState.currentQ = q;
+    kqState.answered = false;
+    kqState.lastWasCorrect = false;
+    kqState.lastChosenText = '';
+    kqState.lastWhyWrong = '';
+    kqState.recentKeys.push(q.key);
+    if (kqState.recentKeys.length > 16) kqState.recentKeys.shift();
+    renderKridantaStatsBar();
+    renderKridantaQuizCard();
+  }
+
+  function submitKqChoice(opt) {
+    if (kqState.answered || !kqState.currentQ) return;
+    kqState.answered = true;
+    kqState.lastWasCorrect = !!opt.isCorrect;
+    kqState.lastChosenText = opt.text;
+    kqState.lastWhyWrong = opt.whyWrong || '';
+    recordKqResult(kqState.currentQ.prId, kqState.lastWasCorrect);
+    renderKridantaQuizCard();
+  }
+
+  function submitKqTyped(rawVal) {
+    if (kqState.answered || !kqState.currentQ || !rawVal.trim()) return;
+    const q = kqState.currentQ;
+    const normUser = normalizeKrdInput(rawVal);
+    const accepted = (q.acceptedAnswers || [q.correctAnswer]).map(a => normalizeKrdInput(a));
+    const isOk = accepted.some(a => a === normUser || a.replace(/म्/g, 'ं') === normUser.replace(/म्/g, 'ं'));
+    kqState.answered = true;
+    kqState.lastWasCorrect = isOk;
+    kqState.lastChosenText = normUser;
+    kqState.lastWhyWrong = isOk ? '' : 'Your answer "' + normUser + '" differs from "' + q.correctAnswer + '".';
+    recordKqResult(q.prId, isOk);
+    renderKridantaQuizCard();
+  }
+
+  function renderKridantaQuizCard() {
+    const el = document.getElementById('kq-card');
+    const q = kqState.currentQ;
+    if (!el || !q) return;
+
+    let promptHTML = '';
+    if (q.mode === 'sentence' && q.sentence) {
+      const hl = escHtml(q.sentence).replace(/\[([^\]]+)\]/g, '<span class="q-hl-bracket">$1</span>');
+      promptHTML =
+        '<div class="q-prompt-big">' + hl + '</div>' +
+        '<div style="text-align:center; font-size:13px; color:var(--ink-muted);"><em>“' + escHtml(q.sentenceEn) + '”</em></div>';
+    } else if (q.mode === 'vibhakti') {
+      promptHTML =
+        '<div style="font-family:var(--dev), var(--ui); font-size:18.5px; font-weight:700; color:var(--ink); text-align:center; line-height:1.45; padding:6px;">' + escHtml(q.promptBig) + '</div>' +
+        '<div style="text-align:center; font-size:12.5px; color:var(--ink-muted);">' + escHtml(q.promptSub) + '</div>';
+    } else {
+      promptHTML =
+        '<div class="q-prompt-big">' + escHtml(q.promptBig) + '</div>' +
+        '<div style="text-align:center; font-size:12.5px; color:var(--ink-muted);">' + escHtml(q.promptSub) + '</div>';
+    }
+
+    let answerHTML = '';
+    if (kqState.answerStyle === 'type' && q.canType) {
+      answerHTML =
+        '<div class="q-type-row">' +
+          '<input id="kq-type-in" class="q-type-in" type="text" placeholder="Type Devanagari or Roman (e.g. kartavyam, pathitavan)..."' + (kqState.answered ? ' disabled value="' + escHtml(kqState.lastChosenText) + '"' : '') + '>' +
+          '<button type="button" class="mode-btn active" id="btn-kq-submit"' + (kqState.answered ? ' disabled' : '') + '>Check Answer</button>' +
+        '</div>';
+    } else {
+      const keys = ['A', 'B', 'C', 'D'];
+      answerHTML =
+        '<div class="q-mcq-grid">' +
+          q.options.map((opt, idx) => {
+            let cls = '';
+            if (kqState.answered) {
+              if (opt.isCorrect) cls = ' correct';
+              else if (opt.text === kqState.lastChosenText) cls = ' wrong';
+            }
+            return '<button type="button" class="q-mcq-btn' + cls + '" data-kq-opt="' + idx + '"' + (kqState.answered ? ' disabled' : '') + '>' +
+              '<span class="q-mcq-key">' + keys[idx] + '</span>' +
+              '<span>' + escHtml(opt.text) + '</span>' +
+            '</button>';
+          }).join('') +
+        '</div>';
+    }
+
+    let fbHTML = '';
+    if (kqState.answered) {
+      fbHTML =
+        '<div class="q-fb ' + (kqState.lastWasCorrect ? 'ok' : 'bad') + '">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+            '<strong style="font-size:15px;">' + (kqState.lastWasCorrect ? '✅ Correct!' : '❌ Not quite — Correct Answer: ' + escHtml(q.correctAnswer)) + '</strong>' +
+            renderAnatomy(q.pr.parts, 'an-sm') +
+          '</div>' +
+          (kqState.lastWhyWrong && !kqState.lastWasCorrect ? '<div><strong>Why:</strong> ' + escHtml(kqState.lastWhyWrong) + '</div>' : '') +
+          '<div><strong>Rule:</strong> ' + escHtml(q.explanation) + '</div>' +
+          '<div><strong>🧠 Memory Hook:</strong> ' + q.mnemonic + '</div>' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">' +
+            '<button type="button" class="kpill active" id="btn-kq-fb-next">Next Question (Enter) →</button>' +
+            '<button type="button" class="kpill" id="btn-kq-fb-lab">🧪 Open ' + escHtml(q.pr.name) + ' in Vidyut Lab</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    el.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">' +
+        '<strong style="font-size:14px; color:var(--accent-dark);">' + escHtml(q.promptTitle) + '</strong>' +
+        '<span class="tag purple">' + (kqState.answered ? escHtml(q.pr.name + ' · ' + (PR_EQ[q.prId]?.sutra || '')) : 'Solve to reveal pratyaya & sūtra') + '</span>' +
+      '</div>' +
+      promptHTML +
+      answerHTML +
+      fbHTML;
+
+    el.querySelectorAll('[data-kq-opt]').forEach(b => b.addEventListener('click', () => {
+      submitKqChoice(q.options[Number(b.getAttribute('data-kq-opt'))]);
+    }));
+    const tInp = el.querySelector('#kq-type-in');
+    if (tInp && !kqState.answered) {
+      tInp.focus();
+      tInp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          submitKqTyped(tInp.value);
+        }
+      });
+      el.querySelector('#btn-kq-submit')?.addEventListener('click', () => submitKqTyped(tInp.value));
+    }
+    el.querySelector('#btn-kq-fb-next')?.addEventListener('click', nextKridantaQuestion);
+    el.querySelector('#btn-kq-fb-lab')?.addEventListener('click', () => openPratyayaInLab(q.prId));
+  }
+
+  // Bind Tab 1 + Tab 4 controls & keyboard shortcuts
+  document.getElementById('mode-studio').addEventListener('click', () => setPageMode('studio'));
+  document.getElementById('mode-quiz').addEventListener('click', () => setPageMode('quiz'));
+  document.getElementById('btn-fam-all').addEventListener('click', () => {
+    stState.famFilter = 'all';
+    renderFamilyMap();
+    renderStudioFamilies();
+  });
+  document.getElementById('btn-k-expand-all').addEventListener('click', () => {
+    KRIDANTA_FAMILIES.forEach(f => stState.openFams.add(f.id));
+    renderStudioFamilies();
+  });
+  document.getElementById('btn-k-collapse-all').addEventListener('click', () => {
+    stState.openFams.clear();
+    stState.famFilter = 'all';
+    renderFamilyMap();
+    renderStudioFamilies();
+  });
+  document.querySelectorAll('[data-st-lg]').forEach(b => b.addEventListener('click', () => {
+    stState.lgFilter = b.getAttribute('data-st-lg');
+    document.querySelectorAll('[data-st-lg]').forEach(x => x.classList.toggle('active', x === b));
+    renderStudioFamilies();
+  }));
+  document.getElementById('studio-search').addEventListener('input', e => {
+    stState.query = e.target.value;
+    renderStudioFamilies();
+  });
+
+  document.querySelectorAll('[data-kqmode]').forEach(b => b.addEventListener('click', () => {
+    kqState.mode = b.getAttribute('data-kqmode');
+    document.querySelectorAll('[data-kqmode]').forEach(x => x.classList.toggle('active', x === b));
+    nextKridantaQuestion();
+  }));
+  document.getElementById('kq-style-mcq').addEventListener('click', () => {
+    kqState.answerStyle = 'mcq';
+    document.getElementById('kq-style-mcq').classList.add('active');
+    document.getElementById('kq-style-type').classList.remove('active');
+    renderKridantaQuizCard();
+  });
+  document.getElementById('kq-style-type').addEventListener('click', () => {
+    kqState.answerStyle = 'type';
+    document.getElementById('kq-style-type').classList.add('active');
+    document.getElementById('kq-style-mcq').classList.remove('active');
+    renderKridantaQuizCard();
+  });
+  document.getElementById('btn-kq-next').addEventListener('click', nextKridantaQuestion);
+  document.getElementById('btn-kq-weak').addEventListener('click', () => {
+    kqState.scope = 'weak';
+    renderKridantaScopeRow();
+    nextKridantaQuestion();
+  });
+  document.getElementById('btn-kq-reset').addEventListener('click', () => {
+    kqState.mastery = { streak: 0, bestStreak: 0, totalCorrect: 0, totalAttempts: 0, byPr: {} };
+    saveKqMastery(kqState.mastery);
+    renderKridantaStatsBar();
+    renderKridantaMasteryGrid();
+  });
+
+  window.addEventListener('keydown', e => {
+    if (csState.mode !== 'quiz') return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (!kqState.answered && kqState.currentQ && (kqState.answerStyle === 'mcq' || !kqState.currentQ.canType)) {
+      const idx = ['a', 'b', 'c', 'd'].indexOf(e.key.toLowerCase());
+      if (idx >= 0 && kqState.currentQ.options[idx]) {
+        e.preventDefault();
+        submitKqChoice(kqState.currentQ.options[idx]);
+      }
+    } else if (kqState.answered && e.key === 'Enter') {
+      e.preventDefault();
+      nextKridantaQuestion();
+    }
+  });
 
   function renderCheatsheetMatrix() {
     const wrap = document.getElementById('cs-matrix-wrap');
@@ -3703,7 +4948,7 @@ import { PaniniEngine, slp1ToDeva } from '../panini/engine.js?v=20261230a';
       return (
         '<tr id="cs-row-' + p.id + '" class="' + (csState.highlightId === p.id ? 'cs-hl' : '') + '">' +
           '<td>' +
-            '<div>' + renderAnnotated(p.parts, 'sm') + '</div>' +
+            '<div>' + renderAnatomy(p.parts, 'an-sm') + '</div>' +
             '<div style="font-size:11.5px; color:var(--green); font-weight:700; margin-top:2px;">Adds: <span class="dev" style="font-size:14px;">' + p.added + '</span></div>' +
             '<button type="button" class="cs-try-btn" data-cs-open="' + p.id + '">⚡ Try in Vidyut →</button>' +
           '</td>' +
@@ -3770,12 +5015,18 @@ import { PaniniEngine, slp1ToDeva } from '../panini/engine.js?v=20261230a';
   });
 
   // Render immediately with instant curated data (0ms first paint!)
+  renderFamilyMap();
+  renderStudioMatrix();
+  renderStudioFamilies();
+  renderKridantaScopeRow();
+  renderKridantaStatsBar();
   renderList();
   renderDetail();
-  if (csState.mode === 'cheatsheet') setPageMode('cheatsheet');
+  setPageMode(csState.mode);
 
   // Staged Safari-safe boot (uses persistent Cache Storage from panini/engine.js!)
   const badge = document.getElementById('engine-badge');
+  const topPill = document.getElementById('studio-engine-pill');
   (async () => {
     try {
       await PaniniEngine.loadWasm();
@@ -3787,7 +5038,9 @@ import { PaniniEngine, slp1ToDeva } from '../panini/engine.js?v=20261230a';
       badge.classList.remove('loading');
       const cs = PaniniEngine.cacheStats;
       const cacheTag = cs.hits > 0 ? ' • ⚡ Local Cache' : (cs.persistent ? ' • 💾 Cached' : '');
-      badge.textContent = '✓ Vidyut WASM • ' + PaniniEngine.dhatus.length.toLocaleString() + ' धातवः • 40,913 Forms' + cacheTag;
+      const statusTxt = '✓ Vidyut WASM • ' + PaniniEngine.dhatus.length.toLocaleString() + ' धातवः • 40,913 Forms' + cacheTag;
+      badge.textContent = statusTxt;
+      if (topPill) { topPill.classList.remove('loading'); topPill.textContent = '✓ Vidyut Ready (' + PaniniEngine.dhatus.length.toLocaleString() + ' धातवः)' + cacheTag; }
       renderDetail();
       if (revInput.value.trim()) renderReverseTrace();
       if (modal.classList.contains('open')) renderDhatuModalList();
@@ -3796,6 +5049,7 @@ import { PaniniEngine, slp1ToDeva } from '../panini/engine.js?v=20261230a';
       console.warn('Panini WASM/Kosh unavailable (offline/file:// fallback active):', err);
       badge.classList.remove('loading');
       badge.textContent = 'Built-in 33 Course Dhātus (serve over HTTP/GitHub Pages for full 2,229 WASM)';
+      if (topPill) { topPill.classList.remove('loading'); topPill.textContent = 'Built-in 33 Dhātus'; }
     }
   })();
 })();
