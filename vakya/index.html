@@ -5200,16 +5200,12 @@ import {
     samplesRow.innerHTML = '<strong>Examples:</strong> ' + SAMPLE_VAKYAS.map(s =>
       '<button type="button" class="s-chip' + (state.activeSampleId === s.id ? ' active' : '') + '" data-sid="' + s.id + '" title="' + esc(s.gloss) + '">' + esc(s.tag) + '</button>'
     ).join('');
-    samplesRow.querySelectorAll('[data-sid]').forEach(b => b.addEventListener('click', async () => {
+    samplesRow.querySelectorAll('[data-sid]').forEach(b => b.addEventListener('click', () => {
       const s = SAMPLE_VAKYAS.find(x => x.id === b.getAttribute('data-sid'));
       if (!s) return;
       state.activeSampleId = s.id;
       inputEl.value = s.text;
       renderSampleChips();
-      if (s.sslUrl) {
-        const loaded = await loadSslFromUrl(s.sslUrl);
-        if (loaded) return;
-      }
       runParse(s.text);
     }));
   }
@@ -5252,18 +5248,6 @@ import {
     renderAll();
     renderAIBar();
     return res;
-  }
-
-  async function loadSslFromUrl(url) {
-    try {
-      const resp = await fetch(url, { cache: 'no-cache' });
-      if (!resp.ok) return false;
-      const txt = await resp.text();
-      const res = applyImportedDslText(txt);
-      return !!res.ok;
-    } catch (_) {
-      return false;
-    }
   }
 
   function runParse(text, keepActiveIdx = 0) {
@@ -5583,7 +5567,6 @@ import {
             '<input type="checkbox" id="chk-dsl-slp1"' + (dslOpts.script === 'slp1' ? ' checked' : '') + '> SLP1 (ASCII)' +
           '</label>' +
           '<div style="margin-left:auto; display:flex; gap:6px; flex-wrap:wrap;">' +
-            '<button type="button" class="btn sm" id="btn-dsl-valmiki" title="Load verified Valmiki Ramayana 1.1.1 .ssl graph">📜 Valmiki 1.1 (.ssl)</button>' +
             '<button type="button" class="btn sm" id="btn-dsl-refresh" title="Regenerate .ssl from current canvas">↻ From Canvas</button>' +
             '<button type="button" class="btn sm" id="btn-dsl-copy">📋 Copy</button>' +
             '<button type="button" class="btn sm" id="btn-dsl-download">⬇ Download .ssl</button>' +
@@ -5666,16 +5649,6 @@ import {
         const btn = dslCard.querySelector('#btn-dsl-copy');
         btn.textContent = '✓ Copied!';
         setTimeout(() => { btn.textContent = '📋 Copy'; }, 1400);
-      } catch (_) {}
-    });
-
-    dslCard.querySelector('#btn-dsl-valmiki').addEventListener('click', async () => {
-      try {
-        const resp = await fetch('./samples/valmiki_1_1.ssl', { cache: 'no-cache' });
-        if (resp.ok) {
-          ta.value = await resp.text();
-          runLiveValidate();
-        }
       } catch (_) {}
     });
 
@@ -5862,16 +5835,7 @@ import {
         renderAll();
       } else {
         if (modeParam === 'create') setStudioMode('create');
-        const sslParam = (up.get('ssl') || '').trim();
-        if (sslParam) {
-          const ok = await loadSslFromUrl(sslParam);
-          if (!ok) runParse(inputEl.value);
-        } else if (SAMPLE_VAKYAS[0]?.sslUrl && state.activeSampleId === SAMPLE_VAKYAS[0].id) {
-          const ok = await loadSslFromUrl(SAMPLE_VAKYAS[0].sslUrl);
-          if (!ok) runParse(inputEl.value);
-        } else {
-          runParse(inputEl.value);
-        }
+        runParse(inputEl.value);
       }
       // Lightweight sūtra text (110 KB TSV only — skip 2.2 MB sutras_kosh.json on /vakya/ to keep Safari RAM low!)
       setTimeout(() => {
