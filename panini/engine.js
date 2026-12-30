@@ -1633,6 +1633,12 @@ class PaniniEngineImpl {
       ['ayatu', 'Lot', 'Kartari', 0, 0, true], ['ayantu', 'Lot', 'Kartari', 0, 2, true], ['aya', 'Lot', 'Kartari', 1, 0, true],
       ['ayet', 'Vidhilin', 'Kartari', 0, 0, true], ['ayeyuH', 'Vidhilin', 'Kartari', 0, 2, true],
       ['ayizyati', 'Lrt', 'Kartari', 0, 0, true],
+      // 5th/8th/9th-gana vikaranas (श्नु/उ/श्ना — अश्नुते, शृणोति, आप्नोति, शक्नोति, जानाति, गृह्णाति)
+      ['nute', 'Lat', 'Kartari', 0, 0], ['nvate', 'Lat', 'Kartari', 0, 2],
+      ['noti', 'Lat', 'Kartari', 0, 0], ['Roti', 'Lat', 'Kartari', 0, 0], ['nvanti', 'Lat', 'Kartari', 0, 2],
+      ['nAti', 'Lat', 'Kartari', 0, 0], ['RAti', 'Lat', 'Kartari', 0, 0], ['nIte', 'Lat', 'Kartari', 0, 0],
+      // 2nd-person singular Lot active (व्रज, पठ, वद, चर, गच्छ, स्मर, त्यज)
+      ['a', 'Lot', 'Kartari', 1, 0],
       ['ti', 'Lat', 'Kartari', 0, 0], ['nti', 'Lat', 'Kartari', 0, 2], ['te', 'Lat', 'Kartari', 0, 0], ['nte', 'Lat', 'Kartari', 0, 2],
       ['tAm', 'Lot', 'Kartari', 0, 0], ['ntAm', 'Lot', 'Kartari', 0, 2],
     ];
@@ -1656,8 +1662,16 @@ class PaniniEngineImpl {
 
     const splits = [{ prefix: '', prefixDeva: '', rest: norm }];
     for (const [upSlp, upDeva] of UPASARGAS) {
-      if (norm.length > upSlp.length + 3 && norm.startsWith(upSlp)) {
+      if (norm.length > upSlp.length + 2 && norm.startsWith(upSlp)) {
         splits.push({ prefix: canonPrefix(upSlp), prefixDeva: upDeva, rest: norm.slice(upSlp.length) });
+      }
+      // Savarna-Dirgha upasarga + vowel-initial root (e.g. aDi + Ite -> aDIte, prati + Ikzate -> pratIkzate, upa + Eti -> upEti)
+      if (upSlp.endsWith('i') && norm.length >= upSlp.length + 2 && norm.startsWith(upSlp.slice(0, -1) + 'I')) {
+        splits.push({ prefix: canonPrefix(upSlp), prefixDeva: upDeva, rest: 'I' + norm.slice(upSlp.length) });
+        splits.push({ prefix: canonPrefix(upSlp), prefixDeva: upDeva, rest: 'i' + norm.slice(upSlp.length) });
+      } else if (upSlp.endsWith('a') && norm.length > upSlp.length + 2 && norm.startsWith(upSlp.slice(0, -1) + 'A')) {
+        splits.push({ prefix: canonPrefix(upSlp), prefixDeva: upDeva, rest: 'a' + norm.slice(upSlp.length) });
+        splits.push({ prefix: canonPrefix(upSlp), prefixDeva: upDeva, rest: 'A' + norm.slice(upSlp.length) });
       }
     }
 
@@ -1665,9 +1679,11 @@ class PaniniEngineImpl {
     const seen = new Set();
     for (const sp of splits) {
       for (const [end, lakara, prayoga, purusha, vacana, isNic] of ENDINGS) {
-        if (sp.rest.length <= end.length + 1 || !sp.rest.endsWith(end)) continue;
+        if (sp.rest.length < end.length + 1 || !sp.rest.endsWith(end)) continue;
+        if (end.length === 1 && sp.rest.length < 3) continue;
         const rawStem = sp.rest.slice(0, -end.length).replace(/R/g, 'n');
         const stemSlps = [rawStem];
+        if (rawStem === 'I') stemSlps.push('i', 'iN', 'iR');
         if (prayoga === 'Karmani' && YAK_STEM_ALIASES[rawStem]) {
           for (const al of YAK_STEM_ALIASES[rawStem]) stemSlps.push(al);
         }
@@ -1697,9 +1713,9 @@ class PaniniEngineImpl {
           for (const d of this.dhatus) {
             const rClean = d.r.replace(/्$/, '');
             let pri = 0;
-            if (d.r === stemDeva) pri = 3;
+            if (d.r === stemDeva || d.a === stSlp) pri = 3;
             else if (rClean === sClean) pri = 2;
-            else if (d._aClean.startsWith(stLow)) pri = 1;
+            else if (stLow.length >= 2 && d._aClean.startsWith(stLow)) pri = 1;
             if (pri > 0) {
               const prev = candMap.get(d.c);
               if (!prev || pri > prev.pri) candMap.set(d.c, { d, pri: pri + (d.cm ? 0.5 : 0) });
@@ -1708,7 +1724,7 @@ class PaniniEngineImpl {
         }
         const candDhatus = [...candMap.values()]
           .sort((a, b) => b.pri - a.pri)
-          .slice(0, 8)
+          .slice(0, 14)
           .map(x => x.d);
 
         for (const d of candDhatus) {

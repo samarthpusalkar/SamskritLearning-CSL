@@ -226,6 +226,21 @@ for (const [stem, gMap] of Object.entries(PRONOUN_TABLES)) {
     });
   }
 }
+// Pāṇini 8.1.20–23 Enclitic personal pronoun alternatives (मे, ते, त्वा, नः, वः)
+for (const [form, entries] of [
+  ['मे', [{ stem: 'अस्मद्', linga: 'm', vib: 5, vac: 0 }, { stem: 'अस्मद्', linga: 'm', vib: 3, vac: 0 }]],
+  ['ते', [{ stem: 'युष्मद्', linga: 'm', vib: 5, vac: 0 }, { stem: 'युष्मद्', linga: 'm', vib: 3, vac: 0 }]],
+  ['त्वा', [{ stem: 'युष्मद्', linga: 'm', vib: 1, vac: 0 }]],
+  ['नः', [{ stem: 'अस्मद्', linga: 'm', vib: 5, vac: 2 }, { stem: 'अस्मद्', linga: 'm', vib: 3, vac: 2 }, { stem: 'अस्मद्', linga: 'm', vib: 1, vac: 2 }]],
+  ['वः', [{ stem: 'युष्मद्', linga: 'm', vib: 5, vac: 2 }, { stem: 'युष्मद्', linga: 'm', vib: 3, vac: 2 }, { stem: 'युष्मद्', linga: 'm', vib: 1, vac: 2 }]],
+]) {
+  if (!PRONOUN_REVERSE[form]) PRONOUN_REVERSE[form] = [];
+  for (const e of entries) {
+    if (!PRONOUN_REVERSE[form].some(x => x.stem === e.stem && x.linga === e.linga && x.vib === e.vib && x.vac === e.vac)) {
+      PRONOUN_REVERSE[form].push(e);
+    }
+  }
+}
 
 const AVYAYA_MAP = {
   'न': 'Negation (not)', 'हि': 'Emphatic particle (indeed / surely)', 'तु': 'Adversative (but / indeed)',
@@ -236,6 +251,9 @@ const AVYAYA_MAP = {
   'तत्र': 'There (अधिकरण)', 'कुत्र': 'Where? (अधिकरण)', 'सर्वत्र': 'Everywhere',
   'अद्य': 'Today (काल)', 'श्वः': 'Tomorrow (काल)', 'ह्यः': 'Yesterday (काल)',
   'प्रातः': 'In the morning', 'सायम्': 'In the evening', 'अधुना': 'Now', 'सदा': 'Always',
+  'कदा': 'When? (काल)', 'कदाचन': 'Ever / at any time (काल)', 'कदाचित्': 'Ever / sometimes (काल)', 'कदाचिद्': 'Ever / sometimes (काल)',
+  'क्वचित्': 'Somewhere / ever', 'क्वचन': 'Somewhere / ever', 'कुत्रचित्': 'Somewhere',
+  'कुतः': 'Whence / why?', 'कुतश्चित्': 'From somewhere', 'कथम्': 'How?', 'कथञ्चित्': 'Somehow', 'किञ्चित्': 'Somewhat / a little',
   'उच्चैः': 'Loudly (क्रियाविशेषण)', 'शनैः': 'Slowly (क्रियाविशेषण)', 'शीघ्रम्': 'Quickly (क्रियाविशेषण)',
   'सह': 'With (सहयोगे तृतीया)', 'साकम्': 'With (सहयोगे तृतीया)', 'सार्धम्': 'With (सहयोगे तृतीया)', 'समम्': 'With (सहयोगे तृतीया)',
   'विना': 'Without (विना-योग)', 'नमः': 'Salutation (चतुर्थी-योग)', 'स्वस्ति': 'Well-being (चतुर्थी-योग)', 'स्वाहा': 'Offering (चतुर्थी-योग)',
@@ -528,6 +546,13 @@ export function analyzeSubanta(surfaceDeva) {
   hyps.sort((a, b) => b.score - a.score);
 
   const hasVerifiedIndexHit = candidates.some(c => c.source === 'subanta-index' || c.source === 'samasa-tail-2.4.26');
+  // Consonant -त् / -मत् / -वत् stems in V5/1 & V6/1 (-तः -> -त्, e.g. असतः -> असत्, सतः -> सत्, महतः -> महत्, जगतः -> जगत्, भवतः -> भवत्)
+  if (!hasVerifiedIndexHit && norm.endsWith('तः') && norm.length >= 4) {
+    const atStem = norm.slice(0, -1) + '्';
+    addHyp(atStem, 'm', 105);
+    addHyp(atStem, 'n', 105);
+    hyps.sort((a, b) => b.score - a.score);
+  }
   if (PaniniEngine.vidyut) {
     let checked = 0, bestScore = hasVerifiedIndexHit ? 100 : -1;
     for (const h of hyps) {
@@ -655,7 +680,8 @@ export function analyzeSubanta(surfaceDeva) {
 // ============================================================================
 const SUB_KRIYA_PRATYAYAS = new Set(['ktva', 'lyap', 'tumun']);
 const VISHESHANA_KRD_PRATYAYAS = new Set(['shatr', 'shanach', 'trch', 'nvul']);
-const PRIMARY_KRD_PRATYAYAS = new Set(['kta', 'ktavatu', 'tavyat', 'aniyar', 'yat', 'nyat', 'kyap', 'lyut']);
+// NOTE: lyut (3.3.115 -ana verbal nouns like vyAkaraRam, SaraRam, Bojanam) is NEVER a finite main predicate verb!
+const PRIMARY_KRD_PRATYAYAS = new Set(['kta', 'ktavatu', 'tavyat', 'aniyar', 'yat', 'nyat', 'kyap']);
 
 // Pāṇini 3.4.72: गत्यर्थाकर्मकश्लिषशीङ्स्थासवसजनरुहजीर्यतिभ्यश्च — roots taking क्त in कर्तरि (Agent-Abhihita!)
 const KTA_KARTARI_ROOTS = new Set([
@@ -739,6 +765,12 @@ function detectKrdantaRole(normWord) {
       return { kind: 'visheshana_krdanta', hit: { ...h, krdVib: first ? first.vib : null, krdVac: first ? first.vac : null, krdLinga: first ? first.linga : null, krdForms, altHits: collectAltDhatus(h.pratyayaId, h.prefix) } };
     }
     if (PRIMARY_KRD_PRATYAYAS.has(h.pratyayaId) && (h.matchType === 'exact' || h.matchType === 'subanta' || h.matchType === 'upasarga' || h.matchType === 'upasarga-subanta')) {
+      // Protect everyday lexicalized adjectives/nouns in Kośa (e.g. आद्यम् "first", सत्यम्, पुण्यम्, मध्यम्) from spurious yat/nyat/kyap hijacking!
+      if (['yat', 'nyat', 'kyap'].includes(h.pratyayaId)) {
+        const kBare = normWord.replace(/(ः|म्|ा|े|ान्|ानि|ाणि)$/, '');
+        const kfEntry = PaniniEngine.koshaFull?.[kBare];
+        if (kfEntry && typeof kfEntry === 'string' && /^(t|n|m|f)\|/.test(kfEntry)) continue;
+      }
       const krdForms = (h.pratyayaId === 'kta' || h.pratyayaId === 'ktavatu' || h.matchType === 'upasarga' || h.matchType === 'upasarga-subanta')
         ? findKrdantaSubantaMatches(h.dhatu, h.pratyayaId, h.prefix, normWord)
         : [];
@@ -982,6 +1014,8 @@ export function parseVakyaToGraph(rawText) {
     // Rule B: 2-word Ac-Sandhi split (6.1.77 यण्, 6.1.101 दीर्घ, 6.1.87 गुण, 6.1.88 वृद्धि)
     if (slp.length < 5) return null;
     const SPLIT_RULES = [
+      // Avagraha Sandhi (6.1.109 एङः पदान्तादति + 6.1.113 अतो रोरप्लुतादप्लुते): सोऽहम् -> सः + अहम्, रामोऽपि -> रामः + अपि, लोकेऽस्मिन् -> लोके + अस्मिन्
+      { isAvagraha: true, match: (s, i) => s[i] === "'" && i >= 2 && (s[i - 1] === 'o' || s[i - 1] === 'e'), pairs: (s, i) => s[i - 1] === 'o' ? [[s.slice(0, i - 1) + 'aH', 'a' + s.slice(i + 1)], [s.slice(0, i - 1) + 'o', 'a' + s.slice(i + 1)]] : [[s.slice(0, i), 'a' + s.slice(i + 1)]] },
       // Yan (6.1.77): y + vowel -> i + vowel (नमाम्यहम् -> नमामि + अहम्)
       { match: (s, i) => s[i] === 'y' && 'aAiIuUeEoO'.includes(s[i + 1] || ''), pairs: (s, i) => [[s.slice(0, i) + 'i', s.slice(i + 1)], [s.slice(0, i) + 'I', s.slice(i + 1)]] },
       { match: (s, i) => s[i] === 'v' && 'aAiIuUeEoO'.includes(s[i + 1] || ''), pairs: (s, i) => [[s.slice(0, i) + 'u', s.slice(i + 1)], [s.slice(0, i) + 'U', s.slice(i + 1)]] },
@@ -992,14 +1026,15 @@ export function parseVakyaToGraph(rawText) {
       { match: (s, i) => s[i] === 'o', pairs: (s, i) => [[s.slice(0, i) + 'a', 'u' + s.slice(i + 1)], [s.slice(0, i) + 'A', 'u' + s.slice(i + 1)]] },
       // Vrddhi (6.1.88): E -> a/A + e (तत्रैव -> तत्र + एव, तेनैव -> तेन + एव)
       { match: (s, i) => s[i] === 'E', pairs: (s, i) => [[s.slice(0, i) + 'a', 'e' + s.slice(i + 1)], [s.slice(0, i) + 'A', 'e' + s.slice(i + 1)]] },
-      // Hal-Ac merge: -m + vowel (सत्यमेव -> सत्यम् + एव, अहमपि -> अहम् + अपि, इदमस्ति -> इदम् + अस्ति)
-      { match: (s, i) => s[i] === 'm' && 'aAiIuUeEoO'.includes(s[i + 1] || ''), pairs: (s, i) => [[s.slice(0, i + 1), s.slice(i + 1)]] },
+      // Hal-Ac merge: -m + vowel (सत्यमेव -> सत्यम् + एव, अहमपि -> अहम् + अपि, अमृतमश्नुते -> अमृतम् + अश्नुते)
+      { isHalAcM: true, match: (s, i) => s[i] === 'm' && 'aAiIuUeEoO'.includes(s[i + 1] || ''), pairs: (s, i) => [[s.slice(0, i + 1), s.slice(i + 1)]] },
       // Visarga-r Sandhi (8.2.66 ससजुषो रुः): -ir/-ur/-er/-or + voiced consonant/vowel (वाल्मीकिर्मुनिपुङ्गवम् -> वाल्मीकिः + मुनिपुङ्गवम्, मुनिर्गच्छति -> मुनिः + गच्छति, पुनरपि -> पुनः + अपि)
       { isVisargaR: true, match: (s, i) => s[i] === 'r' && i >= 2 && ('iIuUeEoO'.includes(s[i - 1]) || /(puna|prAta|anta|bahi)$/.test(s.slice(0, i))) && (VOICED_CONS.has(s[i + 1] || '') || 'aAiIuUeEoO'.includes(s[i + 1] || '')), pairs: (s, i) => [[s.slice(0, i) + 'H', s.slice(i + 1)]] },
     ];
     const isVerifiedSandhiPart = (wDeva, allowSamasa = false) => {
       const k = isVerifiedStandalone(wDeva);
       if (k) return k;
+      if (FINITE_VERB_HINT.test(wDeva) && PaniniEngine.reverseTraceTinantaLive?.(wDeva)?.length > 0) return 'tinanta';
       if (!allowSamasa) return false;
       const sc = analyzeSubanta(wDeva);
       const ok = sc.some(c => c.verified && c.vibhakti !== 7 && (
@@ -1017,8 +1052,8 @@ export function parseVakyaToGraph(rawText) {
           if (p1.length < 2 || p2.length < 2) continue;
           const d1 = slp1ToDeva(p1);
           const d2 = slp1ToDeva(p2);
-          const k1 = isVerifiedSandhiPart(d1, Boolean(rule.isVisargaR));
-          const k2 = isVerifiedSandhiPart(d2, Boolean(rule.isVisargaR));
+          const k1 = isVerifiedSandhiPart(d1, Boolean(rule.isVisargaR || rule.isAvagraha || rule.isHalAcM));
+          const k2 = isVerifiedSandhiPart(d2, Boolean(rule.isVisargaR || rule.isAvagraha || rule.isHalAcM));
           // External Ac/Visarga-r Sandhi Padaccheda requires part 1 to be a real inflected Pada (Tinanta/Avyaya/Pronoun or non-Vocative verified Subanta),
           // NEVER a bare compound stem (like सिंह in सिंहासनम् or त्रा in त्रायते)!
           const k1IsRealPada = k1 === 'tinanta' || k1 === 'avyaya' || k1 === 'pronoun' || k1 === 'subanta-verified'
@@ -1054,24 +1089,35 @@ export function parseVakyaToGraph(rawText) {
     const tok = rt.text;
     const norm = rt.isQuoted ? tok : normAnusvara(tok);
     if (rt.isQuoted) return { i, tok, norm, type: 'quoted_entity' };
+    // Core Paninian Avyaya particles first; BEFORE dictionary 'a|' fallback, check verbal sub-Kridantas (ktvA/lyap/tumun like मुक्त्वा)!
+    if (AVYAYA_MAP[norm]) return { i, tok, norm, type: 'avyaya', avyGloss: AVYAYA_MAP[norm] };
+    if (PRONOUN_REVERSE[norm]) return { i, tok, norm, type: 'entity' };
+    if (/(त्वा|ट्वा|ध्वा|थ्वा|तुम्|टुम्|धुम्|य)$/.test(norm)) {
+      const subKrd = detectKrdantaRole(norm);
+      if (subKrd && subKrd.kind === 'sub_kriya') return { i, tok, norm, type: subKrd.kind, krdHit: subKrd.hit };
+    }
     const avyGloss = lookupGlobalAvyaya(norm);
     if (avyGloss) return { i, tok, norm, type: 'avyaya', avyGloss };
-    if (PRONOUN_REVERSE[norm]) return { i, tok, norm, type: 'entity' };
 
-    // Protect common Neuter -म् nouns (e.g. दुग्धम् "milk") from rare homonymous Imperative Tinantas when verified in subantaReverse or koshaFull
+    // Protect common Subanta -म् nouns (e.g. दुग्धम् "milk", विद्याम् "knowledge") from rare homonymous Lot / Vidhilin-1SG Tinantas!
     const bareM = norm.endsWith('म्') ? norm.slice(0, -2) : '';
+    const revSubM = bareM ? (PaniniEngine.lookupSubantaReverse?.(norm) || []) : [];
     const isCommonNeutNounM = Boolean(bareM) && (
-      (PaniniEngine.lookupSubantaReverse?.(norm) || []).some(h => h.linga === 'n' && (h.vibhakti === 0 || h.vibhakti === 1))
+      revSubM.some(h => h.linga === 'n' && (h.vibhakti === 0 || h.vibhakti === 1))
       || Boolean(PaniniEngine.koshaFull?.[bareM])
     );
+    const isCommonFemAccM = Boolean(bareM) && revSubM.some(h => h.linga === 'f' && h.vibhakti === 1 && h.vacana === 0);
     const rawTinHits = PaniniEngine.lookupTinanta(norm);
-    const tinHits = (isCommonNeutNounM && rawTinHits.length && rawTinHits.every(h => h.lakara === 'Lot')) ? [] : rawTinHits;
+    const tinHits = (
+      (isCommonNeutNounM && rawTinHits.length && rawTinHits.every(h => String(h.lakara || '').toLowerCase() === 'lot'))
+      || (isCommonFemAccM && rawTinHits.length && rawTinHits.every(h => ['vidhilin', 'lot'].includes(String(h.lakara || '').toLowerCase()) && h.purusha === 2 && h.vacana === 0))
+    ) ? [] : rawTinHits;
     if (tinHits.length > 0) {
       const altKrd = norm.endsWith('ते') ? detectKrdantaRole(norm) : null;
       return { i, tok, norm, type: 'tinanta', tinHits, altKrd };
     }
 
-    // Live Vidyut verb lookup for roots outside tinanta_common.json (e.g. विकसन्ति, भ्रमन्ति, खेलति)
+    // Live Vidyut verb lookup for finite verbs outside tinanta_common.json (including 5th/9th-gana अश्नुते, upasarga-sandhi अधीते!)
     if (FINITE_VERB_HINT.test(norm) && typeof PaniniEngine.reverseTraceTinantaLive === 'function') {
       const liveTin = PaniniEngine.reverseTraceTinantaLive(norm);
       if (liveTin.length > 0) {
@@ -1114,8 +1160,11 @@ export function parseVakyaToGraph(rawText) {
   }
 
   // Disambiguate dual-only -तः Tinanta homographs (e.g. हतः = han Lat 3DU vs han+kta m. 1/1 "killed"; असतः = as Lat 3DU vs asat V5/1 "from untruth"):
-  // when there is NO dual V1 entity in the sentence, prefer the kta participle (हतः) or ablative/genitive noun (असतः)!
-  const hasAnyDualV1Entity = classified.some(c => c.type === 'entity' && analyzeSubanta(c.tok).some(sc => sc.vibhakti === 0 && sc.vacana === 1));
+  // when there is NO dual V1 entity (and NOT >=2 V1 entities coordinated by च, e.g. रामः लक्ष्मणः च गच्छतः!), prefer kta/entity!
+  const hasCoordCa = classified.some(c => c.type === 'avyaya' && c.norm === 'च');
+  const v1EntCount = classified.filter(c => c.type === 'entity' && analyzeSubanta(c.tok).some(sc => sc.vibhakti === 0)).length;
+  const hasAnyDualV1Entity = classified.some(c => c.type === 'entity' && analyzeSubanta(c.tok).some(sc => sc.vibhakti === 0 && sc.vacana === 1))
+    || (hasCoordCa && v1EntCount >= 2);
   if (!hasAnyDualV1Entity) {
     for (const c of classified) {
       if (c.type === 'tinanta' && c.norm.endsWith('तः') && c.tinHits?.length && c.tinHits.every(h => h.vacana === 1)) {
@@ -1128,6 +1177,24 @@ export function parseVakyaToGraph(rawText) {
           c.type = 'entity';
           delete c.tinHits;
         }
+      }
+    }
+  }
+
+  // If no finite Tinanta was found yet, probe bare-stem Lot 2SG imperatives (व्रज, गमय, पालय, स्मर) without ever hijacking Kośa vocatives (सञ्जय, भारत)!
+  if (!classified.some(c => c.type === 'tinanta') && typeof PaniniEngine.reverseTraceTinantaLive === 'function') {
+    for (let i = classified.length - 1; i >= 0; i--) {
+      const c = classified[i];
+      if (c.type !== 'entity') continue;
+      if (/(ः|म्|ेन|ेण|ाय|ात्|स्य|े|ैः|ान्|ानि|ाणि|ासु|ेषु|आम्|ाम्|ाः|ी|ू|ौ)$/.test(c.norm)) continue;
+      const isRightmost = (i === classified.length - 1);
+      if (PaniniEngine.koshaFull?.[c.norm] && !c.norm.endsWith('य') && !isRightmost) continue;
+      const liveLot = PaniniEngine.reverseTraceTinantaLive(c.norm);
+      if (liveLot.some(h => h.lakara === 'Lot' && h.purusha === 1 && h.vacana === 0)) {
+        c.type = 'tinanta';
+        c.tinHits = liveLot.filter(h => h.lakara === 'Lot');
+        c.liveTraced = true;
+        break;
       }
     }
   }
@@ -1154,7 +1221,7 @@ export function parseVakyaToGraph(rawText) {
   if (primaryIdx === -1) {
     const VERB_END = /(ति|न्ति|सि|थ|मि|ते|एते|न्ते|तु|ताम्|न्ताम्|न्तु|एत्|स्व|ध्वम्)$/;
     for (let i = classified.length - 1; i >= 0; i--) {
-      if (VERB_END.test(classified[i].tok) && classified[i].type === 'entity') { primaryIdx = i; break; }
+      if (classified[i].type === 'entity' && classified[i].norm.length >= 4 && !PRONOUN_REVERSE[classified[i].norm] && VERB_END.test(classified[i].tok)) { primaryIdx = i; break; }
     }
     if (primaryIdx === -1) {
       needVirtualCopula = true;
@@ -1237,7 +1304,11 @@ export function parseVakyaToGraph(rawText) {
           altDhatuHits: c.krdHit.altHits || [],
           kriyaCandidates: [{ dhatu: c.krdHit.dhatu, lakara: 'Lat', prayoga: (mKey === 'krt_ktavatu' || mKey === 'krt_kta_kartr') ? 'Kartari' : 'Karmani', purusha: 0, vacana: 0 }],
           selectedKriyaIdx: 0,
-          candidates: analyzeSubanta(c.tok), selectedCandidateIdx: 0,
+          ...(() => {
+            const cands = analyzeSubanta(c.tok);
+            const v1Idx = cands.findIndex(x => x.vibhakti === 0);
+            return { candidates: cands, selectedCandidateIdx: v1Idx >= 0 ? v1Idx : 0 };
+          })(),
           userOverriddenMorph: false,
         };
       }
