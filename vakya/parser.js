@@ -70,7 +70,13 @@ export const MANIFEST_MODES = [
 ];
 
 export function getRelationMeta(key) {
-  return RELATIONS.find(r => r.key === key) || RELATIONS[0];
+  const found = RELATIONS.find(r => r.key === key);
+  if (found) return found;
+  if (typeof key === 'string' && key.startsWith('ext:')) {
+    const slug = key.slice(4) || 'custom';
+    return { key, sa: slug, en: `Custom (${slug})`, color: '#475569', bg: '#F1F5F9', karaka: false, custom: true };
+  }
+  return RELATIONS[0];
 }
 
 export function getManifestMeta(key) {

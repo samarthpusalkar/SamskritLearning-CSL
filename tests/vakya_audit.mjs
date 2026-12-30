@@ -22,7 +22,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
 // 1. JS Syntax check (including inline <script type="module"> in vakya/index.html)
-for (const rel of ['vakya/parser.js', 'vakya/paninigraph_client.js', 'vakya/paninigraph_v7_client.js']) {
+for (const rel of ['vakya/parser.js', 'vakya/dsl.js', 'vakya/paninigraph_client.js', 'vakya/paninigraph_v7_client.js']) {
   execFileSync('node', ['--check', path.join(REPO_ROOT, rel)], { stdio: 'inherit' });
 }
 const vakyaHtmlSrc = fs.readFileSync(path.join(REPO_ROOT, 'vakya/index.html'), 'utf8');
@@ -33,7 +33,8 @@ const vakyaHtmlSrc = fs.readFileSync(path.join(REPO_ROOT, 'vakya/index.html'), '
 }
 
 import { PaniniEngine, devaToSlp1, LAKARA_LIST } from '../panini/engine.js?v=20261230a';
-import { parseVakyaToGraph, analyzeSubanta, splitInputIntoVakyas, SAMPLE_VAKYAS, getManifestMeta, VIB_SHORT } from '../vakya/parser.js?v=20261230a';
+import { parseVakyaToGraph, analyzeSubanta, splitInputIntoVakyas, recompileGraphToVakya, SAMPLE_VAKYAS, getManifestMeta, VIB_SHORT } from '../vakya/parser.js?v=20261230a';
+import { exportGraphToDsl, exportVakyasToDsl, importDslToGraphs, validateVakyaDsl } from '../vakya/dsl.js?v=20261230a';
 import { solvePaninianV7, buildVakyaRecordFromGraph, applyV7PredictionToGraph } from '../vakya/paninigraph_v7_client.js?v=20261230a';
 
 globalThis.fetch = async (url) => {
@@ -294,5 +295,109 @@ for (const [label, g] of layoutGraphs) {
 console.log(`=== SUITE 3: DEFAULT LAYOUT ZERO-OVERLAP + VIEWBOX GATE === ${layoutPass}/${layoutGraphs.length}`);
 for (const f of layoutFails) console.log('  FAIL:', f);
 
-if (morphFails.length || sentFails.length || layoutFails.length) process.exit(1);
+// =========================================================================
+// SUITE 4: VAKYAGRAPH DSL (vkg/1) ROUND-TRIP, SCHEMA & EXTENSIBILITY GATE
+// =========================================================================
+let dslPass = 0, dslTotal = 0;
+const dslFails = [];
+
+// 4A. Lossless round-trip on all 27 post-v7.1 shloka graphs (deva + slp1 + layout pos)
+for (const [label, g] of layoutGraphs) {
+  if (!label.endsWith(':v7')) continue;
+  dslTotal++;
+  const origSentence = recompileGraphToVakya(g).sentence;
+  const dslDeva = exportGraphToDsl(g, { script: 'deva', includeLayout: true, includeMeta: true, aiModel: 'PaniniGraph-v7.1' });
+  const impDeva = importDslToGraphs(dslDeva);
+  const dslSlp1 = exportGraphToDsl(g, { script: 'slp1', includeLayout: false, includeMeta: true });
+  const impSlp1 = importDslToGraphs(dslSlp1);
+
+  const errs = [];
+  if (!impDeva.ok) errs.push(`deva import failed: ${impDeva.errors.map(e => `L${e.line}:${e.message}`).join('; ')}`);
+  if (!impSlp1.ok) errs.push(`slp1 import failed: ${impSlp1.errors.map(e => `L${e.line}:${e.message}`).join('; ')}`);
+  if (impDeva.ok) {
+    const g2 = impDeva.graphs[0];
+    if (g2.nodes.length !== g.nodes.length) errs.push(`node count ${g2.nodes.length}!=${g.nodes.length}`);
+    if (g2.edges.length !== g.edges.length) errs.push(`edge count ${g2.edges.length}!=${g.edges.length}`);
+    if (!g2._hasSavedPositions) errs.push('saved pos lost');
+    const rtSentence = recompileGraphToVakya(g2).sentence;
+    if (rtSentence !== origSentence) errs.push(`recompile diff: got "${rtSentence}" want "${origSentence}"`);
+  }
+  if (impSlp1.ok) {
+    const g3 = impSlp1.graphs[0];
+    if (g3.nodes.length !== g.nodes.length) errs.push(`slp1 node count ${g3.nodes.length}!=${g.nodes.length}`);
+    if (g3.edges.length !== g.edges.length) errs.push(`slp1 edge count ${g3.edges.length}!=${g.edges.length}`);
+  }
+  if (!errs.length) dslPass++;
+  else dslFails.push(`[RT:${label}] ${errs.join(' | ')}`);
+}
+
+// 4B. Negative schema tests (restricted node nature, property composure, edge endpoints)
+const NEGATIVE_DSL_CASES = [
+  ['avyaya_forbids_vibhakti', 'vkg: 1\nnodes:\n  a1: avyaya { surface: "न", vibhakti: 2 }\nedges:\n'],
+  ['entity_forbids_dhatu', 'vkg: 1\nnodes:\n  e1: entity { stem: "राम", dhatu: "01.0001" }\nedges:\n'],
+  ['primary_forbids_sub_manifest', 'vkg: 1\nnodes:\n  k1: kriya.primary { dhatu: "01.1137", manifest: sub_ktva }\nedges:\n'],
+  ['ktva_forbids_purusha', 'vkg: 1\nnodes:\n  k1: kriya.primary { dhatu: "01.1137", manifest: tin_kartari }\n  k2: kriya.sub { dhatu: "08.0010", manifest: sub_ktva, purusha: prathama }\nedges:\n  - k1 -[purvakala]-> k2\n'],
+  ['vish_forbids_lakara', 'vkg: 1\nnodes:\n  vk1: kriya.visheshana { dhatu: "01.0381", manifest: vish_shatr, lakara: Lat }\nedges:\n'],
+  ['dup_primary_forbidden', 'vkg: 1\nnodes:\n  k1: kriya.primary { dhatu: "01.1137", manifest: tin_kartari }\n  k2: kriya.primary { dhatu: "01.0381", manifest: tin_kartari }\nedges:\n'],
+  ['samanadhikarana_src_must_be_vish', 'vkg: 1\nnodes:\n  e1: entity { stem: "राम" }\n  e2: entity { stem: "वीर" }\nedges:\n  - e1 -[samanadhikarana]-> e2\n'],
+  ['purvakala_tgt_must_be_sub', 'vkg: 1\nnodes:\n  k1: kriya.primary { dhatu: "01.1137", manifest: tin_kartari }\n  e1: entity { stem: "राम" }\nedges:\n  - k1 -[purvakala]-> e1\n'],
+  ['karta_src_must_be_kriya', 'vkg: 1\nnodes:\n  e1: entity { stem: "राम" }\n  e2: entity { stem: "वन" }\nedges:\n  - e1 -[karta]-> e2\n'],
+  ['avyaya_edge_tgt_must_be_avyaya', 'vkg: 1\nnodes:\n  k1: kriya.primary { dhatu: "01.1137", manifest: tin_kartari }\n  e1: entity { stem: "राम" }\nedges:\n  - k1 -[avyaya]-> e1\n'],
+  ['unknown_relation_rejected', 'vkg: 1\nnodes:\n  k1: kriya.primary { dhatu: "01.1137", manifest: tin_kartari }\n  e1: entity { stem: "राम" }\nedges:\n  - k1 -[bogus_rel]-> e1\n'],
+  ['self_loop_rejected', 'vkg: 1\nnodes:\n  e1: entity { stem: "राम" }\nedges:\n  - e1 -[sambandha]-> e1\n'],
+];
+for (const [name, badDsl] of NEGATIVE_DSL_CASES) {
+  dslTotal++;
+  const v = validateVakyaDsl(badDsl);
+  if (!v.ok && v.errors.length > 0) dslPass++;
+  else dslFails.push(`[NEG:${name}] expected schema error, but passed!`);
+}
+
+// 4C. Multi-vakya `---` stream + custom metadata + ext:samuccaya + SLP1 round-trip
+dslTotal++;
+{
+  const multiDsl = `
+# Multi-Vakya SLP1 with custom metadata & ext:samuccaya
+vkg: 1
+meta:
+  text: "rAmaH lakzmaRaH ca vanaM gacCati ."
+  script: slp1
+  shloka_ref: "custom.1"
+  tags: [epic, coord]
+nodes:
+  k1: kriya.primary { root: "gam", manifest: tin_kartari, lakara: Lat, purusha: prathama, vacana: sg, surface: "gacCati" }
+  e1: entity { stem: "rAma", linga: m, vacana: sg, vibhakti: 1, surface: "rAmaH" }
+    meta: { gloss: "Rama", proper: true }
+  e2: entity { stem: "lakzmaRa", linga: m, vacana: sg, vibhakti: 1, surface: "lakzmaRaH" }
+  e3: entity { stem: "vana", linga: n, vacana: sg, vibhakti: 2, surface: "vanam" }
+edges:
+  - k1 -[karta @abhihita @verified]-> e1 { sutra: "2.3.46" }
+  - k1 -[karma]-> e3 { sutra: "2.3.2" }
+  - e1 -[ext:samuccaya]-> e2 { meta: { particle: "ca" } }
+---
+vkg: 1
+meta:
+  text: "sItA hasati ."
+  script: slp1
+nodes:
+  k1: kriya.primary { root: "has", manifest: tin_kartari, lakara: Lat, purusha: prathama, vacana: sg, surface: "hasati" }
+  e1: entity { stem: "sItA", linga: f, vacana: sg, vibhakti: 1, surface: "sItA" }
+edges:
+  - k1 -[karta @abhihita]-> e1
+`;
+  const imp = importDslToGraphs(multiDsl);
+  const reExport = imp.ok ? exportVakyasToDsl(imp.graphs, { includeMeta: true }) : '';
+  const imp2 = imp.ok ? importDslToGraphs(reExport) : { ok: false, graphs: [] };
+  const ok = imp.ok && imp2.ok && imp.graphs.length === 2 &&
+    imp2.graphs[0]._dslMeta?.shloka_ref === 'custom.1' &&
+    imp2.graphs[0].nodes.find(n => n.id === 'e1')?._dslMeta?.gloss === 'Rama' &&
+    imp2.graphs[0].edges.some(e => e.relation === 'ext:samuccaya' && e._dslMeta?.particle === 'ca');
+  if (ok) dslPass++;
+  else dslFails.push(`[MULTI_EXT_META] ok=${imp.ok}/${imp2.ok} errs=${JSON.stringify(imp.errors)}`);
+}
+
+console.log(`=== SUITE 4: VAKYAGRAPH DSL (vkg/1) ROUND-TRIP + SCHEMA + EXT === ${dslPass}/${dslTotal}`);
+for (const f of dslFails) console.log('  FAIL:', f);
+
+if (morphFails.length || sentFails.length || layoutFails.length || dslFails.length) process.exit(1);
 console.log('ALL AUDIT GATES PASSED 100%!');
