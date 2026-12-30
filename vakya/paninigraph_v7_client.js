@@ -268,8 +268,9 @@ function resolveCompoundTail(stem, compSplit, pVocab, ontMap) {
     const candT = canonicalizeSlp1Surface(compSplit[compSplit.length - 1]);
     if (candT && candT !== stC && candT.length >= 2) tailStr = candT;
   } else if (stC && stC.length >= 7) {
-    // v7.1 Upgrade 4 Fix 1: NEVER heuristic-split atomic known nouns in ontMap (putra, etc.)!
-    const isKnown = Boolean(ontMap?.[stem] || ontMap?.[stC]);
+    // Only skip compound-tail extraction when the stem itself is ALREADY known in pVocab (e.g. putra, SrIrAma)!
+    // If stem is OOV in pVocab (e.g. sarvasampad -> sampad, lokABirAma -> rAma), extract its Uttarapada tail (2.4.26)!
+    const isKnown = Boolean(pVocab?.[`PRAT:${stC}:1`]);
     if (!isKnown) {
       for (let cut = 2; cut <= stC.length - 3; cut++) {
         const candTail = stC.slice(cut);
