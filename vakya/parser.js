@@ -2226,30 +2226,42 @@ export function recompileGraphToVakya(graph) {
       vib = (upaSpec && !upaSpec.vibs.includes(cand.vibhakti)) ? upaSpec.vibs[0] : cand.vibhakti;
       sutra = upaSpec ? upaSpec.sutra : 'उपपद-विभक्तिः';
       rule = upaSpec ? upaSpec.rule : `Governed by Upapada (${hostNode?.surface || ''})`;
+    } else if (rel === 'kriyavisheshana') {
+      vib = 1; sutra = 'क्रियाविशेषणे द्वितीया'; rule = 'क्रियाविशेषणानां कर्मत्वं नपुंसकलिङ्गत्वं च → द्वितीया एक.';
     } else if (rel === 'visheshana') {
       // Defer to pass 2 (inherit host entity!)
       vib = cand.vibhakti; sutra = 'समानाधिकरणम्'; rule = 'Inherits host Entity लिङ्ग+वचन+विभक्ति';
     }
 
-    const word = node.isQuoted ? node.surface : realizeSubantaWord(cand.stem, cand.linga, vib, cand.vacana);
+    const effCandLinga = (rel === 'kriyavisheshana') ? 'n' : cand.linga;
+    const word = node.isQuoted ? node.surface : realizeSubantaWord(cand.stem, effCandLinga, vib, cand.vacana);
     realizedByNodeId.set(node.id, {
-      word, stem: cand.stem, linga: cand.linga, vib, vac: cand.vacana,
+      word, stem: cand.stem, linga: effCandLinga, vib, vac: cand.vacana,
       roleLabel: getRelationMeta(rel).sa + (isAbhiHere ? ' ★' : (isSatiAbhi ? ' ★ (सति-सप्तमी)' : '')),
       sutra, rule,
       _deferredVisheshanaHostId: rel === 'visheshana' ? hostNode?.id : null,
     });
   }
 
-  // Step 1B: Realize Appositive / Viśeṣaṇa Entities (e.g. राजा दशरथः ↔ राज्ञा दशरथेन) by inheriting host Entity's विभक्ति + वचन!
+  // Step 1B: Realize Appositive / Viśeṣaṇa Entities (and Vidheya-Viśeṣaṇas on copulas!) by inheriting host Entity's लिङ्ग + विभक्ति + वचन!
   for (const node of graph.nodes) {
     if (node.role !== 'entity') continue;
     const info = realizedByNodeId.get(node.id);
     if (!info || !info._deferredVisheshanaHostId) continue;
-    const hostInfo = realizedByNodeId.get(info._deferredVisheshanaHostId);
+    let hostId = info._deferredVisheshanaHostId;
+    const rawHost = graph.nodes.find(x => x.id === hostId);
+    // Predicative Vidheya-Viśeṣaṇa on a Kriyā (e.g. मनः चञ्चलम् अस्ति) agrees with that Kriyā's Abhihita Kartā!
+    if (rawHost && rawHost.role === 'kriya') {
+      const kartaE = graph.edges.find(e => e.sourceId === rawHost.id && e.relation === 'karta');
+      if (kartaE) hostId = kartaE.targetId;
+    }
+    const hostInfo = realizedByNodeId.get(hostId);
     if (!hostInfo || hostInfo.vib === null || hostInfo.vib === undefined) continue;
     const cand = node.candidates[node.selectedCandidateIdx] || node.candidates[0];
     if (!cand) continue;
-    const isTriLinga = !!(PaniniEngine.shabdas && PaniniEngine.shabdas.some(x => x.w === cand.stem && x.l === 't'));
+    const kfEntry = PaniniEngine.koshaFull?.[cand.stem];
+    const isKoshaTri = typeof kfEntry === 'string' && /^(?:[^|]*[,/])?t\|/.test(kfEntry);
+    const isTriLinga = cand.linga === 't' || isKoshaTri || !!(PaniniEngine.shabdas && PaniniEngine.shabdas.some(x => x.w === cand.stem && x.l === 't'));
     const effLinga = isTriLinga && hostInfo.linga ? hostInfo.linga : cand.linga;
     const effVib = hostInfo.vib;
     const effVac = hostInfo.vac ?? cand.vacana;

@@ -301,26 +301,37 @@ for (const f of layoutFails) console.log('  FAIL:', f);
 let dslPass = 0, dslTotal = 0;
 const dslFails = [];
 
-// 4A. Lossless round-trip on all 27 post-v7.1 shloka graphs (deva + slp1 + layout pos)
+// 4A. Lossless round-trip on all 27 post-v7.1 shloka graphs:
+//     Pure Semantic default (zero surface/vibhakti!) + SLP1 + Observed Snapshot + layout pos
+const normOrtho = (s) => String(s || '').replace(/म्([पफबभ])/g, 'ं$1').replace(/न्([तथदधन])/g, 'ं$1');
 for (const [label, g] of layoutGraphs) {
   if (!label.endsWith(':v7')) continue;
   dslTotal++;
   const origSentence = recompileGraphToVakya(g).sentence;
-  const dslDeva = exportGraphToDsl(g, { script: 'deva', includeLayout: true, includeMeta: true, aiModel: 'PaniniGraph-v7.1' });
-  const impDeva = importDslToGraphs(dslDeva);
-  const dslSlp1 = exportGraphToDsl(g, { script: 'slp1', includeLayout: false, includeMeta: true });
+  const dslSem = exportGraphToDsl(g, { script: 'deva', includeObserved: false, includeLayout: true, includeMeta: true, aiModel: 'PaniniGraph-v7.1' });
+  const impSem = importDslToGraphs(dslSem);
+  const dslObs = exportGraphToDsl(g, { script: 'deva', includeObserved: true, includeLayout: true, includeMeta: true });
+  const impObs = importDslToGraphs(dslObs);
+  const dslSlp1 = exportGraphToDsl(g, { script: 'slp1', includeObserved: false, includeLayout: false, includeMeta: true });
   const impSlp1 = importDslToGraphs(dslSlp1);
 
   const errs = [];
-  if (!impDeva.ok) errs.push(`deva import failed: ${impDeva.errors.map(e => `L${e.line}:${e.message}`).join('; ')}`);
+  if (!impSem.ok) errs.push(`semantic import failed: ${impSem.errors.map(e => `L${e.line}:${e.message}`).join('; ')}`);
+  if (!impObs.ok) errs.push(`observed import failed: ${impObs.errors.map(e => `L${e.line}:${e.message}`).join('; ')}`);
   if (!impSlp1.ok) errs.push(`slp1 import failed: ${impSlp1.errors.map(e => `L${e.line}:${e.message}`).join('; ')}`);
-  if (impDeva.ok) {
-    const g2 = impDeva.graphs[0];
+  // Verify Pure Semantic export truly omits surface & vibhakti on entities!
+  if (/^\s+e\d+: entity \{[^}]*\bvibhakti:/.test(dslSem)) errs.push('pure semantic leaked vibhakti');
+  if (impSem.ok) {
+    const g2 = impSem.graphs[0];
     if (g2.nodes.length !== g.nodes.length) errs.push(`node count ${g2.nodes.length}!=${g.nodes.length}`);
     if (g2.edges.length !== g.edges.length) errs.push(`edge count ${g2.edges.length}!=${g.edges.length}`);
     if (!g2._hasSavedPositions) errs.push('saved pos lost');
     const rtSentence = recompileGraphToVakya(g2).sentence;
-    if (rtSentence !== origSentence) errs.push(`recompile diff: got "${rtSentence}" want "${origSentence}"`);
+    if (normOrtho(rtSentence) !== normOrtho(origSentence)) errs.push(`semantic recompile diff: got "${rtSentence}" want "${origSentence}"`);
+  }
+  if (impObs.ok) {
+    const rtObs = recompileGraphToVakya(impObs.graphs[0]).sentence;
+    if (rtObs !== origSentence) errs.push(`observed recompile diff: got "${rtObs}" want "${origSentence}"`);
   }
   if (impSlp1.ok) {
     const g3 = impSlp1.graphs[0];

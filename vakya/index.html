@@ -2506,7 +2506,8 @@ import {
       const isSel = selType === 'node' && selId === n.id;
       const mInfo = manifestedMap.get(n.id);
       const dispWord = mInfo ? mInfo.manifested : n.surface;
-      const changed = !!(mInfo && !mInfo.matchesInput);
+      const hasObs = n.hasObservedSurface !== false;
+      const changed = !!(hasObs && mInfo && !mInfo.matchesInput);
       const isUnexpectedDiff = changed && !userMod;
 
       if (n.role === 'kriya') {
@@ -5547,7 +5548,7 @@ import {
   // =========================================================================
   const dslBackdrop = document.getElementById('dsl-backdrop');
   const dslCard = document.getElementById('dsl-card');
-  const dslOpts = { includeLayout: false, includeMeta: true, script: 'deva' };
+  const dslOpts = { includeObserved: false, includeLayout: false, includeMeta: true, script: 'deva' };
 
   function generateCurrentDsl() {
     if (state.vakyas && state.vakyas.length > 1) {
@@ -5578,11 +5579,14 @@ import {
       '</div>' +
       '<div class="pb-body" style="padding:14px 18px;">' +
         '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px;">' +
-          '<label style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; cursor:pointer;">' +
-            '<input type="checkbox" id="chk-dsl-meta"' + (dslOpts.includeMeta ? ' checked' : '') + '> Include Metadata &amp; Sutras' +
+          '<label style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; cursor:pointer;" title="Off = Pure Semantic Interlingua (Artha only; Vidyut derives all vibhaktis & words). On = Parse Snapshot including observed surface & vibhakti.">' +
+            '<input type="checkbox" id="chk-dsl-obs"' + (dslOpts.includeObserved ? ' checked' : '') + '> Include Observed Surface/Vibhakti' +
           '</label>' +
           '<label style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; cursor:pointer;">' +
-            '<input type="checkbox" id="chk-dsl-pos"' + (dslOpts.includeLayout ? ' checked' : '') + '> Include Layout (<code>pos</code>)' +
+            '<input type="checkbox" id="chk-dsl-meta"' + (dslOpts.includeMeta ? ' checked' : '') + '> Metadata &amp; Sutras' +
+          '</label>' +
+          '<label style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; cursor:pointer;">' +
+            '<input type="checkbox" id="chk-dsl-pos"' + (dslOpts.includeLayout ? ' checked' : '') + '> Layout (<code>pos</code>)' +
           '</label>' +
           '<label style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; cursor:pointer;">' +
             '<input type="checkbox" id="chk-dsl-slp1"' + (dslOpts.script === 'slp1' ? ' checked' : '') + '> SLP1 (ASCII)' +
@@ -5644,6 +5648,7 @@ import {
     runLiveValidate();
 
     const syncExport = () => {
+      dslOpts.includeObserved = dslCard.querySelector('#chk-dsl-obs').checked;
       dslOpts.includeMeta = dslCard.querySelector('#chk-dsl-meta').checked;
       dslOpts.includeLayout = dslCard.querySelector('#chk-dsl-pos').checked;
       dslOpts.script = dslCard.querySelector('#chk-dsl-slp1').checked ? 'slp1' : 'deva';
@@ -5651,6 +5656,7 @@ import {
       runLiveValidate();
     };
 
+    dslCard.querySelector('#chk-dsl-obs').addEventListener('change', syncExport);
     dslCard.querySelector('#chk-dsl-meta').addEventListener('change', syncExport);
     dslCard.querySelector('#chk-dsl-pos').addEventListener('change', syncExport);
     dslCard.querySelector('#chk-dsl-slp1').addEventListener('change', syncExport);

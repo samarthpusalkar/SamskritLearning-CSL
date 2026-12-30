@@ -842,9 +842,10 @@ function assignCleanDslIds(graph) {
 export function exportGraphToDsl(graph, opts = {}) {
   if (!graph) return '';
   const {
-    script = 'deva',        // 'deva' | 'slp1'
-    includeLayout = false,  // emit `pos: [x, y]`
-    includeMeta = true,     // emit sutras, reasons, glosses, AI metadata
+    script = 'deva',          // 'deva' | 'slp1'
+    includeObserved = false,  // false = Pure Semantic Interlingua (no surface/vibhakti); true = Parse Snapshot
+    includeLayout = false,    // emit `pos: [x, y]`
+    includeMeta = true,       // emit sutras, reasons, glosses, AI metadata
     aiModel = '',
     rawText = '',
   } = opts;
@@ -855,7 +856,8 @@ export function exportGraphToDsl(graph, opts = {}) {
   // Meta block
   const metaEntries = { ...(graph._dslMeta || {}) };
   const textVal = rawText || graph.rawText || metaEntries.text || '';
-  if (textVal) metaEntries.text = convertTextOut(textVal, script);
+  if (includeObserved && textVal) metaEntries.text = convertTextOut(textVal, script);
+  else if (!includeObserved) delete metaEntries.text;
   if (script !== 'deva') metaEntries.script = script;
   else delete metaEntries.script;
   if (graph.krtyaKartaVib === 5) metaEntries.krtya_karta_vib = 6;
@@ -871,6 +873,7 @@ export function exportGraphToDsl(graph, opts = {}) {
   }
 
   const idMap = assignCleanDslIds(graph);
+  const nodeById = new Map(graph.nodes.map(n => [n.id, n]));
 
   // Nodes block
   lines.push('nodes:');
@@ -888,8 +891,16 @@ export function exportGraphToDsl(graph, opts = {}) {
       if (mm.kind === 'tinanta' && kind !== 'kriya.visheshana') {
         if (n.lakara) props.lakara = n.lakara;
         if (n.padaFilter) props.pada = n.padaFilter;
-        if (Number.isInteger(n.purusha) && IDX_TO_PURUSHA[n.purusha]) props.purusha = IDX_TO_PURUSHA[n.purusha];
-        if (Number.isInteger(n.vacana) && IDX_TO_VACANA[n.vacana]) props.vacana = IDX_TO_VACANA[n.vacana];
+        // In Pure Semantic mode, omit redundant purusha/vacana when an explicit Abhihita entity already carries them!
+        const hasExplicitAbhihita = graph.edges.some(e => {
+          if (e.sourceId !== n.id || !e.isAbhihita) return false;
+          const tgt = nodeById.get(e.targetId);
+          return tgt && !tgt.isVirtual;
+        });
+        if (includeObserved || !hasExplicitAbhihita) {
+          if (Number.isInteger(n.purusha) && IDX_TO_PURUSHA[n.purusha]) props.purusha = IDX_TO_PURUSHA[n.purusha];
+          if (Number.isInteger(n.vacana) && IDX_TO_VACANA[n.vacana]) props.vacana = IDX_TO_VACANA[n.vacana];
+        }
       }
       if (Array.isArray(n.sanadiChain) && n.sanadiChain.length) props.sanadi = [...n.sanadiChain];
       if ((kind === 'kriya.primary' || kind === 'kriya.sub') && n.isVirtual) {
@@ -900,20 +911,20 @@ export function exportGraphToDsl(graph, opts = {}) {
         if (n.isItiClause) props.clause = 'iti';
         else if (n.isSubClauseTinanta) props.clause = 'sub';
       }
-      if (n.surface) props.surface = convertTextOut(n.surface, script);
+      if (includeObserved && n.surface) props.surface = convertTextOut(n.surface, script);
     } else if (kind === 'entity') {
       const cand = n.candidates?.[n.selectedCandidateIdx] || n.candidates?.[0];
       if (cand?.stem) props.stem = convertTextOut(cand.stem, script);
       if (cand?.linga) props.linga = cand.linga;
       if (Number.isInteger(cand?.vacana) && IDX_TO_VACANA[cand.vacana]) props.vacana = IDX_TO_VACANA[cand.vacana];
-      if (Number.isInteger(cand?.vibhakti)) props.vibhakti = cand.vibhakti + 1;
+      if (includeObserved && Number.isInteger(cand?.vibhakti)) props.vibhakti = cand.vibhakti + 1;
       if (n.isQuoted) props.quoted = true;
-      if (n.userOverriddenMorph) props.override = true;
+      if (includeObserved && n.userOverriddenMorph) props.override = true;
       if (n.isVirtual) {
         const vm = VIRTUAL_ALIAS_TO_CANON[String(n.virtualMode || '')];
         props.virtual = vm || 'arthapatti';
       }
-      if (n.surface) props.surface = convertTextOut(n.surface, script);
+      if (includeObserved && n.surface) props.surface = convertTextOut(n.surface, script);
     } else if (kind === 'avyaya') {
       if (n.surface) props.surface = convertTextOut(n.surface, script);
       if (includeMeta && n.avyayaGloss) props.gloss = n.avyayaGloss;
@@ -1051,6 +1062,7 @@ function hydrateDocToGraph(doc) {
         virtualMode: typeof p.virtual === 'string'
           ? (VIRTUAL_ALIAS_TO_CANON[p.virtual] || 'nitya_adhyahara')
           : (p.virtual ? 'nitya_adhyahara' : undefined),
+        hasObservedSurface: Boolean(p.surface),
         isItiClause: p.clause === 'iti',
         isSubClauseTinanta: p.clause === 'sub',
         kriyaCandidates: [],
@@ -1060,19 +1072,21 @@ function hydrateDocToGraph(doc) {
         ...basePos,
       });
     } else if (dn.kind === 'entity') {
-      const surface = convertTextIn(p.surface || p.stem || dn.id, script);
+      const surface = convertTextIn(p.surface || (p.virtual ? `[${p.stem || dn.id}]` : (p.stem || dn.id)), script);
       const norm = convertTextIn(p.norm || surface, script);
       const stem = convertTextIn(p.stem || surface, script);
       const linga = p.linga || 'm';
       const vacana = p.vacana !== undefined ? (VACANA_TO_IDX[String(p.vacana)] ?? 0) : 0;
       const vibhakti = p.vibhakti !== undefined ? (Number(p.vibhakti) - 1) : 0;
 
-      // Hydrate real subanta candidates from PaniniEngine so Inspector & Recompiler work natively!
+      // Hydrate real subanta candidates only when an observed surface was given; pure semantic nodes synthesize live via Vidyut!
       let candidates = [];
-      try {
-        candidates = analyzeSubanta(surface) || [];
-      } catch {
-        candidates = [];
+      if (p.surface && !p.virtual) {
+        try {
+          candidates = analyzeSubanta(surface) || [];
+        } catch {
+          candidates = [];
+        }
       }
       let selectedCandidateIdx = candidates.findIndex(c =>
         c.stem === stem && c.linga === linga && c.vibhakti === vibhakti && c.vacana === vacana
@@ -1102,6 +1116,7 @@ function hydrateDocToGraph(doc) {
         virtualMode: typeof p.virtual === 'string'
           ? (VIRTUAL_ALIAS_TO_CANON[p.virtual] || 'arthapatti')
           : (p.virtual ? 'arthapatti' : undefined),
+        hasObservedSurface: Boolean(p.surface),
         userOverriddenMorph: p.override !== undefined ? !!p.override : true,
         candidates,
         selectedCandidateIdx,
