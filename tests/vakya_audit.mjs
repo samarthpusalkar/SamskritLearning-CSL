@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Permanent /vakya/ + PaniniGraph v7.1 Automated Testing & Invariant Pipeline
+ * Permanent /vakya/ + PaniniGraph v7.3 Automated Testing & Invariant Pipeline
  * ============================================================================
  * Run after ANY parser, engine, or AI client change:
  *   node tests/vakya_audit.mjs
@@ -96,12 +96,12 @@ if (shlokaSplit.length !== 1 || proseSplit.length !== 3) {
 console.log('=== SUITE 1B: SHLOKA vs PROSE SPLIT === PASS (shloka=1, prose=3)');
 
 // ============================================================================
-// SUITE 2: CLASSICAL SHLOKAS, VERBLESS, SANDHI, SHARED-DAG & INVARIANTS (v7.1)
+// SUITE 2: CLASSICAL SHLOKAS, VERBLESS, SANDHI, SHARED-DAG & INVARIANTS (v7.3)
 // ============================================================================
 const bridgeScript = `
 import json, os, sys, numpy as np, onnxruntime as ort
 from huggingface_hub import hf_hub_download
-rev = os.environ.get("V7_REV", "v7.1")
+rev = os.environ.get("V7_REV", "v7.3")
 dl = lambda fn: hf_hub_download("CodeIsAbstract/PaniniGraph-70M", fn, revision=rev)
 onnx_p = dl(os.environ.get("V7_ONNX_FILE", "paninigraph_v7_yogyata_int8.onnx"))
 so = ort.SessionOptions(); so.intra_op_num_threads = 4
@@ -170,9 +170,9 @@ const normSlp = s => devaToSlp1(s || '').replace(/M$/, 'm');
 
 const SENT_TESTS = [
   { id: 'VALMIKI_1_1_FULL', txt: 'तपःस्वाध्यायनिरतं तपस्वी वाग्विदां वरम् नारदं परिपप्रच्छ वाल्मीकिः मुनिपुङ्गवम् ।',
-    checks: [['paripapracCa','vAlmIkiH',['karta']], ['paripapracCa','nAradam',['karma']], ['vAlmIkiH','tapasvI',['visheshana']], ['varam','vAgvidAm',['sambandha']], ['nAradam','munipuNgavam',['visheshana']]] },
+    checks: [['paripapracCa','vAlmIkiH',['karta']], ['paripapracCa','nAradam',['karma']], ['vAlmIkiH','tapasvI',['visheshana']], ['varam','vAgvidAm',['sambandha']], ['nAradam','tapaHsvADyAyaniratam',['visheshana']], ['nAradam','varam',['visheshana']], ['nAradam','munipuNgavam',['visheshana']]] },
   { id: 'VALMIKI_1_1_SANDHI', txt: 'तपःस्वाध्यायनिरतं तपस्वी वाग्विदां वरम् नारदं परिपप्रच्छ वाल्मीकिर्मुनिपुङ्गवम् ।',
-    checks: [['paripapracCa','vAlmIkiH',['karta']], ['paripapracCa','nAradam',['karma']], ['vAlmIkiH','tapasvI',['visheshana']], ['varam','vAgvidAm',['sambandha']], ['nAradam','munipuNgavam',['visheshana']]] },
+    checks: [['paripapracCa','vAlmIkiH',['karta']], ['paripapracCa','nAradam',['karma']], ['vAlmIkiH','tapasvI',['visheshana']], ['varam','vAgvidAm',['sambandha']], ['nAradam','tapaHsvADyAyaniratam',['visheshana']], ['nAradam','varam',['visheshana']], ['nAradam','munipuNgavam',['visheshana']]] },
   { id: 'BHAJA_GOVINDAM', txt: 'सम्प्राप्ते सन्निहिते काले न हि न हि रक्षति "डुकृञ् करणे" ।',
     checks: [['samprApte','kAle',['karta']], ['sannihite','kAle',['karma','karta']], ['rakzati','"qukfY karaRe"',['karta']]] },
   { id: 'RAMA_RAKSHA', txt: 'आपदाम् अपहर्तारं दातारं सर्वसम्पदाम् लोकाभिरामं श्रीरामं भूयः भूयः नमाम्यहम् ।',
@@ -181,7 +181,7 @@ const SENT_TESTS = [
     checks: [['Bavati','glAniH',['karta']], ['glAniH','Darmasya',['sambandha']], ['Bavati','BArata',['sambodhana']]] },
   { id: 'VERBLESS_1', txt: 'रामः राजा ।', checks: [['[asti]','rAmaH',['karta']]] },
   { id: 'VERBLESS_2', txt: 'विद्या धनं श्रेष्ठम् ।', checks: [['[asti]','vidyA',['karta','visheshana']]], forbidKriya: ['vidyA'] },
-  { id: 'VERBLESS_3', txt: 'अहं छात्रः ।', checks: [['[asti]','aham',['karta','visheshana']]] },
+  { id: 'VERBLESS_3', txt: 'अहं छात्रः ।', checks: [['[asmi]','aham',['karta']], ['[asmi]','CAtraH',['visheshana']]] },
   { id: 'VERBLESS_4', txt: 'सः पण्डितः ।', checks: [['[asti]','saH',['karta']]], forbidKriya: ['paRqitaH'] },
   { id: 'IN_YOGI', txt: 'योगी धर्मम् आचरति ।', checks: [['Acarati','yogI',['karta']], ['Acarati','Darmam',['karma']]] },
   { id: 'IN_MANTRI', txt: 'मन्त्री राज्ञे वार्तां कथयति ।', checks: [['kaTayati','mantrI',['karta']], ['kaTayati','rAjYe',['sampradana']], ['kaTayati','vArtAm',['karma']]], forbidKriya: ['mantrI'] },
@@ -301,14 +301,14 @@ for (const f of layoutFails) console.log('  FAIL:', f);
 let dslPass = 0, dslTotal = 0;
 const dslFails = [];
 
-// 4A. Lossless round-trip on all 27 post-v7.1 shloka graphs:
+// 4A. Lossless round-trip on all 27 post-v7.3 shloka graphs:
 //     Pure Semantic default (zero surface/vibhakti!) + SLP1 + Observed Snapshot + layout pos
 const normOrtho = (s) => String(s || '').replace(/म्([पफबभ])/g, 'ं$1').replace(/न्([तथदधन])/g, 'ं$1');
 for (const [label, g] of layoutGraphs) {
   if (!label.endsWith(':v7')) continue;
   dslTotal++;
   const origSentence = recompileGraphToVakya(g).sentence;
-  const dslSem = exportGraphToDsl(g, { script: 'deva', includeObserved: false, includeLayout: true, includeMeta: true, aiModel: 'PaniniGraph-v7.1' });
+  const dslSem = exportGraphToDsl(g, { script: 'deva', includeObserved: false, includeLayout: true, includeMeta: true, aiModel: 'PaniniGraph-v7.3' });
   const impSem = importDslToGraphs(dslSem);
   const dslObs = exportGraphToDsl(g, { script: 'deva', includeObserved: true, includeLayout: true, includeMeta: true });
   const impObs = importDslToGraphs(dslObs);

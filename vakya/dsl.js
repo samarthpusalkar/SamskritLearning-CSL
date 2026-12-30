@@ -981,7 +981,7 @@ export function exportVakyasToDsl(vakyas, opts = {}) {
   return list.map(slot => exportGraphToDsl(slot.graph || slot, {
     ...opts,
     rawText: slot.rawText || slot.graph?.rawText || '',
-    aiModel: slot.aiResult ? (opts.aiModel || 'PaniniGraph-v7.1') : (opts.aiModel || ''),
+    aiModel: slot.aiResult ? (opts.aiModel || 'PaniniGraph-v7.3') : (opts.aiModel || ''),
   })).join('\n---\n\n');
 }
 

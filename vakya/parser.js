@@ -1431,14 +1431,29 @@ export function parseVakyaToGraph(rawText) {
     };
   });
 
-  // Synthesize Virtual Copula [अस्ति] Adhyāhāra node for verbless sentences (e.g. रामः राजा / गुरवे नमः / अलं विवादेन)
+  // Synthesize Virtual Copula Adhyāhāra node ([अस्ति]/[अस्मि]/[असि] via 1.4.105-108) for verbless sentences
   if (needVirtualCopula) {
     const asDhatu = PaniniEngine.dhatus ? PaniniEngine.dhatus.find(d => d.c === '02.0060') : null;
+    let copPur = 0, copVac = 0;
+    for (const nd of nodes) {
+      if (nd.role !== 'entity' || !nd.candidates?.length) continue;
+      const cAsm = nd.candidates.find(x => x.vibhakti === 0 && (x.stem === 'अस्मद्' || x.stem === 'asmad'));
+      if (cAsm) { copPur = 2; copVac = cAsm.vacana ?? 0; break; }
+      const cYuz = nd.candidates.find(x => x.vibhakti === 0 && (x.stem === 'युष्मद्' || x.stem === 'yuzmad'));
+      if (cYuz) { copPur = 1; copVac = cYuz.vacana ?? 0; break; }
+    }
+    const COP_SURF = [
+      ['[अस्ति]', '[स्तः]', '[सन्ति]'],
+      ['[असि]', '[स्थः]', '[स्थ]'],
+      ['[अस्मि]', '[स्वः]', '[स्मः]'],
+    ];
+    const copSurf = COP_SURF[copPur]?.[copVac] || '[अस्ति]';
+    const copNorm = copSurf.replace(/^\[|\]$/g, '');
     primaryIdx = nodes.length;
     nodes.push({
-      id: 'n_copula', surface: '[अस्ति]', norm: 'अस्ति', role: 'kriya', kriyaRole: 'primary', isVirtual: true,
+      id: 'n_copula', surface: copSurf, norm: copNorm, role: 'kriya', kriyaRole: 'primary', isVirtual: true,
       manifestMode: 'tin_kartari', dhatu: asDhatu, lakara: 'Lat', prefix: '', padaFilter: '',
-      purusha: 0, vacana: 0, kriyaCandidates: [], selectedKriyaIdx: 0, candidates: [], selectedCandidateIdx: 0,
+      purusha: copPur, vacana: copVac, kriyaCandidates: [], selectedKriyaIdx: 0, candidates: [], selectedCandidateIdx: 0,
       userOverriddenMorph: false,
     });
   }
@@ -2037,15 +2052,15 @@ export function detectGrammarWarnings(graph) {
     }
   }
 
-  // W5. Informational Adhyāhāra (Implied Copula [अस्ति] on verbless sentences)
+  // W5. Informational Adhyāhāra (Implied Copula on verbless sentences)
   if (primary && primary.isVirtual) {
     warnings.push({
       code: 'ADHYAHARA_COPULA',
       severity: 'info',
-      sutra: 'अध्याहारः (अस्ति)',
+      sutra: `अध्याहारः (${primary.norm || 'अस्ति'})`,
       nodeIds: [primary.id],
-      badge: '[अस्ति] implied',
-      title: 'Verbless Sentence — Implied Copula [अस्ति]',
+      badge: `${primary.surface || '[अस्ति]'} implied`,
+      title: `Verbless Sentence — Implied Copula ${primary.surface || '[अस्ति]'}`,
       message: 'No explicit finite verb or Kṛdanta predicate was present — Pāṇinian syntax supplies an implicit copula [अस्ति / भवति] (अध्याहारः) as the root anchor.',
     });
   }

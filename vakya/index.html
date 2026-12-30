@@ -1139,7 +1139,7 @@ svg#karaka-svg {
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <button id="btn-open-dsl" class="btn sm" type="button" title="Export or Import Sanskrit Specific Language (.ssl) Graph DSL — YAML + semi-proto typed schema">⇄ .SSL Graph</button>
         <button id="btn-open-pb-top" class="btn primary sm" type="button" title="Open Pada Builder Studio — chain Upasargas, Sanādi Dhātus, Nāma-Dhātus, Kṛdantas, Taddhitas, Strī & Samāsa">✨ Pada Builder</button>
-        <button id="btn-ai-model" class="ai-btn" type="button" title="Load client-side PaniniGraph v7.1 Pure Order-Invariant Yogyata Scorer (35.0 MB INT8 ONNX • Audited 306/306 Ontology • 0% free-word-order drop • ~1 ms • cached locally)">🧠 AI: PaniniGraph v7.1 (35 MB)</button>
+        <button id="btn-ai-model" class="ai-btn" type="button" title="Load client-side PaniniGraph v7.3 Pure Order-Invariant Yogyata Scorer (32.6 MB INT8 ONNX • Audited 332/332 Ontology • Star-on-Visheshya • 2.3.41 Nirdharana • 0% free-word-order drop • ~1 ms • cached locally)">🧠 AI: PaniniGraph v7.3 (33 MB)</button>
         <span id="engine-badge" class="engine-badge loading">⏳ Loading Vidyut WASM…</span>
       </div>
     </div>
@@ -5322,16 +5322,16 @@ import {
     aiBtn.classList.remove('active', 'loading');
     if (PaniniGraphClient.loading) {
       aiBtn.classList.add('loading');
-      aiBtn.textContent = '⏳ Loading PaniniGraph v7.1…';
+      aiBtn.textContent = '⏳ Loading PaniniGraph v7.3…';
     } else if (state.aiEnabled && PaniniGraphClient.ready) {
       aiBtn.classList.add('active');
-      aiBtn.textContent = '🧠 AI Active: PaniniGraph v7.1 ✓';
+      aiBtn.textContent = '🧠 AI Active: PaniniGraph v7.3 ✓';
     } else if (PaniniGraphClient.ready) {
-      aiBtn.textContent = '🧠 Enable PaniniGraph v7.1 (Ready)';
+      aiBtn.textContent = '🧠 Enable PaniniGraph v7.3 (Ready)';
     } else if (PaniniGraphClient.cachedLocally) {
-      aiBtn.textContent = '🧠 Enable PaniniGraph v7.1 (Cached)';
+      aiBtn.textContent = '🧠 Enable PaniniGraph v7.3 (Cached)';
     } else {
-      aiBtn.textContent = '🧠 AI: PaniniGraph v7.1 (35 MB)';
+      aiBtn.textContent = '🧠 AI: PaniniGraph v7.3 (33 MB)';
     }
   }
 
@@ -5425,7 +5425,7 @@ import {
 
     aiBar.innerHTML =
       '<div class="ai-bar-row">' +
-        '<strong style="color:#6D28D9;">🧠 PaniniGraph v7.1 (' + (PaniniGraphClient.activeVariant === 'web_int8' ? 'Web-INT8' : 'INT8 ONNX') + ')</strong>' +
+        '<strong style="color:#6D28D9;">🧠 PaniniGraph v7.3 (' + (PaniniGraphClient.activeVariant === 'web_int8' ? 'Web-INT8' : 'INT8 ONNX') + ')</strong>' +
         '<span class="pill green" style="font-size:11px;">⚡ ' + res.latency_ms + ' ms • 0% Order Drop • 0% INV</span>' +
         h3Badge +
         ontBadge +
@@ -5558,7 +5558,7 @@ import {
     return exportGraphToDsl(state.graph, {
       ...dslOpts,
       rawText: state.vakyas?.[state.activeVakyaIdx]?.rawText || inputEl.value || '',
-      aiModel: state.aiResult ? 'PaniniGraph-v7.1' : '',
+      aiModel: state.aiResult ? 'PaniniGraph-v7.3' : '',
     });
   }
 
