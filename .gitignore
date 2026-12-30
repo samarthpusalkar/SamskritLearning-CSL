@@ -6,3 +6,4 @@ __pycache__/
 venv/
 *.log
 samskrit_course_slides/
+local_ssl/
