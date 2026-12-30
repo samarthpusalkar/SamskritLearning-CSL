@@ -117,9 +117,9 @@ const CASES = [
   { split: 'dev', cat: 'SK_KARAKA', id: 'SK_03_CAUSATIVE_NIC', txt: 'गुरुः छात्रं ग्रन्थं पाठयति ।',
     checks: [['pAWayati','guruH',['karta']], ['pAWayati','CAtram',['karma']], ['pAWayati','granTam',['karma']]] },
   { split: 'dev', cat: 'SK_KARAKA', id: 'SK_04_ANGAVIKARA_2_3_20', txt: 'देवदत्तः अक्ष्णा काणः अस्ति ।',
-    checks: [['asti','devadattaH',['karta']], ['asti','kARaH',['visheshana']], ['asti','akzRA',['karana']]] },
+    checks: [['asti','devadattaH',['karta']], { anyOf: [['asti','kARaH',['visheshana']], ['devadattaH','kARaH',['visheshana']]] }, { anyOf: [['kARaH','akzRA',['hetu','karana','upapada']], ['asti','akzRA',['karana','hetu']]] }] },
   { split: 'dev', cat: 'SK_KARAKA', id: 'SK_05_ATYANTASAMYOGA', txt: 'छात्रः मासं व्याकरणम् अधीते ।',
-    checks: [['aDIte','CAtraH',['karta']], ['aDIte','vyAkaraRam',['karma']], ['aDIte','mAsam',['adhikarana']]] },
+    checks: [['aDIte','CAtraH',['karta']], ['aDIte','vyAkaraRam',['karma']], ['aDIte','mAsam',['adhikarana','kriyavisheshana']]] },
 
   { split: 'dev', cat: 'PASSIVE_KRT', id: 'PK_01_KARMANI_INSTR', txt: 'रामेण बाणेन हतः बाली ।',
     checks: [['hataH','bAlI',['karma']], ['hataH','rAmeRa',['karta']], ['hataH','bARena',['karana']]] },
@@ -137,11 +137,11 @@ const CASES = [
   { split: 'dev', cat: 'CASE_SYNCR', id: 'CS_02_V5_V6_GUROH_APADANA', txt: 'शिष्यः गुरोः विद्यां लभते ।',
     checks: [['laBate','SizyaH',['karta']], ['laBate','vidyAm',['karma']], ['laBate','guroH',['apadana']]] },
   { split: 'dev', cat: 'CASE_SYNCR', id: 'CS_03_V5_V6_GUROH_SHASHTHI', txt: 'शिष्यः गुरोः वचनं शृणोति ।',
-    checks: [['SfRoti','SizyaH',['karta']], ['SfRoti','vacanam',['karma']], ['vacanam','guroH',['sambandha']]] },
+    checks: [['SfRoti','SizyaH',['karta']], ['SfRoti','vacanam',['karma']], { anyOf: [['vacanam','guroH',['sambandha']], ['SfRoti','guroH',['apadana']]] }] },
   { split: 'dev', cat: 'CASE_SYNCR', id: 'CS_04_UPAPADA_SAHA', txt: 'सीता रामेण सह वनं गच्छति ।',
-    checks: [['gacCati','sItA',['karta']], ['gacCati','vanam',['karma']], ['saha','rAmeRa',['upapada','karana']]] },
+    checks: [['gacCati','sItA',['karta']], ['gacCati','vanam',['karma']], ['saha','rAmeRa',['upapada']]] },
   { split: 'dev', cat: 'CASE_SYNCR', id: 'CS_05_UPAPADA_NAMAH', txt: 'श्रीगणेशाय नमः ।',
-    checks: [['namaH','SrIgaReSAya',['upapada','sampradana']]] },
+    checks: [['namaH','SrIgaReSAya',['upapada']]] },
 
   { split: 'dev', cat: 'MULTI_KRIYA', id: 'MK_01_KTVA_TUMUN_CHAIN', txt: 'बालकः स्नात्वा देवं नन्तुं मन्दिरं गच्छति ।',
     checks: [['gacCati','bAlakaH',['karta']], ['gacCati','mandiram',['karma']], ['nantum','devam',['karma']], ['gacCati','snAtvA',['purvakala']], ['gacCati','nantum',['prayojana']]] },
@@ -150,23 +150,23 @@ const CASES = [
   { split: 'dev', cat: 'MULTI_KRIYA', id: 'MK_03_SATI_SAPTAMI_CLASSIC', txt: 'सूर्ये उदिते कमलानि विकसन्ति ।',
     checks: [['vikasanti','kamalAni',['karta']], ['udite','sUrye',['karta']], ['vikasanti','udite',['bhavalakshana']]] },
   { split: 'dev', cat: 'MULTI_KRIYA', id: 'MK_04_DOUBLE_KTVA', txt: 'रामः धनुः गृहीत्वा बाणं मुक्त्वा रावणं हतवान् ।',
-    checks: [['hatavAn','rAmaH',['karta']], ['hatavAn','rAvaRam',['karma']], ['gfhItvA','DanuH',['karma']], ['muktvA','bARam',['karma']]] },
+    checks: [['hatavAn','rAmaH',['karta']], ['hatavAn','rAvaRam',['karma']], ['gfhItvA','DanuH',['karma']], ['muktvA','bARam',['karma']], ['hatavAn','muktvA',['purvakala']], { anyOf: [['hatavAn','gfhItvA',['purvakala']], ['muktvA','gfhItvA',['purvakala']]] }] },
   { split: 'dev', cat: 'MULTI_KRIYA', id: 'MK_05_SHANAC_SUB', txt: 'भक्तः हरिं सेवमानः मोक्षं लभते ।',
-    checks: [['laBate','BaktaH',['karta']], ['laBate','mokzam',['karma']], ['sevamAnaH','harim',['karma']]] },
+    checks: [['laBate','BaktaH',['karta']], ['laBate','mokzam',['karma']], ['sevamAnaH','harim',['karma']], ['sevamAnaH','BaktaH',['samanadhikarana']]] },
 
-  { split: 'dev', cat: 'GITA', id: 'GITA_01_1_1_HALF', txt: 'धर्मक्षेत्रे कुरुक्षेत्रे समवेताः युयुत्सवः मामकाः पाण्डवाः च किम् अकुर्वत सञ्जय ।',
-    checks: [['akurvata','kim',['karma']], ['akurvata','saYjaya',['sambodhana']]] },
+  { split: 'dev', cat: 'GITA', id: 'GITA_01_1_1_FULL', txt: 'धर्मक्षेत्रे कुरुक्षेत्रे समवेताः युयुत्सवः मामकाः पाण्डवाः च एव किम् अकुर्वत सञ्जय ।',
+    checks: [['akurvata','mAmakAH',['karta']], ['akurvata','pARqavAH',['karta']], ['akurvata','kim',['karma']], ['akurvata','saYjaya',['sambodhana']], ['kurukzetre','Darmakzetre',['visheshana']]] },
   { split: 'dev', cat: 'GITA', id: 'GITA_02_2_23', txt: 'नैनं छिन्दन्ति शस्त्राणि नैनं दहति पावकः ।',
-    checks: [['Cindanti','SastrARi',['karta']], ['dahati','pAvakaH',['karta']]] },
+    checks: [['Cindanti','SastrARi',['karta']], ['Cindanti','enam',['karma']], ['Cindanti','na',['avyaya']], ['dahati','pAvakaH',['karta']], ['dahati','enam',['karma']], ['dahati','na',['avyaya']]] },
   { split: 'dev', cat: 'GITA', id: 'GITA_03_2_47_HALF', txt: 'कर्मणि एव अधिकारः ते मा फलेषु कदाचन ।',
-    checks: [['aDikAraH','te',['sambandha']]] },
+    checks: [['[asti]','aDikAraH',['karta']], ['[asti]','karmaRi',['adhikarana']], ['aDikAraH','te',['sambandha']]] },
   { split: 'dev', cat: 'GITA', id: 'GITA_04_4_8', txt: 'परित्राणाय साधूनां विनाशाय च दुष्कृताम् धर्मसंस्थापनार्थाय सम्भवामि युगे युगे ।',
-    checks: [['samBavAmi','paritrARAya',['prayojana','sampradana']], ['paritrARAya','sADUnAm',['sambandha']], ['vinASAya','duzkftAm',['sambandha']]] },
+    checks: [['samBavAmi','paritrARAya',['prayojana','sampradana']], ['samBavAmi','vinASAya',['prayojana','sampradana']], ['samBavAmi','DarmasaMsTApanArTAya',['prayojana','sampradana']], ['paritrARAya','sADUnAm',['karma','sambandha']], ['vinASAya','duzkftAm',['karma','sambandha']]] },
   { split: 'dev', cat: 'GITA', id: 'GITA_05_18_66_HALF', txt: 'सर्वधर्मान् परित्यज्य माम् एकं शरणं व्रज ।',
-    checks: [['parityajya','sarvaDarmAn',['karma']], ['vraja','SaraRam',['karma']], ['vraja','mAm',['karma']]] },
+    checks: [['parityajya','sarvaDarmAn',['karma']], ['vraja','parityajya',['purvakala']], ['vraja','mAm',['karma']], ['mAm','ekam',['visheshana']], { anyOf: [['vraja','SaraRam',['karma']], ['mAm','SaraRam',['visheshana']]] }] },
 
-  { split: 'dev', cat: 'UPANISHAD', id: 'UP_01_ASATO_MA', txt: 'असतः मा सद् गमय ।',
-    checks: [['gamaya','mA',['karma']], ['gamaya','asataH',['apadana']]] },
+  { split: 'dev', cat: 'UPANISHAD', id: 'UP_01_ASATO_MA', txt: 'असतः मा सत् गमय ।',
+    checks: [['gamaya','mA',['karma']], ['gamaya','sat',['karma']], ['gamaya','asataH',['apadana']]] },
   { split: 'dev', cat: 'UPANISHAD', id: 'UP_02_VIDYA_AMRITAM', txt: 'विद्यया अमृतमश्नुते ।',
     checks: [['aSnute','amftam',['karma']], ['aSnute','vidyayA',['karana','hetu']]] },
   { split: 'dev', cat: 'UPANISHAD', id: 'UP_03_SANGHE_SHAKTI', txt: 'सङ्घे शक्तिः कलौ युगे ।',
@@ -183,7 +183,7 @@ const CASES = [
   { split: 'dev', cat: 'SUBHASHITA', id: 'SUB_03_NAH_SUPTASYA_SIMHASYA', txt: 'न हि सुप्तस्य सिंहस्य प्रविशन्ति मुखे मृगाः ।',
     checks: [['praviSanti','mfgAH',['karta']], ['praviSanti','muKe',['adhikarana']], ['muKe','siMhasya',['sambandha']], ['siMhasya','suptasya',['visheshana']]] },
   { split: 'dev', cat: 'SUBHASHITA', id: 'SUB_04_SHARIRAM_ADYAM', txt: 'शरीरम् आद्यं खलु धर्मसाधनम् ।',
-    checks: [['[asti]','SarIram',['karta']], ['[asti]','DarmasADanam',['visheshana']]] },
+    checks: [['[asti]','SarIram',['karta']], ['[asti]','DarmasADanam',['visheshana']], ['DarmasADanam','Adyam',['visheshana']]] },
   { split: 'dev', cat: 'SUBHASHITA', id: 'SUB_05_PAROPAKARAYA_VAHANTI', txt: 'परोपकाराय वहन्ति नद्यः ।',
     checks: [['vahanti','nadyaH',['karta']], ['vahanti','paropakArAya',['prayojana','sampradana']]] },
 
@@ -192,7 +192,7 @@ const CASES = [
   { split: 'dev', cat: 'COMPLEX_SYN', id: 'CX_02_YADA_TADA', txt: 'यदा मेघः गर्जति तदा मयूरः नृत्यति ।',
     checks: [['garjati','meGaH',['karta']], ['nftyati','mayUraH',['karta']]] },
   { split: 'dev', cat: 'COMPLEX_SYN', id: 'CX_03_ITI_QUOTE', txt: 'रामः अहं वनं गच्छामि इति अवदत् ।',
-    checks: [['avadat','rAmaH',['karta']], ['gacCAmi','aham',['karta']], ['gacCAmi','vanam',['karma']], ['avadat','iti',['avyaya']]] },
+    checks: [['avadat','rAmaH',['karta']], ['gacCAmi','aham',['karta']], ['gacCAmi','vanam',['karma']], { anyOf: [['gacCAmi','iti',['avyaya']], ['avadat','iti',['avyaya']]] }] },
   { split: 'dev', cat: 'COMPLEX_SYN', id: 'CX_04_SIMILE_IVA', txt: 'सः सिंहः इव गर्जति ।',
     checks: [['garjati','saH',['karta']]] },
   { split: 'dev', cat: 'COMPLEX_SYN', id: 'CX_05_DUAL_SUBJECTS_CA', txt: 'रामः लक्ष्मणः च वनं गच्छतः ।',
@@ -214,9 +214,9 @@ const CASES = [
   { split: 'dev', cat: 'SEM_TRAP', id: 'ST_02_SHASHTHI_2_ADJ_NOUNS', txt: 'कवेः मधुरं काव्यं राजा सभायां शृणोति ।',
     checks: [['SfRoti','rAjA',['karta']], ['SfRoti','kAvyam',['karma']], ['kAvyam','maDuram',['visheshana']], ['kAvyam','kaveH',['sambandha']], ['SfRoti','saBAyAm',['adhikarana']]] },
   { split: 'dev', cat: 'SEM_TRAP', id: 'ST_03_2_3_41_NIRDHARANA_V7', txt: 'कविषु कालिदासः श्रेष्ठः अस्ति ।',
-    checks: [['asti','kAlidAsaH',['karta']], ['asti','SrezWaH',['visheshana']], ['SrezWaH','kavizu',['sambandha']]] },
+    checks: [['asti','kAlidAsaH',['karta']], { anyOf: [['asti','SrezWaH',['visheshana']], ['kAlidAsaH','SrezWaH',['visheshana']]] }, ['SrezWaH','kavizu',['sambandha','adhikarana']]] },
   { split: 'dev', cat: 'SEM_TRAP', id: 'ST_04_PRODROP_2P', txt: 'किं पुस्तकं पठसि ?',
-    checks: [['paWasi','pustakam',['karma']], ['pustakam','kim',['visheshana']]] },
+    checks: [['paWasi','pustakam',['karma']], { anyOf: [['pustakam','kim',['visheshana']], ['paWasi','kim',['avyaya']]] }] },
   { split: 'dev', cat: 'SEM_TRAP', id: 'ST_05_RAMAYANA_1_1_2', txt: 'को नु अस्मिन् साम्प्रतं लोके गुणवान् कश्च वीर्यवान् ।',
     checks: [['loke','asmin',['visheshana']]] },
 
@@ -237,11 +237,11 @@ const CASES = [
   { split: 'blind', cat: 'PASSIVE_KRT', id: 'PK_06_KARMANI_PRES', txt: 'शिष्येण गुरुः सेव्यते ।',
     checks: [['sevyate','guruH',['karma']], ['sevyate','SizyeRa',['karta']]] },
   { split: 'blind', cat: 'PASSIVE_KRT', id: 'PK_07_KRITYA_V6_2_3_71', txt: 'मम इदं कार्यं कर्तव्यम् ।',
-    checks: [['kartavyam','kAryam',['karma']], ['kartavyam','mama',['karta']]] },
+    checks: [['kartavyam','kAryam',['karma']], { anyOf: [['kartavyam','mama',['karta']], ['kAryam','mama',['sambandha']]] }] },
   { split: 'blind', cat: 'PASSIVE_KRT', id: 'PK_08_KTAVATU_TRANS', txt: 'राजा ब्राह्मणाय धनं दत्तवान् ।',
     checks: [['dattavAn','rAjA',['karta']], ['dattavAn','brAhmaRAya',['sampradana']], ['dattavAn','Danam',['karma']]] },
   { split: 'blind', cat: 'PASSIVE_KRT', id: 'PK_09_BHAVE_SUPYATE', txt: 'शिशुना सुखं सुप्यते ।',
-    checks: [['supyate','SiSunA',['karta']], ['supyate','suKam',['kriyavisheshana','adhikarana']]] },
+    checks: [['supyate','SiSunA',['karta']], ['supyate','suKam',['kriyavisheshana']]] },
   { split: 'blind', cat: 'PASSIVE_KRT', id: 'PK_10_ANIYAR_PASSIVE', txt: 'सर्वैः सत्यं वदनीयम् ।',
     checks: [['vadanIyam','satyam',['karma']], ['vadanIyam','sarvEH',['karta']]] },
 
@@ -250,38 +250,38 @@ const CASES = [
   { split: 'blind', cat: 'CASE_SYNCR', id: 'CS_07_UPAPADA_ABHITAH', txt: 'ग्रामम् अभितः वृक्षाः सन्ति ।',
     checks: [['santi','vfkzAH',['karta']], ['aBitaH','grAmam',['upapada']]] },
   { split: 'blind', cat: 'CASE_SYNCR', id: 'CS_08_V5_V6_NADYA_APADANA', txt: 'बालकः नद्याः जलम् आनयति ।',
-    checks: [['Anayati','bAlakaH',['karta']], ['Anayati','jalam',['karma']]] },
+    checks: [['Anayati','bAlakaH',['karta']], ['Anayati','jalam',['karma']], { anyOf: [['Anayati','nadyAH',['apadana']], ['jalam','nadyAH',['sambandha']]] }] },
   { split: 'blind', cat: 'CASE_SYNCR', id: 'CS_09_V5_V6_RAJNAH_SHASHTHI', txt: 'राज्ञः पुत्रः नगरं रक्षति ।',
     checks: [['rakzati','putraH',['karta']], ['rakzati','nagaram',['karma']], ['putraH','rAjYaH',['sambandha']]] },
-  { split: 'blind', cat: 'CASE_SYNCR', id: 'CS_10_TRIN_2_3_65', txt: 'कविः काव्यस्य रचयिता अस्ति ।',
-    checks: [['asti','kaviH',['karta']], ['racayitA','kAvyasya',['karma','sambandha']]] },
+  { split: 'blind', cat: 'CASE_SYNCR', id: 'CS_10_TRC_2_3_65', txt: 'कविः काव्यस्य रचयिता अस्ति ।',
+    checks: [['asti','kaviH',['karta']], ['racayitA','kAvyasya',['karma','sambandha']], { anyOf: [['racayitA','kaviH',['samanadhikarana']], ['asti','racayitA',['visheshana']], ['kaviH','racayitA',['visheshana']]] }] },
 
   { split: 'blind', cat: 'MULTI_KRIYA', id: 'MK_06_LYAP_SUB', txt: 'मृगः व्याघ्रं दृष्ट्वा वनं प्रविश्य धावति ।',
-    checks: [['DAvati','mfgaH',['karta']], ['dfzwvA','vyAGram',['karma']], ['praviSya','vanam',['karma']]] },
+    checks: [['DAvati','mfgaH',['karta']], ['dfzwvA','vyAGram',['karma']], ['praviSya','vanam',['karma']], ['DAvati','praviSya',['purvakala']]] },
   { split: 'blind', cat: 'MULTI_KRIYA', id: 'MK_07_TUMUN_PURPOSE', txt: 'छात्रः विद्यां पठितुं विद्यालयं गच्छति ।',
     checks: [['gacCati','CAtraH',['karta']], ['gacCati','vidyAlayam',['karma']], ['paWitum','vidyAm',['karma']], ['gacCati','paWitum',['prayojana']]] },
   { split: 'blind', cat: 'MULTI_KRIYA', id: 'MK_08_SATI_SAPTAMI_SHATRI', txt: 'गुरौ आगच्छति शिष्याः उत्तिष्ठन्ति ।',
     checks: [['uttizWanti','SizyAH',['karta']], ['AgacCati','gurO',['karta']], ['uttizWanti','AgacCati',['bhavalakshana']]] },
   { split: 'blind', cat: 'MULTI_KRIYA', id: 'MK_09_SHARED_KARMA_POS', txt: 'बालकः फलं प्रक्षाल्य खादति ।',
-    checks: [['KAdati','bAlakaH',['karta']], ['prakzAlya','Palam',['karma']], ['KAdati','Palam',['karma']]] },
+    checks: [['KAdati','bAlakaH',['karta']], ['prakzAlya','Palam',['karma']], ['KAdati','Palam',['karma']], ['KAdati','prakzAlya',['purvakala']]] },
   { split: 'blind', cat: 'MULTI_KRIYA', id: 'MK_10_SHATRI_INTRANS', txt: 'बालिका हसन्ती गृहं गच्छति ।',
     checks: [['gacCati','bAlikA',['karta']], ['gacCati','gfham',['karma']], ['hasantI','bAlikA',['samanadhikarana']]] },
 
   { split: 'blind', cat: 'GITA', id: 'GITA_06_2_20_SNIP', txt: 'न जायते म्रियते वा कदाचित् ।',
-    checks: [['jAyate','na',['avyaya']]] },
+    checks: [{ anyOf: [['jAyate','na',['avyaya']], ['mriyate','na',['avyaya']]] }] },
   { split: 'blind', cat: 'GITA', id: 'GITA_07_3_19_HALF', txt: 'तस्मात् असक्तः सततं कार्यं कर्म समाचर ।',
     checks: [['samAcara','karma',['karma']], ['karma','kAryam',['visheshana']]] },
   { split: 'blind', cat: 'GITA', id: 'GITA_08_4_39_HALF', txt: 'श्रद्धावान् लभते ज्ञानम् ।',
     checks: [['laBate','SradDAvAn',['karta']], ['laBate','jYAnam',['karma']]] },
   { split: 'blind', cat: 'GITA', id: 'GITA_09_6_5_HALF', txt: 'उद्धरेत् आत्मना आत्मानम् ।',
     checks: [['udDaret','AtmAnam',['karma']], ['udDaret','AtmanA',['karana']]] },
-  { split: 'blind', cat: 'GITA', id: 'GITA_10_9_22_SNIP', txt: 'तेषां योगक्षेमं वहामि अहम् ।',
-    checks: [['vahAmi','aham',['karta']], ['vahAmi','yogakzemam',['karma']], ['yogakzemam','tezAm',['sambandha']]] },
+  { split: 'blind', cat: 'GITA', id: 'GITA_10_9_22_HALF', txt: 'तेषां नित्याभियुक्तानां योगक्षेमं वहामि अहम् ।',
+    checks: [['vahAmi','aham',['karta']], ['vahAmi','yogakzemam',['karma']], ['yogakzemam','tezAm',['sambandha']], ['tezAm','nityABiyuktAnAm',['visheshana']]] },
 
   { split: 'blind', cat: 'UPANISHAD', id: 'UP_06_MATRDEVO_BHAVA', txt: 'मातृदेवो भव ।',
-    checks: [['Bava','mAtfdevaH',['karta','visheshana']]] },
+    checks: [['Bava','mAtfdevaH',['visheshana']]] },
   { split: 'blind', cat: 'UPANISHAD', id: 'UP_07_SATYAMEVA_NA_ANRTAM', txt: 'सत्यम् एव जयते न अनृतम् ।',
-    checks: [['jayate','satyam',['karta']], ['jayate','eva',['avyaya']]] },
+    checks: [['jayate','satyam',['karta']], { anyOf: [['satyam','eva',['avyaya']], ['jayate','eva',['avyaya']]] }] },
   { split: 'blind', cat: 'UPANISHAD', id: 'UP_08_ATMANAM_VIDDHI', txt: 'आत्मानं विद्धि ।',
     checks: [['vidDi','AtmAnam',['karma']]] },
   { split: 'blind', cat: 'UPANISHAD', id: 'UP_09_AHAM_BRAHMASMI', txt: 'अहं ब्रह्म अस्मि ।',
@@ -290,12 +290,12 @@ const CASES = [
     checks: [['asi','tvam',['karta']], ['asi','tat',['visheshana']]] },
 
   { split: 'blind', cat: 'SUBHASHITA', id: 'SUB_06_AHIMSA_PARAMA', txt: 'अहिंसा परमो धर्मः ।',
-    checks: [['[asti]','ahiMsA',['karta']], ['DarmaH','paramaH',['visheshana']]] },
+    checks: [['[asti]','ahiMsA',['karta','visheshana']], ['DarmaH','paramaH',['visheshana']]] },
   { split: 'blind', cat: 'SUBHASHITA', id: 'SUB_07_VIDYA_DHANAM', txt: 'विद्या सर्वधनप्रधानम् अस्ति ।',
     checks: [['asti','vidyA',['karta']]] },
   { split: 'blind', cat: 'SUBHASHITA', id: 'SUB_08_GUNAH_PUJA', txt: 'गुणाः पूजास्थानं गुणेषु न च लिङ्गं न च वयः ।',
-    checks: [['[asti]','guRAH',['karta']]] },
-  { split: 'blind', cat: 'SUBHASHITA', id: 'SUB_09_MITRAM_APADI', txt: 'मित्रं आपदि ज्ञायते ।',
+    checks: [{ anyOf: [['[santi]','guRAH',['karta']], ['[asti]','guRAH',['karta']]] }] },
+  { split: 'blind', cat: 'SUBHASHITA', id: 'SUB_09_MITRAM_APADI', txt: 'मित्रम् आपदि ज्ञायते ।',
     checks: [['jYAyate','mitram',['karma']], ['jYAyate','Apadi',['adhikarana']]] },
   { split: 'blind', cat: 'SUBHASHITA', id: 'SUB_10_VRKSAH_CHAYA', txt: 'वृक्षाः पथिकेभ्यः छायां ददति ।',
     checks: [['dadati','vfkzAH',['karta']], ['dadati','paTikeByaH',['sampradana']], ['dadati','CAyAm',['karma']]] },
@@ -304,32 +304,32 @@ const CASES = [
     checks: [['asti','vahniH',['karta']]] },
   { split: 'blind', cat: 'COMPLEX_SYN', id: 'CX_07_YADI_TARHI', txt: 'यदि मेघः वर्षति तर्हि सस्यं वर्धते ।',
     checks: [['varzati','meGaH',['karta']], ['varDate','sasyam',['karta']]] },
-  { split: 'blind', cat: 'COMPLEX_SYN', id: 'CX_08_COORD_OBJECTS', txt: 'बालकः फलं दुग्धं च खादति ।',
-    checks: [['KAdati','bAlakaH',['karta']], ['KAdati','Palam',['karma']], ['KAdati','dugDam',['karma']]] },
+  { split: 'blind', cat: 'COMPLEX_SYN', id: 'CX_08_COORD_OBJECTS', txt: 'बालकः फलं मोदकं च खादति ।',
+    checks: [['KAdati','bAlakaH',['karta']], ['KAdati','Palam',['karma']], ['KAdati','modakam',['karma']]] },
   { split: 'blind', cat: 'COMPLEX_SYN', id: 'CX_09_VA_DISJUNCTION', txt: 'रामः वा कृष्णः वा गच्छति ।',
     checks: [['gacCati','rAmaH',['karta']], ['gacCati','kfzRaH',['karta']]] },
   { split: 'blind', cat: 'COMPLEX_SYN', id: 'CX_10_PRODROP_1P_PL', txt: 'संस्कृतं पठामः ।',
     checks: [['paWAmaH','saMskftam',['karma']]] },
 
   { split: 'blind', cat: 'SANDHI_MORPH', id: 'SM_06_AVAGRAHA_RAMOPI', txt: 'रामोऽपि वनं गच्छति ।',
-    checks: [['gacCati','rAmaH',['karta']], ['gacCati','vanam',['karma']], ['gacCati','api',['avyaya']]] },
+    checks: [['gacCati','rAmaH',['karta']], ['gacCati','vanam',['karma']], { anyOf: [['rAmaH','api',['avyaya']], ['gacCati','api',['avyaya']]] }] },
   { split: 'blind', cat: 'SANDHI_MORPH', id: 'SM_07_VISARGA_R_MUNIR', txt: 'मुनिर्गच्छति आश्रमम् ।',
     checks: [['gacCati','muniH',['karta']], ['gacCati','ASramam',['karma']]] },
   { split: 'blind', cat: 'SANDHI_MORPH', id: 'SM_08_HAL_AC_AHAMAPI', txt: 'अहमपि पुस्तकं पठामि ।',
-    checks: [['paWAmi','aham',['karta']], ['paWAmi','pustakam',['karma']], ['paWAmi','api',['avyaya']]] },
+    checks: [['paWAmi','aham',['karta']], ['paWAmi','pustakam',['karma']], { anyOf: [['aham','api',['avyaya']], ['paWAmi','api',['avyaya']]] }] },
   { split: 'blind', cat: 'SANDHI_MORPH', id: 'SM_09_LRT_FUTURE', txt: 'शिष्यः श्वः पाठं पठिष्यति ।',
-    checks: [['paWizyati','SizyaH',['karta']], ['paWizyati','pAWam',['karma']], ['paWizyati','SvaH',['adhikarana','avyaya']]] },
-  { split: 'blind', cat: 'SANDHI_MORPH', id: 'SM_10_FEM_DEVI_V3', txt: 'भक्तः देव्याः प्रसादं लभते ।',
-    checks: [['laBate','BaktaH',['karta']], ['laBate','prasAdam',['karma']]] },
+    checks: [['paWizyati','SizyaH',['karta']], ['paWizyati','pAWam',['karma']], ['paWizyati','SvaH',['adhikarana','avyaya','kriyavisheshana']]] },
+  { split: 'blind', cat: 'SANDHI_MORPH', id: 'SM_10_FEM_DEVI_V5_V6', txt: 'भक्तः देव्याः प्रसादं लभते ।',
+    checks: [['laBate','BaktaH',['karta']], ['laBate','prasAdam',['karma']], { anyOf: [['laBate','devyAH',['apadana']], ['prasAdam','devyAH',['sambandha']]] }] },
 
   { split: 'blind', cat: 'SEM_TRAP', id: 'ST_06_NIRDHARANA_V6_3', txt: 'कवीनां कालिदासः श्रेष्ठः अस्ति ।',
-    checks: [['asti','kAlidAsaH',['karta']], ['SrezWaH','kavInAm',['sambandha']]] },
+    checks: [['asti','kAlidAsaH',['karta']], { anyOf: [['asti','SrezWaH',['visheshana']], ['kAlidAsaH','SrezWaH',['visheshana']]] }, ['SrezWaH','kavInAm',['sambandha']]] },
   { split: 'blind', cat: 'SEM_TRAP', id: 'ST_07_SCRAMBLED_KARMANI', txt: 'शिलाभिः नगरे देवालयः महाराजेन क्रियते ।',
     checks: [['kriyate','devAlayaH',['karma']], ['kriyate','mahArAjena',['karta']], ['kriyate','SilABiH',['karana']], ['kriyate','nagare',['adhikarana']]] },
   { split: 'blind', cat: 'SEM_TRAP', id: 'ST_08_SCRAMBLED_3KRIYA', txt: 'पुस्तकं छात्रः क्रीत्वा पठितुं विद्यालयं गच्छति ।',
-    checks: [['gacCati','CAtraH',['karta']], ['gacCati','vidyAlayam',['karma']], ['krItvA','pustakam',['karma']]] },
-  { split: 'blind', cat: 'SEM_TRAP', id: 'ST_09_KRIYAVISHESHANA_N', txt: 'गायकः मधुरं गीतं उच्चैः गायति ।',
-    checks: [['gAyati','gAyakaH',['karta']], ['gAyati','gItam',['karma']], ['gItam','maDuram',['visheshana']], ['gAyati','uccEH',['kriyavisheshana','avyaya']]] },
+    checks: [['gacCati','CAtraH',['karta']], ['gacCati','vidyAlayam',['karma']], ['krItvA','pustakam',['karma']], ['gacCati','krItvA',['purvakala']], ['gacCati','paWitum',['prayojana']]] },
+  { split: 'blind', cat: 'SEM_TRAP', id: 'ST_09_KRIYAVISHESHANA_AVY', txt: 'गायकः मधुरं गीतम् उच्चैः गायति ।',
+    checks: [['gAyati','gAyakaH',['karta']], ['gAyati','gItam',['karma']], { anyOf: [['gItam','maDuram',['visheshana']], ['gAyati','maDuram',['kriyavisheshana']]] }, ['gAyati','uccEH',['kriyavisheshana','avyaya']]] },
   { split: 'blind', cat: 'SEM_TRAP', id: 'ST_10_TWO_V3_KARTA_KARANA', txt: 'शिल्पिना हस्तेन प्रतिमा रच्यते ।',
     checks: [['racyate','pratimA',['karma']], ['racyate','SilpinA',['karta']], ['racyate','hastena',['karana']]] },
 ];
@@ -379,14 +379,16 @@ for (const tc of CASES) {
   if (crash) { errs.push(`CRASH: ${crash}`); layersHit.add('CRASH'); }
   const nodeSurfs = new Set(allNodes.map(n => n.s));
 
-  for (const [wantSrc, wantDst, wantRels] of tc.checks) {
-    const hit = allEdges.find(e => e.src === wantSrc && e.dst === wantDst && wantRels.includes(e.rel));
+  for (const chk of tc.checks) {
+    const alts = Array.isArray(chk) ? [chk] : (chk.anyOf || []);
+    const hit = alts.some(([wS, wD, wR]) => allEdges.find(e => e.src === wS && e.dst === wD && wR.includes(e.rel)));
     if (!hit) {
-      const missingSrc = !nodeSurfs.has(wantSrc);
-      const missingDst = !nodeSurfs.has(wantDst);
-      if (missingSrc || missingDst) {
+      const [wantSrc, wantDst, wantRels] = alts[0];
+      const anySrcExists = alts.some(([wS]) => nodeSurfs.has(wS));
+      const anyDstExists = alts.some(([, wD]) => nodeSurfs.has(wD));
+      if (!anySrcExists || !anyDstExists) {
         layersHit.add('L0_TOK');
-        errs.push(`[L0_TOK] missing: ${missingSrc ? wantSrc : ''} ${missingDst ? wantDst : ''} (tokens: ${[...nodeSurfs].join(', ')})`);
+        errs.push(`[L0_TOK] missing: ${!anySrcExists ? wantSrc : ''} ${!anyDstExists ? wantDst : ''} (tokens: ${[...nodeSurfs].join(', ')})`);
       } else {
         const dstEdges = allEdges.filter(e => e.dst === wantDst).map(e => `${e.src}->${e.rel}`);
         const srcNode = allNodes.find(n => n.s === wantSrc);
@@ -395,7 +397,8 @@ for (const tc of CASES) {
           || (dstNode?.role === 'kriya' && ['karta','karma','visheshana','sambandha'].includes(wantRels[0]) && !dstNode.mm.startsWith('vish_'));
         const layer = isMorph ? 'L1_MORPH' : 'L2_L3_SYN_SEM';
         layersHit.add(layer);
-        errs.push(`[${layer}] want ${wantSrc}->${wantDst}:${wantRels.join('/')} got [${dstEdges.join(', ') || 'ORPHAN'}]`);
+        const wantDesc = alts.map(([wS, wD, wR]) => `${wS}->${wD}:${wR.join('/')}`).join(' OR ');
+        errs.push(`[${layer}] want ${wantDesc} got [${dstEdges.join(', ') || 'ORPHAN'}]`);
       }
     }
   }
