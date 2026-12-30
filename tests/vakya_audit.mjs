@@ -89,11 +89,13 @@ for (const f of morphFails) console.log('  FAIL:', f);
 // Verify shloka vs prose splitting (ardha-shloka । inside ॥ stays 1 vakya; prose । splits!)
 const shlokaSplit = splitInputIntoVakyas('तपःस्वाध्यायनिरतं तपस्वी वाग्विदां वरम् ।\nनारदं परिपप्रच्छ वाल्मीकिर्मुनिपुङ्गवम् ॥ १ ॥');
 const proseSplit = splitInputIntoVakyas('रामः वनं गच्छति । सीता गृहं गच्छति । बालकः पुस्तकं पठति ।');
-if (shlokaSplit.length !== 1 || proseSplit.length !== 3) {
-  console.error(`SPLIT FAIL: shloka=${shlokaSplit.length} (want 1), prose=${proseSplit.length} (want 3)`);
+const multiInterrogSplit = splitInputIntoVakyas('चारित्रेण च को युक्तः सर्वभूतेषु को हितः विद्वान्\u200c कः कः समर्थश्च कश्चैकप्रियदर्शनः');
+const vipsaKeepOne = splitInputIntoVakyas('कः कः पण्डितः');
+if (shlokaSplit.length !== 1 || proseSplit.length !== 3 || multiInterrogSplit.length !== 5 || vipsaKeepOne.length !== 1) {
+  console.error(`SPLIT FAIL: shloka=${shlokaSplit.length} (want 1), prose=${proseSplit.length} (want 3), multiInterrog=${multiInterrogSplit.length} (want 5), vipsa=${vipsaKeepOne.length} (want 1)`);
   process.exit(1);
 }
-console.log('=== SUITE 1B: SHLOKA vs PROSE SPLIT === PASS (shloka=1, prose=3)');
+console.log('=== SUITE 1B: SHLOKA / PROSE / MULTI-INTERROGATIVE / VIPSA SPLIT === PASS (1, 3, 5, 1)');
 
 // ============================================================================
 // SUITE 2: CLASSICAL SHLOKAS, VERBLESS, SANDHI, SHARED-DAG & INVARIANTS (v7.4)

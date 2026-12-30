@@ -930,7 +930,13 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
 
       // Consonant/irregular V5/1 + V6/1 syncretism vs V2/3 plural (e.g. rAjYaH, himavataH, devyAH, nadyAH, AtmanaH):
       // Prefer V6/1 (+ Shadow V5/1!) over V2/3 when verb is Akarmaka or another clear V2 Karma already exists!
-      if (!cn.is_tinanta && cn.node_pada_kind !== 4 && (allMainsAkarmaka || otherHasClearV2)) {
+      // NEVER boost ungrounded root-kvip halanta stems (e.g. yukt, hit) over a grounded -a stem V1.SG on -aH words (yuktaH, hitaH)!
+      const hasGroundedAStemV1Sg = surf.endsWith('aH') && cl.some(x =>
+        x.stem_slp1.endsWith('a') && x.node_vibhakti === 1 && x.node_vacana === 1
+        && (Boolean(ontMap?.[x.stem_slp1]) || TRILINGA_ADJ_STEMS.has(x.stem_slp1))
+      );
+      if (!cn.is_tinanta && cn.node_pada_kind !== 4 && (allMainsAkarmaka || otherHasClearV2)
+          && !(hasGroundedAStemV1Sg && !cn.stem_slp1.endsWith('a') && !ontMap?.[cn.stem_slp1])) {
         const stemHasV56Sg = cl.some(x => x.stem_slp1 === cn.stem_slp1 && x.node_vibhakti === 5 && x.node_vacana === 1)
           && cl.some(x => x.stem_slp1 === cn.stem_slp1 && x.node_vibhakti === 6 && x.node_vacana === 1);
         if (stemHasV56Sg) {
@@ -1548,13 +1554,20 @@ async function solveSingleClauseV7(rec, resources, runNeuralFn, opts = {}) {
 
       let legalRoles = [];
       if (vb === 1) {
+        // Panini 1.4.101-108 (HARD INV-01): Purusha & Vacana agreement on Abhihita V1 KARTA/KARMA of finite Tinanta
+        const tinPurOk = !kn.is_tinanta || (
+          kn.purusha === 3 ? (an.stem_slp1 === 'asmad' || (hasCoordFixed && nodes.some(x => x.stem_slp1 === 'asmad' && x.node_vibhakti === 1)))
+          : kn.purusha === 2 ? (an.stem_slp1 === 'yuzmad' || (hasCoordFixed && nodes.some(x => x.stem_slp1 === 'yuzmad' && x.node_vibhakti === 1)))
+          : (an.stem_slp1 !== 'asmad' && an.stem_slp1 !== 'yuzmad')
+        );
+        const tinVacOk = !kn.is_tinanta || hasCoordFixed || kn.node_vacana <= 0 || an.node_vacana <= 0 || kn.node_vacana === an.node_vacana;
         if ((kcls === 'KTVA_LYAP' || kcls === 'TUMUN' || nonV7ShatriSet.has(kI)) && mainKriyas.length) legalRoles = [];
         else if (satiSet.has(kI)) legalRoles = [];
         else if (abhi === 'BHAVA' || (abhi === 'KARMA' && karm === 'AKARMAKA')) {
           // v7.4 ISSUE-0003 Sec 3.1 (INV-11): Bhave / Akarmaka passive NEVER emits KARMA!
           legalRoles = isNeutOrAvy ? ['KRIYA_VISHESHANA'] : [];
         } else if (abhi === 'KARMA') {
-          legalRoles = karm === 'DVIKARMAKA' ? ['PRADHANA_KARMA', 'KARMA'] : ['KARMA'];
+          legalRoles = (tinPurOk && tinVacOk) ? (karm === 'DVIKARMAKA' ? ['PRADHANA_KARMA', 'KARMA'] : ['KARMA']) : [];
           if (PASSIVE_PRED_DHATUS.has(kn.dhatu_str) || ['dfS', 'man', 'jYA', 'khyA', 'BU', 'as'].includes(kroot)) {
             legalRoles.push('VIDHEYA_VISHESHANA');
           }
@@ -1563,10 +1576,10 @@ async function solveSingleClauseV7(rec, resources, runNeuralFn, opts = {}) {
             || ['as', 'BU', 'vft', 'sTA', 'BAs', 'rAj', 'dfS'].includes(kroot);
           if (isCopV && kn.is_tinanta && (kn.purusha === 2 || kn.purusha === 3) && !hasCoordFixed) {
             const reqPron = kn.purusha === 3 ? 'asmad' : 'yuzmad';
-            if (an.stem_slp1 === reqPron) legalRoles = hasNic ? ['PRAYOJAKA_KARTA', 'KARTA'] : ['KARTA'];
+            if (an.stem_slp1 === reqPron && tinVacOk) legalRoles = hasNic ? ['PRAYOJAKA_KARTA', 'KARTA'] : ['KARTA'];
             else legalRoles = ['VIDHEYA_VISHESHANA'];
           } else {
-            legalRoles = hasNic ? ['PRAYOJAKA_KARTA', 'KARTA'] : ['KARTA'];
+            legalRoles = (tinPurOk && tinVacOk) ? (hasNic ? ['PRAYOJAKA_KARTA', 'KARTA'] : ['KARTA']) : [];
             if (isCopV) legalRoles.push('VIDHEYA_VISHESHANA');
           }
         }
@@ -2107,7 +2120,22 @@ async function solveSingleClauseV7(rec, resources, runNeuralFn, opts = {}) {
         else if (kRoles.has('KARMA')) akBonus += nonV7ShatriSet.has(kI) ? 1.0 : 2.2;
         else if (kRoles.has('PRADHANA_KARMA') || kRoles.has('GAUNA_KARMA')) akBonus -= 2.0;
       }
-      if ((kn.abhihita_str === 'KARMA' || kn.abhihita_str === 'BHAVA') && kRoles.has('KARTA')) akBonus += 2.2;
+      if ((kn.abhihita_str === 'KARMA' || kn.abhihita_str === 'BHAVA') && kRoles.has('KARTA')) {
+        const ANIMATE_PRON_STEMS = new Set(['asmad', 'yuzmad', 'tad', 'idam', 'etad', 'yad', 'kim', 'sarva', 'Bavat', 'Atman']);
+        let hasAnimV3Karta = false;
+        for (const [aI, v] of st.asgn.entries()) {
+          if (v.kind === 'KRIYA' && v.parent === kI && v.label === 'KARTA') {
+            const ndA = nodes[aI];
+            if (ndA.node_ont_mh[ONTOLOGY_TO_ID.O1_HUMAN_DEVA] > 0.5
+                || ndA.node_ont_mh[ONTOLOGY_TO_ID.O2_ANIMAL_PRANI] > 0.5
+                || ANIMATE_PRON_STEMS.has(ndA.stem_slp1)) {
+              hasAnimV3Karta = true;
+              break;
+            }
+          }
+        }
+        if (hasAnimV3Karta) akBonus += 2.2;
+      }
       if (satiSet.has(kI) && (kRoles.has('KARTA') || kRoles.has('KARMA'))) akBonus += 2.8;
 
       // v7.4 ISSUE-0003 Sec 3.2: Copula as/BU KARTA + VIDHEYA_VISHESHANA completeness (+6.5 non-locative, +2.4 locative)

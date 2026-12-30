@@ -211,6 +211,57 @@ const PRONOUN_TABLES = {
       ['तस्य', 'तयोः', 'तेषाम्'], ['तस्मिन्', 'तयोः', 'तेषु'], ['तत्', 'ते', 'तानि'],
     ],
   },
+  'किम्': {
+    m: [
+      ['कः', 'कौ', 'के'], ['कम्', 'कौ', 'कान्'], ['केन', 'काभ्याम्', 'कैः'],
+      ['कस्मै', 'काभ्याम्', 'केभ्यः'], ['कस्मात्', 'काभ्याम्', 'केभ्यः'],
+      ['कस्य', 'कयोः', 'केषाम्'], ['कस्मिन्', 'कयोः', 'केषु'], ['कः', 'कौ', 'के'],
+    ],
+    f: [
+      ['का', 'के', 'काः'], ['काम्', 'के', 'काः'], ['कया', 'काभ्याम्', 'काभिः'],
+      ['कस्यै', 'काभ्याम्', 'काभ्यः'], ['कस्याः', 'काभ्याम्', 'काभ्यः'],
+      ['कस्याः', 'कयोः', 'कासाम्'], ['कस्याम्', 'कयोः', 'कासु'], ['का', 'के', 'काः'],
+    ],
+    n: [
+      ['किम्', 'के', 'कानि'], ['किम्', 'के', 'कानि'], ['केन', 'काभ्याम्', 'कैः'],
+      ['कस्मै', 'काभ्याम्', 'केभ्यः'], ['कस्मात्', 'काभ्याम्', 'केभ्यः'],
+      ['कस्य', 'कयोः', 'केषाम्'], ['कस्मिन्', 'कयोः', 'केषु'], ['किम्', 'के', 'कानि'],
+    ],
+  },
+  'यद्': {
+    m: [
+      ['यः', 'यौ', 'ये'], ['यम्', 'यौ', 'यान्'], ['येन', 'याभ्याम्', 'यैः'],
+      ['यस्मै', 'याभ्याम्', 'येभ्यः'], ['यस्मात्', 'याभ्याम्', 'येभ्यः'],
+      ['यस्य', 'ययोः', 'येषाम्'], ['यस्मिन्', 'ययोः', 'येषु'], ['यः', 'यौ', 'ये'],
+    ],
+    f: [
+      ['या', 'ये', 'याः'], ['याम्', 'ये', 'याः'], ['यया', 'याभ्याम्', 'याभिः'],
+      ['यस्यै', 'याभ्याम्', 'याभ्यः'], ['यस्याः', 'याभ्याम्', 'याभ्यः'],
+      ['यस्याः', 'ययोः', 'यासाम्'], ['यस्याम्', 'ययोः', 'यासु'], ['या', 'ये', 'याः'],
+    ],
+    n: [
+      ['यत्', 'ये', 'यानि'], ['यत्', 'ये', 'यानि'], ['येन', 'याभ्याम्', 'यैः'],
+      ['यस्मै', 'याभ्याम्', 'येभ्यः'], ['यस्मात्', 'याभ्याम्', 'येभ्यः'],
+      ['यस्य', 'ययोः', 'येषाम्'], ['यस्मिन्', 'ययोः', 'येषु'], ['यत्', 'ये', 'यानि'],
+    ],
+  },
+  'एतद्': {
+    m: [
+      ['एषः', 'एतौ', 'एते'], ['एतम्', 'एतौ', 'एतान्'], ['एतेन', 'एताभ्याम्', 'एतैः'],
+      ['एतस्मै', 'एताभ्याम्', 'एतेभ्यः'], ['एतस्मात्', 'एताभ्याम्', 'एतेभ्यः'],
+      ['एतस्य', 'एतयोः', 'एतेषाम्'], ['एतस्मिन्', 'एतयोः', 'एतेषु'], ['एषः', 'एतौ', 'एते'],
+    ],
+    f: [
+      ['एषा', 'एते', 'एताः'], ['एताम्', 'एते', 'एताः'], ['एतया', 'एताभ्याम्', 'एताभिः'],
+      ['एतस्यै', 'एताभ्याम्', 'एताभ्यः'], ['एतस्याः', 'एताभ्याम्', 'एताभ्यः'],
+      ['एतस्याः', 'एतयोः', 'एतासाम्'], ['एतस्याम्', 'एतयोः', 'एतासु'], ['एषा', 'एते', 'एताः'],
+    ],
+    n: [
+      ['एतत्', 'एते', 'एतानि'], ['एतत्', 'एते', 'एतानि'], ['एतेन', 'एताभ्याम्', 'एतैः'],
+      ['एतस्मै', 'एताभ्याम्', 'एतेभ्यः'], ['एतस्मात्', 'एताभ्याम्', 'एतेभ्यः'],
+      ['एतस्य', 'एतयोः', 'एतेषाम्'], ['एतस्मिन्', 'एतयोः', 'एतेषु'], ['एतत्', 'एते', 'एतानि'],
+    ],
+  },
 };
 
 const PRONOUN_REVERSE = {};
@@ -382,7 +433,7 @@ export function getCachedSubantaTable(stem, linga) {
 }
 
 export function normalizeWordDeva(raw) {
-  let w = (raw || '').trim().replace(/[।॥,;.!?"'()\[\]]+/g, '');
+  let w = (raw || '').replace(/[\u200B-\u200D\u2060\uFEFF]+/g, '').trim().replace(/[।॥,;.!?"'()\[\]]+/g, '');
   if (!w) return '';
   if (!isDevanagari(w)) {
     const cands = romanToSlp1Candidates(w);
@@ -726,7 +777,7 @@ function detectKrdantaRole(normWord) {
   // Don't misclassify common concrete / lexicalized everyday nouns & adjectives in Shabdapatha/Kosha as Kriya predicates!
   const COMMON_NOUNS = new Set([
     'राम','श्रीराम','श्रिराम','आपद्','आपदाम्','ग्राम','भोजन','पुस्तक','धन','पाठ','ग्रन्थ','विद्यालय','बालक','बालिका','गुरु','राजा','हस्त','कोश','ब्राह्मण','फल','वन','पुत्र','दशरथ','वृक्ष','स्वर्ग','चित्रकूट','चित्रकूत','माता','मातृ','पिता','पितृ','भ्राता','भ्रातृ','दुहिता','दुग्ध','दुग्धम्','सिंहासन','सिंहासनम्','मोदक','शिशु',
-    'विद्या','पण्डित','पण्डिता','मन्त्री','मन्त्रिन्','योगी','योगिन्','तपस्वी','तपस्विन्','पक्षी','पक्षिन्','हस्ती','हस्तिन्','स्वामी','स्वामिन्','प्राणी','प्राणिन्','ज्ञानी','ज्ञानिन्','विद्वान्','महान्','भगवान्','श्रीमान्','बुद्धिमान्','हनुमान्','भक्त','दूत','मित्र','मूर्ख','शान्त','वृद्ध','अमृत','घृत','सत्य','दुःखित','सुखित','कार्य',
+    'विद्या','पण्डित','पण्डिता','मन्त्री','मन्त्रिन्','योगी','योगिन्','तपस्वी','तपस्विन्','पक्षी','पक्षिन्','हस्ती','हस्तिन्','स्वामी','स्वामिन्','प्राणी','प्राणिन्','ज्ञानी','ज्ञानिन्','विद्वान्','महान्','भगवान्','श्रीमान्','बुद्धिमान्','हनुमान्','भक्त','दूत','मित्र','मूर्ख','शान्त','वृद्ध','अमृत','घृत','सत्य','दुःखित','सुखित','कार्य','हित','अहित','पवित्र',
   ]);
   const bare = normWord.replace(/(ः|म्|ेन|ेण|ाय|ात्|स्य|े|ानि|ाणि|ाम्)$/, '');
   if (COMMON_NOUNS.has(normWord) || COMMON_NOUNS.has(bare)) return null;
@@ -923,8 +974,138 @@ export function deduceEdgeForEntity(entityNode, kriyaNode, allNodes) {
  * (।, ॥, ., !, ?, ;, newlines) while respecting quoted citations like "डुकृञ् करणे".
  * Each returned sentence is parsed into its own mutually exclusive semantic graph.
  */
+const APADADI_ENCLITICS = new Set(['च', 'वा', 'तु', 'हि', 'नु', 'एव', 'वै', 'खलु']);
+const INTERROG_SURFACE_SET = new Set([
+  'कः', 'कौ', 'के', 'का', 'काः', 'किम्', 'कानि',
+  'कम्', 'कान्', 'काम्', 'केन', 'कया', 'कैः', 'कस्मै', 'कस्यै', 'केभ्यः',
+  'कस्मात्', 'कस्याः', 'कस्य', 'कयोः', 'केषाम्', 'कासाम्', 'कस्मिन्', 'कस्याम्', 'केषु', 'कासु',
+  'कुतः', 'कुत्र', 'कदा', 'कथम्', 'क्व',
+]);
+
+/**
+ * Principled Multi-Interrogative Verbless Sub-Vakya Decomposer (e.g. Valmiki Ramayana 1.1.2 / 1.1.3, Hitopadesha):
+ * When a single unpunctuated / verse chunk has ZERO finite Tinanta verbs and K >= 2 independent interrogative
+ * clauses (`kaH ... kaH ...` / `kutaH ... kutaH ...`), partitions into K sub-vakyas ONLY if EVERY sub-vakya has:
+ *   (1) 1 interrogative pada,
+ *   (2) >= 1 non-interrogative V1 predicate nominal / participle (preserving Vipsa `kaH kaH paRqitaH` unsplit!),
+ *   (3) A non-enclitic clause-initial token (Panini / Wackernagel apadAdi law: never starts with ca/vA/tu/hi/nu/eva).
+ */
+function splitMultiInterrogativeVerblessChunk(chunk) {
+  const rawWords = chunk.trim().split(/\s+/).filter(Boolean);
+  if (rawWords.length < 4 || rawWords.some(w => /^["“”]/.test(w))) return [chunk];
+  const VOICED_FIRST = new Set(['h','y','v','r','l','g','G','j','J','q','Q','d','D','b','B','n','m','R','N','Y']);
+
+  // Expand surface visarga-o (ko yuktaH -> kaH yuktaH) & -Sca / -ScEka- (samarTaSca -> samarTaH + ca, kaScEka.. -> kaH + ca + eka..)
+  const padas = [];
+  for (let i = 0; i < rawWords.length; i++) {
+    const w = normalizeWordDeva(rawWords[i]);
+    if (!w) continue;
+    const nextW = rawWords[i + 1] ? normalizeWordDeva(rawWords[i + 1]) : '';
+    const slp = devaToSlp1(normAnusvara(w));
+    if ((slp === 'ko' || slp === 'yo') && nextW && VOICED_FIRST.has(devaToSlp1(nextW)[0])) {
+      padas.push(slp === 'ko' ? 'कः' : 'यः');
+      continue;
+    }
+    if (slp.endsWith('Sca') && slp.length >= 4) {
+      const baseDeva = slp1ToDeva(slp.slice(0, -3) + 'H');
+      if (INTERROG_SURFACE_SET.has(baseDeva) || analyzeSubanta(baseDeva).some(c => c.verified && c.vibhakti !== 7)) {
+        padas.push(baseDeva, 'च');
+        continue;
+      }
+    }
+    if ((slp.startsWith('kaScE') || slp.startsWith('kaScO')) && slp.length >= 7) {
+      const restSlp = (slp[4] === 'E' ? 'e' : 'o') + slp.slice(5);
+      padas.push('कः', 'च', slp1ToDeva(restSlp));
+      continue;
+    }
+    padas.push(w);
+  }
+  if (padas.length < 4) return [chunk];
+
+  // Bail immediately if ANY token is a finite Tinanta verb!
+  const FIN_HINT = /(ति|तः|न्ति|सि|थः|थ|मि|वः|मः|ते|न्ते|तु|ताम्|न्ताम्|न्तु|स्व|ध्वम्|ेत|ेरन्|ेत्|ेयुः)$/;
+  for (const p of padas) {
+    const np = normAnusvara(p);
+    if (AVYAYA_MAP[np] || PRONOUN_REVERSE[np]) continue;
+    const th = PaniniEngine.lookupTinanta?.(np) || [];
+    if (th.length > 0 && !(np.endsWith('तः') && th.every(h => h.vacana === 1))) return [chunk];
+    if (FIN_HINT.test(np) && PaniniEngine.reverseTraceTinantaLive?.(np)?.length > 0) return [chunk];
+  }
+
+  const qPos = [];
+  const isV1Pred = new Array(padas.length).fill(false);
+  const isOblique = new Array(padas.length).fill(false);
+  for (let i = 0; i < padas.length; i++) {
+    const np = normAnusvara(padas[i]);
+    if (INTERROG_SURFACE_SET.has(np)) {
+      qPos.push(i);
+      continue;
+    }
+    if (AVYAYA_MAP[np] || lookupGlobalAvyaya(np)) continue;
+    const cands = analyzeSubanta(np);
+    const hasV1 = cands.some(c => c.vibhakti === 0);
+    const topVib = cands[0]?.vibhakti;
+    if (hasV1 && (topVib === 0 || /(ः|ान्|ी|ा)$/.test(np))) isV1Pred[i] = true;
+    else if (topVib !== undefined && topVib >= 1 && topVib <= 6) isOblique[i] = true;
+  }
+  if (qPos.length < 2) return [chunk];
+
+  const N = padas.length;
+  const K = qPos.length;
+  const sliceScore = (a, b, m) => {
+    if (a >= b || APADADI_ENCLITICS.has(normAnusvara(padas[a]))) return -Infinity;
+    const q = qPos[m];
+    if (q < a || q >= b) return -Infinity;
+    let predCnt = 0;
+    for (let j = a; j < b; j++) if (isV1Pred[j]) predCnt++;
+    if (predCnt < 1) return -Infinity;
+    let sc = 0;
+    // Prefer single V1 predicate per interrogative sub-vakya
+    if (predCnt > 1) sc -= 2.5 * (predCnt - 1);
+    // Prefer ending right after a V1 predicate (or predicate + ca) when an oblique leads the next question
+    if (b < N && isOblique[b]) sc += 1.5;
+    if (isV1Pred[b - 1] || (b - 1 > a && normAnusvara(padas[b - 1]) === 'च' && isV1Pred[b - 2])) sc += 1.0;
+    return sc;
+  };
+
+  // Exact DP over m = 0..K-1, start index a
+  const dp = Array.from({ length: K + 1 }, () => new Float64Array(N + 1).fill(-Infinity));
+  const nextCut = Array.from({ length: K }, () => new Int32Array(N + 1).fill(-1));
+  dp[K][N] = 0;
+  for (let m = K - 1; m >= 0; m--) {
+    const minA = m === 0 ? 0 : qPos[m - 1] + 1;
+    const maxA = qPos[m];
+    const minB = m === K - 1 ? N : qPos[m] + 1;
+    const maxB = m === K - 1 ? N : qPos[m + 1];
+    for (let a = minA; a <= maxA; a++) {
+      let best = -Infinity, bestB = -1;
+      for (let b = minB; b <= maxB; b++) {
+        if (dp[m + 1][b] === -Infinity) continue;
+        const s = sliceScore(a, b, m);
+        if (s === -Infinity) continue;
+        const tot = s + dp[m + 1][b];
+        if (tot > best) { best = tot; bestB = b; }
+      }
+      dp[m][a] = best;
+      nextCut[m][a] = bestB;
+    }
+  }
+  if (dp[0][0] === -Infinity) return [chunk];
+
+  const out = [];
+  let cur = 0;
+  for (let m = 0; m < K; m++) {
+    const nxt = nextCut[m][cur];
+    if (nxt <= cur) return [chunk];
+    out.push(padas.slice(cur, nxt).join(' '));
+    cur = nxt;
+  }
+  return out.length === K ? out : [chunk];
+}
+
 export function splitInputIntoVakyas(rawText) {
-  const src = String(rawText || '');
+  const src = String(rawText || '').replace(/[\u200B-\u200D\u2060\uFEFF]+/g, '');
+  const expandChunks = (arr) => arr.flatMap(c => splitMultiInterrogativeVerblessChunk(c));
   // Classical Sanskrit Shloka handling: when double-danda (॥) is present, ॥ is the verse boundary
   // while single । and newlines inside a verse are half-verse (ardha-shloka) pauses, NOT sentence breaks!
   // Also strips verse numbers like "॥ १ ॥" or "॥ 1.1 ॥" so shlokas pasted from Gita/Ramayana work directly.
@@ -946,7 +1127,7 @@ export function splitInputIntoVakyas(rawText) {
     }
     const tail = cur.replace(/[।\n\r]+/g, ' ').replace(/\s+/g, ' ').trim();
     if (tail && /[^\s।॥,;.!?()\[\]"“”०-९0-9]/.test(tail)) verses.push(tail);
-    if (verses.length) return verses;
+    if (verses.length) return expandChunks(verses);
   }
 
   const parts = [];
@@ -973,7 +1154,7 @@ export function splitInputIntoVakyas(rawText) {
   if (tail && /[^\s।॥,;.!?()\[\]"“”]/.test(tail)) {
     parts.push(tail);
   }
-  return parts;
+  return expandChunks(parts);
 }
 
 export function parseVakyaToGraph(rawText) {
@@ -1008,7 +1189,8 @@ export function parseVakyaToGraph(rawText) {
     if (PRONOUN_REVERSE[nw]) return 'pronoun';
     if (PaniniEngine.lookupTinanta?.(nw)?.length > 0) return 'tinanta';
     if (detectKrdantaRole(nw)) return 'krdanta';
-    if (PaniniEngine.lookupSubantaReverse?.(nw)?.length > 0) return 'subanta';
+    const subRev = PaniniEngine.lookupSubantaReverse?.(nw);
+    if (subRev?.length > 0 && subRev.some(h => h.vibhakti !== 7)) return 'subanta';
     return false;
   };
   const FINITE_VERB_HINT = /(ति|तः|न्ति|सि|थः|थ|मि|वः|मः|ते|न्ते|तु|ताम्|न्ताम्|न्तु|स्व|ध्वम्|ेत|ेरन्|ेत्|ेयुः)$/;
@@ -1021,7 +1203,7 @@ export function parseVakyaToGraph(rawText) {
     'नाहम्': ['न', 'अहम्'],
     'मास्तु': ['मा', 'अस्तु'],
   };
-  const tryDeterministicSandhiSplit = (tokDeva, nextTokDeva) => {
+  const tryDeterministicSandhiSplit = (tokDeva, nextTokDeva, depth = 0) => {
     const nw = normAnusvara(tokDeva);
     if (CANONICAL_SANDHI_SPLITS[nw]) {
       return CANONICAL_SANDHI_SPLITS[nw].map(t => ({ text: t, isQuoted: false, sandhiFrom: tokDeva }));
@@ -1035,12 +1217,12 @@ export function parseVakyaToGraph(rawText) {
       c.source === 'subanta-index' || c.source === 'samasa-tail-2.4.26'
       || PaniniEngine.shabdas?.some(x => x.w === c.stem)
       || PaniniEngine.koshaFull?.[c.stem]
-      || (c.stem && c.stem.length >= 5 && !/[ैौ]/.test(c.stem) && PaniniEngine.analyzeSamasaAndVyutpatti?.(c.stem)?.isSamasa)
+      || (c.stem && c.stem.length >= 5 && !/[ैौ]/.test(c.stem) && !/श्च/.test(c.stem) && PaniniEngine.analyzeSamasaAndVyutpatti?.(c.stem)?.isSamasa)
     ));
     if (hasKnownStem) return null;
 
     const slp = devaToSlp1(nw);
-    // Rule A: Visarga-o restoration before voiced consonant (6.1.114 हशि च: भूयो → भूयः, रामो → रामः, परमो → परमः)
+    // Rule A: Visarga-o restoration before voiced consonant (6.1.114 हशि च: को → कः, भूयो → भूयः, रामो → रामः, मातृदेवो → मातृदेवः)
     if (slp.endsWith('o') && nextTokDeva) {
       const nextFirst = devaToSlp1(nextTokDeva)[0];
       if (VOICED_CONS.has(nextFirst)) {
@@ -1048,17 +1230,20 @@ export function parseVakyaToGraph(rawText) {
         const visOk = isVerifiedStandalone(visDeva)
           || analyzeSubanta(visDeva).some(c => c.verified && c.vibhakti !== 7 && (
             PaniniEngine.koshaFull?.[c.stem] || PaniniEngine.shabdas?.some(x => x.w === c.stem)
+            || (c.stem && c.stem.length >= 5 && PaniniEngine.analyzeSamasaAndVyutpatti?.(c.stem)?.isSamasa)
           ));
         if (visOk) {
           return [{ text: visDeva, isQuoted: false, sandhiFrom: tokDeva }];
         }
       }
     }
-    // Rule B: 2-word Ac-Sandhi split (6.1.77 यण्, 6.1.101 दीर्घ, 6.1.87 गुण, 6.1.88 वृद्धि)
-    if (slp.length < 5) return null;
+    // Rule B: 2-word Ac / Visarga-Sibilant Sandhi split (6.1.77 यण्, 6.1.101 दीर्घ, 6.1.87 गुण, 6.1.88 वृद्धि, 8.3.34+8.4.40 विसर्ग-श्च/स्त)
+    if (slp.length < 4) return null;
     const SPLIT_RULES = [
       // Avagraha Sandhi (6.1.109 एङः पदान्तादति + 6.1.113 अतो रोरप्लुतादप्लुते): सोऽहम् -> सः + अहम्, रामोऽपि -> रामः + अपि, लोकेऽस्मिन् -> लोके + अस्मिन्
       { isAvagraha: true, match: (s, i) => s[i] === "'" && i >= 2 && (s[i - 1] === 'o' || s[i - 1] === 'e'), pairs: (s, i) => s[i - 1] === 'o' ? [[s.slice(0, i - 1) + 'aH', 'a' + s.slice(i + 1)], [s.slice(0, i - 1) + 'o', 'a' + s.slice(i + 1)]] : [[s.slice(0, i), 'a' + s.slice(i + 1)]] },
+      // Visarga-Sibilant Sandhi (8.3.34 विसर्जनीयस्य सः + 8.4.40 स्तोः श्चुना श्चुः): समर्थश्च -> समर्थः + च, कश्च -> कः + च, मनस्तु -> मनः + तु (protects कश्चित्/कश्चन!)
+      { isVisargaS: true, match: (s, i) => i >= 2 && ((s[i] === 'S' && (s[i + 1] === 'c' || s[i + 1] === 'C') && !/^(cit|cid|cana)$/.test(s.slice(i + 1))) || (s[i] === 's' && (s[i + 1] === 't' || s[i + 1] === 'T'))), pairs: (s, i) => [[s.slice(0, i) + 'H', s.slice(i + 1)]] },
       // Yan (6.1.77): y + vowel -> i + vowel (नमाम्यहम् -> नमामि + अहम्)
       { match: (s, i) => s[i] === 'y' && 'aAiIuUeEoO'.includes(s[i + 1] || ''), pairs: (s, i) => [[s.slice(0, i) + 'i', s.slice(i + 1)], [s.slice(0, i) + 'I', s.slice(i + 1)]] },
       { match: (s, i) => s[i] === 'v' && 'aAiIuUeEoO'.includes(s[i + 1] || ''), pairs: (s, i) => [[s.slice(0, i) + 'u', s.slice(i + 1)], [s.slice(0, i) + 'U', s.slice(i + 1)]] },
@@ -1067,8 +1252,8 @@ export function parseVakyaToGraph(rawText) {
       // Guna (6.1.87): e -> a/A + i/I (नेति -> न + इति), o -> a/A + u/U
       { match: (s, i) => s[i] === 'e', pairs: (s, i) => [[s.slice(0, i) + 'a', 'i' + s.slice(i + 1)], [s.slice(0, i) + 'A', 'i' + s.slice(i + 1)]] },
       { match: (s, i) => s[i] === 'o', pairs: (s, i) => [[s.slice(0, i) + 'a', 'u' + s.slice(i + 1)], [s.slice(0, i) + 'A', 'u' + s.slice(i + 1)]] },
-      // Vrddhi (6.1.88): E -> a/A + e (तत्रैव -> तत्र + एव, तेनैव -> तेन + एव)
-      { match: (s, i) => s[i] === 'E', pairs: (s, i) => [[s.slice(0, i) + 'a', 'e' + s.slice(i + 1)], [s.slice(0, i) + 'A', 'e' + s.slice(i + 1)]] },
+      // Vrddhi (6.1.88): E -> a/A + e (तत्रैव -> तत्र + एव, चैकप्रियदर्शनः -> च + एकप्रियदर्शनः)
+      { isVrddhi: true, match: (s, i) => s[i] === 'E', pairs: (s, i) => [[s.slice(0, i) + 'a', 'e' + s.slice(i + 1)], [s.slice(0, i) + 'A', 'e' + s.slice(i + 1)]] },
       // Hal-Ac merge: -m + vowel (सत्यमेव -> सत्यम् + एव, अहमपि -> अहम् + अपि, अमृतमश्नुते -> अमृतम् + अश्नुते)
       { isHalAcM: true, match: (s, i) => s[i] === 'm' && 'aAiIuUeEoO'.includes(s[i + 1] || ''), pairs: (s, i) => [[s.slice(0, i + 1), s.slice(i + 1)]] },
       // Visarga-r Sandhi (8.2.66 ससजुषो रुः): -ir/-ur/-er/-or + voiced consonant/vowel (वाल्मीकिर्मुनिपुङ्गवम् -> वाल्मीकिः + मुनिपुङ्गवम्, मुनिर्गच्छति -> मुनिः + गच्छति, पुनरपि -> पुनः + अपि)
@@ -1093,17 +1278,23 @@ export function parseVakyaToGraph(rawText) {
         if (!rule.match(slp, i)) continue;
         for (const [p1, p2] of rule.pairs(slp, i)) {
           if (p1.length < 2 || p2.length < 2) continue;
+          if (!rule.isVisargaS && !rule.isVrddhi && slp.length < 5) continue;
           const d1 = slp1ToDeva(p1);
           const d2 = slp1ToDeva(p2);
-          const k1 = isVerifiedSandhiPart(d1, Boolean(rule.isVisargaR || rule.isAvagraha || rule.isHalAcM));
-          const k2 = isVerifiedSandhiPart(d2, Boolean(rule.isVisargaR || rule.isAvagraha || rule.isHalAcM));
-          // External Ac/Visarga-r Sandhi Padaccheda requires part 1 to be a real inflected Pada (Tinanta/Avyaya/Pronoun or non-Vocative verified Subanta),
-          // NEVER a bare compound stem (like सिंह in सिंहासनम् or त्रा in त्रायते)!
+          const allowSam1 = Boolean(rule.isVisargaR || rule.isVisargaS || rule.isAvagraha || rule.isHalAcM);
+          const k1 = isVerifiedSandhiPart(d1, allowSam1);
+          const allowSam2 = allowSam1 || (rule.isVrddhi && (k1 === 'avyaya' || k1 === 'pronoun'));
+          const k2 = isVerifiedSandhiPart(d2, allowSam2);
           const k1IsRealPada = k1 === 'tinanta' || k1 === 'avyaya' || k1 === 'pronoun' || k1 === 'subanta-verified'
             || (k1 === 'subanta' && (PaniniEngine.lookupSubantaReverse?.(d1) || []).some(h => h.vibhakti !== 7));
           if (k1IsRealPada && k2) {
             const score = (k1 === 'tinanta' ? 5 : 2) + (k2 === 'pronoun' || k2 === 'avyaya' || k2 === 'tinanta' ? 4 : 1);
-            validSplits.push({ d1, d2, score });
+            validSplits.push({ parts: [d1, d2], score });
+          } else if (depth === 0 && k1IsRealPada && !k2 && (rule.isVisargaS || rule.isAvagraha || rule.isVisargaR) && d2.length >= 4) {
+            const subRes = tryDeterministicSandhiSplit(d2, nextTokDeva, 1);
+            if (subRes && subRes.length === 2) {
+              validSplits.push({ parts: [d1, ...subRes.map(x => x.text)], score: 5 });
+            }
           }
         }
       }
@@ -1111,10 +1302,7 @@ export function parseVakyaToGraph(rawText) {
     if (!validSplits.length) return null;
     validSplits.sort((a, b) => b.score - a.score);
     const best = validSplits[0];
-    return [
-      { text: best.d1, isQuoted: false, sandhiFrom: tokDeva },
-      { text: best.d2, isQuoted: false, sandhiFrom: tokDeva },
-    ];
+    return best.parts.map(t => ({ text: t, isQuoted: false, sandhiFrom: tokDeva }));
   };
 
   const expandedTokens = [];
@@ -1327,25 +1515,30 @@ export function parseVakyaToGraph(rawText) {
     const id = 'n' + i;
     if (i === primaryIdx) {
       if (c.type === 'krdanta_candidate' && c.krdHit) {
-        const pid = c.krdHit.pratyayaId;
+        let primaryHit = c.krdHit;
+        if (primaryHit.pratyayaId === 'kta' && sentenceHasTrtiya && primaryHit.dhatu?.k === 'A' && Array.isArray(primaryHit.altHits)) {
+          const sakAlt = primaryHit.altHits.find(a => a.dhatu && a.dhatu.k !== 'A' && a.dhatu.r === primaryHit.dhatu.r);
+          if (sakAlt) primaryHit = { ...primaryHit, dhatu: sakAlt.dhatu, prefix: sakAlt.prefix || '' };
+        }
+        const pid = primaryHit.pratyayaId;
         const modeMap = { ktavatu: 'krt_ktavatu', kta: 'krt_kta', tavyat: 'krt_tavyat', aniyar: 'krt_aniyar', lyut: 'krt_lyut' };
         let mKey = modeMap[pid] || 'krt_kta';
-        if (pid === 'kta' && isKtaKartariDhatu(c.krdHit.dhatu) && !sentenceHasTrtiya) {
+        if (pid === 'kta' && isKtaKartariDhatu(primaryHit.dhatu) && !sentenceHasTrtiya) {
           mKey = 'krt_kta_kartr';
         }
-        const primaryKrdForms = c.krdHit.krdForms || [];
+        const primaryKrdForms = primaryHit.krdForms || [];
         return {
           id, surface: c.tok, norm: c.norm, role: 'kriya', kriyaRole: 'primary',
           manifestMode: mKey,
-          dhatu: c.krdHit.dhatu,
+          dhatu: primaryHit.dhatu,
           lakara: 'Lat',
-          prefix: c.krdHit.prefix || '',
+          prefix: primaryHit.prefix || '',
           padaFilter: '',
           purusha: 0, vacana: 0,
           krdLinga: primaryKrdForms[0]?.linga || (c.norm.endsWith('म्') ? 'n' : (c.norm.endsWith('ा') || c.norm.endsWith('ी') ? 'f' : 'm')),
           krdVac: primaryKrdForms[0]?.vac ?? 0,
-          altDhatuHits: c.krdHit.altHits || [],
-          kriyaCandidates: [{ dhatu: c.krdHit.dhatu, lakara: 'Lat', prayoga: (mKey === 'krt_ktavatu' || mKey === 'krt_kta_kartr') ? 'Kartari' : 'Karmani', purusha: 0, vacana: 0 }],
+          altDhatuHits: primaryHit.altHits || [],
+          kriyaCandidates: [{ dhatu: primaryHit.dhatu, lakara: 'Lat', prayoga: (mKey === 'krt_ktavatu' || mKey === 'krt_kta_kartr') ? 'Kartari' : 'Karmani', purusha: 0, vacana: 0 }],
           selectedKriyaIdx: 0,
           ...(() => {
             const cands = analyzeSubanta(c.tok);
