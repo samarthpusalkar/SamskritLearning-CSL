@@ -1137,7 +1137,7 @@ svg#karaka-svg {
         <button id="tab-mode-create" class="mode-tab" type="button">🎨 Create Tree / Graph From Scratch</button>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <button id="btn-open-dsl" class="btn sm" type="button" title="Export or Import VakyaGraph DSL (vkg/1 — YAML + semi-proto typed graph schema)">⇄ Graph DSL</button>
+        <button id="btn-open-dsl" class="btn sm" type="button" title="Export or Import Sanskrit Specific Language (.ssl) Graph DSL — YAML + semi-proto typed schema">⇄ .SSL Graph</button>
         <button id="btn-open-pb-top" class="btn primary sm" type="button" title="Open Pada Builder Studio — chain Upasargas, Sanādi Dhātus, Nāma-Dhātus, Kṛdantas, Taddhitas, Strī & Samāsa">✨ Pada Builder</button>
         <button id="btn-ai-model" class="ai-btn" type="button" title="Load client-side PaniniGraph v7.1 Pure Order-Invariant Yogyata Scorer (35.0 MB INT8 ONNX • Audited 306/306 Ontology • 0% free-word-order drop • ~1 ms • cached locally)">🧠 AI: PaniniGraph v7.1 (35 MB)</button>
         <span id="engine-badge" class="engine-badge loading">⏳ Loading Vidyut WASM…</span>
@@ -5200,14 +5200,70 @@ import {
     samplesRow.innerHTML = '<strong>Examples:</strong> ' + SAMPLE_VAKYAS.map(s =>
       '<button type="button" class="s-chip' + (state.activeSampleId === s.id ? ' active' : '') + '" data-sid="' + s.id + '" title="' + esc(s.gloss) + '">' + esc(s.tag) + '</button>'
     ).join('');
-    samplesRow.querySelectorAll('[data-sid]').forEach(b => b.addEventListener('click', () => {
+    samplesRow.querySelectorAll('[data-sid]').forEach(b => b.addEventListener('click', async () => {
       const s = SAMPLE_VAKYAS.find(x => x.id === b.getAttribute('data-sid'));
       if (!s) return;
       state.activeSampleId = s.id;
       inputEl.value = s.text;
       renderSampleChips();
+      if (s.sslUrl) {
+        const loaded = await loadSslFromUrl(s.sslUrl);
+        if (loaded) return;
+      }
       runParse(s.text);
     }));
+  }
+
+  function applyImportedDslText(dslText) {
+    const res = importDslToGraphs(dslText);
+    if (!res.ok) return res;
+    state.vakyas = res.graphs.map((g, idx) => {
+      if (g._hasSavedPositions) {
+        g._viewBox = computeGraphViewBox(g);
+      } else {
+        computeCanonicalLayout(g);
+      }
+      const recompiled = recompileGraphToVakya(g);
+      return {
+        idx,
+        rawText: g.rawText || recompiled.sentence || '',
+        graph: g,
+        recompiled,
+        userModified: true,
+        aiResult: null,
+        aiFusionSummary: null,
+      };
+    });
+    state.activeVakyaIdx = 0;
+    const first = state.vakyas[0];
+    state.graph = first.graph;
+    state.recompiled = first.recompiled;
+    state.userModified = true;
+    state.selectedType = 'node';
+    state.selectedId = first.graph.primaryKriyaId || first.graph.nodes[0]?.id || null;
+    state.inspectedSteps = null;
+    state.aiResult = null;
+    state.aiFusionSummary = null;
+    if (state.vakyas.length === 1 && first.rawText) {
+      inputEl.value = first.rawText;
+    } else if (state.vakyas.length > 1) {
+      inputEl.value = state.vakyas.map(v => v.rawText).filter(Boolean).join(' । ') + ' ।';
+    }
+    renderAll();
+    renderAIBar();
+    return res;
+  }
+
+  async function loadSslFromUrl(url) {
+    try {
+      const resp = await fetch(url, { cache: 'no-cache' });
+      if (!resp.ok) return false;
+      const txt = await resp.text();
+      const res = applyImportedDslText(txt);
+      return !!res.ok;
+    } catch (_) {
+      return false;
+    }
   }
 
   function runParse(text, keepActiveIdx = 0) {
@@ -5492,7 +5548,7 @@ import {
     if (state.vakyas && state.vakyas.length > 1) {
       return exportVakyasToDsl(state.vakyas, dslOpts);
     }
-    if (!state.graph) return 'vkg: 1\nnodes:\nedges:\n';
+    if (!state.graph) return 'ssl: 1\nnodes:\nedges:\n';
     return exportGraphToDsl(state.graph, {
       ...dslOpts,
       rawText: state.vakyas?.[state.activeVakyaIdx]?.rawText || inputEl.value || '',
@@ -5510,7 +5566,7 @@ import {
     dslCard.innerHTML =
       '<div class="pb-head">' +
         '<div>' +
-          '<div style="font-weight:800; font-size:17px; color:#1D1B18;">⇄ VakyaGraph DSL Studio <span class="pill accent" style="margin-left:6px;">vkg/1 • YAML + Semi-Proto</span></div>' +
+          '<div style="font-weight:800; font-size:17px; color:#1D1B18;">⇄ Sanskrit Specific Language (<code>.ssl</code>) Graph Studio <span class="pill accent" style="margin-left:6px;">ssl/1 • YAML + Semi-Proto</span></div>' +
           '<div style="font-size:12px; color:#6C6459; margin-top:2px;">Schema-validated typed nodes, restricted Paninian property composure, grammar edges (including <code>ext:*</code>), metadata &amp; multi-vakya <code>---</code> streams.</div>' +
         '</div>' +
         '<button type="button" class="btn sm" id="btn-dsl-close">✕ Close</button>' +
@@ -5527,11 +5583,12 @@ import {
             '<input type="checkbox" id="chk-dsl-slp1"' + (dslOpts.script === 'slp1' ? ' checked' : '') + '> SLP1 (ASCII)' +
           '</label>' +
           '<div style="margin-left:auto; display:flex; gap:6px; flex-wrap:wrap;">' +
-            '<button type="button" class="btn sm" id="btn-dsl-refresh" title="Regenerate DSL from current canvas">↻ From Canvas</button>' +
+            '<button type="button" class="btn sm" id="btn-dsl-valmiki" title="Load verified Valmiki Ramayana 1.1.1 .ssl graph">📜 Valmiki 1.1 (.ssl)</button>' +
+            '<button type="button" class="btn sm" id="btn-dsl-refresh" title="Regenerate .ssl from current canvas">↻ From Canvas</button>' +
             '<button type="button" class="btn sm" id="btn-dsl-copy">📋 Copy</button>' +
-            '<button type="button" class="btn sm" id="btn-dsl-download">⬇ Download .vkg</button>' +
-            '<button type="button" class="btn sm" id="btn-dsl-upload">⬆ Upload File</button>' +
-            '<input type="file" id="inp-dsl-file" accept=".vkg,.yaml,.yml,.txt" style="display:none;">' +
+            '<button type="button" class="btn sm" id="btn-dsl-download">⬇ Download .ssl</button>' +
+            '<button type="button" class="btn sm" id="btn-dsl-upload">⬆ Upload .ssl</button>' +
+            '<input type="file" id="inp-dsl-file" accept=".ssl,.vkg,.yaml,.yml,.txt" style="display:none;">' +
           '</div>' +
         '</div>' +
         '<textarea id="dsl-textarea" class="dsl-editor" spellcheck="false"></textarea>' +
@@ -5571,11 +5628,11 @@ import {
           v.errors.map(e => 'Line ' + e.line + ': ' + esc(e.message)).join('<br>');
       } else if (v.warnings.length) {
         diagEl.className = 'dsl-diag warn';
-        diagEl.innerHTML = '<strong>✓ Valid vkg/1</strong> (' + v.docs.length + ' vakya, ' + totalNodes + ' nodes, ' + totalEdges + ' edges) — <strong>' + v.warnings.length + ' warning(s):</strong><br>' +
+        diagEl.innerHTML = '<strong>✓ Valid .ssl (v1)</strong> (' + v.docs.length + ' vakya, ' + totalNodes + ' nodes, ' + totalEdges + ' edges) — <strong>' + v.warnings.length + ' warning(s):</strong><br>' +
           v.warnings.map(w => 'Line ' + w.line + ': ' + esc(w.message)).join('<br>');
       } else {
         diagEl.className = 'dsl-diag ok';
-        diagEl.innerHTML = '<strong>✓ Valid vkg/1</strong> — ' + v.docs.length + ' vakya' + (v.docs.length > 1 ? 's' : '') + ', ' + totalNodes + ' typed nodes, ' + totalEdges + ' grammar edges (0 schema errors).';
+        diagEl.innerHTML = '<strong>✓ Valid .ssl (v1)</strong> — ' + v.docs.length + ' vakya' + (v.docs.length > 1 ? 's' : '') + ', ' + totalNodes + ' typed nodes, ' + totalEdges + ' grammar edges (0 schema errors).';
       }
       return v;
     };
@@ -5612,12 +5669,22 @@ import {
       } catch (_) {}
     });
 
+    dslCard.querySelector('#btn-dsl-valmiki').addEventListener('click', async () => {
+      try {
+        const resp = await fetch('./samples/valmiki_1_1.ssl', { cache: 'no-cache' });
+        if (resp.ok) {
+          ta.value = await resp.text();
+          runLiveValidate();
+        }
+      } catch (_) {}
+    });
+
     dslCard.querySelector('#btn-dsl-download').addEventListener('click', () => {
       const blob = new Blob([ta.value], { type: 'text/yaml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'vakya_graph.vkg';
+      a.download = 'vakya_graph.ssl';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
@@ -5633,46 +5700,12 @@ import {
     });
 
     dslCard.querySelector('#btn-dsl-import').addEventListener('click', () => {
-      const res = importDslToGraphs(ta.value);
+      const res = applyImportedDslText(ta.value);
       if (!res.ok) {
         runLiveValidate();
         return;
       }
-      state.vakyas = res.graphs.map((g, idx) => {
-        if (g._hasSavedPositions) {
-          g._viewBox = computeGraphViewBox(g);
-        } else {
-          computeCanonicalLayout(g);
-        }
-        const recompiled = recompileGraphToVakya(g);
-        return {
-          idx,
-          rawText: g.rawText || recompiled.sentence || '',
-          graph: g,
-          recompiled,
-          userModified: true,
-          aiResult: null,
-          aiFusionSummary: null,
-        };
-      });
-      state.activeVakyaIdx = 0;
-      const first = state.vakyas[0];
-      state.graph = first.graph;
-      state.recompiled = first.recompiled;
-      state.userModified = true;
-      state.selectedType = 'node';
-      state.selectedId = first.graph.primaryKriyaId || first.graph.nodes[0]?.id || null;
-      state.inspectedSteps = null;
-      state.aiResult = null;
-      state.aiFusionSummary = null;
-      if (state.vakyas.length === 1 && first.rawText) {
-        inputEl.value = first.rawText;
-      } else if (state.vakyas.length > 1) {
-        inputEl.value = state.vakyas.map(v => v.rawText).filter(Boolean).join(' । ') + ' ।';
-      }
       closeDslStudio();
-      renderAll();
-      renderAIBar();
     });
 
     dslBackdrop.classList.remove('hidden');
@@ -5829,7 +5862,16 @@ import {
         renderAll();
       } else {
         if (modeParam === 'create') setStudioMode('create');
-        runParse(inputEl.value);
+        const sslParam = (up.get('ssl') || '').trim();
+        if (sslParam) {
+          const ok = await loadSslFromUrl(sslParam);
+          if (!ok) runParse(inputEl.value);
+        } else if (SAMPLE_VAKYAS[0]?.sslUrl && state.activeSampleId === SAMPLE_VAKYAS[0].id) {
+          const ok = await loadSslFromUrl(SAMPLE_VAKYAS[0].sslUrl);
+          if (!ok) runParse(inputEl.value);
+        } else {
+          runParse(inputEl.value);
+        }
       }
       // Lightweight sūtra text (110 KB TSV only — skip 2.2 MB sutras_kosh.json on /vakya/ to keep Safari RAM low!)
       setTimeout(() => {

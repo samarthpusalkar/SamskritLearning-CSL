@@ -374,7 +374,7 @@ function parseSingleDslDoc(rawLines, startLineNo) {
     const key = text.slice(0, ci).trim();
     const rest = text.slice(ci + 1).trim();
 
-    if (key === 'vkg') {
+    if (key === 'ssl' || key === 'vkg') {
       doc.version = parseFlowValue(rest, lineNo, errors);
       i++;
     } else if (key === 'meta') {
@@ -808,7 +808,7 @@ export function exportGraphToDsl(graph, opts = {}) {
   } = opts;
 
   const lines = [];
-  lines.push(`vkg: ${DSL_VERSION}`);
+  lines.push(`ssl: ${DSL_VERSION}`);
 
   // Meta block
   const metaEntries = { ...(graph._dslMeta || {}) };

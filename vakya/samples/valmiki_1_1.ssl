@@ -1,0 +1,36 @@
+# Valmiki Ramayana, Balakanda 1.1.1 (Adi-Kavya)
+# Sanskrit Specific Language (.ssl) Graph — vkg/1
+ssl: 1
+meta:
+  text: "तपःस्वाध्यायनिरतं तपस्वी वाग्विदां वरम् । नारदं परिपप्रच्छ वाल्मीकिर्मुनिपुङ्गवम् ॥"
+  shloka_ref: "Valmiki Ramayana 1.1.1"
+  meter: anushtubh
+  dhatu_valency: dvikarmaka_1.4.51
+  note: "Pradhana Karma (the question itself) unfolds in verses 1.1.2-1.1.5; Narada is the Gauna Karma (addressee). tapasvi (m.1.1) agrees with Valmiki (m.1.1), while munipungavam (m.2.1), tapahsvadhyayaniratam (m.2.1), and varam (m.2.1) agree with Narada (m.2.1)."
+
+nodes:
+  k1: kriya.primary { dhatu: "06.0149", root: "प्रच्छ्", prefix: pari, manifest: tin_kartari, lakara: Lit, purusha: prathama, vacana: sg, surface: "परिपप्रच्छ" }
+    meta: { gloss: "inquired thoroughly (Lit remote past, 3.2.115)", valency: dvikarmaka }
+  e1: entity { stem: "वाल्मीकि", linga: m, vacana: sg, vibhakti: 1, surface: "वाल्मीकिः" }
+    meta: { gloss: "Sage Valmiki", sandhi: "वाल्मीकिः + मुनिपुङ्गवम् -> वाल्मीकिर्मुनिपुङ्गवम् (8.2.66)" }
+  e2: entity { stem: "तपस्विन्", linga: m, vacana: sg, vibhakti: 1, surface: "तपस्वी" }
+    meta: { gloss: "ascetic, endowed with tapas", taddhita: "तपस् + विनि (5.2.102)" }
+  e3: entity { stem: "नारद", linga: m, vacana: sg, vibhakti: 2, surface: "नारदम्" }
+    meta: { gloss: "Sage Narada (Gauna Karma of Dvikarmaka pracch)" }
+  e4: entity { stem: "तपःस्वाध्यायनिरत", linga: m, vacana: sg, vibhakti: 2, surface: "तपःस्वाध्यायनिरतम्" }
+    meta: { gloss: "ever-devoted to austerity and Vedic self-study", samasa: "Saptami-Tatpurusha (तपसि च स्वाध्याये च निरतः)", sandhi_note: "8.3.36 keeps internal visarga before sva" }
+  e5: entity { stem: "वर", linga: m, vacana: sg, vibhakti: 2, surface: "वरम्" }
+    meta: { gloss: "the foremost / best", superlative: true }
+  e6: entity { stem: "वाग्विद्", linga: m, vacana: pl, vibhakti: 6, surface: "वाग्विदाम्" }
+    meta: { gloss: "among the knowers of speech", samasa: "Upapada-Tatpurusha (वाचं वेत्ति -> वाच् + विद् + क्विप् 3.2.61)", sandhi: "च्->क्->ग् (8.2.30, 8.2.39)" }
+  e7: entity { stem: "मुनिपुङ्गव", linga: m, vacana: sg, vibhakti: 2, surface: "मुनिपुङ्गवम्" }
+    meta: { gloss: "pre-eminent (bull) among sages", samasa: "Upamita-Karmadharaya (2.1.56: मुनिः पुङ्गवः इव)" }
+
+edges:
+  - k1 -[karta @abhihita @verified]-> e1 { sutra: "2.3.46", reason: "Abhihita Karta (Prathama 1/1) of Kartari Lit verb paripapraccha" }
+  - k1 -[karma @verified]-> e3 { sutra: "1.4.51", reason: "Gauna Karma (Dvitiya 2/1) of Dvikarmaka dhatu pracch (person questioned)" }
+  - e1 -[visheshana @verified]-> e2 { reason: "Attributive visheshana agreeing with Valmiki (m.1.1 — Prathama, NOT Dvitiya!)" }
+  - e3 -[visheshana @verified]-> e4 { reason: "Attributive visheshana agreeing with Narada (m.2.1)" }
+  - e3 -[visheshana @verified]-> e5 { reason: "Attributive visheshana agreeing with Narada (m.2.1)" }
+  - e3 -[visheshana @verified]-> e7 { reason: "Attributive visheshana agreeing with Narada (m.2.1, even though adjacent to Valmiki)" }
+  - e5 -[sambandha @verified]-> e6 { sutra: "2.3.41", reason: "Nirdharana Shashthi (यतः च निर्धारणम् 2.3.41): foremost among knowers of speech", meta: { sub_relation: nirdharana_shashthi } }
