@@ -46,7 +46,32 @@ export const DSL_VERSION = 1;
 // ============================================================================
 const VALID_LAKARAS = new Set(LAKARA_LIST.map(l => l.key));
 const VALID_LINGAS = new Set(['m', 'f', 'n', 't']);
-const VALID_VIRTUAL_MODES = new Set(['grammatical', 'inferred', 'discourse', 'vivaksha', 'ambiguous']);
+// Canonical Shastric epistemic modes for virtual/unexpressed nodes (+ backwards-compatible English aliases)
+const VIRTUAL_ALIAS_TO_CANON = {
+  nitya_adhyahara: 'nitya_adhyahara',
+  adhyahara: 'nitya_adhyahara',
+  grammatical: 'nitya_adhyahara',
+  arthapatti: 'arthapatti',
+  inferred: 'arthapatti',
+  anushanga: 'anushanga',
+  discourse: 'anushanga',
+  avivakshita: 'avivakshita',
+  vivaksha: 'avivakshita',
+  sandigdha: 'sandigdha',
+  ambiguous: 'sandigdha',
+};
+const VALID_VIRTUAL_MODES = new Set(['nitya_adhyahara', 'arthapatti', 'anushanga', 'avivakshita', 'sandigdha']);
+
+// First-class Paninian edge sub-types restricted by parent relation
+export const EDGE_SUB_SCHEMAS = {
+  karta:      new Set(['svatantra', 'prayojaka']),
+  karma:      new Set(['ipsitatama', 'pradhana', 'gauna', 'prayojya', 'vidheya', 'akathita']),
+  karana:     new Set(['sadhakatama', 'angavikara', 'itthambhuta_lakshana']),
+  adhikarana: new Set(['aupashleshika', 'vaishayika', 'abhivyapaka', 'kala_adhva', 'nirdharana']),
+  sambandha:  new Set(['nirdharana', 'sva_svami', 'janya_janaka', 'avayava_avayavi', 'anadara', 'shesha', 'karyakarana']),
+  visheshana: new Set(['bhedaka', 'vidheya', 'samana_adhikarana']),
+  upapada:    new Set(['sahayukta', 'vibhakti']),
+};
 const VACANA_TO_IDX = { sg: 0, eka: 0, '1': 0, du: 1, dvi: 1, '2': 1, pl: 2, bahu: 2, '3': 2 };
 const IDX_TO_VACANA = ['sg', 'du', 'pl'];
 const PURUSHA_TO_IDX = { prathama: 0, '3p': 0, madhyama: 1, '2p': 1, uttama: 2, '1p': 2 };
@@ -116,7 +141,7 @@ export const EDGE_SCHEMAS = {
   avyaya:          { src: new Set(['kriya.primary', 'kriya.sub', 'kriya.visheshana', 'entity']), tgt: new Set(['avyaya']) },
 };
 
-const VALID_EDGE_PROPS = new Set(['src', 'source', 'sutra', 'reason', 'abhihita', 'shared', 'meta']);
+const VALID_EDGE_PROPS = new Set(['src', 'source', 'sub', 'sutra', 'reason', 'abhihita', 'shared', 'meta']);
 const VALID_EDGE_FLAGS = new Set(['abhihita', 'shared', 'verified']);
 const VALID_EDGE_SOURCES = new Set(['inferred', 'override', 'ai', 'dsl']);
 const EXT_REL_RE = /^ext:[a-z][a-z0-9_-]*$/;
@@ -643,7 +668,7 @@ export function validateVakyaDslDoc(doc) {
     if (p.clause !== undefined && p.clause !== 'iti' && p.clause !== 'sub') {
       errors.push({ line: n.lineNo, message: `Invalid clause '${p.clause}' on '${n.id}' (allowed: iti, sub)` });
     }
-    if (p.virtual !== undefined && typeof p.virtual !== 'boolean' && !VALID_VIRTUAL_MODES.has(String(p.virtual))) {
+    if (p.virtual !== undefined && typeof p.virtual !== 'boolean' && !(String(p.virtual) in VIRTUAL_ALIAS_TO_CANON)) {
       errors.push({
         line: n.lineNo,
         message: `Invalid virtual '${p.virtual}' on '${n.id}' (allowed: true, false, ${[...VALID_VIRTUAL_MODES].join(', ')})`,
@@ -714,6 +739,16 @@ export function validateVakyaDslDoc(doc) {
     const edgeSrc = e.props?.src ?? e.props?.source;
     if (edgeSrc !== undefined && !VALID_EDGE_SOURCES.has(String(edgeSrc))) {
       errors.push({ line: e.lineNo, message: `Invalid edge src '${edgeSrc}' (allowed: ${[...VALID_EDGE_SOURCES].join(', ')})` });
+    }
+    if (e.props?.sub !== undefined) {
+      const subVal = String(e.props.sub);
+      const allowedSubs = EDGE_SUB_SCHEMAS[e.relation];
+      if (!isExtRel && allowedSubs && !allowedSubs.has(subVal)) {
+        errors.push({
+          line: e.lineNo,
+          message: `Invalid sub '${subVal}' for relation '${e.relation}' (allowed: ${[...allowedSubs].join(', ')})`,
+        });
+      }
     }
     if (e.props?.meta !== undefined && (typeof e.props.meta !== 'object' || e.props.meta === null || Array.isArray(e.props.meta))) {
       errors.push({ line: e.lineNo, message: `Edge 'meta' must be a key-value map` });
@@ -858,7 +893,8 @@ export function exportGraphToDsl(graph, opts = {}) {
       }
       if (Array.isArray(n.sanadiChain) && n.sanadiChain.length) props.sanadi = [...n.sanadiChain];
       if ((kind === 'kriya.primary' || kind === 'kriya.sub') && n.isVirtual) {
-        props.virtual = n.virtualMode && VALID_VIRTUAL_MODES.has(n.virtualMode) ? n.virtualMode : true;
+        const vm = VIRTUAL_ALIAS_TO_CANON[String(n.virtualMode || '')];
+        props.virtual = vm || 'nitya_adhyahara';
       }
       if (kind === 'kriya.sub') {
         if (n.isItiClause) props.clause = 'iti';
@@ -873,7 +909,10 @@ export function exportGraphToDsl(graph, opts = {}) {
       if (Number.isInteger(cand?.vibhakti)) props.vibhakti = cand.vibhakti + 1;
       if (n.isQuoted) props.quoted = true;
       if (n.userOverriddenMorph) props.override = true;
-      if (n.isVirtual) props.virtual = n.virtualMode && VALID_VIRTUAL_MODES.has(n.virtualMode) ? n.virtualMode : true;
+      if (n.isVirtual) {
+        const vm = VIRTUAL_ALIAS_TO_CANON[String(n.virtualMode || '')];
+        props.virtual = vm || 'arthapatti';
+      }
       if (n.surface) props.surface = convertTextOut(n.surface, script);
     } else if (kind === 'avyaya') {
       if (n.surface) props.surface = convertTextOut(n.surface, script);
@@ -907,6 +946,7 @@ export function exportGraphToDsl(graph, opts = {}) {
 
     const eProps = {};
     if (e.source && e.source !== 'override') eProps.src = e.source;
+    if (e.subRelation) eProps.sub = e.subRelation;
     if (includeMeta) {
       const sutra = e.sutra || extractSutraFromReason(e.reason);
       if (sutra) eProps.sutra = sutra;
@@ -1008,7 +1048,9 @@ function hydrateDocToGraph(doc) {
         vacana: p.vacana !== undefined ? (VACANA_TO_IDX[String(p.vacana)] ?? 0) : 0,
         sanadiChain: Array.isArray(p.sanadi) ? [...p.sanadi] : [],
         isVirtual: Boolean(p.virtual),
-        virtualMode: typeof p.virtual === 'string' && VALID_VIRTUAL_MODES.has(p.virtual) ? p.virtual : (p.virtual ? 'grammatical' : undefined),
+        virtualMode: typeof p.virtual === 'string'
+          ? (VIRTUAL_ALIAS_TO_CANON[p.virtual] || 'nitya_adhyahara')
+          : (p.virtual ? 'nitya_adhyahara' : undefined),
         isItiClause: p.clause === 'iti',
         isSubClauseTinanta: p.clause === 'sub',
         kriyaCandidates: [],
@@ -1057,7 +1099,9 @@ function hydrateDocToGraph(doc) {
         role: 'entity',
         isQuoted: !!p.quoted,
         isVirtual: Boolean(p.virtual),
-        virtualMode: typeof p.virtual === 'string' && VALID_VIRTUAL_MODES.has(p.virtual) ? p.virtual : (p.virtual ? 'inferred' : undefined),
+        virtualMode: typeof p.virtual === 'string'
+          ? (VIRTUAL_ALIAS_TO_CANON[p.virtual] || 'arthapatti')
+          : (p.virtual ? 'arthapatti' : undefined),
         userOverriddenMorph: p.override !== undefined ? !!p.override : true,
         candidates,
         selectedCandidateIdx,
@@ -1096,6 +1140,7 @@ function hydrateDocToGraph(doc) {
       isAbhihita: !!ep.abhihita,
       isSecondaryDag: !!ep.shared,
       source: ep.src || ep.source || 'override',
+      subRelation: ep.sub ? String(ep.sub) : undefined,
       sutra: ep.sutra || undefined,
       reason,
       _dslMeta: ep.meta ? { ...ep.meta } : undefined,

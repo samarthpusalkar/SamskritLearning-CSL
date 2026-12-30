@@ -2474,7 +2474,15 @@ import {
       const my = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
 
       const statusMark = e.source === 'override' ? '✓ ' : '~ ';
-      const lblText = (isSharedEdge ? 'shared ' : statusMark) + rel.sa + (e.isAbhihita ? ' ★' : '');
+      const SUB_SA_MAP = {
+        nirdharana: 'निर्धारणम्', sva_svami: 'स्व-स्वामी', janya_janaka: 'जन्य-जनक', avayava_avayavi: 'अवयव-अवयवी',
+        anadara: 'अनादरः', shesha: 'शेषः', pradhana: 'प्रधानम्', gauna: 'गौणम्', prayojya: 'प्रयोज्यः',
+        prayojaka: 'प्रयोजकः', angavikara: 'अङ्गविकारः', itthambhuta_lakshana: 'इत्थम्भूतलक्षणम्',
+        bhedaka: 'भेदकम्', vidheya: 'विधेयम्', sahayukta: 'सहयुक्तम्', aupashleshika: 'औपश्लेषिकम्',
+        vaishayika: 'वैषयिकम्', abhivyapaka: 'अभिव्यापकम्', kala_adhva: 'कालाध्वनः',
+      };
+      const subTag = e.subRelation ? (' · ' + (SUB_SA_MAP[e.subRelation] || e.subRelation)) : '';
+      const lblText = (isSharedEdge ? 'shared ' : statusMark) + rel.sa + subTag + (e.isAbhihita ? ' ★' : '');
       const pillW = Math.max(84, lblText.length * 8.2 + 18);
       const strokeW = isSel ? 3.5 : (e.isAbhihita ? 3 : (isSharedEdge ? 1.8 : 2.1));
       const dash = e.source === 'override' ? '' : (isSharedEdge ? 'stroke-dasharray="4,5"' : (e.isAbhihita ? 'stroke-dasharray="8,3"' : 'stroke-dasharray="5,4"'));
@@ -2549,7 +2557,14 @@ import {
 
       const isConnSrc = connMode && connSrcId === n.id;
       const isVirtEnt = !!n.isVirtual;
-      const virtModeTag = isVirtEnt ? String(n.virtualMode || 'inferred').toUpperCase() : '';
+      const VIRT_SA_LABELS = {
+        nitya_adhyahara: 'नित्य-अध्याहारः',
+        arthapatti: 'अर्थापत्तिः (अध्याहारः)',
+        anushanga: 'अनुषङ्गः (प्रकरणात्)',
+        avivakshita: 'अविवक्षितम्',
+        sandigdha: 'सन्दिग्धम्',
+      };
+      const virtModeTag = isVirtEnt ? (VIRT_SA_LABELS[n.virtualMode] || 'अध्याहारः') : '';
       const isUnverifiedOov = !isVirtEnt && n.role === 'entity' && Array.isArray(n.candidates) && n.candidates.length > 0 && n.candidates.every(c => !c.verified);
       return (
         '<g class="svg-node" data-node-id="' + n.id + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
@@ -2558,8 +2573,8 @@ import {
           '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="13" ' +
             'fill="' + (isSel ? rel.bg : (isVirtEnt ? '#F8FAFC' : ((isUnexpectedDiff || isUnverifiedOov) ? '#FFFBEB' : (changed ? '#F0FDF4' : '#FFFFFF')))) + '" stroke="' + (isSel ? rel.color : (isVirtEnt ? '#475569' : ((isUnexpectedDiff || isUnverifiedOov) ? '#D97706' : (changed ? '#166534' : '#CBBCA6')))) + '" stroke-width="' + (isSel ? 3 : 1.9) + '"' + ((isVirtEnt || (isUnverifiedOov && !isSel)) ? ' stroke-dasharray="6,4"' : '') + '/>' +
           (isVirtEnt
-            ? '<rect x="-74" y="' + (-h / 2 - 10) + '" width="148" height="18" rx="9" fill="#475569"/>' +
-              '<text x="0" y="' + (-h / 2 + 2) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF" letter-spacing="0.3">अध्याहारः (' + esc(virtModeTag) + ')</text>'
+            ? '<rect x="-78" y="' + (-h / 2 - 10) + '" width="156" height="18" rx="9" fill="#475569"/>' +
+              '<text x="0" y="' + (-h / 2 + 2.5) + '" text-anchor="middle" font-family="Shobhika, serif" font-size="10.5" font-weight="800" fill="#FFFFFF">' + esc(virtModeTag) + '</text>'
             : '') +
           '<text x="0" y="2" text-anchor="middle" font-family="Shobhika, serif" font-size="22" font-weight="700" fill="' + (isVirtEnt ? '#334155' : '#1D1B18') + '">' + esc(dispWord) + '</text>' +
           '<text x="0" y="22" text-anchor="middle" font-family="Shobhika, serif" font-size="12.5" font-weight="700" fill="#6C6459">' + esc(sub) + '</text>' +
