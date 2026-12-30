@@ -983,92 +983,59 @@ const INTERROG_SURFACE_SET = new Set([
 ]);
 
 /**
- * Principled Multi-Interrogative Verbless Sub-Vakya Decomposer (e.g. Valmiki Ramayana 1.1.2 / 1.1.3, Hitopadesha):
- * When a single unpunctuated / verse chunk has ZERO finite Tinanta verbs and K >= 2 independent interrogative
- * clauses (`kaH ... kaH ...` / `kutaH ... kutaH ...`), partitions into K sub-vakyas ONLY if EVERY sub-vakya has:
- *   (1) 1 interrogative pada,
- *   (2) >= 1 non-interrogative V1 predicate nominal / participle (preserving Vipsa `kaH kaH paRqitaH` unsplit!),
- *   (3) A non-enclitic clause-initial token (Panini / Wackernagel apadAdi law: never starts with ca/vA/tu/hi/nu/eva).
+ * Principled 1-Vakya Multi-Interrogative Sub-Clause Partitioner (for Mahavakya complex graphs):
+ * Detects K >= 2 coordinated/parallel verbless interrogative sub-clauses INSIDE a single vakya
+ * (e.g. Valmiki Ramayana 1.1.2 & 1.1.3, Hitopadesha `alasasya kutaH vidyA avidyasya kutaH Danam`)
+ * WITHOUT splitting the input into separate vakyas!
+ * Returns K contiguous [startIdx, endIdx) spans over `classified` ONLY if:
+ *   (0) ZERO finite Tinanta verbs exist in `classified`,
+ *   (1) Each span m = 0..K-1 contains 1 interrogative pada,
+ *   (2) Each span contains >= 1 non-interrogative V1 predicate nominal / participle
+ *       (preserving Vipsa `kaH kaH paRqitaH` as a single simple clause!),
+ *   (3) No span begins with an apadAdi Wackernagel enclitic (`ca/vA/tu/hi/nu/eva`).
  */
-function splitMultiInterrogativeVerblessChunk(chunk) {
-  const rawWords = chunk.trim().split(/\s+/).filter(Boolean);
-  if (rawWords.length < 4 || rawWords.some(w => /^["“”]/.test(w))) return [chunk];
-  const VOICED_FIRST = new Set(['h','y','v','r','l','g','G','j','J','q','Q','d','D','b','B','n','m','R','N','Y']);
-
-  // Expand surface visarga-o (ko yuktaH -> kaH yuktaH) & -Sca / -ScEka- (samarTaSca -> samarTaH + ca, kaScEka.. -> kaH + ca + eka..)
-  const padas = [];
-  for (let i = 0; i < rawWords.length; i++) {
-    const w = normalizeWordDeva(rawWords[i]);
-    if (!w) continue;
-    const nextW = rawWords[i + 1] ? normalizeWordDeva(rawWords[i + 1]) : '';
-    const slp = devaToSlp1(normAnusvara(w));
-    if ((slp === 'ko' || slp === 'yo') && nextW && VOICED_FIRST.has(devaToSlp1(nextW)[0])) {
-      padas.push(slp === 'ko' ? 'कः' : 'यः');
-      continue;
-    }
-    if (slp.endsWith('Sca') && slp.length >= 4) {
-      const baseDeva = slp1ToDeva(slp.slice(0, -3) + 'H');
-      if (INTERROG_SURFACE_SET.has(baseDeva) || analyzeSubanta(baseDeva).some(c => c.verified && c.vibhakti !== 7)) {
-        padas.push(baseDeva, 'च');
-        continue;
-      }
-    }
-    if ((slp.startsWith('kaScE') || slp.startsWith('kaScO')) && slp.length >= 7) {
-      const restSlp = (slp[4] === 'E' ? 'e' : 'o') + slp.slice(5);
-      padas.push('कः', 'च', slp1ToDeva(restSlp));
-      continue;
-    }
-    padas.push(w);
-  }
-  if (padas.length < 4) return [chunk];
-
-  // Bail immediately if ANY token is a finite Tinanta verb!
-  const FIN_HINT = /(ति|तः|न्ति|सि|थः|थ|मि|वः|मः|ते|न्ते|तु|ताम्|न्ताम्|न्तु|स्व|ध्वम्|ेत|ेरन्|ेत्|ेयुः)$/;
-  for (const p of padas) {
-    const np = normAnusvara(p);
-    if (AVYAYA_MAP[np] || PRONOUN_REVERSE[np]) continue;
-    const th = PaniniEngine.lookupTinanta?.(np) || [];
-    if (th.length > 0 && !(np.endsWith('तः') && th.every(h => h.vacana === 1))) return [chunk];
-    if (FIN_HINT.test(np) && PaniniEngine.reverseTraceTinantaLive?.(np)?.length > 0) return [chunk];
-  }
+function findVerblessInterrogativeSubclauseSpans(classified) {
+  const N = classified.length;
+  if (N < 4 || classified.some(c => c.type === 'tinanta' || c.type === 'quoted_entity')) return null;
 
   const qPos = [];
-  const isV1Pred = new Array(padas.length).fill(false);
-  const isOblique = new Array(padas.length).fill(false);
-  for (let i = 0; i < padas.length; i++) {
-    const np = normAnusvara(padas[i]);
+  const isV1Pred = new Array(N).fill(false);
+  const isOblique = new Array(N).fill(false);
+  for (let i = 0; i < N; i++) {
+    const c = classified[i];
+    const np = c.norm;
     if (INTERROG_SURFACE_SET.has(np)) {
       qPos.push(i);
       continue;
     }
-    if (AVYAYA_MAP[np] || lookupGlobalAvyaya(np)) continue;
-    const cands = analyzeSubanta(np);
-    const hasV1 = cands.some(c => c.vibhakti === 0);
+    if (c.type === 'avyaya' || c.type === 'sub_kriya') continue;
+    if (c.type === 'krdanta_candidate') {
+      isV1Pred[i] = true;
+      continue;
+    }
+    const cands = analyzeSubanta(c.tok);
+    const hasV1 = cands.some(x => x.vibhakti === 0);
     const topVib = cands[0]?.vibhakti;
     if (hasV1 && (topVib === 0 || /(ः|ान्|ी|ा)$/.test(np))) isV1Pred[i] = true;
     else if (topVib !== undefined && topVib >= 1 && topVib <= 6) isOblique[i] = true;
   }
-  if (qPos.length < 2) return [chunk];
+  if (qPos.length < 2) return null;
 
-  const N = padas.length;
   const K = qPos.length;
   const sliceScore = (a, b, m) => {
-    if (a >= b || APADADI_ENCLITICS.has(normAnusvara(padas[a]))) return -Infinity;
+    if (a >= b || APADADI_ENCLITICS.has(classified[a].norm)) return -Infinity;
     const q = qPos[m];
     if (q < a || q >= b) return -Infinity;
     let predCnt = 0;
     for (let j = a; j < b; j++) if (isV1Pred[j]) predCnt++;
     if (predCnt < 1) return -Infinity;
     let sc = 0;
-    // Prefer single V1 predicate per interrogative sub-vakya
     if (predCnt > 1) sc -= 2.5 * (predCnt - 1);
-    // Prefer ending right after a V1 predicate (or predicate + ca) when an oblique leads the next question
     if (b < N && isOblique[b]) sc += 1.5;
-    if (isV1Pred[b - 1] || (b - 1 > a && normAnusvara(padas[b - 1]) === 'च' && isV1Pred[b - 2])) sc += 1.0;
+    if (isV1Pred[b - 1] || (b - 1 > a && classified[b - 1].norm === 'च' && isV1Pred[b - 2])) sc += 1.0;
     return sc;
   };
 
-  // Exact DP over m = 0..K-1, start index a
   const dp = Array.from({ length: K + 1 }, () => new Float64Array(N + 1).fill(-Infinity));
   const nextCut = Array.from({ length: K }, () => new Int32Array(N + 1).fill(-1));
   dp[K][N] = 0;
@@ -1090,22 +1057,21 @@ function splitMultiInterrogativeVerblessChunk(chunk) {
       nextCut[m][a] = bestB;
     }
   }
-  if (dp[0][0] === -Infinity) return [chunk];
+  if (dp[0][0] === -Infinity) return null;
 
-  const out = [];
+  const spans = [];
   let cur = 0;
   for (let m = 0; m < K; m++) {
     const nxt = nextCut[m][cur];
-    if (nxt <= cur) return [chunk];
-    out.push(padas.slice(cur, nxt).join(' '));
+    if (nxt <= cur) return null;
+    spans.push([cur, nxt]);
     cur = nxt;
   }
-  return out.length === K ? out : [chunk];
+  return spans.length === K ? spans : null;
 }
 
 export function splitInputIntoVakyas(rawText) {
   const src = String(rawText || '').replace(/[\u200B-\u200D\u2060\uFEFF]+/g, '');
-  const expandChunks = (arr) => arr.flatMap(c => splitMultiInterrogativeVerblessChunk(c));
   // Classical Sanskrit Shloka handling: when double-danda (॥) is present, ॥ is the verse boundary
   // while single । and newlines inside a verse are half-verse (ardha-shloka) pauses, NOT sentence breaks!
   // Also strips verse numbers like "॥ १ ॥" or "॥ 1.1 ॥" so shlokas pasted from Gita/Ramayana work directly.
@@ -1127,7 +1093,7 @@ export function splitInputIntoVakyas(rawText) {
     }
     const tail = cur.replace(/[।\n\r]+/g, ' ').replace(/\s+/g, ' ').trim();
     if (tail && /[^\s।॥,;.!?()\[\]"“”०-९0-9]/.test(tail)) verses.push(tail);
-    if (verses.length) return expandChunks(verses);
+    if (verses.length) return verses;
   }
 
   const parts = [];
@@ -1154,10 +1120,10 @@ export function splitInputIntoVakyas(rawText) {
   if (tail && /[^\s।॥,;.!?()\[\]"“”]/.test(tail)) {
     parts.push(tail);
   }
-  return expandChunks(parts);
+  return parts;
 }
 
-export function parseVakyaToGraph(rawText) {
+export function parseVakyaToGraph(rawText, opts = {}) {
   // Preserve quoted citations like "डुकृञ् करणे" (अनुकरण / उद्धरण) as a single frozen nominal token!
   const rawTokens = [];
   const srcStr = String(rawText || '');
@@ -1259,6 +1225,24 @@ export function parseVakyaToGraph(rawText) {
       // Visarga-r Sandhi (8.2.66 ससजुषो रुः): -ir/-ur/-er/-or + voiced consonant/vowel (वाल्मीकिर्मुनिपुङ्गवम् -> वाल्मीकिः + मुनिपुङ्गवम्, मुनिर्गच्छति -> मुनिः + गच्छति, पुनरपि -> पुनः + अपि)
       { isVisargaR: true, match: (s, i) => s[i] === 'r' && i >= 2 && ('iIuUeEoO'.includes(s[i - 1]) || /(puna|prAta|anta|bahi)$/.test(s.slice(0, i))) && (VOICED_CONS.has(s[i + 1] || '') || 'aAiIuUeEoO'.includes(s[i + 1] || '')), pairs: (s, i) => [[s.slice(0, i) + 'H', s.slice(i + 1)]] },
     ];
+    const isKnownKoshaWord = (stDeva) =>
+      Boolean(PaniniEngine.koshaFull?.[stDeva] || PaniniEngine.shabdas?.some(x => x.w === stDeva));
+    const isKnownKoshaCompoundStem = (stDeva, depthComp = 0) => {
+      if (!stDeva || /[ैौ]|श्च/.test(stDeva)) return false;
+      if (depthComp >= 1 && isKnownKoshaWord(stDeva)) return true;
+      if (PaniniEngine.analyzeSamasaAndVyutpatti?.(stDeva)?.isSamasa) return true;
+      if (depthComp >= 3) return false;
+      const stSlp = devaToSlp1(stDeva);
+      if (stSlp.length < 5) return false;
+      for (let cut = 2; cut <= stSlp.length - 3; cut++) {
+        const hDeva = slp1ToDeva(stSlp.slice(0, cut));
+        if (hDeva.length >= 2 && isKnownKoshaWord(hDeva)) {
+          const tDeva = slp1ToDeva(stSlp.slice(cut));
+          if (tDeva.length >= 2 && isKnownKoshaCompoundStem(tDeva, depthComp + 1)) return true;
+        }
+      }
+      return false;
+    };
     const isVerifiedSandhiPart = (wDeva, allowSamasa = false) => {
       const k = isVerifiedStandalone(wDeva);
       if (k) return k;
@@ -1266,9 +1250,8 @@ export function parseVakyaToGraph(rawText) {
       if (!allowSamasa) return false;
       const sc = analyzeSubanta(wDeva);
       const ok = sc.some(c => c.verified && c.vibhakti !== 7 && (
-        PaniniEngine.shabdas?.some(x => x.w === c.stem)
-        || PaniniEngine.koshaFull?.[c.stem]
-        || (c.stem && c.stem.length >= 6 && PaniniEngine.analyzeSamasaAndVyutpatti?.(c.stem)?.isSamasa)
+        isKnownKoshaWord(c.stem)
+        || (c.stem && c.stem.length >= 5 && isKnownKoshaCompoundStem(c.stem))
       ));
       return ok ? 'subanta-verified' : false;
     };
@@ -1427,6 +1410,102 @@ export function parseVakyaToGraph(rawText) {
         c.liveTraced = true;
         break;
       }
+    }
+  }
+
+  // Unified 1-Vakya Mahavakya Complex Graph Construction for K >= 2 Parallel Interrogative Clauses:
+  // Keeps ALL nodes inside ONE single connected 1-vakya graph (k1..k_{K-1}: kriya.sub { clause: sub }
+  // linked via k_K -[ext:samuccaya]-> k_m to k_K: kriya.primary — NEVER shatters into K separate vakyas!).
+  if (!opts?._isSubclauseInternal) {
+    const subSpans = findVerblessInterrogativeSubclauseSpans(classified);
+    if (subSpans && subSpans.length >= 2) {
+      const K = subSpans.length;
+      const subGraphs = subSpans.map(([a, b]) => {
+        const subTxt = classified.slice(a, b).map(x => x.tok).join(' ');
+        return parseVakyaToGraph(subTxt, { _isSubclauseInternal: true });
+      });
+      const mergedNodes = [];
+      const mergedEdges = [];
+      const clauseNodeGroups = [];
+      const subKriyaIds = [];
+      let mainPrimaryId = null;
+      let surfCounter = 0;
+      let copCounter = 1;
+      let eCounter = 0;
+
+      for (let m = 0; m < K; m++) {
+        const sg = subGraphs[m];
+        const isLast = (m === K - 1);
+        const idRemap = new Map();
+        const grpIds = [];
+
+        for (const sn of sg.nodes) {
+          let newId;
+          if (sn.isVirtual) {
+            newId = isLast ? 'n_copula' : `n_copula_${copCounter++}`;
+          } else {
+            newId = `n${surfCounter++}`;
+          }
+          idRemap.set(sn.id, newId);
+          const cloned = { ...sn, id: newId };
+          if (sn.isVirtual) {
+            cloned.isClauseCopula = true;
+            cloned.virtualMode = cloned.virtualMode || 'nitya_adhyahara';
+          }
+          if (sn.id === sg.primaryKriyaId) {
+            if (isLast) {
+              cloned.kriyaRole = 'primary';
+              mainPrimaryId = newId;
+            } else {
+              cloned.kriyaRole = 'sub';
+              cloned.isSubClauseTinanta = true;
+              cloned.isCoordinatedSubClause = true;
+              subKriyaIds.push(newId);
+            }
+          }
+          mergedNodes.push(cloned);
+          grpIds.push(newId);
+        }
+        clauseNodeGroups.push(grpIds);
+
+        for (const se of sg.edges) {
+          const sNew = idRemap.get(se.sourceId);
+          const tNew = idRemap.get(se.targetId);
+          if (!sNew || !tNew) continue;
+          mergedEdges.push({
+            ...se,
+            id: `e${eCounter++}`,
+            sourceId: sNew,
+            targetId: tNew,
+          });
+        }
+      }
+
+      if (mainPrimaryId) {
+        for (const skId of subKriyaIds) {
+          mergedEdges.push({
+            id: `e${eCounter++}`,
+            sourceId: mainPrimaryId,
+            targetId: skId,
+            relation: 'ext:samuccaya',
+            isAbhihita: false,
+            source: 'inferred',
+            reason: 'समुच्चित-उपवाक्यम् (Coordinated sub-clause in 1-Vakya Mahāvākya)',
+          });
+        }
+      }
+
+      const complexGraph = {
+        rawText,
+        primaryKriyaId: mainPrimaryId,
+        krtyaKartaVib: 2,
+        nodes: mergedNodes,
+        edges: mergedEdges,
+        _clauseNodeGroups: clauseNodeGroups,
+        _samuccayaSubKriyaIds: subKriyaIds,
+      };
+      complexGraph.grammarWarnings = detectGrammarWarnings(complexGraph);
+      return complexGraph;
     }
   }
 
@@ -2477,7 +2556,7 @@ export function recompileGraphToVakya(graph) {
     }
 
     // Pick governing edge (prefer Primary Kriyā edge; else non-karta sub-kriyā edge; else any incoming edge)
-    const inEdges = graph.edges.filter(e => e.targetId === node.id && e.relation !== 'samanadhikarana');
+    const inEdges = graph.edges.filter(e => e.targetId === node.id && e.relation !== 'samanadhikarana' && !String(e.relation || '').startsWith('ext:'));
     const govEdge = inEdges.find(e => e.sourceId === primary.id)
       || inEdges.find(e => e.relation !== 'karta')
       || inEdges[0];
@@ -2870,15 +2949,24 @@ export function recompileGraphToVakya(graph) {
     if (satiSubj && !subjBeforeSk) attachModifiers(satiSubj);
   }
 
+  // 1B) Independent coordinated / correlative sub-clauses (clause: sub) before main clause
+  for (const sk of graph.nodes.filter(n => n.role === 'kriya' && n.kriyaRole === 'sub' && n.isSubClauseTinanta)) {
+    graph.edges.filter(e => e.sourceId === sk.id && !String(e.relation || '').startsWith('ext:')).forEach(e => {
+      const t = graph.nodes.find(x => x.id === e.targetId);
+      if (t && t.role !== 'kriya') attachModifiers(t);
+    });
+    pushOrdered(sk);
+  }
+
   // 2) Primary कर्ता
   const kartaEdge = pEdges.find(e => e.relation === 'karta' && e.isAbhihita) || pEdges.find(e => e.relation === 'karta');
   if (kartaEdge) attachModifiers(graph.nodes.find(n => n.id === kartaEdge.targetId));
 
   // 3) समानकर्तृक sub-kriyā clauses (क्त्वा / ल्यप् / तुमुँन्)
-  for (const sk of graph.nodes.filter(n => n.role === 'kriya' && n.kriyaRole === 'sub' && getManifestMeta(n.manifestMode).kind !== 'sati_saptami')) {
+  for (const sk of graph.nodes.filter(n => n.role === 'kriya' && n.kriyaRole === 'sub' && !n.isSubClauseTinanta && getManifestMeta(n.manifestMode).kind !== 'sati_saptami')) {
     if (sk.isItiClause) {
       const skItiEdge = graph.edges.find(e => e.sourceId === sk.id && e.relation === 'avyaya');
-      graph.edges.filter(e => e.sourceId === sk.id && e !== skItiEdge).forEach(e => {
+      graph.edges.filter(e => e.sourceId === sk.id && e !== skItiEdge && !String(e.relation || '').startsWith('ext:')).forEach(e => {
         const t = graph.nodes.find(x => x.id === e.targetId);
         if (t) attachModifiers(t);
       });
@@ -2898,7 +2986,7 @@ export function recompileGraphToVakya(graph) {
   for (const rKey of CANON_ORDER) {
     for (const e of pEdges.filter(x => x.relation === rKey)) {
       const t = graph.nodes.find(n => n.id === e.targetId);
-      if (t) attachModifiers(t);
+      if (t && t.role !== 'kriya') attachModifiers(t);
     }
   }
   for (const n of graph.nodes) {

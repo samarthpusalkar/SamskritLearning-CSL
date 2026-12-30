@@ -20,7 +20,7 @@ import {
   AI_LABEL_TO_VAKYA_REL,
   buildVakyaRecordFromGraph,
   applyAIPredictionToGraph,
-} from './paninigraph_client.js?v=20261230a';
+} from './paninigraph_client.js?v=20261230d';
 
 export const V7_MODEL_VERSION = 'v7.4';
 const V7_CACHE_NAME = 'paninigraph-v7-4';
@@ -1164,6 +1164,26 @@ async function tryMulticlauseScopedParseV7(rec, resources, runNeuralFn, opts = {
   const toks = rec.tokens || [];
   const T = toks.length;
   if (T < 4 || mode === 'raw') return null;
+
+  // Case 0: Explicit 1-Vakya Multi-Interrogative Sub-Clause Partition (from parseVakyaToGraph._clauseNodeGroups)
+  // Solves each sub-clause cleanly with PaniniGraph v7 inside ONE unified 1-vakya complex graph!
+  if (Array.isArray(rec.meta?.clause_groups) && rec.meta.clause_groups.length >= 2) {
+    const idxByNodeId = new Map();
+    for (let ti = 0; ti < T; ti++) {
+      if (toks[ti]?.node_id) idxByNodeId.set(toks[ti].node_id, ti);
+    }
+    const parts = [];
+    let allValid = true;
+    for (const grp of rec.meta.clause_groups) {
+      const origIndices = (grp || []).map(nid => idxByNodeId.get(nid)).filter(x => x !== undefined);
+      if (origIndices.length < 2) { allValid = false; break; }
+      const { output: subOut } = await solveSingleClauseV7(sliceVakyaRecordByIndices(rec, origIndices), resources, runNeuralFn, opts);
+      parts.push({ origIndices, out: subOut });
+    }
+    if (allValid && parts.length >= 2) {
+      return mergeClauseOutputsV7(rec, parts);
+    }
+  }
 
   const { selNodes: rawNodes } = selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMeta);
   const isTrailingVirtualCop = (ti) =>
@@ -2849,11 +2869,13 @@ export function applyV7PredictionToGraph(graph, v7Result, recompileFn) {
   const newEdges = [];
   const handledDsts = new Set();
 
-  // Keep existing Upapada edges verbatim if v7 also links them via UPAPADA_VIBHAKTI or same head
+  // Keep existing Upapada & Mahavakya ext:samuccaya spine edges verbatim
   for (const e of graph.edges) {
     if (e.relation === 'upapada') {
       newEdges.push({ ...e });
       handledDsts.add(e.targetId);
+    } else if (e.relation === 'ext:samuccaya') {
+      newEdges.push({ ...e });
     }
   }
 

@@ -261,7 +261,7 @@ function mapKrtClassFromMode(mode, pratyayaId) {
  */
 export function buildVakyaRecordFromGraph(graph, PaniniEngine = DefaultPaniniEngine) {
   const hasRealKriya = (graph?.nodes || []).some(n => n.role === 'kriya' && !n.isVirtual);
-  const nodes = (graph?.nodes || []).filter(n => !n.isVirtual || !hasRealKriya).slice(0, MAX_TOKS);
+  const nodes = (graph?.nodes || []).filter(n => !n.isVirtual || n.isClauseCopula || !hasRealKriya).slice(0, MAX_TOKS);
   const tokens = nodes.map((n, idx) => {
     const surfSlp1 = toSlp1Safe(n.surface || n.norm || '');
     const cands = [];
@@ -430,7 +430,13 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine = DefaultPaniniEng
   });
 
   return {
-    meta: { sample_id: 'VAKYA-LIVE', register: 'PROSE_KATHA', panini_deviation: false },
+    meta: {
+      sample_id: 'VAKYA-LIVE',
+      register: 'PROSE_KATHA',
+      panini_deviation: false,
+      clause_groups: Array.isArray(graph?._clauseNodeGroups) ? graph._clauseNodeGroups : null,
+      samuccaya_sub_kriyas: Array.isArray(graph?._samuccayaSubKriyaIds) ? graph._samuccayaSubKriyaIds : null,
+    },
     tokens,
   };
 }

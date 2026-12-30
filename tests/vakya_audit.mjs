@@ -86,16 +86,16 @@ for (const [w, wantL, wantV, wantC] of MORPH_TESTS) {
 console.log(`=== SUITE 1: MORPHOLOGY MATRIX === ${morphPass}/${MORPH_TESTS.length}`);
 for (const f of morphFails) console.log('  FAIL:', f);
 
-// Verify shloka vs prose splitting (ardha-shloka । inside ॥ stays 1 vakya; prose । splits!)
+// Verify shloka vs prose splitting (ardha-shloka । inside ॥ stays 1 vakya; multi-interrogative verse stays 1 unified Mahavakya; prose । splits!)
 const shlokaSplit = splitInputIntoVakyas('तपःस्वाध्यायनिरतं तपस्वी वाग्विदां वरम् ।\nनारदं परिपप्रच्छ वाल्मीकिर्मुनिपुङ्गवम् ॥ १ ॥');
 const proseSplit = splitInputIntoVakyas('रामः वनं गच्छति । सीता गृहं गच्छति । बालकः पुस्तकं पठति ।');
-const multiInterrogSplit = splitInputIntoVakyas('चारित्रेण च को युक्तः सर्वभूतेषु को हितः विद्वान्\u200c कः कः समर्थश्च कश्चैकप्रियदर्शनः');
+const multiInterrogOneVakya = splitInputIntoVakyas('चारित्रेण च को युक्तः सर्वभूतेषु को हितः विद्वान्\u200c कः कः समर्थश्च कश्चैकप्रियदर्शनः');
 const vipsaKeepOne = splitInputIntoVakyas('कः कः पण्डितः');
-if (shlokaSplit.length !== 1 || proseSplit.length !== 3 || multiInterrogSplit.length !== 5 || vipsaKeepOne.length !== 1) {
-  console.error(`SPLIT FAIL: shloka=${shlokaSplit.length} (want 1), prose=${proseSplit.length} (want 3), multiInterrog=${multiInterrogSplit.length} (want 5), vipsa=${vipsaKeepOne.length} (want 1)`);
+if (shlokaSplit.length !== 1 || proseSplit.length !== 3 || multiInterrogOneVakya.length !== 1 || vipsaKeepOne.length !== 1) {
+  console.error(`SPLIT FAIL: shloka=${shlokaSplit.length} (want 1), prose=${proseSplit.length} (want 3), multiInterrog=${multiInterrogOneVakya.length} (want 1), vipsa=${vipsaKeepOne.length} (want 1)`);
   process.exit(1);
 }
-console.log('=== SUITE 1B: SHLOKA / PROSE / MULTI-INTERROGATIVE / VIPSA SPLIT === PASS (1, 3, 5, 1)');
+console.log('=== SUITE 1B: SHLOKA / PROSE / 1-VAKYA MAHAVAKYA SPLIT === PASS (1, 3, 1, 1)');
 
 // ============================================================================
 // SUITE 2: CLASSICAL SHLOKAS, VERBLESS, SANDHI, SHARED-DAG & INVARIANTS (v7.4)
@@ -206,6 +206,9 @@ const SENT_TESTS = [
   { id: 'SHLOKA_ASHVATTHAMA_DUAL', txt: 'अश्वत्थामा हतः नरो वा कुञ्जरो वा ।', checks: [['hataH','aSvatTAmA',['karma','karta']]] },
   { id: 'SHLOKA_SATYAMEVA_JAYATE', txt: 'सत्यमेव जयते ।', checks: [['jayate','satyam',['karta']], ['jayate','eva',['avyaya']]] },
   { id: 'SHLOKA_GANANA_LYUT', txt: 'अयं निजः परो वेति गणना लघुचेतसाम् ।', checks: [['[asti]','gaRanA',['karta','visheshana']]], forbidKriya: ['gaRanA'] },
+  { id: 'VALMIKI_1_1_3_ONE_VAKYA', txt: 'चारित्रेण च को युक्तः सर्वभूतेषु को हितः विद्वान्\u200c कः कः समर्थश्च कश्चैकप्रियदर्शनः',
+    checks: [['yuktaH','cAritreRa',['karana']], ['yuktaH','kaH',['karma']], ['[asti]','sarvaBUtezu',['adhikarana']], ['[asti]','hitaH',['visheshana']], ['[asti]','vidvAn',['visheshana']], ['[asti]','samarTaH',['visheshana']], ['[asti]','ekapriyadarSanaH',['visheshana']], ['[asti]','yuktaH',['ext:samuccaya']]],
+    forbidKriya: ['hitaH', 'vidvAn'] },
 ];
 
 let sentPass = 0;
