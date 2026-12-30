@@ -21,13 +21,19 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-// 1. JS Syntax check
+// 1. JS Syntax check (including inline <script type="module"> in vakya/index.html)
 for (const rel of ['vakya/parser.js', 'vakya/paninigraph_client.js', 'vakya/paninigraph_v7_client.js']) {
   execFileSync('node', ['--check', path.join(REPO_ROOT, rel)], { stdio: 'inherit' });
 }
+const vakyaHtmlSrc = fs.readFileSync(path.join(REPO_ROOT, 'vakya/index.html'), 'utf8');
+{
+  const m = vakyaHtmlSrc.match(/<script type="module">([\s\S]*?)<\/script>/);
+  if (!m) throw new Error('Missing inline <script type="module"> in vakya/index.html');
+  execFileSync('node', ['--input-type=module', '--check'], { input: m[1], stdio: ['pipe', 'inherit', 'inherit'] });
+}
 
-import { PaniniEngine, devaToSlp1 } from '../panini/engine.js?v=20261230a';
-import { parseVakyaToGraph, analyzeSubanta, splitInputIntoVakyas } from '../vakya/parser.js?v=20261230a';
+import { PaniniEngine, devaToSlp1, LAKARA_LIST } from '../panini/engine.js?v=20261230a';
+import { parseVakyaToGraph, analyzeSubanta, splitInputIntoVakyas, SAMPLE_VAKYAS, getManifestMeta, VIB_SHORT } from '../vakya/parser.js?v=20261230a';
 import { solvePaninianV7, buildVakyaRecordFromGraph, applyV7PredictionToGraph } from '../vakya/paninigraph_v7_client.js?v=20261230a';
 
 globalThis.fetch = async (url) => {
@@ -198,11 +204,15 @@ const SENT_TESTS = [
 
 let sentPass = 0;
 const sentFails = [];
+const layoutGraphs = [];
 for (const tc of SENT_TESTS) {
+  const gDet = parseVakyaToGraph(tc.txt);
+  layoutGraphs.push([`${tc.id}:det`, gDet]);
   const g = parseVakyaToGraph(tc.txt);
   const rec = buildVakyaRecordFromGraph(g);
   const res = await solvePaninianV7(rec, resources, runNeural, { mode: 'full' });
   applyV7PredictionToGraph(g, res, rec);
+  layoutGraphs.push([`${tc.id}:v7`, g]);
   const byId = Object.fromEntries(g.nodes.map(n => [n.id, normSlp(n.surface)]));
   const errs = [];
 
@@ -238,5 +248,51 @@ py.kill();
 console.log(`=== SUITE 2: CLASSICAL SHLOKAS + VERBLESS + SANDHI + DAG + INVARIANTS === ${sentPass}/${SENT_TESTS.length}`);
 for (const f of sentFails) console.log('  FAIL:', f);
 
-if (morphFails.length || sentFails.length) process.exit(1);
+// =========================================================================
+// SUITE 3: DEFAULT LAYOUT ZERO-OVERLAP & VIEWBOX BOUNDS GATE
+// =========================================================================
+const layoutStart = vakyaHtmlSrc.indexOf('  function estimateNodeBox(');
+const layoutEnd = vakyaHtmlSrc.indexOf('  // =========================================================================\n  // 2. META-SEMANTIC');
+if (layoutStart < 0 || layoutEnd < 0) throw new Error('Could not extract layout functions from vakya/index.html');
+const ROLE_ORDER = {
+  karta: 1, karma: 2, karana: 3, sampradana: 4, apadana: 5, adhikarana: 6,
+  purvakala: 7, prayojana: 8, bhavalakshana: 9, samanadhikarana: 10, kriyavisheshana: 11, hetu: 12, avyaya: 13, sambodhana: 14, sambandha: 15, visheshana: 16,
+};
+const { estimateNodeBox, computeCanonicalLayout } = new Function(
+  'SVG_W', 'SVG_H', 'ROLE_ORDER', 'getManifestMeta', 'LAKARA_LIST', 'VIB_SHORT',
+  vakyaHtmlSrc.slice(layoutStart, layoutEnd) + '\nreturn { estimateNodeBox, computeCanonicalLayout };'
+)(1160, 500, ROLE_ORDER, getManifestMeta, LAKARA_LIST, VIB_SHORT);
+
+for (const sv of SAMPLE_VAKYAS) {
+  layoutGraphs.push([`SAMPLE:${sv.id}`, parseVakyaToGraph(sv.text)]);
+}
+
+let layoutPass = 0;
+const layoutFails = [];
+for (const [label, g] of layoutGraphs) {
+  computeCanonicalLayout(g);
+  const vb = g._viewBox;
+  const boxes = g.nodes.map(n => ({ n, b: estimateNodeBox(n, g) }));
+  let ov = 0, oob = 0;
+  for (let i = 0; i < boxes.length; i++) {
+    const { n: a, b: ba } = boxes[i];
+    if (!Number.isFinite(a.x) || !Number.isFinite(a.y) ||
+        a.x - ba.effW / 2 < vb.x || a.x + ba.effW / 2 > vb.x + vb.w ||
+        a.y - ba.effH / 2 < vb.y || a.y + ba.effH / 2 > vb.y + vb.h) {
+      oob++;
+    }
+    for (let j = i + 1; j < boxes.length; j++) {
+      const { n: b, b: bb } = boxes[j];
+      if (Math.abs(b.x - a.x) < (ba.effW + bb.effW) / 2 && Math.abs(b.y - a.y) < (ba.effH + bb.effH) / 2) {
+        ov++;
+      }
+    }
+  }
+  if (ov === 0 && oob === 0) layoutPass++;
+  else layoutFails.push(`[${label}] overlaps=${ov} oob=${oob} vb=${vb?.w}x${vb?.h}`);
+}
+console.log(`=== SUITE 3: DEFAULT LAYOUT ZERO-OVERLAP + VIEWBOX GATE === ${layoutPass}/${layoutGraphs.length}`);
+for (const f of layoutFails) console.log('  FAIL:', f);
+
+if (morphFails.length || sentFails.length || layoutFails.length) process.exit(1);
 console.log('ALL AUDIT GATES PASSED 100%!');

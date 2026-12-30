@@ -1321,99 +1321,384 @@ import {
   }
 
   // =========================================================================
-  // 1. MULTI-KRIYA CANONICAL GRAPH LAYOUT (Spacious 1160x500 Canvas!)
+  // 1. NON-OVERLAPPING HIERARCHICAL GRAPH LAYOUT + DYNAMIC VIEWBOX
   // =========================================================================
-  function computeCanonicalLayout(graph) {
-    if (!graph || !graph.nodes.length) return;
-    const primary = graph.nodes.find(n => n.id === graph.primaryKriyaId) || graph.nodes.find(n => n.role === 'kriya');
-    if (!primary) return;
+  function estimateNodeBox(n, graph, dispWordOverride, subOverride) {
+    const dispWord = String(dispWordOverride != null ? dispWordOverride : (n.surface || ''));
+    if (n.role === 'kriya') {
+      const isPrimary = graph ? (n.id === graph.primaryKriyaId) : (n.kriyaRole === 'primary');
+      const isVirt = !!n.isVirtual;
+      const mm = getManifestMeta(n.manifestMode);
+      const sub = subOverride != null
+        ? String(subOverride)
+        : (isVirt ? 'अस् • implied verb (अध्याहारः)' : ((n.dhatu ? n.dhatu.r + ' • ' : '') + mm.sa + (mm.kind === 'tinanta' ? ' • ' + (LAKARA_LIST.find(l => l.key === n.lakara)?.sa || n.lakara) : '')));
+      const w = Math.max(isPrimary ? 248 : 216, dispWord.length * 16 + 38, sub.length * 7.2 + 30);
+      const h = 76;
+      const hasAdhBadge = isPrimary && !isVirt && (graph?.grammarWarnings || []).some(
+        gw => gw.badge && (gw.code === 'ADHYAHARA_DROPPED_KARTA' || gw.code === 'ADHYAHARA_DROPPED_KARMA')
+      );
+      return {
+        w,
+        h,
+        effW: w + 14,
+        effH: h + (hasAdhBadge ? 42 : 24),
+      };
+    }
+    const cand = n.candidates?.[n.selectedCandidateIdx];
+    const sub = subOverride != null
+      ? String(subOverride)
+      : (n.role === 'avyaya'
+          ? 'अव्ययम्'
+          : (cand ? (cand.stem + ' • ' + (VIB_SHORT[cand.vibhakti] || '')) : 'पदम्'));
+    const w = Math.max(142, Math.max(dispWord.length * 14.5, sub.length * 7.2) + 30);
+    const h = 66;
+    const ambigExtraW = (n.candidates?.length || 0) > 1 ? 26 : 10;
+    return {
+      w,
+      h,
+      effW: w + ambigExtraW,
+      effH: h + 24,
+    };
+  }
 
-    const subKriyas = graph.nodes.filter(n => n.role === 'kriya' && n.id !== primary.id && n.kriyaRole === 'sub');
+  function computeGraphViewBox(graph) {
+    if (!graph || !graph.nodes || !graph.nodes.length) {
+      return { x: 0, y: 0, w: SVG_W, h: SVG_H };
+    }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const n of graph.nodes) {
+      const box = estimateNodeBox(n, graph);
+      const nx = Number.isFinite(n.x) ? n.x : SVG_W / 2;
+      const ny = Number.isFinite(n.y) ? n.y : SVG_H / 2;
+      minX = Math.min(minX, nx - box.effW / 2);
+      maxX = Math.max(maxX, nx + box.effW / 2);
+      minY = Math.min(minY, ny - box.effH / 2);
+      maxY = Math.max(maxY, ny + box.effH / 2);
+    }
+    const padX = 56;
+    const padTop = 44;
+    const padBot = 52;
+    const contentW = (maxX - minX) + padX * 2;
+    const contentH = (maxY - minY) + padTop + padBot;
+    const w = Math.max(SVG_W, Math.ceil(contentW));
+    const h = Math.max(SVG_H, Math.ceil(contentH));
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    return {
+      x: Math.round(cx - w / 2),
+      y: Math.round(cy - h / 2),
+      w,
+      h,
+    };
+  }
+
+  function computeCanonicalLayout(graph) {
+    if (!graph || !graph.nodes || !graph.nodes.length) return;
+    const nodeById = new Map(graph.nodes.map(n => [n.id, n]));
+    const boxById = new Map(graph.nodes.map(n => [n.id, estimateNodeBox(n, graph)]));
+
+    const GAP_X = 36;
+    const KRIYA_GAP_X = 48;
+    const ROW_STEP_Y = 152;
+    const BASE_TOP_Y = 82;
+    const BASE_ENT_Y = 252;
+
+    const primary = graph.nodes.find(n => n.id === graph.primaryKriyaId) || graph.nodes.find(n => n.role === 'kriya');
+
+    // Fallback: graph with zero Kriya nodes (e.g., user deleted primary in Create mode)
+    if (!primary) {
+      let curX = 0;
+      for (const n of graph.nodes) {
+        const b = boxById.get(n.id);
+        n.x = curX + b.effW / 2;
+        n.y = SVG_H / 2;
+        curX += b.effW + GAP_X;
+      }
+      const midX = curX > GAP_X ? (curX - GAP_X) / 2 : 0;
+      for (const n of graph.nodes) n.x += SVG_W / 2 - midX;
+      graph._viewBox = computeGraphViewBox(graph);
+      return;
+    }
+
+    const subKriyas = graph.nodes.filter(n => n.role === 'kriya' && n.id !== primary.id && n.kriyaRole !== 'visheshana');
     const vishKriyas = graph.nodes.filter(n => n.role === 'kriya' && n.id !== primary.id && n.kriyaRole === 'visheshana');
     const entities = graph.nodes.filter(n => n.role !== 'kriya');
+    const topKriyaIdSet = new Set([primary.id, ...subKriyas.map(k => k.id)]);
+    const vishKriyaIdSet = new Set(vishKriyas.map(k => k.id));
 
-    // Tier 1 (Top): Primary Kriyā (right-center if sub-kriyās OR viśeṣaṇa-kriyās exist, so both Kriyās converge clearly on shared entities!)
-    if (subKriyas.length > 0) {
-      primary.x = SVG_W * 0.67;
-      primary.y = 76;
-      const leftSpan = SVG_W * 0.44;
-      subKriyas.forEach((sk, idx) => {
-        const t = subKriyas.length === 1 ? 0.5 : idx / (subKriyas.length - 1);
-        sk.x = 135 + t * Math.max(180, leftSpan - 120);
-        sk.y = 92 + (idx % 2) * 28;
-      });
-    } else if (vishKriyas.length > 0) {
-      primary.x = SVG_W * 0.69;
-      primary.y = 82;
-    } else {
-      primary.x = SVG_W / 2;
-      primary.y = 78;
-    }
-
-    // Tier 2 (Middle/Lower): Entities partitioned into primary-direct, sub-kriyā-owned, and entity-attached (सम्बन्ध/विशेषण)
-    const entityAttached = new Set();
+    // Entities directly governed by primary or any sub-kriya stay in Tier 1 (Main Arguments)
+    const directKriyaEntityIds = new Set();
     for (const e of graph.edges) {
-      const src = graph.nodes.find(n => n.id === e.sourceId);
-      const tgt = graph.nodes.find(n => n.id === e.targetId);
-      if (src && tgt && src.role !== 'kriya' && tgt.role !== 'kriya') entityAttached.add(tgt.id);
-    }
-
-    const mainEntities = entities.filter(n => !entityAttached.has(n.id));
-    // Sort canonically: sub-kriyā-only entities on left, shared कर्ता in center, primary entities on right!
-    mainEntities.sort((a, b) => {
-      const aSubOnly = graph.edges.some(e => e.targetId === a.id && subKriyas.some(s => s.id === e.sourceId)) &&
-                       !graph.edges.some(e => e.targetId === a.id && e.sourceId === primary.id);
-      const bSubOnly = graph.edges.some(e => e.targetId === b.id && subKriyas.some(s => s.id === e.sourceId)) &&
-                       !graph.edges.some(e => e.targetId === b.id && e.sourceId === primary.id);
-      if (aSubOnly !== bSubOnly) return aSubOnly ? -1 : 1;
-      const ea = graph.edges.find(e => e.targetId === a.id && e.relation !== 'samanadhikarana');
-      const eb = graph.edges.find(e => e.targetId === b.id && e.relation !== 'samanadhikarana');
-      const ra = ROLE_ORDER[ea?.relation] || 99;
-      const rb = ROLE_ORDER[eb?.relation] || 99;
-      if (ra !== rb) return ra - rb;
-      return a.surface.localeCompare(b.surface);
-    });
-
-    const nMain = mainEntities.length;
-    const padX = 115;
-    const spanX = SVG_W - padX * 2;
-    const hasBottom = entityAttached.size > 0 || vishKriyas.length > 0;
-    const baseY = hasBottom ? 290 : 325;
-
-    mainEntities.forEach((n, idx) => {
-      const t = nMain === 1 ? 0.5 : idx / (nMain - 1);
-      n.x = padX + t * spanX;
-      const arch = nMain >= 4 ? Math.sin(t * Math.PI) * 48 : (nMain === 3 && idx === 1 ? 30 : 0);
-      n.y = baseY + arch;
-    });
-
-    // Place Viśeṣaṇa Kṛdantas (e.g. पठन्) near their qualified Entity & their own कर्म!
-    vishKriyas.forEach((vk, idx) => {
-      const samEdge = graph.edges.find(e => e.sourceId === vk.id && e.relation === 'samanadhikarana');
-      const host = samEdge ? graph.nodes.find(n => n.id === samEdge.targetId) : null;
-      vk.x = host ? Math.max(140, host.x - 190) : 230 + idx * 180;
-      vk.y = 185;
-      // Place vk's own कर्म cleanly below-left of vk!
-      const vkKids = graph.edges.filter(e => e.sourceId === vk.id && e.relation !== 'samanadhikarana');
-      vkKids.forEach((ke, ki) => {
-        const kid = graph.nodes.find(n => n.id === ke.targetId);
-        if (kid) {
-          kid.x = Math.max(105, vk.x - 120 + ki * 140);
-          kid.y = 375;
-        }
-      });
-    });
-
-    // Place entity-attached nodes (e.g. षष्ठी-सम्बन्ध) underneath their host entity
-    for (const id of entityAttached) {
-      const e = graph.edges.find(x => x.targetId === id);
-      const host = e ? graph.nodes.find(n => n.id === e.sourceId) : null;
-      const child = graph.nodes.find(n => n.id === id);
-      if (host && child) {
-        child.x = host.x;
-        child.y = Math.min(SVG_H - 45, host.y + 130);
+      if (topKriyaIdSet.has(e.sourceId) && e.relation !== 'samanadhikarana') {
+        const tgt = nodeById.get(e.targetId);
+        if (tgt && tgt.role !== 'kriya') directKriyaEntityIds.add(tgt.id);
       }
     }
+
+    // Build cycle-safe parent -> children forest for Tier 1+ nodes:
+    //   - visheshana-kridantas attach under their samanadhikarana host entity
+    //   - visheshana-kridanta arguments attach under their visheshana-kridanta
+    //   - entity-attached modifiers (shashthi/visheshana/samuccaya) attach under their host entity
+    const parentOf = new Map();
+    const childrenOf = new Map();
+    const addChild = (pId, cId) => {
+      if (!pId || !cId || pId === cId || parentOf.has(cId)) return false;
+      // Cycle guard
+      let cur = pId;
+      while (cur) {
+        if (cur === cId) return false;
+        cur = parentOf.get(cur);
+      }
+      parentOf.set(cId, pId);
+      if (!childrenOf.has(pId)) childrenOf.set(pId, []);
+      childrenOf.get(pId).push(cId);
+      return true;
+    };
+
+    // 1) Attach visheshana-kridantas under their qualified entity host
+    const unattachedVish = [];
+    for (const vk of vishKriyas) {
+      const samEdge = graph.edges.find(e => e.sourceId === vk.id && e.relation === 'samanadhikarana' && nodeById.has(e.targetId));
+      if (samEdge && addChild(samEdge.targetId, vk.id)) continue;
+      unattachedVish.push(vk);
+    }
+
+    // 2) Attach arguments exclusively governed by a visheshana-kridanta under that visheshana-kridanta
+    for (const e of graph.edges) {
+      if (vishKriyaIdSet.has(e.sourceId) && e.relation !== 'samanadhikarana') {
+        const tgt = nodeById.get(e.targetId);
+        if (tgt && tgt.role !== 'kriya' && !directKriyaEntityIds.has(tgt.id)) {
+          addChild(e.sourceId, tgt.id);
+        }
+      }
+    }
+
+    // 3) Attach entity -> entity modifiers (arbitrary depth: children, grandchildren, etc.)
+    for (const e of graph.edges) {
+      const src = nodeById.get(e.sourceId);
+      const tgt = nodeById.get(e.targetId);
+      if (src && tgt && src.role !== 'kriya' && tgt.role !== 'kriya' && !directKriyaEntityIds.has(tgt.id)) {
+        addChild(src.id, tgt.id);
+      }
+    }
+
+    // Tier 1 roots: all entities without a parent + any unattached visheshana-kridantas
+    const tier1Roots = [
+      ...entities.filter(n => !parentOf.has(n.id)),
+      ...unattachedVish,
+    ];
+
+    // Sort Tier 1 canonically: sub-kriya-only (ordered by subKriya idx) -> shared -> primary-only -> role order
+    const subIdxMap = new Map(subKriyas.map((sk, idx) => [sk.id, idx]));
+    const getKriyaBucket = (nodeId) => {
+      const subSources = [];
+      let hasPrimary = false;
+      for (const e of graph.edges) {
+        if (e.targetId !== nodeId || e.relation === 'samanadhikarana') continue;
+        if (e.sourceId === primary.id) hasPrimary = true;
+        else if (subIdxMap.has(e.sourceId)) subSources.push(subIdxMap.get(e.sourceId));
+      }
+      if (subSources.length > 0 && !hasPrimary) return Math.min(...subSources); // left (0..k-1)
+      if (subSources.length > 0 && hasPrimary) return subKriyas.length;         // center (shared)
+      if (hasPrimary) return subKriyas.length + 1;                              // right (primary-only)
+      return subKriyas.length + 2;                                              // orphans / unattached
+    };
+    const getRoleRank = (nodeId) => {
+      const e = graph.edges.find(x => x.targetId === nodeId && x.relation !== 'samanadhikarana');
+      return ROLE_ORDER[e?.relation] || 99;
+    };
+
+    tier1Roots.sort((a, b) => {
+      const ba = getKriyaBucket(a.id), bb = getKriyaBucket(b.id);
+      if (ba !== bb) return ba - bb;
+      const ra = getRoleRank(a.id), rb = getRoleRank(b.id);
+      if (ra !== rb) return ra - rb;
+      return String(a.surface || '').localeCompare(String(b.surface || ''));
+    });
+
+    // Sort children of every node deterministically (entity modifiers first, then visheshana-kridantas, then by role/surface)
+    for (const [, kidIds] of childrenOf) {
+      kidIds.sort((idA, idB) => {
+        const na = nodeById.get(idA), nb = nodeById.get(idB);
+        const ka = na?.role === 'kriya' ? 1 : 0;
+        const kb = nb?.role === 'kriya' ? 1 : 0;
+        if (ka !== kb) return ka - kb;
+        const ra = getRoleRank(idA), rb = getRoleRank(idB);
+        if (ra !== rb) return ra - rb;
+        return String(na?.surface || '').localeCompare(String(nb?.surface || ''));
+      });
+    }
+
+    // Bottom-up Reingold-Tilford subtree width computation
+    const subtreeW = new Map();
+    const computeSubtreeW = (id) => {
+      if (subtreeW.has(id)) return subtreeW.get(id);
+      const selfW = boxById.get(id)?.effW || 160;
+      const kids = childrenOf.get(id) || [];
+      if (!kids.length) {
+        subtreeW.set(id, selfW);
+        return selfW;
+      }
+      let kidsTotal = 0;
+      for (let i = 0; i < kids.length; i++) {
+        kidsTotal += computeSubtreeW(kids[i]);
+        if (i > 0) kidsTotal += GAP_X;
+      }
+      const w = Math.max(selfW, kidsTotal);
+      subtreeW.set(id, w);
+      return w;
+    };
+    for (const r of tier1Roots) computeSubtreeW(r.id);
+
+    // Determine whether graph has any Tier 2+ descendants
+    const hasDeepChildren = childrenOf.size > 0;
+    const tier1BaseY = hasDeepChildren ? BASE_ENT_Y : 300;
+
+    // Place Tier 1 roots horizontally centered around SVG_W / 2
+    const minForestW = tier1Roots.reduce((acc, r, i) => acc + subtreeW.get(r.id) + (i > 0 ? GAP_X : 0), 0);
+    // For compact 2-4 root graphs without deep crowding, give a gentle extra breathing gap up to ~920px span
+    const extraGap = (tier1Roots.length > 1 && minForestW < SVG_W - 220)
+      ? Math.min(48, Math.floor(((SVG_W - 220) - minForestW) / (tier1Roots.length - 1)))
+      : 0;
+    const rootGap = GAP_X + extraGap;
+    const totalForestW = tier1Roots.reduce((acc, r, i) => acc + subtreeW.get(r.id) + (i > 0 ? rootGap : 0), 0);
+
+    const placeSubtree = (id, leftX, depth, rootArchY = 0) => {
+      const node = nodeById.get(id);
+      const sw = subtreeW.get(id);
+      node.x = leftX + sw / 2;
+      node.y = (depth === 1 ? tier1BaseY + rootArchY : tier1BaseY + (depth - 1) * ROW_STEP_Y);
+      const kids = childrenOf.get(id) || [];
+      if (!kids.length) return;
+      const kidsTotal = kids.reduce((acc, cid, i) => acc + subtreeW.get(cid) + (i > 0 ? GAP_X : 0), 0);
+      let curX = node.x - kidsTotal / 2;
+      for (const cid of kids) {
+        const kw = subtreeW.get(cid);
+        placeSubtree(cid, curX, depth + 1, 0);
+        curX += kw + GAP_X;
+      }
+    };
+
+    let curRootX = SVG_W / 2 - totalForestW / 2;
+    if (!hasDeepChildren && tier1Roots.length >= 6 && totalForestW > 1480) {
+      // Wide flat graph (e.g. 6-10 unnested entities): split into 2 balanced staggered rows so text stays full-size!
+      const rowA = tier1Roots.filter((_, idx) => idx % 2 === 0);
+      const rowB = tier1Roots.filter((_, idx) => idx % 2 === 1);
+      const placeFlatRow = (row, yPos) => {
+        const rowW = row.reduce((acc, r, i) => acc + subtreeW.get(r.id) + (i > 0 ? GAP_X : 0), 0);
+        let x = SVG_W / 2 - rowW / 2;
+        for (const r of row) {
+          const sw = subtreeW.get(r.id);
+          r.x = x + sw / 2;
+          r.y = yPos;
+          x += sw + GAP_X;
+        }
+      };
+      placeFlatRow(rowA, 232);
+      placeFlatRow(rowB, 384);
+    } else {
+      tier1Roots.forEach((r, idx) => {
+        const sw = subtreeW.get(r.id);
+        const t = tier1Roots.length <= 1 ? 0.5 : idx / (tier1Roots.length - 1);
+        // Gentle arch only when single-tier (no children below) so arrows stay graceful without pushing Tier 2 down
+        const archY = (!hasDeepChildren && tier1Roots.length >= 3)
+          ? Math.round(Math.sin(t * Math.PI) * (tier1Roots.length >= 4 ? 36 : 22))
+          : 0;
+        placeSubtree(r.id, curRootX, 1, archY);
+        curRootX += sw + rootGap;
+      });
+    }
+
+    // Place Tier 0 (subKriyas + primary) horizontally above their governed arguments, guaranteed non-overlapping
+    const topRow = [...subKriyas, primary];
+    if (topRow.length === 1) {
+      primary.x = SVG_W / 2;
+      primary.y = BASE_TOP_Y;
+    } else {
+      // Ideal target X for each top Kriya: centroid of its own arguments (fallback: evenly spaced left-to-right)
+      const forestLeft = tier1Roots.length ? (SVG_W / 2 - totalForestW / 2) : 140;
+      const forestSpan = Math.max(totalForestW, 560);
+      const desiredX = topRow.map((k, idx) => {
+        const ownTargets = graph.edges
+          .filter(e => e.sourceId === k.id && e.relation !== 'samanadhikarana' && nodeById.get(e.targetId)?.role !== 'kriya')
+          .map(e => nodeById.get(e.targetId))
+          .filter(Boolean);
+        if (ownTargets.length) {
+          return ownTargets.reduce((s, n) => s + n.x, 0) / ownTargets.length;
+        }
+        const t = idx / (topRow.length - 1);
+        return forestLeft + t * forestSpan;
+      });
+
+      // Enforce strict left-to-right non-overlapping spacing while staying close to desiredX
+      const placedX = [...desiredX];
+      for (let i = 1; i < topRow.length; i++) {
+        const minDist = (boxById.get(topRow[i - 1].id).effW + boxById.get(topRow[i].id).effW) / 2 + KRIYA_GAP_X;
+        if (placedX[i] < placedX[i - 1] + minDist) {
+          placedX[i] = placedX[i - 1] + minDist;
+        }
+      }
+      // Recenter topRow around the mean of desiredX (or SVG_W / 2) so primary & subKriyas stay visually balanced
+      const placedMid = (placedX[0] + placedX[placedX.length - 1]) / 2;
+      const targetMid = SVG_W / 2;
+      const shift = targetMid - placedMid;
+      topRow.forEach((k, idx) => {
+        k.x = placedX[idx] + shift;
+        k.y = BASE_TOP_Y + (k.id === primary.id ? 0 : (idx % 2) * 14);
+      });
+    }
+
+    // Safety net: ensure any node missed by unexpected graph shapes has finite coords
+    for (let i = 0; i < graph.nodes.length; i++) {
+      const n = graph.nodes[i];
+      if (!Number.isFinite(n.x)) n.x = SVG_W / 2 + i * 40;
+      if (!Number.isFinite(n.y)) n.y = tier1BaseY;
+    }
+
+    // Deterministic 2D AABB Collision-Free Separation Pass (guarantees ZERO overlapping nodes + badges!)
+    const MIN_PAD_X = 24;
+    const MIN_PAD_Y = 24;
+    const nodes = graph.nodes;
+    for (let iter = 0; iter < 80; iter++) {
+      let moved = false;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        const ba = boxById.get(a.id);
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const bb = boxById.get(b.id);
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const reqX = (ba.effW + bb.effW) / 2 + MIN_PAD_X;
+          const reqY = (ba.effH + bb.effH) / 2 + MIN_PAD_Y;
+          const ovX = reqX - Math.abs(dx);
+          const ovY = reqY - Math.abs(dy);
+          if (ovX > 0 && ovY > 0) {
+            moved = true;
+            // Same horizontal tier -> push apart horizontally; otherwise choose minimum-penetration axis
+            if (Math.abs(dy) < 55 || ovX <= ovY * 1.35) {
+              const dir = dx === 0 ? (i < j ? 1 : -1) : Math.sign(dx);
+              const push = ovX / 2 + 1;
+              a.x -= dir * push;
+              b.x += dir * push;
+            } else {
+              const dir = dy === 0 ? (i < j ? 1 : -1) : Math.sign(dy);
+              const push = ovY / 2 + 1;
+              a.y -= dir * push;
+              b.y += dir * push;
+            }
+          }
+        }
+      }
+      if (!moved) break;
+    }
+
+    // Round coordinates cleanly and cache dynamic viewBox for smooth rendering + dragging
+    for (const n of nodes) {
+      n.x = Math.round(n.x * 10) / 10;
+      n.y = Math.round(n.y * 10) / 10;
+    }
+    graph._viewBox = computeGraphViewBox(graph);
   }
 
   // =========================================================================
@@ -2081,6 +2366,26 @@ import {
         ).join('') +
       '</defs>';
 
+    const boxMap = new Map(g.nodes.map(n => {
+      const mInfo = manifestedMap.get(n.id);
+      const dispWord = mInfo ? mInfo.manifested : n.surface;
+      const cand = n.candidates?.[n.selectedCandidateIdx];
+      const subOverride = n.role === 'kriya'
+        ? undefined
+        : (n.role === 'avyaya'
+            ? 'अव्ययम्'
+            : (mInfo ? (cand?.stem + ' • ' + mInfo.vibLabel) : (cand ? (cand.stem + ' • ' + VIB_SHORT[cand.vibhakti]) : 'पदम्')));
+      return [n.id, estimateNodeBox(n, g, dispWord, subOverride)];
+    }));
+
+    const clipRayToBox = (box, ux, uy, pad) => {
+      const hx = box.w / 2 + pad;
+      const hy = box.h / 2 + pad;
+      const tx = Math.abs(ux) > 1e-4 ? hx / Math.abs(ux) : Infinity;
+      const ty = Math.abs(uy) > 1e-4 ? hy / Math.abs(uy) : Infinity;
+      return Math.min(tx, ty);
+    };
+
     const edgeSvg = g.edges.map(e => {
       const src = g.nodes.find(n => n.id === e.sourceId);
       const tgt = g.nodes.find(n => n.id === e.targetId);
@@ -2091,8 +2396,10 @@ import {
       const dx = tgt.x - src.x, dy = tgt.y - src.y;
       const dist = Math.hypot(dx, dy) || 1;
       const ux = dx / dist, uy = dy / dist;
-      const rSrc = src.role === 'kriya' ? 46 : 36;
-      const rTgt = tgt.role === 'kriya' ? 46 : 40;
+      const bSrc = boxMap.get(src.id) || { w: 160, h: 66 };
+      const bTgt = boxMap.get(tgt.id) || { w: 160, h: 66 };
+      const rSrc = Math.min(dist * 0.45, clipRayToBox(bSrc, ux, uy, 4));
+      const rTgt = Math.min(dist * 0.45, clipRayToBox(bTgt, -ux, -uy, 6));
       const x1 = src.x + ux * rSrc, y1 = src.y + uy * rSrc;
       const x2 = tgt.x - ux * rTgt, y2 = tgt.y - uy * rTgt;
 
@@ -2144,7 +2451,7 @@ import {
         const fill = isVirt ? '#F8FAFC' : (isPrimary ? (isSel ? '#F7ECE3' : '#FFF8EE') : (isIti ? '#EFF6FF' : (isSati ? '#F0FDFA' : (isVish ? '#ECFDF5' : '#F5F3FF'))));
         const badgeLbl = isVirt ? 'अध्याहारः (IMPLIED COPULA)' : (isPrimary ? 'मुख्य-क्रिया (PRIMARY)' : (isIti ? 'इति-उपवाक्यम् (CLAUSE)' : (isSati ? 'सति-सप्तमी (२.३.३७)' : (isVish ? 'विशेषण-कृदन्त' : 'उप-क्रिया (SUB)'))));
         const sub = isVirt ? 'अस् • implied verb (अध्याहारः)' : ((n.dhatu ? n.dhatu.r + ' • ' : '') + mm.sa + (mm.kind === 'tinanta' ? ' • ' + (LAKARA_LIST.find(l => l.key === n.lakara)?.sa || n.lakara) : ''));
-        const w = isPrimary ? 248 : 216, h = 76;
+        const { w, h } = boxMap.get(n.id) || { w: isPrimary ? 248 : 216, h: 76 };
         const adhBadge = (isPrimary && !isVirt)
           ? (g.grammarWarnings || []).find(gw => gw.badge && (gw.code === 'ADHYAHARA_DROPPED_KARTA' || gw.code === 'ADHYAHARA_DROPPED_KARMA'))?.badge
           : null;
@@ -2177,8 +2484,7 @@ import {
         ? 'अव्ययम्'
         : (mInfo ? (cand?.stem + ' • ' + mInfo.vibLabel) : (cand ? (cand.stem + ' • ' + VIB_SHORT[cand.vibhakti]) : 'पदम्'));
       const ambigCount = n.candidates.length;
-      const w = Math.max(142, Math.max(dispWord.length * 14.5, sub.length * 7.2) + 30);
-      const h = 66;
+      const { w, h } = boxMap.get(n.id) || { w: Math.max(142, Math.max(dispWord.length * 14.5, sub.length * 7.2) + 30), h: 66 };
 
       const isConnSrc = connMode && connSrcId === n.id;
       const isUnverifiedOov = n.role === 'entity' && Array.isArray(n.candidates) && n.candidates.length > 0 && n.candidates.every(c => !c.verified);
@@ -2252,6 +2558,7 @@ import {
       const val = v.recompiled?.validation || { matched: 0, total: 0, isExact: true };
       const gWarns = v.graph?.grammarWarnings || [];
       const hasErr = gWarns.some(w => w.severity === 'error');
+      const vb = v.graph?._viewBox || computeGraphViewBox(v.graph);
       const svgInner = buildGraphSvgMarkup(v.graph, v.recompiled, {
         markerPrefix: 'arr-v' + idx + '-',
         userModified: v.userModified,
@@ -2270,7 +2577,7 @@ import {
             '<button type="button" class="btn sm primary" data-focus-vakya="' + idx + '">✎ Focus &amp; Inspect Graph #' + (idx + 1) + '</button>' +
           '</div>' +
           '<div class="graph-wrap" style="cursor:pointer;" data-focus-vakya="' + idx + '">' +
-            '<svg viewBox="0 0 1160 500" preserveAspectRatio="xMidYMid meet" style="width:100%; height:320px; display:block;">' + svgInner + '</svg>' +
+            '<svg viewBox="' + vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h + '" preserveAspectRatio="xMidYMid meet" style="width:100%; height:' + Math.min(420, Math.max(300, Math.round(vb.h * 0.6))) + 'px; display:block;">' + svgInner + '</svg>' +
           '</div>' +
           (v.recompiled?.sentence
             ? '<div style="margin-top:6px; font-size:12.5px; color:#4A433A;"><strong>Manifested:</strong> <span class="dev" style="font-size:15px; font-weight:700; color:#166534;">' + esc(v.recompiled.sentence) + '</span></div>'
@@ -2289,10 +2596,16 @@ import {
   function renderGraph() {
     const g = state.graph;
     if (!g || !g.nodes.length) {
+      svg.setAttribute('viewBox', '0 0 ' + SVG_W + ' ' + SVG_H);
+      svg.style.height = '';
       svg.innerHTML = '<text x="580" y="245" text-anchor="middle" fill="#6C6459" font-size="17">Enter a Sanskrit sentence above to build its multi-kriyā semantic Kāraka graph.</text>';
       renderMultiVakyaUI();
       return;
     }
+
+    const vb = g._viewBox || (g._viewBox = computeGraphViewBox(g));
+    svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h);
+    svg.style.height = vb.h > SVG_H + 20 ? (Math.min(680, Math.round(vb.h * 0.92)) + 'px') : '';
 
     svg.innerHTML = buildGraphSvgMarkup(g, state.recompiled, {
       markerPrefix: 'arr-',
@@ -2369,8 +2682,9 @@ import {
   svg.addEventListener('pointermove', evt => {
     if (!dragNode) return;
     const p = svgPoint(evt);
-    dragNode.x = Math.max(85, Math.min(SVG_W - 85, p.x + dragOffset.x));
-    dragNode.y = Math.max(46, Math.min(SVG_H - 42, p.y + dragOffset.y));
+    const vb = state.graph?._viewBox || { x: 0, y: 0, w: SVG_W, h: SVG_H };
+    dragNode.x = Math.max(vb.x + 85, Math.min(vb.x + vb.w - 85, p.x + dragOffset.x));
+    dragNode.y = Math.max(vb.y + 46, Math.min(vb.y + vb.h - 42, p.y + dragOffset.y));
     renderGraph();
   });
   window.addEventListener('pointerup', () => { dragNode = null; });
