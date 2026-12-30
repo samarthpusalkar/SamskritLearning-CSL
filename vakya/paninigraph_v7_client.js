@@ -87,10 +87,11 @@ const SUPERLATIVE_ADJ_STEMS = new Set([
   'muKya', 'viSizwa', 'nikfzwa', 'praveka', 'uttara', 'para', 'parama',
 ]);
 
-// Concrete non-adjective nouns ending in -in/-min/-mat/-vat that must NOT trigger possessive Taddhita flag (v7.3)
+// Concrete non-adjective nouns / pronouns ending in -in/-min/-mat/-vat that must NOT trigger possessive Taddhita flag (v7.3 patch 0a40d35)
 const POSSESSIVE_TADDHITA_NOUN_EXCLUSIONS = new Set([
   'pakzin', 'hastin', 'karin', 'mantrin', 'svAmin', 'Silpin', 'paTin',
   'grAmin', 'hanumat', 'marut', 'parvata', 'padmin', 'saKin', 'aSvin',
+  'Bavat', 'himavat', 'sarasvat', 'sAraTin',
 ]);
 
 function isSuperlativeAdjNode(node) {
@@ -108,7 +109,11 @@ function isPossessiveTaddhitaAdjNode(node) {
   const st = node?.stem_slp1 || '';
   if (st.length < 5 || POSSESSIVE_TADDHITA_NOUN_EXCLUSIONS.has(st)) return false;
   const ont = node.node_ont_mh;
-  if (ont && (ont[ONTOLOGY_TO_ID.O2_ANIMAL_PRANI] > 0.5 || ont[ONTOLOGY_TO_ID.O8_PATH_ADHVA] > 0.5)) return false;
+  if (ont && (
+    ont[ONTOLOGY_TO_ID.O2_ANIMAL_PRANI] > 0.5
+    || ont[ONTOLOGY_TO_ID.O6_PLACE_SPACE] > 0.5
+    || ont[ONTOLOGY_TO_ID.O8_PATH_ADHVA] > 0.5
+  )) return false;
   if (st.endsWith('vin') || st.endsWith('min') || st.endsWith('mat') || st.endsWith('vat')) return true;
   if (st.endsWith('in') && !st.endsWith('din') && !st.endsWith('pin')) return true;
   return false;
@@ -950,12 +955,18 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
   const upapadaGovs = [];
   for (let i = 0; i < T; i++) {
     if (fixedDsts.has(i)) continue;
+    // v7.3 patch 0a40d35: Vocative V8 check before Avyaya-only particle guard (so inflected nouns like mAtA -> mA are NEVER hijacked by NEG_PARTICLES!)
+    if (nodes[i].node_vibhakti === 8 && primaryMain !== null) {
+      fixedEdges.push({ src: primaryMain, dst: i, label: 'SAMBODHANA', prob: 1.0 });
+      fixedDsts.add(i);
+      continue;
+    }
+    if (nodes[i].node_pada_kind !== 4 && nodes[i].node_vibhakti > 0) continue;
     const st = nodes[i].stem_slp1;
     if (NEG_PARTICLES.has(st) && primaryMain !== null) { fixedEdges.push({ src: primaryMain, dst: i, label: 'NEGATION_PRASAJYA', prob: 1.0 }); fixedDsts.add(i); }
     else if (FOCUS_PARTICLES.has(st) && primaryMain !== null) { fixedEdges.push({ src: primaryMain, dst: i, label: 'PARTICLE_FOCUS', prob: 1.0 }); fixedDsts.add(i); }
     else if (COORD_PARTICLES.has(st) && primaryMain !== null) { fixedEdges.push({ src: primaryMain, dst: i, label: 'COORDINATION_CA_VA', prob: 1.0 }); fixedDsts.add(i); }
     else if (st === 'iti' && primaryMain !== null) { fixedEdges.push({ src: primaryMain, dst: i, label: 'QUOTATION_ITI', prob: 1.0 }); fixedDsts.add(i); }
-    else if (nodes[i].node_vibhakti === 8 && primaryMain !== null) { fixedEdges.push({ src: primaryMain, dst: i, label: 'SAMBODHANA', prob: 1.0 }); fixedDsts.add(i); }
     else if (UPAPADA_GOV_SPECS[st]) {
       upapadaGovs.push(i);
       if (primaryMain !== null) fixedEdges.push({ src: primaryMain, dst: i, label: 'PARTICLE_FOCUS', prob: 1.0 });
@@ -1446,8 +1457,9 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
   const isPureSuperlativeAdj = (nd) => isSuperlativeAdjNode(nd) && nd.node_ont_mh[O1_ID_S] < 0.5;
   const isConcreteVisheshyaNoun = (nd) => {
     if (isSuperlativeAdjNode(nd) || nd.node_ont_mh[O10_ID_S] > 0.5) return false;
-    const m = nd.node_ont_mh;
-    return m[O1_ID_S] > 0.5 || m[O2_ID_S] > 0.5 || m[O3_ID_S] > 0.5 || m[O5_ID_S] > 0.5 || m[O6_ID_S] > 0.5;
+    let sumOnt = 0;
+    for (let k = 0; k < nd.node_ont_mh.length; k++) sumOnt += nd.node_ont_mh[k];
+    return sumOnt > 0.5;
   };
 
   const createsCycle = (asgn, child, parent) => {
@@ -1549,7 +1561,14 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
     }
     if (!nextBeam.length) {
       for (const st of beam) {
-        const fb = prunedOpts.get(aI).find(o => !createsCycle(st.asgn, aI, o.parent)) || { kind: 'ROOT', parent: -1, label: 'ROOT', sc: 0, prob: 1.0 };
+        const fb = prunedOpts.get(aI).find(o => {
+          if (createsCycle(st.asgn, aI, o.parent)) return false;
+          if (!hasCoordParticle && (o.label === 'KARTA' || o.label === 'PRAYOJAKA_KARTA')
+              && Array.from(st.asgn.values()).some(v => v.parent === o.parent && (v.label === 'KARTA' || v.label === 'PRAYOJAKA_KARTA'))) {
+            return false;
+          }
+          return true;
+        }) || { kind: 'ROOT', parent: -1, label: 'ROOT', sc: 0, prob: 1.0 };
         const na = new Map(st.asgn); na.set(aI, fb);
         nextBeam.push({ sc: st.sc + fb.sc - 4.0, asgn: na });
       }
