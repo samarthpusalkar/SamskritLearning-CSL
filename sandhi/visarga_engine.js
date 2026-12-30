@@ -656,7 +656,7 @@ export const VISARGA_ANUVRITTI_DRILLS = [
       { text: 'रो रि (8.3.14) → drops र् and lengthens vowel!', ok: false },
       { text: 'सुलोपः (6.1.132) → drops Visarga on all nouns!', ok: false },
     ],
-    exp: '`अतः रोः उत्` flows directly from `6.1.113` into `6.1.114 हशि च`, turning `अरुँ → अ + उ → ओ` before voiced consonants (`मनोरथः`, `शिवो वन्द्यः`)!',
+    exp: '`अतः रोः उत्` flows directly from `6.1.113` into `6.1.114 हशि च`, turning `अरुँ → अ + उ → ओ` before `हश्` (Cols 3–5 + ह्/य्/व्/र्/ल्: `मनोरथः`, `शिवो वन्द्यः`)!',
   },
   {
     id: 'vanuv_8319',
