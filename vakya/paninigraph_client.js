@@ -12,7 +12,7 @@
  *     Samasa Macro->Case INV-20..22 mask, 1.4.105 Adhyahara, Ambiguity Chips)
  */
 
-import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261230a';
+import { PaniniEngine as DefaultPaniniEngine, devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261230a';
 
 export const HF_REPO_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/main';
 export const MODEL_VERSION = 'v6.0';
@@ -259,7 +259,7 @@ function mapKrtClassFromMode(mode, pratyayaId) {
 /**
  * Convert a /vakya/ parsed graph (with Vidyut candidate lattices) into a canonical VakyaSampleRecord.
  */
-export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
+export function buildVakyaRecordFromGraph(graph, PaniniEngine = DefaultPaniniEngine) {
   const hasRealKriya = (graph?.nodes || []).some(n => n.role === 'kriya' && !n.isVirtual);
   const nodes = (graph?.nodes || []).filter(n => !n.isVirtual || !hasRealKriya).slice(0, MAX_TOKS);
   const tokens = nodes.map((n, idx) => {
@@ -377,10 +377,18 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
       }
       rawCands.forEach((sc, ki) => {
         const stemSlp1 = toSlp1Safe(sc.stem || n.surface);
-        const kosha = PaniniEngine?.getKoshaEntry ? PaniniEngine.getKoshaEntry(sc.stem || n.surface) : null;
-        const enGloss = kosha?.en || PaniniEngine?.getEnglishGloss?.(sc.stem || n.surface) || '';
+        const stemDeva = sc.stem || n.surface;
+        const kosha = PaniniEngine?.getKoshaEntry ? PaniniEngine.getKoshaEntry(stemDeva) : null;
+        const enGloss = kosha?.en || PaniniEngine?.getEnglishGloss?.(stemDeva) || '';
         const lgUsed = mapLingaCanon(sc.linga || 'm');
-        const lgBase = kosha?.l ? mapLingaCanon(kosha.l) : lgUsed;
+        const stemAllowsUsedLinga = Boolean(
+          sc.linga && (
+            sc.source === 'subanta-index'
+            || PaniniEngine?.shabdas?.some?.(x => x.w === stemDeva && (x.l === sc.linga || x.l === 't'))
+            || String(PaniniEngine?.koshaFull?.[stemDeva] || '').split('|')[0].includes(sc.linga)
+          )
+        );
+        const lgBase = stemAllowsUsedLinga ? lgUsed : (kosha?.l ? mapLingaCanon(kosha.l) : lgUsed);
         const ont = inferOntologyClasses(stemSlp1, enGloss);
         cands.push({
           candidate_id: `C${ki}`,

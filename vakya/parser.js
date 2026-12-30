@@ -493,9 +493,11 @@ export function analyzeSubanta(surfaceDeva) {
       if (sh) score += (sh.src === 'sp' ? 140 : 120);
     }
     if (score < 100 && !candidates.some(c => c.stem === stemDeva) && !PaniniEngine.shabdas?.some(x => x.w === stemDeva) && PaniniEngine.koshaFull?.[stemDeva]) {
-      const kL = String(PaniniEngine.koshaFull[stemDeva]).split('|')[0];
-      // Apte kosha_full tags many halanta adjectives (-in, -mat, -vat, -vas, -at) as 'n|' (neuter/trilinga headword)!
-      if (kL === linga || kL === 't' || kL.includes(linga) || (isHalantaCons && kL === 'n' && linga === 'm')) score += 115;
+      const kL = String(PaniniEngine.koshaFull[stemDeva]).split('|')[0].trim();
+      // Apte kosha_full tags many halanta adjectives (-in, -mat, -vat, -vas, -at) as 'n|' and many Kta/adjective headwords (भक्त, मुक्त, युक्त) with empty '|'!
+      if (!kL || kL === linga || kL === 't' || kL.includes(linga) || (isHalantaCons && kL === 'n' && linga === 'm')) {
+        score += (!kL ? 108 : 115);
+      }
     }
     // Pāṇini 2.4.26 परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः: boost compound's inherited उत्तरपद gender (always below real shabdas/kosha dictionary hits!)
     if (score < 100 && stemDeva.length >= 5 && typeof PaniniEngine.analyzeSamasaAndVyutpatti === 'function') {

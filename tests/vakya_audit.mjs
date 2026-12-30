@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Permanent /vakya/ + PaniniGraph v7.3 Automated Testing & Invariant Pipeline
+ * Permanent /vakya/ + PaniniGraph v7.4 Automated Testing & Invariant Pipeline
  * ============================================================================
  * Run after ANY parser, engine, or AI client change:
  *   node tests/vakya_audit.mjs
@@ -96,12 +96,12 @@ if (shlokaSplit.length !== 1 || proseSplit.length !== 3) {
 console.log('=== SUITE 1B: SHLOKA vs PROSE SPLIT === PASS (shloka=1, prose=3)');
 
 // ============================================================================
-// SUITE 2: CLASSICAL SHLOKAS, VERBLESS, SANDHI, SHARED-DAG & INVARIANTS (v7.3)
+// SUITE 2: CLASSICAL SHLOKAS, VERBLESS, SANDHI, SHARED-DAG & INVARIANTS (v7.4)
 // ============================================================================
 const bridgeScript = `
 import json, os, sys, numpy as np, onnxruntime as ort
 from huggingface_hub import hf_hub_download
-rev = os.environ.get("V7_REV", "v7.3")
+rev = os.environ.get("V7_REV", "v7.4")
 dl = lambda fn: hf_hub_download("CodeIsAbstract/PaniniGraph-70M", fn, revision=rev)
 onnx_p = dl(os.environ.get("V7_ONNX_FILE", "paninigraph_v7_yogyata_int8.onnx"))
 so = ort.SessionOptions(); so.intra_op_num_threads = 4
@@ -304,14 +304,14 @@ for (const f of layoutFails) console.log('  FAIL:', f);
 let dslPass = 0, dslTotal = 0;
 const dslFails = [];
 
-// 4A. Lossless round-trip on all 27 post-v7.3 shloka graphs:
+// 4A. Lossless round-trip on all 28 post-v7.4 shloka graphs:
 //     Pure Semantic default (zero surface/vibhakti!) + SLP1 + Observed Snapshot + layout pos
 const normOrtho = (s) => String(s || '').replace(/म्([पफबभ])/g, 'ं$1').replace(/न्([तथदधन])/g, 'ं$1');
 for (const [label, g] of layoutGraphs) {
   if (!label.endsWith(':v7')) continue;
   dslTotal++;
   const origSentence = recompileGraphToVakya(g).sentence;
-  const dslSem = exportGraphToDsl(g, { script: 'deva', includeObserved: false, includeLayout: true, includeMeta: true, aiModel: 'PaniniGraph-v7.3' });
+  const dslSem = exportGraphToDsl(g, { script: 'deva', includeObserved: false, includeLayout: true, includeMeta: true, aiModel: 'PaniniGraph-v7.4' });
   const impSem = importDslToGraphs(dslSem);
   const dslObs = exportGraphToDsl(g, { script: 'deva', includeObserved: true, includeLayout: true, includeMeta: true });
   const impObs = importDslToGraphs(dslObs);

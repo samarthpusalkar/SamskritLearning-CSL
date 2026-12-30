@@ -1,13 +1,14 @@
 /**
- * PaniniGraph v7.3 Browser Client — Pure Order-Invariant Paninian Yogyata & Sub-Clause Solver
+ * PaniniGraph v7.4 Browser Client — Pure Order-Invariant Paninian Yogyata & Sub-Clause Solver
  * ============================================================================================
- * Runs CodeIsAbstract/PaniniGraph-70M v7.3 (32.6 MB INT8 ONNX / 44.9 MB WASM-safe Web-INT8,
+ * Runs CodeIsAbstract/PaniniGraph-70M v7.4 (34.4 MB INT8 ONNX / 44.9 MB WASM-safe Web-INT8,
  * ~0.55-1.55 ms/sent, 27.15M params, ZERO positional features -> mathematically 0.00% free-word-order drop!)
  * 100% client-side in the browser alongside our deterministic Stage 1/2/4/5 Paninian Sub-Clause
- * Factorizer, Star-on-Visheshya Anti-Chaining, Exact Global Akanksha Beam Solver & Shared-Slot DAG.
+ * Factorizer, Star-on-Visheshya Anti-Chaining, Shadow V5/V6 Syncretism, Multi-Clause Scoper,
+ * Exact Global Akanksha Beam Solver & Shared-Slot DAG.
  *
  * Locked 28-Input / 6-Output ONNX Contract (V7_DESIGN_CONFIRMATION.md):
- *   - Shared Lexical + CharCNN + Audited 332/332 Amarakosha Ontology Encoder (E_lex)
+ *   - Shared Lexical + CharCNN + Audited 362/362 Amarakosha Ontology Encoder (E_lex)
  *   - Head 1 (yogyata_kriya_arg):     Pairwise (Kriya, Role, Arg) semantic plausibility (Tinanta + Kridanta!)
  *   - Head 2 (samarthya_mod_pair):    Order-invariant Noun-Modifier / 5-Way Shashthi / 2.3.41 Nirdharana / 2.3.65 scorer
  *   - Head 3 (subclause_reranker):    4-Layer Set-Transformer global multi-Kriya sub-clause reranker
@@ -21,9 +22,9 @@ import {
   applyAIPredictionToGraph,
 } from './paninigraph_client.js?v=20261230a';
 
-export const V7_MODEL_VERSION = 'v7.3';
-const V7_CACHE_NAME = 'paninigraph-v7-3';
-const V7_HF_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/v7.3';
+export const V7_MODEL_VERSION = 'v7.4';
+const V7_CACHE_NAME = 'paninigraph-v7-4';
+const V7_HF_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/v7.4';
 const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.mjs';
 const ORT_WASM_DIR = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 const MAX_CHARS = 20;
@@ -98,6 +99,7 @@ function isSuperlativeAdjNode(node) {
   const st = node?.stem_slp1 || '';
   if (SUPERLATIVE_ADJ_STEMS.has(st)) return true;
   if (st.length >= 5 && (st.endsWith('tama') || st.endsWith('izWa'))) return true;
+  if (st.length >= 6 && st.endsWith('Iyas')) return true;
   if (st.length >= 6 && st.endsWith('tara') && (
     node.node_ont_mh?.[ONTOLOGY_TO_ID.O10_QUALITY_GUNA] > 0.5
     || node.node_linga_base === LINGA_BASE_TO_ID.TRI
@@ -119,24 +121,35 @@ function isPossessiveTaddhitaAdjNode(node) {
   return false;
 }
 
-// Upapada-Kvip / Upapada-Ka / Upapada-Da Trilinga qualifiers (e.g. vAgvid, vedavid, Darmavid, sarvajYa, puRyakft)
+// v7.4 ISSUE-0004: Upapada-Kvip (3.2.61) / Upapada-Ka / Upapada-Da & Trilinga qualifier stems
 const UPAPADA_QUALIFIER_STEMS = new Set([
-  'vAgvid', 'vedavid', 'Darmavid', 'tattvavid', 'SAstravid', 'sarvavid', 'brahmavid', 'satyavid', 'kAlavid', 'nayavid',
-  'sarvajYa', 'DarmajYa', 'kftajYa', 'vedajYa', 'SAstrajYa', 'marmaJYa', 'tatvajYa',
-  'puRyakft', 'pApakft', 'Darmakft', 'satyakft', 'upakft', 'indrajit', 'DarmaBft', 'SastraBft',
+  'vAgvid', 'vedavid', 'Darmavid', 'tattvavid', 'SAstravid', 'sarvavid', 'brahmavid', 'satyavid',
+  'kAlavid', 'nayavid', 'nyAyavid', 'Atmavid', 'yogavid', 'kalAvid',
+  'sarvajYa', 'DarmajYa', 'kftajYa', 'vedajYa', 'SAstrajYa', 'marmaJYa', 'tatvajYa', 'tattvajYa', 'lokajYa',
+  'duzkft', 'sukft', 'puRyakft', 'pApakft', 'Darmakft', 'satyakft', 'upakft', 'indrajit', 'DarmaBft', 'SastraBft',
+  'vidvas',
+]);
+const UPAPADA_KVIP_EXCLUSIONS = new Set([
+  'yajYa', 'mahAyajYa', 'devayajYa', 'pitfyajYa', 'brahmayajYa', 'BUtayajYa',
+  'aSvameDayajYa', 'vidyA', 'prajYA', 'saMjYA', 'AjYA', 'pratijYA',
 ]);
 const CONCRETE_GROUP_NOUNS = new Set([
   'jana', 'nara', 'puruza', 'muni', 'fzi', 'kavi', 'deva', 'sura', 'rAjan', 'nfpa', 'siMha', 'mfga',
-  'pakzin', 'bAla', 'bAlaka', 'Sizya', 'CAtra', 'brAhmaRa', 'kzatriya', 'vIra', 'yoDa', 'strI', 'nArI',
-  'mitra', 'saKi', 'banDu', 'guru', 'AcArya', 'paRqita', 'vfkza', 'parvata', 'nadI', 'grAma', 'nagara',
+  'pakzin', 'bAla', 'bAlaka', 'Sizya', 'CAtra', 'dvija', 'brAhmaRa', 'kzatriya', 'vIra', 'SUra', 'yoDa', 'sEnika',
+  'sajjana', 'durjana', 'prajA', 'strI', 'nArI', 'mitra', 'saKi', 'banDu', 'guru', 'AcArya', 'paRqita',
+  'paSu', 'Kaga', 'gaja', 'aSva', 'vfkza', 'parvata', 'nadI', 'grAma', 'nagara', 'SAstra', 'veda', 'granTa',
 ]);
 
-function isUpapadaQualifierNode(node) {
-  const st = node?.stem_slp1 || '';
-  if (!st || CONCRETE_GROUP_NOUNS.has(st)) return false;
+function isUpapadaQualifierStem(stem) {
+  const st = String(stem || '').trim();
+  if (!st || CONCRETE_GROUP_NOUNS.has(st) || UPAPADA_KVIP_EXCLUSIONS.has(st)) return false;
   if (UPAPADA_QUALIFIER_STEMS.has(st)) return true;
-  if (st.length >= 5 && (st.endsWith('vid') || st.endsWith('kft') || st.endsWith('jit') || st.endsWith('Bft') || st.endsWith('jYa'))) return true;
+  if (st.length >= 5 && !st.endsWith('yajYa') && (st.endsWith('vid') || st.endsWith('kft') || st.endsWith('jit') || st.endsWith('Bft') || st.endsWith('jYa'))) return true;
   return false;
+}
+
+function isUpapadaQualifierNode(node) {
+  return isUpapadaQualifierStem(node?.stem_slp1 || '');
 }
 
 function isQualifierV6Node(node) {
@@ -145,8 +158,16 @@ function isQualifierV6Node(node) {
   return isUpapadaQualifierNode(node)
     || TRILINGA_ADJ_STEMS.has(node.stem_slp1)
     || isPossessiveTaddhitaAdjNode(node)
+    || (node.node_linga_base === LINGA_BASE_TO_ID.TRI)
     || (node.node_ont_mh?.[ONTOLOGY_TO_ID.O10_QUALITY_GUNA] > 0.5)
     || (node.krt_class_str && ['KTA', 'KTAVATU', 'SHATRI', 'SHANAC', 'KRITYA_TAVYAT_ANIYAR_YAT'].includes(node.krt_class_str));
+}
+
+function isConcreteGroupV6Node(node) {
+  if (!node || isQualifierV6Node(node)) return false;
+  return CONCRETE_GROUP_NOUNS.has(node.stem_slp1)
+    || (node.node_ont_mh?.[ONTOLOGY_TO_ID.O1_HUMAN_DEVA] > 0.5)
+    || (node.node_ont_mh?.[ONTOLOGY_TO_ID.O2_ANIMAL_PRANI] > 0.5);
 }
 
 const TRILINGA_ADJ_STEMS = new Set([
@@ -157,17 +178,20 @@ const TRILINGA_ADJ_STEMS = new Set([
   'harita', 'navIna', 'purARa', 'nUtana', 'uttara', 'pUrva', 'dakziRa', 'paScima',
   'sarva', 'viSva', 'anya', 'eka', 'dvi', 'tri', 'catur', 'bahu', 'alpa',
   'SIGra', 'manda', 'tIvra', 'mfdu', 'kaWina', 'sTUla', 'sUkzma', 'SuBa', 'aSuBa',
-  'pApa', 'puRya', 'hita', 'ahita', 'yogya', 'kuSala', 'nipuRa', 'vidvas',
+  'pApa', 'puRya', 'hita', 'ahita', 'yogya', 'yogyA', 'kuSala', 'nipuRa', 'vidvas',
   'paRqita', 'mUrKa', 'Dfzwa', 'SAnta', 'krudDa', 'prIta', 'duHKita', 'suKita',
+  'supta', 'alasa', 'avidya', 'vAgvid', 'vedavid', 'Darmavid', 'tattvavid', 'sarvavid', 'duzkft', 'DarmajYa', 'sarvajYa',
   'pItAmbara', 'caturBuja', 'nIlakaRWa', 'mahAbAhu', 'daSAnana', 'jitendriya',
-  'kftakftya', 'prAptakAla', 'DarmAtman', 'mahAtman', 'lokABirAma', 'parama', 'kARa', 'KaYja',
+  'kftakftya', 'prAptakAla', 'rAjaputra', 'DarmAtman', 'mahAtman', 'lokABirAma', 'parama', 'kARa', 'KaYja',
   'SrezWa', 'varizWa', 'pramuKa', 'aDama', 'baDira', 'anDa', 'pavitra', 'pavitratama', 'unnatatama',
   'tapasvin', 'tejasvin', 'manasvin', 'yaSasvin', 'jYAnin', 'balin', 'guRin',
-  'SrImat', 'budDimat', 'balavat', 'Danavat', 'Bagavat', 'vidvas',
+  'SrImat', 'budDimat', 'balavat', 'Danavat', 'Bagavat', 'amara', 'nitya', 'caYcala',
 ]);
 
-// Audited v7.0 Amarakosha ontology overlay (24 verified mismatches/omissions reported in v7_1_upgrade_prompt.txt)
+// Audited v7.0-v7.4 Amarakosha ontology overlay
 const V7_ONTOLOGY_PATCHES = {
+  Atman: [ONTOLOGY_TO_ID.O1_HUMAN_DEVA, ONTOLOGY_TO_ID.O13_ABSTRACT_VALUE_GOAL],
+  amara: [ONTOLOGY_TO_ID.O10_QUALITY_GUNA, ONTOLOGY_TO_ID.O1_HUMAN_DEVA],
   vidyAlaya: [ONTOLOGY_TO_ID.O6_PLACE_SPACE],
   pAWaSAlA: [ONTOLOGY_TO_ID.O6_PLACE_SPACE],
   cikitsAlaya: [ONTOLOGY_TO_ID.O6_PLACE_SPACE],
@@ -308,7 +332,7 @@ function computeEffectiveKarmakatva(dhatuId, upasargas, sanadi, dhatuMeta) {
   }
   if (root === 'gE' || root === 'raca' || root === 'rac' || root === 'ji' || dhatuId === 'DHATU:01.0642' || dhatuId === 'DHATU:01.1096') baseK = 'SAKARMAKA';
   if ((root === 'kas' || aup === 'kasa') && (!upasargas.length || upasargas.includes('vi'))) baseK = 'AKARMAKA';
-  if (['sru', 'Sram', 'Bram'].includes(root) && !upasargas.length) baseK = 'AKARMAKA';
+  if (['sru', 'Sram', 'Bram', 'vfz'].includes(root) && !upasargas.length) baseK = 'AKARMAKA';
   if (root === 'vas' || aup === 'vas' || aup === 'vasa') {
     baseK = upasargas.some(u => UPASARGA_1_4_48_SET.has(u)) ? 'SAKARMAKA' : 'AKARMAKA';
   }
@@ -431,6 +455,7 @@ export function featurizeV7Node(tok, cand, dVocab, pVocab, ontMap, dhatuMeta) {
     const karmStr = dhatuMeta ? computeEffectiveKarmakatva(didStr, upasList, sanList, dhatuMeta) : (tin.karmakatva || 'SAKARMAKA');
     let abhStr = tin.abhihita_slot || 'KARTA';
     if (tin.yak_flag && abhStr === 'KARTA') abhStr = karmStr === 'AKARMAKA' ? 'BHAVA' : 'KARMA';
+    const rootS = (dhatuMeta?.[didStr] || {}).root_slp1 || '';
     return {
       node_pada_kind: 1,
       node_dhatu_id: dVocab?.[didStr] ?? 1,
@@ -452,6 +477,7 @@ export function featurizeV7Node(tok, cand, dVocab, pVocab, ontMap, dhatuMeta) {
       is_tinanta: true,
       is_verbal_kridanta: false,
       dhatu_str: didStr,
+      root_slp1: rootS,
       upasargas: upasList,
       sanadi: sanList,
       karmakatva_str: karmStr,
@@ -473,7 +499,7 @@ export function featurizeV7Node(tok, cand, dVocab, pVocab, ontMap, dhatuMeta) {
   const pratId = pVocab?.[pid] || pVocab?.[`PRAT:${stem}:1`] || pVocab?.[`PRAT:${stemC}:1`] || 1;
 
   const isAvy = Boolean(vf.is_avyaya) || sub.pada_linga === 'AVY';
-  const isKrd = Boolean(vf.is_kridanta) || Boolean(ks);
+  let isKrd = Boolean(vf.is_kridanta) || Boolean(ks);
   const isTad = Boolean(vf.is_taddhitanta);
   const krtClsStr = ks?.kridanta_class || '<NA>';
   const krtClsId = KRT_CLASS_TO_ID[krtClsStr] ?? 0;
@@ -483,7 +509,11 @@ export function featurizeV7Node(tok, cand, dVocab, pVocab, ontMap, dhatuMeta) {
   const { tailPid, tailOnt } = isVerbalKrd
     ? { tailPid: 0, tailOnt: [] }
     : resolveCompoundTail(stem, tok.compound_split_slp1, pVocab, ontMap);
-  const isSam = !isVerbalKrd && (Boolean(vf.is_samasta_pada) || tailPid > 0);
+  let isSam = !isVerbalKrd && (
+    Boolean(vf.is_samasta_pada)
+    || tailPid > 0
+    || (Array.isArray(tok.compound_split_slp1) && tok.compound_split_slp1.length >= 2)
+  );
 
   const isZeroOntKrt = isVerbalKrd && krtClsStr !== 'TRIN_NVUL';
   const ontVec = backfillOntologyVec(sub.ontology_classes, stem, surf, tailOnt, ontMap, isZeroOntKrt);
@@ -491,9 +521,21 @@ export function featurizeV7Node(tok, cand, dVocab, pVocab, ontMap, dhatuMeta) {
     ontVec.fill(0);
     ontVec[ONTOLOGY_TO_ID.O1_HUMAN_DEVA] = 1.0;
   }
+  // v7.4 ISSUE-0004: Upapada-Kvip (3.2.61) & Trilinga qualifier grounding (vAgvid, vedavid, Darmavid, duzkft, vidvas)
+  if (!isAvy && isUpapadaQualifierStem(stemC)) {
+    ontVec[ONTOLOGY_TO_ID.O10_QUALITY_GUNA] = 1.0;
+    let sumOnt = 0;
+    for (let k = 0; k < ontVec.length; k++) sumOnt += ontVec[k];
+    if (sumOnt < 1.5 && ontVec[ONTOLOGY_TO_ID.O1_HUMAN_DEVA] < 0.5) {
+      ontVec[ONTOLOGY_TO_ID.O1_HUMAN_DEVA] = 1.0;
+    }
+    isKrd = true;
+    if (stemC !== 'vidvas') isSam = true;
+  }
 
   const didStr = ks?.dhatu_id || '';
   const dId = didStr ? (dVocab?.[didStr] ?? 0) : 0;
+  const rootS = didStr ? ((dhatuMeta?.[didStr] || {}).root_slp1 || '') : '';
   const upasList = ks ? (ks.upasargas_slp1 || []).slice(0, 3) : [];
   const sanList = ks ? (ks.sanadi_chain || []).map(s => String(s).toLowerCase()) : [];
   const upasIds = new BigInt64Array(3);
@@ -536,6 +578,7 @@ export function featurizeV7Node(tok, cand, dVocab, pVocab, ontMap, dhatuMeta) {
     is_tinanta: false,
     is_verbal_kridanta: isVerbalKrd,
     dhatu_str: didStr,
+    root_slp1: rootS,
     upasargas: upasList,
     sanadi: sanList,
     karmakatva_str: karmStr,
@@ -587,6 +630,7 @@ function computeH2CompatFlags(h, m) {
     || TRILINGA_ADJ_STEMS.has(m.stem_slp1)
     || isSuperlativeAdjNode(m)
     || isPossessiveTaddhitaAdjNode(m)
+    || isUpapadaQualifierNode(m)
     || [KRT_CLASS_TO_ID.KTA, KRT_CLASS_TO_ID.KTAVATU, KRT_CLASS_TO_ID.SHATRI, KRT_CLASS_TO_ID.SHANAC, KRT_CLASS_TO_ID.KRITYA_TAVYAT_ANIYAR_YAT].includes(m.node_krt_class_id)
   ) ? 1 : 0;
   const headIsKrd = (h.node_vritti_flags[1] > 0.5 || h.node_krt_class_id >= 2) ? 1 : 0;
@@ -611,15 +655,31 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
   const candNodes = toks.map(tok => (tok.candidates || []).map(c => featurizeV7Node(tok, c, dVocab, pVocab, ontMap, dhatuMeta)));
 
   const tinNodes = [];
-  for (const cl of candNodes) for (const cn of cl) if (cn.is_tinanta) tinNodes.push(cn);
-  const hasTinanta = tinNodes.length > 0;
+  const primaryTins = [];
+  for (const cl of candNodes) {
+    let firstTin = null;
+    for (const cn of cl) {
+      if (cn.is_tinanta) {
+        tinNodes.push(cn);
+        if (!firstTin) firstTin = cn;
+      }
+    }
+    if (firstTin) primaryTins.push(firstTin);
+  }
+  const hasTinanta = primaryTins.length > 0;
 
-  let mainPassive = false, mainActive = false, allMainsAkarmaka = true;
+  let mainPassive = false, mainBhave = false, mainActive = false, allMainsAkarmaka = true;
   const mainVacanas = new Set();
-  for (const cn of tinNodes) {
+  for (const cn of primaryTins) {
     mainVacanas.add(cn.node_vacana);
-    if (cn.abhihita_str === 'KARMA' || cn.abhihita_str === 'BHAVA') mainPassive = true;
-    else mainActive = true;
+    if (cn.abhihita_str === 'BHAVA' || (cn.abhihita_str === 'KARMA' && cn.karmakatva_str === 'AKARMAKA')) {
+      mainPassive = true;
+      mainBhave = true;
+    } else if (cn.abhihita_str === 'KARMA') {
+      mainPassive = true;
+    } else {
+      mainActive = true;
+    }
     if (cn.karmakatva_str !== 'AKARMAKA') allMainsAkarmaka = false;
   }
   if (!hasTinanta) {
@@ -628,7 +688,8 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
       for (const cn of cl) {
         if ((cn.krt_class_str === 'KTA' || cn.krt_class_str === 'KRITYA_TAVYAT_ANIYAR_YAT') && cn.node_vibhakti === 1) {
           mainVacanas.add(cn.node_vacana);
-          if (cn.abhihita_str === 'KARMA' || cn.abhihita_str === 'BHAVA') mainPassive = true;
+          if (cn.abhihita_str === 'BHAVA') { mainPassive = true; mainBhave = true; }
+          else if (cn.abhihita_str === 'KARMA') mainPassive = true;
           else mainActive = true;
           if (cn.karmakatva_str !== 'AKARMAKA') allMainsAkarmaka = false;
         } else if (cn.krt_class_str === 'KTAVATU' && cn.node_vibhakti === 1) {
@@ -641,11 +702,12 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
   }
 
   // Count how many distinct tokens already have a strong non-neuter V1 candidate matching a main verb's vacana!
+  // Include TRIN_NVUL V1 agent nouns (e.g. gAyakaH, kartA, vaktA) as valid V1 subjects!
   const nonNeutV1Tokens = new Set();
   for (let ti = 0; ti < T; ti++) {
     const cl = candNodes[ti];
     const c0 = cl[0];
-    if (!c0 || c0.is_tinanta || c0.node_pada_kind === 4 || c0.is_verbal_kridanta) continue;
+    if (!c0 || c0.is_tinanta || c0.node_pada_kind === 4 || (c0.is_verbal_kridanta && c0.krt_class_str !== 'TRIN_NVUL')) continue;
     const hasMatchV1 = cl.some(cn =>
       cn.node_vibhakti === 1 && cn.node_linga_used !== 3
       && (!mainVacanas.size || mainVacanas.has(cn.node_vacana))
@@ -696,8 +758,11 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
 
   const GANAPATHA_AVYS = new Set([
     ...NEG_PARTICLES, ...FOCUS_PARTICLES, ...COORD_PARTICLES,
-    ...TIME_LOC_AVYAYAS, ...CORREL_AVYS, ...Object.keys(UPAPADA_GOV_SPECS), 'iti',
+    ...TIME_LOC_AVYAYAS, ...CORREL_AVYS, ...Object.keys(UPAPADA_GOV_SPECS), 'iti', 'kutaH', 'ataH',
   ]);
+  const hasOtherNonLutTin = Array.from({ length: T }, (_, ti) =>
+    candNodes.some((cl2, ti2) => ti2 !== ti && cl2.some(cn2 => cn2.is_tinanta && String(cn2.lakara || '').toUpperCase() !== 'LUT'))
+  );
 
   const selIdx = new Array(T).fill(0);
   const selNodes = [];
@@ -709,7 +774,15 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
       continue;
     }
     const surf = canonicalizeSlp1Surface(toks[ti].surface_slp1 || '');
-    const hasConsonantV6Pl = surf.endsWith('Am') && cl.some(cn => cn.node_vibhakti === 6 && cn.node_vacana === 3);
+    const hasFemAAccSg = cl.some(cn =>
+      cn.stem_slp1.endsWith('A') && cn.node_linga_used === 2 && cn.node_vibhakti === 2 && cn.node_vacana === 1
+      && (Boolean(ontMap?.[cn.stem_slp1]) || cn.stem_slp1.endsWith('tA'))
+    );
+    const hasConsonantV6Pl = surf.endsWith('Am') && !hasFemAAccSg && cl.some(cn => cn.node_vibhakti === 6 && cn.node_vacana === 3);
+    const otherHasClearV2 = candNodes.some((cl2, ti2) =>
+      ti2 !== ti && cl2.length > 0 && !cl2[0].is_tinanta && cl2[0].node_pada_kind !== 4
+      && (cl2.every(x => x.node_vibhakti === 2) || /(am|aM|Im|Um|An|In|Un)$/.test(toks[ti2]?.surface_slp1 || ''))
+    );
     const hasV7Sg = surf.endsWith('e') && cl.some(cn => cn.node_vibhakti === 7 && cn.node_vacana === 1);
     const isTrilingaLike = cl.some(cn =>
       cn.node_linga_base === LINGA_BASE_TO_ID.TRI
@@ -720,6 +793,18 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
     const hasMultiTin = cl.filter(cn => cn.is_tinanta).length >= 2;
     const hasBothMAndN = cl.some(cn => cn.node_linga_used === 1 && cn.node_vibhakti === 2)
       && cl.some(cn => cn.node_linga_used === 3 && cn.node_vibhakti === 2);
+    const hasBasicO1Sub = cl.some(x =>
+      !x.is_tinanta && x.node_pada_kind !== 4 && (x.krt_class_str === '<NA>' || x.krt_class_str === 'NONE_TINANTA')
+      && x.node_ont_mh[ONTOLOGY_TO_ID.O1_HUMAN_DEVA] > 0.5 && x.stem_slp1.length >= 3
+    );
+    const hasBasicO10Sub = cl.some(x =>
+      !x.is_tinanta && x.node_pada_kind !== 4 && (x.krt_class_str === '<NA>' || x.krt_class_str === 'NONE_TINANTA')
+      && x.node_ont_mh[ONTOLOGY_TO_ID.O10_QUALITY_GUNA] > 0.5 && x.stem_slp1.length >= 3
+    );
+    const hasBasicInOnt = cl.some(x =>
+      !x.is_tinanta && x.node_pada_kind !== 4 && (x.krt_class_str === '<NA>' || x.krt_class_str === 'NONE_TINANTA')
+      && Boolean(ontMap?.[x.stem_slp1]) && x.stem_slp1.length >= 3
+    );
 
     let bestI = 0, bestSc = -Infinity;
     for (let ci = 0; ci < cl.length; ci++) {
@@ -728,15 +813,46 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
       if (GANAPATHA_AVYS.has(surf) && cn.node_pada_kind === 4) sc += 8.0;
       if (V1_M_PRONOUNS.has(surf) && cn.node_vibhakti === 1) sc += 8.0;
       if (cn.is_tinanta) {
-        sc += 4.5;
+        if ((String(cn.lakara || '').toUpperCase() === 'LUT' && hasOtherNonLutTin[ti] && hasBasicO1Sub)
+            || (hasBasicInOnt && ci > 0 && hasOtherNonLutTin[ti])) {
+          sc -= 2.5;
+        } else {
+          sc += 4.5;
+        }
         if (hasMultiTin) {
           if (cn.purusha === 3) sc += hasAsmadV1 ? 2.5 : -2.5;
           else if (cn.purusha === 2) sc += hasYuzmadV1 ? 2.5 : -2.5;
           else if (cn.purusha === 1 && !hasAsmadV1 && !hasYuzmadV1) sc += 1.5;
         }
       }
-      else if (['KTVA_LYAP', 'TUMUN', 'KTAVATU', 'TRIN_NVUL'].includes(cn.krt_class_str)) sc += 2.5;
-      else if (['KTA', 'SHATRI', 'SHANAC', 'KRITYA_TAVYAT_ANIYAR_YAT'].includes(cn.krt_class_str)) sc += 1.5;
+      else if (['KTVA_LYAP', 'TUMUN', 'KTAVATU'].includes(cn.krt_class_str)) sc += 2.5;
+      else if (cn.krt_class_str === 'TRIN_NVUL') {
+        if (!hasBasicO1Sub) sc += 2.5;
+      }
+      else if (['KTA', 'SHATRI', 'SHANAC', 'KRITYA_TAVYAT_ANIYAR_YAT'].includes(cn.krt_class_str)) {
+        if (cn.krt_class_str === 'SHATRI' && cn.stem_slp1.length <= 2 && hasBasicO1Sub) {
+          // short spurious Shatri stem over known O1 noun
+        } else if (cn.krt_class_str === 'KRITYA_TAVYAT_ANIYAR_YAT' && hasBasicInOnt) {
+          sc -= 1.0;
+        } else if (cn.krt_class_str === 'KTA' && cn.node_vibhakti !== 7 && (hasBasicInOnt || hasBasicO10Sub)) {
+          sc -= 1.0;
+        } else {
+          sc += 1.5;
+        }
+      } else if (
+        cn.node_pada_kind !== 4
+        && (cn.krt_class_str === '<NA>' || cn.krt_class_str === 'NONE_TINANTA')
+        && Boolean(ontMap?.[cn.stem_slp1])
+        && cn.stem_slp1.length >= 3
+      ) {
+        // v7.4 Amarakosha-grounded basic nominal stem beats OOV/rare stem homographs (e.g. akzRA -> akzi n.3.1 vs akzRa f.1.1!)
+        // Only add the extra Nitya-Napumsaka +2.5 when this stem has NO Masculine/Feminine candidate (prevents flipping Trilinga compounds like tapaHsvADyAyaniratam to Neuter!).
+        sc += 2.5;
+        const stemHasNonNeuter = cl.some(x => x.stem_slp1 === cn.stem_slp1 && x.node_linga_used !== 3);
+        if (cn.node_linga_base === 3 && cn.node_linga_used === 3 && !isTrilingaLike && !stemHasNonNeuter) {
+          sc += 2.5;
+        }
+      }
 
       // Sati-Saptami (2.3.37) V7 subject match
       const sigKey = `${cn.node_linga_used}|${cn.node_vacana}`;
@@ -777,15 +893,22 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
           if (cn.node_linga_used === 1 && surf.endsWith('am') && cn.stem_slp1 && !cn.stem_slp1.endsWith('a') && cl.some(x => x.stem_slp1 === cn.stem_slp1 + 'a')) {
             sc -= 3.0;
           }
-          if (cn.node_linga_used === 1 || cn.node_linga_used === 2) {
-            if (vb === 2) sc += (mainPassive && !mainActive && cl.some(x => x.node_linga_used === 3 && x.node_vibhakti === 1)) ? -1.5 : 2.2;
+          if ((cn.node_linga_used === 1 || cn.node_linga_used === 2) && cn.node_linga_base !== 3) {
+            if (vb === 2) sc += (mainPassive && !mainBhave && !mainActive && cl.some(x => x.node_linga_used === 3 && x.node_vibhakti === 1)) ? -1.5 : 2.2;
             else if (vb === 1) sc -= 2.5;
           }
         }
-        // v7.3 Paninian Linga Grounding: O1_HUMAN_DEVA stems prefer Masculine over Neuter
+        // v7.3/v7.4 Paninian Linga Grounding:
+        // (1) O1_HUMAN_DEVA stems prefer Masculine over Neuter
         if (cn.node_ont_mh[ONTOLOGY_TO_ID.O1_HUMAN_DEVA] > 0.5) {
           if (cn.node_linga_used === 1) sc += 2.0;
           else if (cn.node_linga_used === 3) sc -= 2.0;
+        }
+        // (2) Nitya-Pullinga nouns (linga_base === M, non-Trilinga, e.g. vinaya, prasAda, vfkza) cannot take bogus Neuter V1/V2!
+        const isSubjectlessKarmani = mainPassive && !mainBhave && !mainActive && nonNeutV1Tokens.size === 0;
+        if (!isSubjectlessKarmani && cn.node_linga_base === 1 && cn.node_linga_used === 3 && !isTrilingaLike
+            && cl.some(x => x.stem_slp1 === cn.stem_slp1 && x.node_linga_used === 1)) {
+          sc -= 4.5;
         }
       }
 
@@ -805,13 +928,36 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
         else if (cn.node_vibhakti === 2) sc -= 4.0;
       }
 
-      // Neuter V1/V2 & Feminine-Plural V1/3 vs V2/3 syncretism disambiguation (Panini 2.3.46 / 3.4.69 / 1.4.101)!
-      if ((cn.node_linga_used === 3 || (cn.node_linga_used === 2 && cn.node_vacana === 3)) && (cn.node_vibhakti === 1 || cn.node_vibhakti === 2)) {
-        const hasV1 = cl.some(x => x.node_linga_used === cn.node_linga_used && x.node_vibhakti === 1 && x.node_vacana === cn.node_vacana);
-        const hasV2 = cl.some(x => x.node_linga_used === cn.node_linga_used && x.node_vibhakti === 2 && x.node_vacana === cn.node_vacana);
-        if (hasV1 && hasV2) {
+      // Consonant/irregular V5/1 + V6/1 syncretism vs V2/3 plural (e.g. rAjYaH, himavataH, devyAH, nadyAH, AtmanaH):
+      // Prefer V6/1 (+ Shadow V5/1!) over V2/3 when verb is Akarmaka or another clear V2 Karma already exists!
+      if (!cn.is_tinanta && cn.node_pada_kind !== 4 && (allMainsAkarmaka || otherHasClearV2)) {
+        const stemHasV56Sg = cl.some(x => x.stem_slp1 === cn.stem_slp1 && x.node_vibhakti === 5 && x.node_vacana === 1)
+          && cl.some(x => x.stem_slp1 === cn.stem_slp1 && x.node_vibhakti === 6 && x.node_vacana === 1);
+        if (stemHasV56Sg) {
+          if (cn.node_vibhakti === 6 && cn.node_vacana === 1) sc += 1.8;
+          else if (cn.node_vibhakti === 5 && cn.node_vacana === 1) sc += 1.5;
+        }
+      }
+
+      // Neuter V1/V2 & Feminine-Plural V1/3 vs V2/3 syncretism disambiguation (Panini 2.3.46 / 3.4.69 / 1.4.101 + v7.4 Bhave INV-11)!
+      const isSubjectlessKarmaniV = mainPassive && !mainBhave && !mainActive && nonNeutV1Tokens.size === 0;
+      const isBogusNeutOfMascNoun = !isSubjectlessKarmaniV && cn.node_linga_used === 3 && cn.node_linga_base === 1 && !isTrilingaLike
+        && cl.some(x => x.stem_slp1 === cn.stem_slp1 && x.node_linga_used === 1);
+      if (!isBogusNeutOfMascNoun && (cn.node_linga_used === 3 || (cn.node_linga_used === 2 && cn.node_vacana === 3)) && (cn.node_vibhakti === 1 || cn.node_vibhakti === 2)) {
+        const hasV1 = cl.some(x => x.stem_slp1 === cn.stem_slp1 && x.node_linga_used === cn.node_linga_used && x.node_vibhakti === 1 && x.node_vacana === cn.node_vacana);
+        const hasV2 = cl.some(x => x.stem_slp1 === cn.stem_slp1 && x.node_linga_used === cn.node_linga_used && x.node_vibhakti === 2 && x.node_vacana === cn.node_vacana);
+        const competingV56Sg = cn.node_linga_used === 2 && cl.some(x => x.node_vibhakti === 6 && x.node_vacana === 1 && Boolean(ontMap?.[x.stem_slp1]));
+        if (hasV1 && hasV2 && !competingV56Sg) {
           const vacMatchesVerb = !mainVacanas.size || mainVacanas.has(cn.node_vacana);
-          if (mainPassive && !mainActive && nonNeutV1Tokens.size === 0 && vacMatchesVerb) {
+          const isNeutAdv = cn.node_linga_used === 3 && (
+            cn.node_ont_mh[ONTOLOGY_TO_ID.O10_QUALITY_GUNA] > 0.5
+            || TRILINGA_ADJ_STEMS.has(cn.stem_slp1)
+            || cn.node_linga_base === LINGA_BASE_TO_ID.TRI
+          );
+          if (mainBhave && !mainActive && isNeutAdv) {
+            // v7.4 ISSUE-0003 Sec 3.1 (INV-11): Bhave passive (SiSunA suKaM supyate) -> neuter quality/adverb MUST be V2 KRIYA_VISHESHANA!
+            sc += cn.node_vibhakti === 2 ? 4.5 : -2.5;
+          } else if (mainPassive && !mainBhave && !mainActive && nonNeutV1Tokens.size === 0 && vacMatchesVerb) {
             sc += cn.node_vibhakti === 1 ? 4.5 : -2.0;
           } else if (mainActive && !mainPassive && !hasPrathamaActive && !allMainsAkarmaka) {
             // Strictly Madhyama/Uttama (2nd/1st-person) transitive active verb (mA kuru pApaM, vanaM gacCAmi) -> 3rd-person Neuter MUST be V2 KARMA (1.4.105/1.4.107)!
@@ -823,10 +969,11 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
           } else if (mainActive && !mainPassive && nonNeutV1Tokens.size === 0 && vacMatchesVerb) {
             // Indicative statement with ZERO non-neuter V1 nominals (e.g. sUrye udite kamalaM vikasati, satyameva jayate) -> V1 KARTA!
             sc += cn.node_vibhakti === 1 ? 5.5 : -2.5;
-          } else if (mainActive && allMainsAkarmaka && needsMoreV1Subjects && vacMatchesVerb) {
-            sc += cn.node_vibhakti === 1 ? 4.5 : -2.5;
-          } else if (mainActive && (!needsMoreV1Subjects || !vacMatchesVerb)) {
-            // Active verb ALREADY has its matching-number V1 subject (or number disagrees, e.g. prajAH 3PL vs praviSati 3SG) -> V2 KARMA!
+          } else if (mainActive && allMainsAkarmaka && !isNeutAdv) {
+            // Akarmaka / copula main verb (ahaM brahma asmi, tat tvam asi, kamalaM vikasati) NEVER takes V2 KARMA -> keep Neuter noun as V1!
+            sc += cn.node_vibhakti === 1 ? 4.0 : -2.5;
+          } else if (mainActive && !allMainsAkarmaka && (!needsMoreV1Subjects || !vacMatchesVerb)) {
+            // Transitive active verb ALREADY has its matching-number V1 subject (or number disagrees, e.g. prajAH 3PL vs praviSati 3SG) -> V2 KARMA!
             sc += cn.node_vibhakti === 2 ? 4.2 : -2.5;
           }
         }
@@ -850,36 +997,419 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
   return { selIdx, selNodes };
 }
 
+function sliceVakyaRecordByIndices(rec, origIndices) {
+  const toks = rec.tokens || [];
+  const subToks = origIndices.map((origIdx, newIdx) => ({
+    ...toks[origIdx],
+    index: newIdx,
+  }));
+  return {
+    meta: { ...(rec.meta || {}) },
+    text_slp1: subToks.map(t => t?.surface_slp1 || '').join(' '),
+    tokens: subToks,
+  };
+}
+
+function mergeClauseOutputsV7(rec, parts, usedH3Split = false) {
+  const toks = rec.tokens || [];
+  const T = toks.length;
+  const selCands = toks.map((t, ti) => ({
+    token_index: ti,
+    node_id: t?.node_id,
+    cand: t?.candidates?.[0],
+  }));
+  const edges = [];
+  const seenEdgeKeys = new Set();
+  const adhyahara = [];
+  const seenAdhKeys = new Set();
+  const explanations = [];
+  let h1Cnt = 0, h2Cnt = 0;
+  let usedH3 = Boolean(usedH3Split);
+
+  for (const { origIndices, out } of parts) {
+    for (const sc of (out.selected_candidates || [])) {
+      const origTi = origIndices[sc.token_index];
+      if (origTi !== undefined && origTi >= 0 && origTi < T && sc.cand) {
+        // Do not overwrite virtual copula candidate if shared across parallel verbless clauses
+        if (toks[origTi]?.node_id !== 'n_copula') {
+          selCands[origTi] = {
+            token_index: origTi,
+            node_id: toks[origTi]?.node_id,
+            cand: sc.cand,
+          };
+        }
+      }
+    }
+    for (const e of (out.edges || [])) {
+      const origSrc = origIndices[e.src];
+      const origDst = origIndices[e.dst];
+      if (origSrc === undefined || origDst === undefined || origSrc === origDst) continue;
+      const eKey = `${origSrc}|${origDst}|${e.label}|${e.isSecondaryDag ? 1 : 0}`;
+      if (seenEdgeKeys.has(eKey)) continue;
+      seenEdgeKeys.add(eKey);
+      edges.push({
+        ...e,
+        src: origSrc,
+        dst: origDst,
+        src_node_id: toks[origSrc]?.node_id,
+        dst_node_id: toks[origDst]?.node_id,
+        src_deva: toks[origSrc]?.surface_deva || '',
+        dst_deva: toks[origDst]?.surface_deva || '',
+      });
+    }
+    for (const a of (out.adhyahara || [])) {
+      const origTi = origIndices[a.token_index];
+      if (origTi === undefined) continue;
+      const aKey = `${origTi}|${a.slot}`;
+      if (seenAdhKeys.has(aKey)) continue;
+      seenAdhKeys.add(aKey);
+      adhyahara.push({
+        ...a,
+        token_index: origTi,
+        node_id: toks[origTi]?.node_id,
+        surface_deva: toks[origTi]?.surface_deva,
+      });
+    }
+    for (const ex of (out.yogyata_explanations || [])) {
+      const origTi = origIndices[ex.token_index];
+      if (origTi !== undefined && toks[origTi]?.node_id !== 'n_copula') {
+        explanations.push({ ...ex, token_index: origTi });
+      }
+    }
+    h1Cnt += Number(out.v7_meta?.h1_pairs_scored || 0);
+    h2Cnt += Number(out.v7_meta?.h2_pairs_scored || 0);
+    usedH3 = usedH3 || Boolean(out.v7_meta?.used_h3_reranker);
+  }
+
+  edges.sort((a, b) => ((a.isSecondaryDag ? 1 : 0) - (b.isSecondaryDag ? 1 : 0)) || (a.src !== b.src ? a.src - b.src : a.dst - b.dst));
+  return {
+    selected_candidates: selCands,
+    edges,
+    adhyahara,
+    yogyata_explanations: explanations,
+    samasa_predictions: [],
+    v7_meta: {
+      h1_pairs_scored: h1Cnt,
+      h2_pairs_scored: h2Cnt,
+      used_h3_reranker: usedH3,
+      multiclause_scoped: true,
+      clause_count: parts.length,
+    },
+  };
+}
+
+function packNodeArrayToTensorsV7(allPackNodes) {
+  const N = allPackNodes.length;
+  const node_pada_kind = new BigInt64Array(N);
+  const node_dhatu_id = new BigInt64Array(N);
+  const node_upasarga_ids = new BigInt64Array(N * 3);
+  const node_sanadi_id = new BigInt64Array(N);
+  const node_karmakatva_id = new BigInt64Array(N);
+  const node_abhihita_id = new BigInt64Array(N);
+  const node_krt_class_id = new BigInt64Array(N);
+  const node_prat_id = new BigInt64Array(N);
+  const node_compound_tail_id = new BigInt64Array(N);
+  const node_char_ids = new BigInt64Array(N * MAX_CHARS);
+  const node_ont_mh = new Float32Array(N * ONTOLOGY_LIST.length);
+  const node_vritti_flags = new Float32Array(N * 4);
+  const node_linga_base = new BigInt64Array(N);
+  const node_linga_used = new BigInt64Array(N);
+  const node_vibhakti = new BigInt64Array(N);
+  const node_vacana = new BigInt64Array(N);
+  const kriya_mask = new Uint8Array(N);
+  for (let i = 0; i < N; i++) {
+    const n = allPackNodes[i];
+    node_pada_kind[i] = BigInt(n.node_pada_kind);
+    node_dhatu_id[i] = BigInt(n.node_dhatu_id);
+    for (let u = 0; u < 3; u++) node_upasarga_ids[i * 3 + u] = n.node_upasarga_ids[u];
+    node_sanadi_id[i] = BigInt(n.node_sanadi_id);
+    node_karmakatva_id[i] = BigInt(n.node_karmakatva_id);
+    node_abhihita_id[i] = BigInt(n.node_abhihita_id);
+    node_krt_class_id[i] = BigInt(n.node_krt_class_id);
+    node_prat_id[i] = BigInt(n.node_prat_id);
+    node_compound_tail_id[i] = BigInt(n.node_compound_tail_id);
+    for (let c = 0; c < MAX_CHARS; c++) node_char_ids[i * MAX_CHARS + c] = n.node_char_ids[c];
+    for (let o = 0; o < ONTOLOGY_LIST.length; o++) node_ont_mh[i * ONTOLOGY_LIST.length + o] = n.node_ont_mh[o];
+    for (let f = 0; f < 4; f++) node_vritti_flags[i * 4 + f] = n.node_vritti_flags[f];
+    node_linga_base[i] = BigInt(n.node_linga_base);
+    node_linga_used[i] = BigInt(n.node_linga_used);
+    node_vibhakti[i] = BigInt(n.node_vibhakti);
+    node_vacana[i] = BigInt(n.node_vacana);
+    kriya_mask[i] = n.is_kriya ? 1 : 0;
+  }
+  return {
+    N, node_pada_kind, node_dhatu_id, node_upasarga_ids, node_sanadi_id,
+    node_karmakatva_id, node_abhihita_id, node_krt_class_id, node_prat_id,
+    node_compound_tail_id, node_char_ids, node_ont_mh, node_vritti_flags,
+    node_linga_base, node_linga_used, node_vibhakti, node_vacana, kriya_mask,
+  };
+}
+
 /**
- * Pure Order-Invariant Paninian Stage 1/2/4 Factorizer & Exact Global Akanksha Solver!
- * Accepts `runNeuralFn(tensorsDict)` so it runs identically in browser WASM AND Node/Python verification!
+ * v7.4 ISSUE-0003 Principled Multi-Clause Boundary Scoping.
+ * 100% INACTIVE for any single-finite-clause sentence (including 1 finite + N non-finite
+ * ktvA/lyap/tumun/Satf/Sati-Saptami kriyas, OR coordinated ca/vA verbs!), preserving exact 0.00%
+ * single-clause permutation drop!
  */
-export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
+async function tryMulticlauseScopedParseV7(rec, resources, runNeuralFn, opts = {}) {
   const { dVocab, pVocab, ontMap, dhatuMeta } = resources;
   const mode = opts.mode || 'full';
   const lambdaH3 = opts.lambdaH3 ?? 0.85;
   const toks = rec.tokens || [];
   const T = toks.length;
-  if (T === 0) return { edges: [], selected_candidates: [], adhyahara: [], yogyata_explanations: [], v7_meta: {} };
+  if (T < 4 || mode === 'raw') return null;
+
+  const { selNodes: rawNodes } = selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMeta);
+  const isTrailingVirtualCop = (ti) =>
+    ti === T - 1 && (toks[ti]?.node_id === 'n_copula' || String(toks[ti]?.surface_deva || '').startsWith('['));
+  const tinantasOrig = [];
+  for (let ti = 0; ti < T; ti++) {
+    if (rawNodes[ti]?.is_tinanta && !isTrailingVirtualCop(ti)) tinantasOrig.push(ti);
+  }
+  const hasTrailingVirtualCop = T >= 5 && isTrailingVirtualCop(T - 1) && rawNodes[T - 1]?.is_tinanta;
+  const effT = hasTrailingVirtualCop ? T - 1 : T;
+
+  const stemsOrig = rawNodes.map(n => n?.stem_slp1 || '');
+  const hasCoordOrig = rawNodes.some(n => (n.node_pada_kind === 4 || n.node_vibhakti === 0) && COORD_PARTICLES.has(n.stem_slp1));
+  const hasItiOrig = rawNodes.some(n => (n.node_pada_kind === 4 || n.node_vibhakti === 0) && n.stem_slp1 === 'iti');
+  const hasNonfinSubOrig = rawNodes.some(n =>
+    n.krt_class_str === 'KTVA_LYAP'
+    || n.krt_class_str === 'TUMUN'
+    || (['KTA', 'SHATRI', 'SHANAC'].includes(n.krt_class_str) && n.node_vibhakti === 7)
+  );
+
+  // Case A: Explicit paired correlative clause markers WITH >= 2 finite TINANTA verbs
+  const CORREL_PAIRS = [
+    ['yadi', 'tarhi'], ['yadA', 'tadA'], ['yatra', 'tatra'],
+    ['yaTA', 'taTA'], ['yAvat', 'tAvat'], ['yataH', 'tataH'],
+  ];
+  if (tinantasOrig.length >= 2) {
+    for (const [m1, m2] of CORREL_PAIRS) {
+      const idx1 = stemsOrig.findIndex(s => s === m1);
+      const idx2 = stemsOrig.findIndex(s => s === m2);
+      if (idx1 === 0 && idx2 > idx1) {
+        const sp = idx2;
+        const hasTLeft = tinantasOrig.some(v => v < sp);
+        const hasTRight = tinantasOrig.some(v => v >= sp);
+        if (hasTLeft && hasTRight && sp >= 2 && (T - sp) >= 2) {
+          const { output: gOut } = await solveSingleClauseV7(rec, resources, runNeuralFn, opts);
+          const tinSet = new Set(tinantasOrig);
+          const kartasFound = new Set(
+            (gOut.edges || [])
+              .filter(e => !e.isSecondaryDag && tinSet.has(e.src) && (e.label === 'KARTA' || e.label === 'PRAYOJAKA_KARTA'))
+              .map(e => e.src)
+          );
+          if (kartasFound.size === tinSet.size) return gOut;
+          const idxL = Array.from({ length: sp }, (_, i) => i);
+          const idxR = Array.from({ length: T - sp }, (_, i) => sp + i);
+          const { output: o1 } = await solveSingleClauseV7(sliceVakyaRecordByIndices(rec, idxL), resources, runNeuralFn, opts);
+          const { output: o2 } = await solveSingleClauseV7(sliceVakyaRecordByIndices(rec, idxR), resources, runNeuralFn, opts);
+          return mergeClauseOutputsV7(rec, [{ origIndices: idxL, out: o1 }, { origIndices: idxR, out: o2 }]);
+        }
+      }
+    }
+  }
+
+  // Case B: Parallel verbless clauses with repeated interrogative marker (e.g. `alasasya kutaH vidyA avidyasya kutaH Danam`)
+  const INTERROG_MARKERS = new Set(['kutaH', 'kutra', 'kadA', 'kim', 'kaH', 'kA']);
+  if (tinantasOrig.length === 0 && effT >= 4 && !hasCoordOrig) {
+    const posByQ = new Map();
+    for (let i = 0; i < effT; i++) {
+      const s = stemsOrig[i] || canonicalizeSlp1Surface(toks[i]?.surface_slp1 || '');
+      if (INTERROG_MARKERS.has(s)) {
+        if (!posByQ.has(s)) posByQ.set(s, []);
+        posByQ.get(s).push(i);
+      }
+    }
+    for (const qPos of posByQ.values()) {
+      if (qPos.length === 2 && (qPos[1] - qPos[0]) >= 2 && qPos[1] < effT - 1) {
+        const [q1, q2] = qPos;
+        let bestSplit = null;
+        for (let sp = q1 + 1; sp <= q2; sp++) {
+          if (sp < 2 || (effT - sp) < 2) continue;
+          const tokHasV1Cand = (j) =>
+            rawNodes[j]?.node_vibhakti === 1
+            || (toks[j]?.candidates || []).some(c => c?.subanta?.pada_vibhakti === 1);
+          let hasV1L = false, hasV1R = false;
+          for (let j = 0; j < sp; j++) if (tokHasV1Cand(j)) hasV1L = true;
+          for (let j = sp; j < effT; j++) if (tokHasV1Cand(j)) hasV1R = true;
+          if (!hasV1L || !hasV1R) continue;
+          const idxL = Array.from({ length: sp }, (_, i) => i);
+          const idxR = Array.from({ length: effT - sp }, (_, i) => sp + i);
+          if (hasTrailingVirtualCop) {
+            idxL.push(T - 1);
+            idxR.push(T - 1);
+          }
+          const { output: o1, score: sc1 } = await solveSingleClauseV7(sliceVakyaRecordByIndices(rec, idxL), resources, runNeuralFn, opts);
+          const { output: o2, score: sc2 } = await solveSingleClauseV7(sliceVakyaRecordByIndices(rec, idxR), resources, runNeuralFn, opts);
+          const totSc = sc1 + sc2;
+          if (!bestSplit || totSc > bestSplit.totSc) {
+            bestSplit = { totSc, idxL, idxR, o1, o2 };
+          }
+        }
+        if (bestSplit) {
+          return mergeClauseOutputsV7(rec, [
+            { origIndices: bestSplit.idxL, out: bestSplit.o1 },
+            { origIndices: bestSplit.idxR, out: bestSplit.o2 },
+          ]);
+        }
+      }
+    }
+  }
+
+  // Case C: 2 independent uncoordinated finite TINANTA verbs (e.g. `vidyA dadAti vinayaM vinayAt yAti pAtratAm`)
+  const CORREL_ALL = new Set(CORREL_PAIRS.flat());
+  const hasCorrelOrig = stemsOrig.some(s => CORREL_ALL.has(s) || s === 'yad' || s === 'tad');
+  if (
+    tinantasOrig.length === 2
+    && !hasCoordOrig
+    && !hasItiOrig
+    && !hasCorrelOrig
+    && !hasNonfinSubOrig
+    && T >= 5
+  ) {
+    const [v0, v1] = tinantasOrig;
+    if (v1 - v0 >= 2) {
+      const candSplits = [];
+      for (let sp = v0 + 1; sp <= v1; sp++) {
+        if (sp < 2 || (T - sp) < 2) continue;
+        const idxL = Array.from({ length: sp }, (_, i) => i);
+        const idxR = Array.from({ length: T - sp }, (_, i) => sp + i);
+        const { output: o1, score: sc1 } = await solveSingleClauseV7(sliceVakyaRecordByIndices(rec, idxL), resources, runNeuralFn, opts);
+        const { output: o2, score: sc2 } = await solveSingleClauseV7(sliceVakyaRecordByIndices(rec, idxR), resources, runNeuralFn, opts);
+        candSplits.push({ totSc: sc1 + sc2, sp, idxL, idxR, o1, o2 });
+      }
+      if (candSplits.length) {
+        let usedH3Sp = false;
+        let bestIdx = 0;
+        if (candSplits.length >= 2 && lambdaH3 > 0) {
+          const sortKeysFull = rawNodes.map(canonicalNodeSortKey);
+          const canonOrder = Array.from({ length: T }, (_, i) => i).sort((a, b) => compareSortKeys(sortKeysFull[a], sortKeysFull[b]));
+          const origToCanon = new Map();
+          canonOrder.forEach((ti, ci) => origToCanon.set(ti, ci));
+          const vCanon = [origToCanon.get(v0), origToCanon.get(v1)].sort((a, b) => a - b);
+          const vSet = new Set(vCanon);
+          const nodesFull = canonOrder.map((ti, ci) => ({ ...rawNodes[ti], is_kriya: vSet.has(ci) }));
+          const ntFull = packNodeArrayToTensorsV7(nodesFull);
+
+          let maxS = 1;
+          const cLists = candSplits.map(({ sp, o1, o2 }) => {
+            const merged = [];
+            for (const e of (o1.edges || [])) if (!e.isSecondaryDag) merged.push([e.src, e.dst, e.label]);
+            for (const e of (o2.edges || [])) if (!e.isSecondaryDag) merged.push([e.src + sp, e.dst + sp, e.label]);
+            return vCanon.map(kc => {
+              const slots = merged
+                .filter(([sO, , lb]) => origToCanon.get(sO) === kc && EDGE_LABEL_TO_ID[lb] !== undefined)
+                .map(([, dO, lb]) => [origToCanon.get(dO), EDGE_LABEL_TO_ID[lb]])
+                .sort((x, y) => (x[1] !== y[1] ? x[1] - y[1] : x[0] - y[0]));
+              if (slots.length > maxS) maxS = slots.length;
+              return { kc, slots };
+            });
+          });
+
+          const C = candSplits.length;
+          const M = vCanon.length;
+          const h3K = new BigInt64Array(C * M);
+          const h3A = new BigInt64Array(C * M * maxS);
+          const h3R = new BigInt64Array(C * M * maxS);
+          const h3Sm = new Uint8Array(C * M * maxS);
+          const h3Cm = new Uint8Array(C * M).fill(1);
+          for (let ci = 0; ci < C; ci++) {
+            for (let mi = 0; mi < M; mi++) {
+              const { kc, slots } = cLists[ci][mi];
+              h3K[ci * M + mi] = BigInt(kc);
+              for (let si = 0; si < slots.length; si++) {
+                const idx = (ci * M + mi) * maxS + si;
+                h3A[idx] = BigInt(slots[si][0]);
+                h3R[idx] = BigInt(slots[si][1]);
+                h3Sm[idx] = 1;
+              }
+            }
+          }
+          const passH3 = await runNeuralFn({
+            ...ntFull,
+            P1: 1, h1_kriya_idx: new BigInt64Array(1), h1_arg_idx: new BigInt64Array(1), h1_role_id: new BigInt64Array(1),
+            P2: 1, h2_head_idx: new BigInt64Array(1), h2_mod_idx: new BigInt64Array(1), h2_compat_flags: new Float32Array(8),
+            C, M, S: maxS,
+            h3_kriya_idx: h3K, h3_arg_idx: h3A, h3_role_id: h3R, h3_slot_mask: h3Sm, h3_clause_mask: h3Cm,
+          });
+          const h3Coh = passH3.h3_coherence_logits;
+          let meanH3 = 0;
+          for (let ci = 0; ci < C; ci++) meanH3 += Number(h3Coh[ci]);
+          meanH3 /= C;
+          usedH3Sp = true;
+          let bestVal = -Infinity;
+          for (let ci = 0; ci < C; ci++) {
+            const v = candSplits[ci].totSc + lambdaH3 * (Number(h3Coh[ci]) - meanH3);
+            if (v > bestVal) { bestVal = v; bestIdx = ci; }
+          }
+        } else {
+          for (let ci = 1; ci < candSplits.length; ci++) {
+            if (candSplits[ci].totSc > candSplits[bestIdx].totSc) bestIdx = ci;
+          }
+        }
+        const win = candSplits[bestIdx];
+        return mergeClauseOutputsV7(rec, [
+          { origIndices: win.idxL, out: win.o1 },
+          { origIndices: win.idxR, out: win.o2 },
+        ], usedH3Sp);
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Pure Order-Invariant Paninian Stage 1/2/4 Factorizer & Exact Global Akanksha Solver!
+ * Accepts `runNeuralFn(tensorsDict)` so it runs identically in browser WASM AND Node/Python verification!
+ */
+export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
+  const toks = rec.tokens || [];
+  if (!toks.length) return { edges: [], selected_candidates: [], adhyahara: [], yogyata_explanations: [], v7_meta: {} };
+  const mcOut = await tryMulticlauseScopedParseV7(rec, resources, runNeuralFn, opts);
+  if (mcOut) return mcOut;
+  const { output } = await solveSingleClauseV7(rec, resources, runNeuralFn, opts);
+  return output;
+}
+
+async function solveSingleClauseV7(rec, resources, runNeuralFn, opts = {}) {
+  const { dVocab, pVocab, ontMap, dhatuMeta } = resources;
+  const mode = opts.mode || 'full';
+  const lambdaH3 = opts.lambdaH3 ?? 0.85;
+  const toks = rec.tokens || [];
+  const T = toks.length;
+  if (T === 0) {
+    return {
+      output: { edges: [], selected_candidates: [], adhyahara: [], yogyata_explanations: [], v7_meta: {} },
+      score: 0.0,
+    };
+  }
 
   const { selIdx, selNodes: rawNodes } = selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMeta);
 
-  // Detect V5/V6-syncretic entity tokens (e.g. guroH, kaveH, rAjYaH, nadyAH, mAtuH, pituH) so neural Pass 1
-  // jointly scores BOTH V5 (Head 1 APADANA/HETU) AND V6 (Head 2 SHESHA_SHASHTHI_*) via shadow nodes!
-  const altV56Orig = new Map(); // origIdx -> featurized alt V5/V6 node
+  // v7.4 ISSUE-0002 Shadow V5/V6 Syncretism Detector (guroH, kaveH, rAjYaH, nadyAH, muneH, pituH, mAtuH, devyAH):
+  // Jointly scores BOTH V5 (Head 1 APADANA/HETU) AND V6 (Head 2 SHESHA_SHASHTHI_*) via shadow nodes & commits winning reading!
+  const altV56Orig = new Map(); // origIdx -> { candIdx, node }
   for (let ti = 0; ti < T; ti++) {
     const selN = rawNodes[ti];
-    if (!selN || selN.is_tinanta || selN.is_verbal_kridanta || selN.node_pada_kind === 4) continue;
+    if (!selN || selN.is_tinanta || selN.node_pada_kind === 4) continue;
     if (selN.node_vibhakti !== 5 && selN.node_vibhakti !== 6) continue;
     const targetVib = selN.node_vibhakti === 5 ? 6 : 5;
     const cands = toks[ti].candidates || [];
-    for (const c of cands) {
-      const fn = featurizeV7Node(toks[ti], c, dVocab, pVocab, ontMap, dhatuMeta);
+    if (cands.length < 2) continue;
+    let bestAlt = null;
+    for (let ci = 0; ci < cands.length; ci++) {
+      if (ci === selIdx[ti] || cands[ci]?.pada_kind === 'TINANTA') continue;
+      const fn = featurizeV7Node(toks[ti], cands[ci], dVocab, pVocab, ontMap, dhatuMeta);
       if (fn.node_vibhakti === targetVib && fn.stem_slp1 === selN.stem_slp1 && fn.node_vacana === selN.node_vacana) {
-        altV56Orig.set(ti, fn);
-        break;
+        if (fn.node_linga_used === selN.node_linga_used) {
+          bestAlt = { candIdx: ci, node: fn };
+          break;
+        }
+        if (!bestAlt) bestAlt = { candIdx: ci, node: fn };
       }
     }
+    if (bestAlt) altV56Orig.set(ti, bestAlt);
   }
 
   // STAGE 1: Position-Free Canonical Node Ordering (MATHEMATICALLY 0.00% Permutation Drop!)
@@ -888,12 +1418,13 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
   const nodes = canonOrder.map(ti => rawNodes[ti]);
   const canonToOrig = canonOrder.slice();
   const shadowNodes = []; // appended to neural batch at indices T..T+K-1 (purely per-node E_lex, zero effect on other nodes!)
-  const canonShadowIdx = new Map(); // canonIdx -> { idx, node }
+  const canonShadowIdx = new Map(); // canonIdx -> { idx, candIdx, node }
   for (let ci = 0; ci < T; ci++) {
-    const altN = altV56Orig.get(canonToOrig[ci]);
-    if (altN) {
-      canonShadowIdx.set(ci, { idx: T + shadowNodes.length, node: altN });
-      shadowNodes.push(altN);
+    const altInfo = altV56Orig.get(canonToOrig[ci]);
+    if (altInfo) {
+      const shNode = { ...altInfo.node, is_kriya: false };
+      canonShadowIdx.set(ci, { idx: T + shadowNodes.length, candIdx: altInfo.candIdx, node: shNode });
+      shadowNodes.push(shNode);
     }
   }
 
@@ -992,8 +1523,9 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
 
   // ENUMERATE ONLY PANINIAN-LEGAL HEAD 1 TRIPLES & HEAD 2 PAIRS
   const h1K = [], h1A = [], h1R = [], h1Meta = [];
-  for (const aI of assignable) {
-    const an = nodes[aI];
+  const hasCoordFixed = fixedEdges.some(fe => fe.label === 'COORDINATION_CA_VA');
+
+  const enumH1ForNode = (realAi, extAi, an, isShadow) => {
     const vb = an.node_vibhakti;
     const isAvy = (an.node_pada_kind === 4 || vb === 0);
     const ont = an.node_ont_mh;
@@ -1006,25 +1538,29 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
     );
 
     for (const kI of liveKriyas) {
-      if (kI === aI) continue;
+      if (kI === realAi) continue;
       const kn = nodes[kI];
       const karm = kn.karmakatva_str;
       const abhi = kn.abhihita_str;
       const kcls = kn.krt_class_str;
+      const kroot = kn.root_slp1 || '';
       const hasNic = kn.sanadi.includes('nic');
 
       let legalRoles = [];
       if (vb === 1) {
         if ((kcls === 'KTVA_LYAP' || kcls === 'TUMUN' || nonV7ShatriSet.has(kI)) && mainKriyas.length) legalRoles = [];
         else if (satiSet.has(kI)) legalRoles = [];
-        else if (abhi === 'KARMA') {
+        else if (abhi === 'BHAVA' || (abhi === 'KARMA' && karm === 'AKARMAKA')) {
+          // v7.4 ISSUE-0003 Sec 3.1 (INV-11): Bhave / Akarmaka passive NEVER emits KARMA!
+          legalRoles = isNeutOrAvy ? ['KRIYA_VISHESHANA'] : [];
+        } else if (abhi === 'KARMA') {
           legalRoles = karm === 'DVIKARMAKA' ? ['PRADHANA_KARMA', 'KARMA'] : ['KARMA'];
-          if (PASSIVE_PRED_DHATUS.has(kn.dhatu_str)) legalRoles.push('VIDHEYA_VISHESHANA');
-        }
-        else if (abhi === 'BHAVA') legalRoles = [];
-        else {
-          const isCopV = kn.dhatu_str === 'DHATU:02.0060' || kn.dhatu_str === 'DHATU:01.0001';
-          const hasCoordFixed = fixedEdges.some(fe => fe.label === 'COORDINATION_CA_VA');
+          if (PASSIVE_PRED_DHATUS.has(kn.dhatu_str) || ['dfS', 'man', 'jYA', 'khyA', 'BU', 'as'].includes(kroot)) {
+            legalRoles.push('VIDHEYA_VISHESHANA');
+          }
+        } else {
+          const isCopV = kn.dhatu_str === 'DHATU:02.0060' || kn.dhatu_str === 'DHATU:01.0001'
+            || ['as', 'BU', 'vft', 'sTA', 'BAs', 'rAj', 'dfS'].includes(kroot);
           if (isCopV && kn.is_tinanta && (kn.purusha === 2 || kn.purusha === 3) && !hasCoordFixed) {
             const reqPron = kn.purusha === 3 ? 'asmad' : 'yuzmad';
             if (an.stem_slp1 === reqPron) legalRoles = hasNic ? ['PRAYOJAKA_KARTA', 'KARTA'] : ['KARTA'];
@@ -1036,11 +1572,15 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
         }
       } else if (vb === 2) {
         if (satiSet.has(kI) && karm === 'AKARMAKA') legalRoles = [];
-        else if (abhi === 'KARMA' && karm !== 'DVIKARMAKA') {
+        else if (abhi === 'BHAVA' || karm === 'AKARMAKA') {
+          // v7.4 ISSUE-0003 Sec 3.1 (INV-11): Akarmaka / Bhave passive NEVER emits KARMA!
+          if (isNeutOrAvy) {
+            legalRoles = abhi === 'BHAVA' ? ['KRIYA_VISHESHANA'] : ['KRIYA_VISHESHANA', 'ATYANTASAMYOGA_KALA_ADHVA'];
+          } else if (abhi !== 'BHAVA' && (ont[ONTOLOGY_TO_ID.O7_TIME_KALA] > 0.5 || ont[ONTOLOGY_TO_ID.O8_PATH_ADHVA] > 0.5)) {
+            legalRoles = ['ATYANTASAMYOGA_KALA_ADHVA'];
+          }
+        } else if (abhi === 'KARMA' && karm !== 'DVIKARMAKA') {
           if (isNeutOrAvy) legalRoles = ['KRIYA_VISHESHANA', 'ATYANTASAMYOGA_KALA_ADHVA'];
-        } else if (karm === 'AKARMAKA') {
-          if (isNeutOrAvy) legalRoles = ['KRIYA_VISHESHANA', 'ATYANTASAMYOGA_KALA_ADHVA'];
-          else if (ont[ONTOLOGY_TO_ID.O7_TIME_KALA] > 0.5 || ont[ONTOLOGY_TO_ID.O8_PATH_ADHVA] > 0.5) legalRoles = ['ATYANTASAMYOGA_KALA_ADHVA'];
         } else if (karm === 'DVIKARMAKA') {
           legalRoles = hasNic ? ['PRAYOJYA_KARTA', 'KARMA'] : ['KARMA', 'PRADHANA_KARMA', 'GAUNA_KARMA'];
           if (isNeutOrAvy) legalRoles.push('KRIYA_VISHESHANA');
@@ -1072,37 +1612,29 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
         }
       } else if (vb === 0 && isAvy) {
         if (TIME_LOC_AVYAYAS.has(an.stem_slp1)) {
-          // Place/time Avyayas (atra, tatra, adya) modify finite/main Kriyas unless no main Kriya exists
           legalRoles = (mainKriyas.length && satiSet.has(kI)) ? [] : ['ADHIKARANA_AUPASHLESHIKA', 'KRIYA_VISHESHANA'];
         } else {
           legalRoles = ['KRIYA_VISHESHANA'];
         }
       }
 
-      if (nonV7ShatriSet.has(aI) && mainSet.has(kI)) legalRoles.push('KRIYA_SUBORDINATION_SAMAKALA');
+      if (!isShadow && nonV7ShatriSet.has(realAi) && mainSet.has(kI)) legalRoles.push('KRIYA_SUBORDINATION_SAMAKALA');
 
       const legalRids = legalRoles.map(r => EDGE_LABEL_TO_ID[r]).filter(id => id !== undefined);
       for (const rStr of legalRoles) {
         const rid = EDGE_LABEL_TO_ID[rStr];
         if (rid === undefined) continue;
-        h1K.push(kI); h1A.push(aI); h1R.push(rid);
-        h1Meta.push({ kI, aI, rStr, legalRids });
+        h1K.push(kI); h1A.push(extAi); h1R.push(rid);
+        h1Meta.push({ kI, aI: realAi, rStr, legalRids, isShadow, extAi });
       }
     }
-    // Shadow V5 Head-1 scoring for V5/V6-syncretic tokens whose primary candidate was V6 (e.g. guroH, kaveH)
+  };
+
+  for (const aI of assignable) {
+    enumH1ForNode(aI, aI, nodes[aI], false);
     const sh = canonShadowIdx.get(aI);
     if (sh && sh.node.node_vibhakti === 5) {
-      const shRoles = ['APADANA', 'HETU', 'NIRDHARANA'];
-      const shRids = shRoles.map(r => EDGE_LABEL_TO_ID[r]).filter(id => id !== undefined);
-      for (const kI of liveKriyas) {
-        if (kI === aI) continue;
-        for (const rStr of shRoles) {
-          const rid = EDGE_LABEL_TO_ID[rStr];
-          if (rid === undefined) continue;
-          h1K.push(kI); h1A.push(sh.idx); h1R.push(rid);
-          h1Meta.push({ kI, aI, rStr, legalRids: shRids, isShadowV5: true });
-        }
-      }
+      enumH1ForNode(aI, sh.idx, sh.node, true);
     }
   }
 
@@ -1118,45 +1650,36 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
       nominalHeads.push(i);
     }
   }
-  for (const mI of assignable) {
-    const mn = nodes[mI];
+
+  const enumH2ForMod = (realMi, extMi, mn, isShadow) => {
     const mvb = mn.node_vibhakti;
-    if (mvb === 0) continue;
+    if (mvb === 0 || satiSet.has(realMi)) return;
     for (const hI of nominalHeads) {
-      if (hI === mI) continue;
-      if ((satiSet.has(hI) && mvb === 7) || satiSet.has(mI)) continue;
+      if (hI === realMi) continue;
+      if (satiSet.has(hI) && mvb === 7) continue;
       const hn = nodes[hI];
       if (mvb === 6) {
         const legalMrels = (hn.node_vritti_flags[1] > 0.5 || ['TRIN_NVUL', 'LYUT_GHAN_KTIN', 'KRITYA_TAVYAT_ANIYAR_YAT'].includes(hn.krt_class_str))
           ? [MOD_REL_TO_ID.KARMA_2_3_65, MOD_REL_TO_ID.KARTA_2_3_65, MOD_REL_TO_ID.SHESHA_SHASHTHI_SVASVAMI, MOD_REL_TO_ID.SHESHA_SHASHTHI_AVAYAVA, MOD_REL_TO_ID.SHESHA_SHASHTHI_JANYAJANAKA, MOD_REL_TO_ID.SHESHA_SHASHTHI_VIKARA, MOD_REL_TO_ID.SHESHA_SHASHTHI_OTHER]
           : [MOD_REL_TO_ID.SHESHA_SHASHTHI_SVASVAMI, MOD_REL_TO_ID.SHESHA_SHASHTHI_AVAYAVA, MOD_REL_TO_ID.SHESHA_SHASHTHI_JANYAJANAKA, MOD_REL_TO_ID.SHESHA_SHASHTHI_VIKARA, MOD_REL_TO_ID.SHESHA_SHASHTHI_OTHER];
-        // Also allow agreeing V6+V6 Visheshana/Apposition (e.g. suptasya siMhasya, mahataH rAjYaH)!
-        if (hn.node_vibhakti === 6 && hn.node_vacana === mn.node_vacana && hn.node_linga_used === mn.node_linga_used && !(nonV7ShatriSet.has(hI) && !nonV7ShatriSet.has(mI))) {
-          legalMrels.push(MOD_REL_TO_ID.VISHESHANA_ATTRIBUTIVE, MOD_REL_TO_ID.APPOSITION, MOD_REL_TO_ID.SAMANADHIKARANA_SHARED_ENTITY);
+        // v7.4 ISSUE-0002 & ISSUE-0004: Dual-option Agreeing V6+V6 Visheshana (suptasya siMhasya, vAgvidAm janAnAm)!
+        let agreeV6Vish = null;
+        if (hn.node_vibhakti === 6 && hn.node_vacana === mn.node_vacana && hn.node_linga_used === mn.node_linga_used
+            && !(nonV7ShatriSet.has(hI) && !nonV7ShatriSet.has(realMi))) {
+          agreeV6Vish = [
+            MOD_REL_TO_ID.VISHESHANA_ATTRIBUTIVE,
+            MOD_REL_TO_ID.APPOSITION,
+            MOD_REL_TO_ID.SAMANADHIKARANA_SHARED_ENTITY,
+          ];
         }
-        h2H.push(hI); h2M.push(mI); h2Fl.push(computeH2CompatFlags(hn, mn));
-        h2Meta.push({ hI, mI, legalMrels });
-      } else if (mvb === 5 && canonShadowIdx.get(mI)?.node?.node_vibhakti === 6) {
-        // Shadow V6 Head-2 scoring for V5/V6-syncretic tokens whose primary candidate was V5 (e.g. guroH, kaveH, rAjYaH, nadyAH)
-        const sh = canonShadowIdx.get(mI);
-        const smn = sh.node;
-        const legalMrels = (hn.node_vritti_flags[1] > 0.5 || ['TRIN_NVUL', 'LYUT_GHAN_KTIN', 'KRITYA_TAVYAT_ANIYAR_YAT'].includes(hn.krt_class_str))
-          ? [MOD_REL_TO_ID.KARMA_2_3_65, MOD_REL_TO_ID.KARTA_2_3_65, MOD_REL_TO_ID.SHESHA_SHASHTHI_SVASVAMI, MOD_REL_TO_ID.SHESHA_SHASHTHI_AVAYAVA, MOD_REL_TO_ID.SHESHA_SHASHTHI_JANYAJANAKA, MOD_REL_TO_ID.SHESHA_SHASHTHI_VIKARA, MOD_REL_TO_ID.SHESHA_SHASHTHI_OTHER]
-          : [MOD_REL_TO_ID.SHESHA_SHASHTHI_SVASVAMI, MOD_REL_TO_ID.SHESHA_SHASHTHI_AVAYAVA, MOD_REL_TO_ID.SHESHA_SHASHTHI_JANYAJANAKA, MOD_REL_TO_ID.SHESHA_SHASHTHI_VIKARA, MOD_REL_TO_ID.SHESHA_SHASHTHI_OTHER];
-        if (hn.node_vibhakti === 6 && hn.node_vacana === smn.node_vacana && hn.node_linga_used === smn.node_linga_used) {
-          legalMrels.push(MOD_REL_TO_ID.VISHESHANA_ATTRIBUTIVE, MOD_REL_TO_ID.APPOSITION);
-        }
-        h2H.push(hI); h2M.push(sh.idx); h2Fl.push(computeH2CompatFlags(hn, smn));
-        h2Meta.push({ hI, mI, legalMrels, isShadowV6: true });
+        h2H.push(hI); h2M.push(extMi); h2Fl.push(computeH2CompatFlags(hn, mn));
+        h2Meta.push({ hI, mI: realMi, legalMrels, isShadow, extMi, agreeV6Vish });
       } else if (mvb === 7 && mn.node_vacana === 3 && isSuperlativeNode(hn)) {
-        // Panini 2.3.41 (yataSca nirDAraRam): V7/3 plural group (narezu, parvatezu) modifying superlative adjective (uttamaH, unnatatamaH)!
         const legalMrels = [MOD_REL_TO_ID.SHESHA_SHASHTHI_OTHER];
-        h2H.push(hI); h2M.push(mI); h2Fl.push(computeH2CompatFlags(hn, mn));
-        h2Meta.push({ hI, mI, legalMrels, isNirdharana2341: true });
+        h2H.push(hI); h2M.push(extMi); h2Fl.push(computeH2CompatFlags(hn, mn));
+        h2Meta.push({ hI, mI: realMi, legalMrels, isShadow, extMi, agreeV6Vish: null, isNirdharana2341: true });
       } else if (hn.node_vibhakti === mvb && hn.node_vacana === mn.node_vacana && hn.node_linga_used === mn.node_linga_used) {
-        // Never let a SHATRI participle act as head of a non-verbal noun (bAlakaH heads paWan, not vice-versa!)
-        if (nonV7ShatriSet.has(hI) && !nonV7ShatriSet.has(mI)) continue;
-        // In copula-less correlative clauses (yatra DUmaH tatra vahniH asti), two distinct concrete V1 non-O10 nouns are separate clause subjects, NOT Visheshana!
+        if (nonV7ShatriSet.has(hI) && !nonV7ShatriSet.has(realMi)) continue;
         if (hasCorrelPair && mvb === 1 && !TRILINGA_ADJ_STEMS.has(mn.stem_slp1) && mn.node_ont_mh[ONTOLOGY_TO_ID.O10_QUALITY_GUNA] < 0.5 && mn.node_krt_class_id === 0) continue;
         const legalMrels = [
           MOD_REL_TO_ID.VISHESHANA_ATTRIBUTIVE,
@@ -1164,62 +1687,23 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
           MOD_REL_TO_ID.APPOSITION,
           MOD_REL_TO_ID.SAMANADHIKARANA_SHARED_ENTITY,
         ];
-        h2H.push(hI); h2M.push(mI); h2Fl.push(computeH2CompatFlags(hn, mn));
-        h2Meta.push({ hI, mI, legalMrels });
+        h2H.push(hI); h2M.push(extMi); h2Fl.push(computeH2CompatFlags(hn, mn));
+        h2Meta.push({ hI, mI: realMi, legalMrels, isShadow, extMi, agreeV6Vish: null });
       }
+    }
+  };
+
+  for (const mI of assignable) {
+    enumH2ForMod(mI, mI, nodes[mI], false);
+    const sh = canonShadowIdx.get(mI);
+    if (sh && sh.node.node_vibhakti === 6) {
+      enumH2ForMod(mI, sh.idx, sh.node, true);
     }
   }
 
   // Pack 17 Node Tensors (T real nodes + shadow V5/V6 nodes for syncretism joint scoring!)
   const allPackNodes = shadowNodes.length ? nodes.concat(shadowNodes) : nodes;
-  const packNodes = () => {
-    const N = allPackNodes.length;
-    const node_pada_kind = new BigInt64Array(N);
-    const node_dhatu_id = new BigInt64Array(N);
-    const node_upasarga_ids = new BigInt64Array(N * 3);
-    const node_sanadi_id = new BigInt64Array(N);
-    const node_karmakatva_id = new BigInt64Array(N);
-    const node_abhihita_id = new BigInt64Array(N);
-    const node_krt_class_id = new BigInt64Array(N);
-    const node_prat_id = new BigInt64Array(N);
-    const node_compound_tail_id = new BigInt64Array(N);
-    const node_char_ids = new BigInt64Array(N * MAX_CHARS);
-    const node_ont_mh = new Float32Array(N * ONTOLOGY_LIST.length);
-    const node_vritti_flags = new Float32Array(N * 4);
-    const node_linga_base = new BigInt64Array(N);
-    const node_linga_used = new BigInt64Array(N);
-    const node_vibhakti = new BigInt64Array(N);
-    const node_vacana = new BigInt64Array(N);
-    const kriya_mask = new Uint8Array(N);
-    for (let i = 0; i < N; i++) {
-      const n = allPackNodes[i];
-      node_pada_kind[i] = BigInt(n.node_pada_kind);
-      node_dhatu_id[i] = BigInt(n.node_dhatu_id);
-      for (let u = 0; u < 3; u++) node_upasarga_ids[i * 3 + u] = n.node_upasarga_ids[u];
-      node_sanadi_id[i] = BigInt(n.node_sanadi_id);
-      node_karmakatva_id[i] = BigInt(n.node_karmakatva_id);
-      node_abhihita_id[i] = BigInt(n.node_abhihita_id);
-      node_krt_class_id[i] = BigInt(n.node_krt_class_id);
-      node_prat_id[i] = BigInt(n.node_prat_id);
-      node_compound_tail_id[i] = BigInt(n.node_compound_tail_id);
-      for (let c = 0; c < MAX_CHARS; c++) node_char_ids[i * MAX_CHARS + c] = n.node_char_ids[c];
-      for (let o = 0; o < ONTOLOGY_LIST.length; o++) node_ont_mh[i * ONTOLOGY_LIST.length + o] = n.node_ont_mh[o];
-      for (let f = 0; f < 4; f++) node_vritti_flags[i * 4 + f] = n.node_vritti_flags[f];
-      node_linga_base[i] = BigInt(n.node_linga_base);
-      node_linga_used[i] = BigInt(n.node_linga_used);
-      node_vibhakti[i] = BigInt(n.node_vibhakti);
-      node_vacana[i] = BigInt(n.node_vacana);
-      kriya_mask[i] = n.is_kriya ? 1 : 0;
-    }
-    return {
-      N, node_pada_kind, node_dhatu_id, node_upasarga_ids, node_sanadi_id,
-      node_karmakatva_id, node_abhihita_id, node_krt_class_id, node_prat_id,
-      node_compound_tail_id, node_char_ids, node_ont_mh, node_vritti_flags,
-      node_linga_base, node_linga_used, node_vibhakti, node_vacana, kriya_mask,
-    };
-  };
-
-  const nt = packNodes();
+  const nt = packNodeArrayToTensorsV7(allPackNodes);
 
   // PASS 1: Head 1 + Head 2 Neural Scoring
   const P1 = Math.max(1, h1K.length);
@@ -1288,34 +1772,42 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
   }
 
   for (let i = 0; i < h1Meta.length; i++) {
-    const { kI, aI, rStr, legalRids } = h1Meta[i];
+    const { kI, aI, rStr, legalRids, isShadow, extAi } = h1Meta[i];
     const rid = EDGE_LABEL_TO_ID[rStr];
     const yogS = Number(h1Yog[i]);
     const lsm = legalRids.length > 1 ? logSoftmaxMasked(h1RoleL, i * 44, legalRids) : new Map([[rid, 0.0]]);
     let sc = yogS + 0.55 * (lsm.get(rid) ?? 0);
     if (upamanaSet.has(aI) && (rStr === 'KARTA' || rStr === 'PRAYOJAKA_KARTA')) sc -= 8.0;
+    // Panini 2.1.36 (caturTI tadarTArTabalihitasuKarakzitEH): V4 -arTa compound (DarmasaMsTApanArTAya) is TADARTHYA_PRAYOJANA on the Kriya!
+    if (nodes[aI].node_vibhakti === 4 && nodes[aI].stem_slp1.length >= 6 && nodes[aI].stem_slp1.endsWith('arTa') && rStr === 'TADARTHYA_PRAYOJANA') {
+      sc += 2.5;
+    }
     if (correlSplitOrig > 0 && (rStr === 'KARTA' || rStr === 'KRIYA_VISHESHANA' || rStr === 'ADHIKARANA_AUPASHLESHIKA')) {
       const sameClause = (canonToOrig[aI] < correlSplitOrig) === (canonToOrig[kI] < correlSplitOrig);
       sc += sameClause ? 1.6 : -1.6;
     }
     const prob = sigmoid(yogS);
     if (!optionsPerTok.has(aI)) optionsPerTok.set(aI, []);
-    optionsPerTok.get(aI).push({ kind: 'KRIYA', parent: kI, label: rStr, sc, prob, yogS });
+    optionsPerTok.get(aI).push({ kind: 'KRIYA', parent: kI, label: rStr, sc, prob, yogS, isShadow, extIdx: extAi });
   }
 
   for (let i = 0; i < h2Meta.length; i++) {
-    const { hI, mI, legalMrels, isNirdharana2341 } = h2Meta[i];
+    const { hI, mI, legalMrels, isShadow, extMi, agreeV6Vish, isNirdharana2341 } = h2Meta[i];
+    const mnUsed = allPackNodes[extMi];
     const attS = Number(h2Att[i]);
     const off = i * 12;
+    const allLegalForLsm = agreeV6Vish ? [0, ...legalMrels, ...agreeV6Vish] : [0, ...legalMrels];
+    const lsmAll = logSoftmaxMasked(h2RelL, off, allLegalForLsm);
+
     let bestMrid = legalMrels[0];
     for (const r of legalMrels) if (h2RelL[off + r] > h2RelL[off + bestMrid]) bestMrid = r;
-    const lsmAll = logSoftmaxMasked(h2RelL, off, [0, ...legalMrels]);
+
     // Panini 2.3.65 (kartfkarmaRoH kfti): for Sakarmaka TRIN_NVUL agent nouns (dAtf, apahartf, kartf),
     // a non-human/abstract/thing V6 dependent (sampadAm, sarvasampadAm, ApadAm) is KARMA_2_3_65!
     if (nodes[hI].krt_class_str === 'TRIN_NVUL' && nodes[hI].karmakatva_str !== 'AKARMAKA'
-        && nodes[mI].node_vibhakti === 6 && legalMrels.includes(MOD_REL_TO_ID.KARMA_2_3_65)) {
+        && mnUsed.node_vibhakti === 6 && legalMrels.includes(MOD_REL_TO_ID.KARMA_2_3_65)) {
       const k2365 = MOD_REL_TO_ID.KARMA_2_3_65;
-      const mIsPureHuman = nodes[mI].node_ont_mh[ONTOLOGY_TO_ID.O1_HUMAN_DEVA] > 0.5 && nodes[mI].node_ont_mh[ONTOLOGY_TO_ID.O13_ABSTRACT_VALUE_GOAL] < 0.5;
+      const mIsPureHuman = mnUsed.node_ont_mh[ONTOLOGY_TO_ID.O1_HUMAN_DEVA] > 0.5 && mnUsed.node_ont_mh[ONTOLOGY_TO_ID.O13_ABSTRACT_VALUE_GOAL] < 0.5;
       if (bestMrid !== k2365 && (!mIsPureHuman || h2RelL[off + k2365] >= h2RelL[off + bestMrid] - 1.5)) {
         bestMrid = k2365;
       }
@@ -1323,37 +1815,18 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
     // Panini 2.3.71 (kftyAnAM kartari vA): for KRITYA predicates (kartavyam, paWitavyaH) + human/pronoun V6 (mama, tava),
     // prefer KARTA_2_3_65!
     let paniniBoost = 0.0;
-    if (nodes[hI].krt_class_str === 'KRITYA_TAVYAT_ANIYAR_YAT' && nodes[mI].node_vibhakti === 6
+    if (nodes[hI].krt_class_str === 'KRITYA_TAVYAT_ANIYAR_YAT' && mnUsed.node_vibhakti === 6
         && legalMrels.includes(MOD_REL_TO_ID.KARTA_2_3_65)
-        && (nodes[mI].node_ont_mh[ONTOLOGY_TO_ID.O1_HUMAN_DEVA] > 0.5 || ['mama', 'tava', 'asmAkam', 'yuzmAkam'].includes(nodes[mI].surface_slp1))) {
+        && (mnUsed.node_ont_mh[ONTOLOGY_TO_ID.O1_HUMAN_DEVA] > 0.5 || ['mama', 'tava', 'asmAkam', 'yuzmAkam'].includes(mnUsed.surface_slp1))) {
       bestMrid = MOD_REL_TO_ID.KARTA_2_3_65;
       paniniBoost += 2.2;
     }
     // Panini 2.3.41 (yataSca nirDAraRam): V6/3 or V7/3 plural group -> superlative adjective head (vAgvidAM varam, kavInAM SrezWaH, narezu uttamaH)!
-    const isNirdharanaShashthi = nodes[mI].node_vibhakti === 6 && nodes[mI].node_vacana === 3 && isSuperlativeNode(nodes[hI]);
+    const isNirdharanaShashthi = mnUsed.node_vibhakti === 6 && mnUsed.node_vacana === 3 && isSuperlativeNode(nodes[hI]);
     if (isNirdharana2341 || isNirdharanaShashthi) {
       paniniBoost += 2.8;
-      // When both a concrete group noun (janAnAm, munInAm) and a Trilinga/Kvip qualifier (vAgvidAm) compete for the unique
-      // 2.3.41 Nirdharana slot on a superlative (varam), prefer the concrete group noun as the direct Nirdharana head!
-      if (isNirdharanaShashthi && !isQualifierV6Node(nodes[mI])) {
+      if (isNirdharanaShashthi && !isQualifierV6Node(mnUsed)) {
         paniniBoost += 0.9;
-      }
-    }
-    // Agreeing V6+V6 Visheshana (ISSUE-0002 / ISSUE-0004): e.g. suptasya siMhasya, vAgvidAm janAnAm!
-    // When an agreeing V6 qualifier (mI) pairs with a concrete V6 head noun (hI), prefer VISHESHANA_ATTRIBUTIVE over SHESHA_SHASHTHI!
-    const isAgreeingV6Pair = nodes[hI].node_vibhakti === 6 && nodes[mI].node_vibhakti === 6
-      && nodes[hI].node_vacana === nodes[mI].node_vacana
-      && nodes[hI].node_linga_used === nodes[mI].node_linga_used
-      && legalMrels.includes(MOD_REL_TO_ID.VISHESHANA_ATTRIBUTIVE);
-    if (isAgreeingV6Pair && !isSuperlativeNode(nodes[hI])) {
-      const mIsQual = isQualifierV6Node(nodes[mI]);
-      const hIsQual = isQualifierV6Node(nodes[hI]);
-      if (mIsQual && !hIsQual) {
-        bestMrid = MOD_REL_TO_ID.VISHESHANA_ATTRIBUTIVE;
-        paniniBoost += 3.2;
-      } else if (!mIsQual && hIsQual) {
-        // Concrete noun (janAnAm) must NOT be subordinate Visheshana of a qualifier (vAgvidAm)!
-        paniniBoost -= 3.5;
       }
     }
     if (upamanaSet.has(mI) && !upamanaSet.has(hI)) paniniBoost += 3.0;
@@ -1377,7 +1850,27 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
     }
     const prob = sigmoid(attS + paniniBoost * 0.5);
     if (!optionsPerTok.has(mI)) optionsPerTok.set(mI, []);
-    optionsPerTok.get(mI).push({ kind: 'MOD', parent: hI, label: outLabel, sc, prob, attS, subRelation, sutra });
+    optionsPerTok.get(mI).push({
+      kind: 'MOD', parent: hI, label: outLabel, sc, prob, attS, subRelation, sutra, isShadow, extIdx: extMi,
+    });
+
+    // v7.4 ISSUE-0002 & ISSUE-0004: Dual-option Agreeing V6+V6 Visheshana from the SAME Head 2 call!
+    if (agreeV6Vish && agreeV6Vish.length) {
+      let bestVrid = agreeV6Vish[0];
+      for (const r of agreeV6Vish) if (h2RelL[off + r] > h2RelL[off + bestVrid]) bestVrid = r;
+      let vBoost = 0.0;
+      if (!isSuperlativeNode(nodes[hI])) {
+        const mIsQual = isQualifierV6Node(mnUsed);
+        const hIsQual = isQualifierV6Node(nodes[hI]);
+        if (mIsQual && !hIsQual) vBoost += 0.6;
+        else if (!mIsQual && hIsQual) vBoost -= 3.5;
+      }
+      const scV = attS + 0.45 * ((lsmAll.get(bestVrid) ?? 0) - (lsmAll.get(0) ?? 0)) + vBoost;
+      const vLabel = MOD_REL_LABELS[bestVrid];
+      optionsPerTok.get(mI).push({
+        kind: 'MOD', parent: hI, label: vLabel, sc: scV, prob: sigmoid(attS + vBoost * 0.5), attS, isShadow, extIdx: extMi,
+      });
+    }
   }
 
   // Build transparent Yogyata explanations per assignable token!
@@ -1413,24 +1906,34 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
   // RAW MODE: pure Head 1/2 argmax
   if (mode === 'raw') {
     const chosen = new Map();
+    let rawSum = 0.0;
     for (const aI of assignable) {
       const opts = optionsPerTok.get(aI);
       if (opts && opts.length) {
         let best = opts[0];
         for (const o of opts) if (o.sc > best.sc) best = o;
         chosen.set(aI, best);
+        rawSum += best.sc;
+        if (best.isShadow && canonShadowIdx.has(aI)) {
+          const sh = canonShadowIdx.get(aI);
+          selIdx[canonToOrig[aI]] = sh.candIdx;
+          nodes[aI] = sh.node;
+        }
       }
     }
-    return formatV7Output(rec, canonToOrig, selIdx, nodes, liveKriyas, mainKriyas, primaryMain, fixedEdges, chosen, optionsPerTok, h1Meta.length, h2Meta.length, false, buildExplanations(chosen, false, null));
+    return {
+      output: formatV7Output(rec, canonToOrig, selIdx, nodes, liveKriyas, mainKriyas, primaryMain, fixedEdges, chosen, optionsPerTok, h1Meta.length, h2Meta.length, false, buildExplanations(chosen, false, null)),
+      score: rawSum,
+    };
   }
 
-  // STAGE 3/4: EXACT GLOBAL AKANKSHA BEAM SOLVER (v7.3 Star-on-Visheshya + Top-8 Pruning)
+  // STAGE 3/4: EXACT GLOBAL AKANKSHA BEAM SOLVER (v7.4 Star-on-Visheshya + Top-10 Pruning + Unified Hard Invariants)
   const prunedOpts = new Map();
   const activeAssign = [];
   for (const aI of assignable) {
     const opts = optionsPerTok.get(aI);
     if (opts && opts.length) {
-      prunedOpts.set(aI, opts.slice().sort((a, b) => b.sc - a.sc).slice(0, 8));
+      prunedOpts.set(aI, opts.slice().sort((a, b) => b.sc - a.sc).slice(0, 10));
       activeAssign.push(aI);
     }
   }
@@ -1443,15 +1946,16 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
   ]);
   const O1_ID_S = ONTOLOGY_TO_ID.O1_HUMAN_DEVA;
   const O2_ID_S = ONTOLOGY_TO_ID.O2_ANIMAL_PRANI;
-  const O3_ID_S = ONTOLOGY_TO_ID.O3_PLANT_NATURAL;
-  const O5_ID_S = ONTOLOGY_TO_ID.O5_TOOL_WEAPON_ARTIFACT;
-  const O6_ID_S = ONTOLOGY_TO_ID.O6_PLACE_SPACE;
   const O10_ID_S = ONTOLOGY_TO_ID.O10_QUALITY_GUNA;
 
-  const isSameCaseVish = (parentIdx, childIdx, lbl) => {
+  const effVibOf = (idx, opt) => {
+    if (opt && opt.isShadow && opt.extIdx !== undefined) return allPackNodes[opt.extIdx].node_vibhakti;
+    return nodes[idx].node_vibhakti;
+  };
+  const isSameCaseVish = (parentIdx, childIdx, lbl, childOpt = null, parentOpt = null) => {
     if (!SAME_CASE_VISH_RELS.has(lbl) || parentIdx < 0 || childIdx < 0) return false;
-    const pv = nodes[parentIdx].node_vibhakti;
-    const cv = nodes[childIdx].node_vibhakti;
+    const pv = effVibOf(parentIdx, parentOpt);
+    const cv = effVibOf(childIdx, childOpt);
     return pv > 0 && pv === cv;
   };
   const isPureSuperlativeAdj = (nd) => isSuperlativeAdjNode(nd) && nd.node_ont_mh[O1_ID_S] < 0.5;
@@ -1479,6 +1983,60 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
   // Detect Paninian coordination (ca / vA / aTavA) so coordinated arguments (e.g. hariM guruM ca Bajasva) are allowed!
   const hasCoordParticle = fixedEdges.some(fe => fe.label === 'COORDINATION_CA_VA');
 
+  const violatesHardInvariant = (asgn, aI, opt) => {
+    if (opt.kind === 'ROOT') return false;
+    if (createsCycle(asgn, aI, opt.parent)) return true;
+    if (opt.kind === 'KRIYA') {
+      const kn = nodes[opt.parent];
+      const curRoles = [];
+      for (const v of asgn.values()) if (v.kind === 'KRIYA' && v.parent === opt.parent) curRoles.push(v.label);
+      if ((opt.label === 'KARMA' || opt.label === 'PRADHANA_KARMA' || opt.label === 'GAUNA_KARMA')
+          && (kn.karmakatva_str === 'AKARMAKA' || kn.abhihita_str === 'BHAVA')) {
+        return true; // HARD INV-11: zero KARMA on AKARMAKA / BHAVE!
+      }
+      if (opt.label === 'KARMA') {
+        if (!hasCoordParticle && curRoles.some(r => r === 'KARMA' || r === 'PRADHANA_KARMA' || r === 'GAUNA_KARMA')) return true;
+      } else if (opt.label === 'PRADHANA_KARMA') {
+        if (curRoles.includes('PRADHANA_KARMA') || curRoles.includes('KARMA')) return true;
+      } else if (opt.label === 'GAUNA_KARMA') {
+        if (curRoles.includes('GAUNA_KARMA') || curRoles.includes('KARMA')) return true;
+      } else if (opt.label === 'PRAYOJYA_KARTA' && curRoles.includes('PRAYOJYA_KARTA')) {
+        return true;
+      } else if (opt.label === 'KARTA' || opt.label === 'PRAYOJAKA_KARTA') {
+        if (!hasCoordParticle && Array.from(asgn.values()).some(v => v.parent === opt.parent && (v.label === 'KARTA' || v.label === 'PRAYOJAKA_KARTA'))) {
+          return true; // HARD INV-02: unique KARTA unless coordinated!
+        }
+      } else if (opt.label === 'VIDHEYA_VISHESHANA') {
+        if (!hasCoordParticle && curRoles.includes('VIDHEYA_VISHESHANA')) return true;
+      }
+    } else if (opt.kind === 'MOD') {
+      if (opt.label === 'KARMA' && !hasCoordParticle && nodes[opt.parent].krt_class_str === 'TRIN_NVUL'
+          && Array.from(asgn.values()).some(v => v.kind === 'MOD' && v.parent === opt.parent && v.label === 'KARMA')) {
+        return true;
+      }
+      if (opt.label === 'KARTA' && !hasCoordParticle
+          && Array.from(asgn.values()).some(v => v.parent === opt.parent && (v.label === 'KARTA' || v.label === 'PRAYOJAKA_KARTA'))) {
+        return true;
+      }
+      if (opt.label === 'NIRDHARANA' && !hasCoordParticle
+          && Array.from(asgn.values()).some(v => v.kind === 'MOD' && v.parent === opt.parent && v.label === 'NIRDHARANA')) {
+        return true; // HARD Unique 2.3.41 NIRDHARANA per superlative head!
+      }
+      const pAsgn = asgn.get(opt.parent);
+      if (isSameCaseVish(opt.parent, aI, opt.label, opt, pAsgn)) {
+        if (pAsgn && pAsgn.kind === 'MOD' && isSameCaseVish(pAsgn.parent, opt.parent, pAsgn.label, pAsgn, asgn.get(pAsgn.parent))) {
+          return true;
+        }
+        for (const [cI, cOpt] of asgn.entries()) {
+          if (cOpt.kind === 'MOD' && cOpt.parent === aI && isSameCaseVish(aI, cI, cOpt.label, cOpt, opt)) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  };
+
   const BEAM_W = 48;
   let beam = [{ sc: 0.0, asgn: new Map() }];
   for (const aI of activeAssign) {
@@ -1494,83 +2052,36 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
           nextBeam.push({ sc: st.sc + opt.sc, asgn: na });
           continue;
         }
-        if (createsCycle(st.asgn, aI, opt.parent)) continue;
+        if (violatesHardInvariant(st.asgn, aI, opt)) continue;
         let pen = 0.0;
         if (opt.kind === 'KRIYA') {
           const curRoles = [];
           for (const v of st.asgn.values()) if (v.kind === 'KRIYA' && v.parent === opt.parent) curRoles.push(v.label);
-          if (opt.label === 'KARMA') {
-            if (curRoles.some(r => r === 'KARMA' || r === 'PRADHANA_KARMA' || r === 'GAUNA_KARMA')) {
-              if (!hasCoordParticle) continue;
-              pen -= 0.15; // Coordinated Karma allowed under ca/vA!
-            }
-          } else if (opt.label === 'PRADHANA_KARMA') {
-            if (curRoles.includes('PRADHANA_KARMA') || curRoles.includes('KARMA')) continue;
-          } else if (opt.label === 'GAUNA_KARMA') {
-            if (curRoles.includes('GAUNA_KARMA') || curRoles.includes('KARMA')) continue;
-          } else if (opt.label === 'PRAYOJYA_KARTA' && curRoles.includes('PRAYOJYA_KARTA')) {
-            continue;
-          } else if (opt.label === 'KARTA' || opt.label === 'PRAYOJAKA_KARTA') {
-            if (Array.from(st.asgn.values()).some(v => v.parent === opt.parent && (v.label === 'KARTA' || v.label === 'PRAYOJAKA_KARTA'))) {
-              if (!hasCoordParticle) continue;
-              pen -= 0.15;
-            }
-          } else if (opt.label === 'VIDHEYA_VISHESHANA') {
-            if (!hasCoordParticle && curRoles.includes('VIDHEYA_VISHESHANA')) continue;
-          } else if (curRoles.includes(opt.label) && ['KARANA', 'SAMPRADANA', 'APADANA', 'ADHIKARANA_AUPASHLESHIKA'].includes(opt.label)) {
+          if (hasCoordParticle && (
+            (opt.label === 'KARMA' && curRoles.some(r => r === 'KARMA' || r === 'PRADHANA_KARMA' || r === 'GAUNA_KARMA'))
+            || ((opt.label === 'KARTA' || opt.label === 'PRAYOJAKA_KARTA') && Array.from(st.asgn.values()).some(v => v.parent === opt.parent && (v.label === 'KARTA' || v.label === 'PRAYOJAKA_KARTA')))
+          )) {
+            pen -= 0.15;
+          } else if (!hasCoordParticle && curRoles.includes(opt.label) && ['KARANA', 'SAMPRADANA', 'APADANA', 'ADHIKARANA_AUPASHLESHIKA'].includes(opt.label)) {
             pen -= 1.2;
           }
-        } else if (opt.kind === 'MOD' && opt.label === 'KARMA') {
-          // v7.1 Upgrade 4 Fix 5: Panini 2.3.65 unique KARMA per TRIN_NVUL head!
-          if (!hasCoordParticle && nodes[opt.parent].krt_class_str === 'TRIN_NVUL'
-              && Array.from(st.asgn.values()).some(v => v.kind === 'MOD' && v.parent === opt.parent && v.label === 'KARMA')) {
-            continue;
-          }
-        } else if (opt.kind === 'MOD' && opt.label === 'KARTA') {
-          // v7.1 Panini 2.3.71: at most 1 KARTA per KRITYA/Kridanta head across V6 MOD & V3 KRIYA edges!
-          if (!hasCoordParticle && Array.from(st.asgn.values()).some(v => v.parent === opt.parent && (v.label === 'KARTA' || v.label === 'PRAYOJAKA_KARTA'))) {
-            continue;
-          }
-        } else if (opt.kind === 'MOD' && opt.label === 'NIRDHARANA') {
-          // v7.3+ ISSUE-0004 Panini 2.3.41: at most ONE uncoordinated Nirdharana comparison-set (samudaya) per superlative head!
-          // Prevents varam from attaching BOTH janAnAm AND vAgvidAm directly; forces vAgvidAm -> janAnAm (VISHESHANA)!
-          if (!hasCoordParticle && Array.from(st.asgn.values()).some(v => v.kind === 'MOD' && v.parent === opt.parent && v.label === 'NIRDHARANA')) {
-            continue;
-          }
-        }
-        // v7.3 ISSUE-0001 L2 Star-on-Visheshya Anti-Chaining Invariant:
-        // Forbid 2-hop same-vibhakti Visheshana chains V -> H -> M in EITHER beam assignment order!
-        // Cross-vibhakti modifiers (e.g. 2.3.41 vAgvidAm V6 -> varam V2) are strictly untouched!
-        if (opt.kind === 'MOD' && isSameCaseVish(opt.parent, aI, opt.label)) {
-          const pAsgn = st.asgn.get(opt.parent);
-          if (pAsgn && pAsgn.kind === 'MOD' && isSameCaseVish(pAsgn.parent, opt.parent, pAsgn.label)) {
-            continue;
-          }
-          let aIHasSameCaseChild = false;
-          for (const [cI, cOpt] of st.asgn.entries()) {
-            if (cOpt.kind === 'MOD' && cOpt.parent === aI && isSameCaseVish(aI, cI, cOpt.label)) {
-              aIHasSameCaseChild = true;
-              break;
-            }
-          }
-          if (aIHasSameCaseChild) continue;
         }
         const na = new Map(st.asgn); na.set(aI, opt);
         nextBeam.push({ sc: st.sc + opt.sc + pen, asgn: na });
       }
     }
     if (!nextBeam.length) {
+      // v7.4 ISSUE-0003 Sec 3.4: Duplicate-Slot Fallback Guard — enforce ALL hard Paninian invariants!
       for (const st of beam) {
-        const fb = prunedOpts.get(aI).find(o => {
-          if (createsCycle(st.asgn, aI, o.parent)) return false;
-          if (!hasCoordParticle && (o.label === 'KARTA' || o.label === 'PRAYOJAKA_KARTA')
-              && Array.from(st.asgn.values()).some(v => v.parent === o.parent && (v.label === 'KARTA' || v.label === 'PRAYOJAKA_KARTA'))) {
-            return false;
-          }
-          return true;
-        }) || { kind: 'ROOT', parent: -1, label: 'ROOT', sc: 0, prob: 1.0 };
-        const na = new Map(st.asgn); na.set(aI, fb);
-        nextBeam.push({ sc: st.sc + fb.sc - 4.0, asgn: na });
+        const fb = prunedOpts.get(aI).find(o => !violatesHardInvariant(st.asgn, aI, o));
+        const na = new Map(st.asgn);
+        if (fb) {
+          na.set(aI, fb);
+          nextBeam.push({ sc: st.sc + fb.sc - 4.0, asgn: na });
+        } else {
+          na.set(aI, { kind: 'ROOT', parent: -1, label: 'ROOT', sc: -4.0, prob: 1.0 });
+          nextBeam.push({ sc: st.sc - 4.0, asgn: na });
+        }
       }
     }
     nextBeam.sort((a, b) => b.sc - a.sc);
@@ -1583,8 +2094,9 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
     let akBonus = 0.0;
     for (const kI of liveKriyas) {
       const kn = nodes[kI];
-      const kRoles = new Set();
-      for (const v of st.asgn.values()) if (v.kind === 'KRIYA' && v.parent === kI) kRoles.add(v.label);
+      const kRoleList = [];
+      for (const v of st.asgn.values()) if (v.kind === 'KRIYA' && v.parent === kI) kRoleList.push(v.label);
+      const kRoles = new Set(kRoleList);
       // Primary Karma satisfaction (+2.2 for main/ktvA/tumun; +1.0 for optional SHATRI so it never starves main verb!)
       if (kn.karmakatva_str === 'SAKARMAKA' && (kRoles.has('KARMA') || kRoles.has('PRADHANA_KARMA'))) {
         akBonus += nonV7ShatriSet.has(kI) ? 1.0 : 2.2;
@@ -1595,13 +2107,52 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
         else if (kRoles.has('KARMA')) akBonus += nonV7ShatriSet.has(kI) ? 1.0 : 2.2;
         else if (kRoles.has('PRADHANA_KARMA') || kRoles.has('GAUNA_KARMA')) akBonus -= 2.0;
       }
-      if (kn.abhihita_str === 'KARMA' && kRoles.has('KARTA')) akBonus += 2.2;
-      // Paninian Akanksha: an active finite 3rd-person verb (as/BU/etc.) cannot take an orphaned VIDHEYA_VISHESHANA with NO KARTA!
-      if (kn.is_tinanta && kn.abhihita_str === 'KARTA' && kn.purusha === 1) {
+      if ((kn.abhihita_str === 'KARMA' || kn.abhihita_str === 'BHAVA') && kRoles.has('KARTA')) akBonus += 2.2;
+      if (satiSet.has(kI) && (kRoles.has('KARTA') || kRoles.has('KARMA'))) akBonus += 2.8;
+
+      // v7.4 ISSUE-0003 Sec 3.2: Copula as/BU KARTA + VIDHEYA_VISHESHANA completeness (+6.5 non-locative, +2.4 locative)
+      const isActiveCop = kn.abhihita_str === 'KARTA' && kn.purusha === 1
+        && (kn.dhatu_str === 'DHATU:02.0060' || kn.dhatu_str === 'DHATU:01.0001' || kn.root_slp1 === 'as' || kn.root_slp1 === 'BU');
+      if (isActiveCop) {
+        const hasLocPred = Array.from(kRoles).some(r => r.startsWith('ADHIKARANA_'));
+        const hasK = kRoles.has('KARTA') || kRoles.has('PRAYOJAKA_KARTA');
+        if (hasK) akBonus += 2.2;
+        if (kRoles.has('VIDHEYA_VISHESHANA') && !hasK) akBonus -= 25.0;
+        else if (kRoles.has('VIDHEYA_VISHESHANA') && hasK) {
+          akBonus += hasLocPred ? 2.4 : 6.5;
+          // Paninian Uddeshya-Vidheya-Bhava: concrete non-adjective entity is Uddeshya (KARTA),
+          // while quality/Trilinga/superlative qualifier is Vidheya (VIDHEYA_VISHESHANA)!
+          let kartaAi = -1, vidAi = -1;
+          for (const [aI, v] of st.asgn.entries()) {
+            if (v.kind === 'KRIYA' && v.parent === kI) {
+              if (v.label === 'KARTA' || v.label === 'PRAYOJAKA_KARTA') kartaAi = aI;
+              else if (v.label === 'VIDHEYA_VISHESHANA') vidAi = aI;
+            }
+          }
+          if (kartaAi >= 0 && vidAi >= 0) {
+            const kNd = nodes[kartaAi], vNd = nodes[vidAi];
+            const isQualLike = (nd) =>
+              isSuperlativeAdjNode(nd)
+              || TRILINGA_ADJ_STEMS.has(nd.stem_slp1)
+              || isPossessiveTaddhitaAdjNode(nd)
+              || isUpapadaQualifierNode(nd)
+              || (nd.node_ont_mh[ONTOLOGY_TO_ID.O10_QUALITY_GUNA] > 0.5);
+            const kIsQual = isQualLike(kNd);
+            const vIsQual = isQualLike(vNd);
+            if (!kIsQual && vIsQual) akBonus += 2.0;
+            else if (kIsQual && !vIsQual) akBonus -= 5.0;
+          }
+        }
+      } else if (kn.is_tinanta && kn.abhihita_str === 'KARTA' && kn.purusha === 1) {
         if (kRoles.has('KARTA') || kRoles.has('PRAYOJAKA_KARTA')) akBonus += 2.2;
         else if (kRoles.has('VIDHEYA_VISHESHANA')) akBonus -= 25.0;
       }
-      if (satiSet.has(kI) && (kRoles.has('KARTA') || kRoles.has('KARMA'))) akBonus += 2.8;
+
+      // v7.4 ISSUE-0003 Sec 3.3: Symmetric coordination (ca / vA) parallel Karaka bonus!
+      if (hasCoordParticle) {
+        if (kRoleList.filter(r => r === 'KARTA' || r === 'PRAYOJAKA_KARTA').length >= 2) akBonus += 2.8;
+        if (kRoleList.filter(r => r === 'KARMA').length >= 2) akBonus += 2.2;
+      }
     }
     // Panini 2.3.65 & 2.3.71 Akanksha: TRIN_NVUL unique V6 KARMA (+1.8) & KRITYA optional V6 KARTA (+1.5)
     for (let i = 0; i < T; i++) {
@@ -1611,19 +2162,75 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
         for (const v of st.asgn.values()) if (v.kind === 'MOD' && v.parent === i && v.label === 'KARTA') { akBonus += 1.5; break; }
       }
     }
-    // v7.3 ISSUE-0001 L2 Visheshya Priority & Star-on-Visheshya Guard:
+
+    // Track 2.3.41 NIRDHARANA targets per superlative & Star-on-Visheshya / coordination guards
+    const nirdChildren = new Map();
     for (const [aI, opt] of st.asgn.entries()) {
-      if (opt.kind === 'MOD' && isSameCaseVish(opt.parent, aI, opt.label)) {
+      if (opt.kind === 'MOD' && opt.label === 'NIRDHARANA') {
+        if (!nirdChildren.has(opt.parent)) nirdChildren.set(opt.parent, []);
+        nirdChildren.get(opt.parent).push(aI);
+      }
+      const hOpt = st.asgn.get(opt.parent);
+      if (opt.kind === 'MOD' && isSameCaseVish(opt.parent, aI, opt.label, opt, hOpt)) {
         const hI = opt.parent;
-        if (isPureSuperlativeAdj(nodes[hI]) && isConcreteVisheshyaNoun(nodes[aI])) {
+        const aNode = (opt.isShadow && opt.extIdx !== undefined) ? allPackNodes[opt.extIdx] : nodes[aI];
+        const hNode = (hOpt && hOpt.isShadow && hOpt.extIdx !== undefined) ? allPackNodes[hOpt.extIdx] : nodes[hI];
+        if (isPureSuperlativeAdj(hNode) && isConcreteVisheshyaNoun(aNode)) {
           akBonus -= 6.0;
         }
-        const hOpt = st.asgn.get(hI);
-        if (hOpt && hOpt.kind === 'MOD' && isSameCaseVish(hOpt.parent, hI, hOpt.label)) {
+        if (hOpt && hOpt.kind === 'MOD' && isSameCaseVish(hOpt.parent, hI, hOpt.label, hOpt, st.asgn.get(hOpt.parent))) {
           akBonus -= 15.0;
+        }
+        // v7.4 ISSUE-0004: Concrete V6 group noun -> Qualifier V6 (NEVER Qualifier -> Concrete group!)
+        if (hNode.node_vibhakti === 6 && aNode.node_vibhakti === 6 && isQualifierV6Node(hNode) && isConcreteGroupV6Node(aNode)) {
+          akBonus -= 6.0;
+        }
+        // v7.4 ISSUE-0003 Sec 3.3: Under ca/vA coordination, discourage concrete O1 -> O1 Visheshana
+        if (hasCoordParticle && hNode.node_ont_mh[O1_ID_S] > 0.5 && aNode.node_ont_mh[O1_ID_S] > 0.5) {
+          akBonus -= 3.5;
         }
       }
     }
+
+    // v7.4 ISSUE-0004: 2.3.41 Ontological Category Consistency (samAnajAtIya) + Concrete-Group-Noun Priority
+    for (const [supI, cList] of nirdChildren.entries()) {
+      const supOpt = st.asgn.get(supI);
+      if (supOpt && supOpt.kind === 'MOD' && isSameCaseVish(supOpt.parent, supI, supOpt.label, supOpt, st.asgn.get(supOpt.parent))) {
+        const supHead = supOpt.parent;
+        const shAnim = nodes[supHead].node_ont_mh[O1_ID_S] > 0.5 || nodes[supHead].node_ont_mh[O2_ID_S] > 0.5;
+        for (const cI of cList) {
+          const cOpt = st.asgn.get(cI);
+          const cNode = (cOpt && cOpt.isShadow && cOpt.extIdx !== undefined) ? allPackNodes[cOpt.extIdx] : nodes[cI];
+          const cgAnim = cNode.node_ont_mh[O1_ID_S] > 0.5 || cNode.node_ont_mh[O2_ID_S] > 0.5;
+          if (cgAnim && !shAnim) akBonus -= 6.0;
+        }
+      }
+      for (const cI of cList) {
+        const cOpt = st.asgn.get(cI);
+        const cnC = (cOpt && cOpt.isShadow && cOpt.extIdx !== undefined) ? allPackNodes[cOpt.extIdx] : nodes[cI];
+        if (isConcreteGroupV6Node(cnC)) {
+          let hasQualMod = false;
+          for (const [qI, optQ] of st.asgn.entries()) {
+            const qNode = (optQ.isShadow && optQ.extIdx !== undefined) ? allPackNodes[optQ.extIdx] : nodes[qI];
+            if (optQ.kind === 'MOD' && optQ.parent === cI && SAME_CASE_VISH_RELS.has(optQ.label) && isQualifierV6Node(qNode)) {
+              hasQualMod = true;
+              break;
+            }
+          }
+          if (hasQualMod) akBonus += 3.5;
+        } else if (isQualifierV6Node(cnC)) {
+          const hasOtherConcreteV63 = assignable.some(otherI => {
+            if (otherI === cI) return false;
+            const oOpt = st.asgn.get(otherI);
+            const oNode = (oOpt && oOpt.isShadow && oOpt.extIdx !== undefined) ? allPackNodes[oOpt.extIdx] : nodes[otherI];
+            return oNode.node_vibhakti === 6 && oNode.node_vacana === cnC.node_vacana
+              && oNode.node_linga_used === cnC.node_linga_used && isConcreteGroupV6Node(oNode);
+          });
+          if (hasOtherConcreteV63) akBonus -= 4.5;
+        }
+      }
+    }
+
     scoredCands.push({ sc: st.sc + akBonus, asgn: st.asgn });
   }
   scoredCands.sort((a, b) => b.sc - a.sc);
@@ -1644,6 +2251,7 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
   }
 
   let usedH3 = false;
+  let bestTotSc = topK[0]?.sc ?? 0.0;
   let bestAsgn = topK[0]?.asgn || new Map();
   const kriyasWithLegalKarma = new Set(
     h1Meta.filter(m => m.rStr === 'KARMA' || m.rStr === 'PRADHANA_KARMA' || m.rStr === 'GAUNA_KARMA').map(m => m.kI)
@@ -1662,7 +2270,8 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
         const slots = [];
         for (const [aI, v] of cand.asgn.entries()) {
           if (v.kind === 'KRIYA' && v.parent === kI) {
-            slots.push([aI, EDGE_LABEL_TO_ID[v.label] ?? 0]);
+            const argIdx = (v.isShadow && v.extIdx !== undefined) ? v.extIdx : aI;
+            slots.push([argIdx, EDGE_LABEL_TO_ID[v.label] ?? 0]);
           }
         }
         slots.sort((x, y) => (x[1] !== y[1] ? x[1] - y[1] : x[0] - y[0]));
@@ -1707,7 +2316,7 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
       let bestTot = -Infinity;
       for (let ci = 0; ci < C; ci++) {
         const tot = topK[ci].sc + lambdaH3 * (Number(h3Coh[ci]) - meanH3);
-        if (tot > bestTot) { bestTot = tot; bestAsgn = topK[ci].asgn; }
+        if (tot > bestTot) { bestTot = tot; bestTotSc = tot; bestAsgn = topK[ci].asgn; }
       }
     }
   }
@@ -1716,7 +2325,7 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
   bestAsgn = new Map(bestAsgn);
   for (const kI of liveKriyas) {
     const kn = nodes[kI];
-    if (kn.abhihita_str === 'KARTA' && kn.purusha === 1 && (kn.dhatu_str === 'DHATU:02.0060' || kn.dhatu_str === 'DHATU:01.0001')) {
+    if (kn.abhihita_str === 'KARTA' && kn.purusha === 1 && (kn.dhatu_str === 'DHATU:02.0060' || kn.dhatu_str === 'DHATU:01.0001' || kn.root_slp1 === 'as' || kn.root_slp1 === 'BU')) {
       const vidArgs = [];
       let hasKartaK = false;
       for (const [aI, v] of bestAsgn.entries()) {
@@ -1738,7 +2347,16 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
     }
   }
 
-  // Final v7.3 ISSUE-0001 Star-on-Visheshya Post-Pass Guarantee:
+  // v7.4 ISSUE-0002: Commit winning Shadow V5/V6 candidate reading back into selIdx & nodes!
+  for (const [aI, opt] of bestAsgn.entries()) {
+    if (opt && opt.isShadow && canonShadowIdx.has(aI)) {
+      const sh = canonShadowIdx.get(aI);
+      selIdx[canonToOrig[aI]] = sh.candIdx;
+      nodes[aI] = sh.node;
+    }
+  }
+
+  // Final v7.3/v7.4 ISSUE-0001 Star-on-Visheshya Post-Pass Guarantee:
   // Flatten any fallback-leaked same-vibhakti Visheshana chain V -> H -> M into flat star V -> H, V -> M.
   // Strictly preserves cross-vibhakti edges (e.g. 2.3.41 vAgvidAm V6 -> varam V2)!
   for (const aI of Array.from(bestAsgn.keys()).sort((a, b) => a - b)) {
@@ -1763,7 +2381,10 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
     }
   }
 
-  return formatV7Output(rec, canonToOrig, selIdx, nodes, liveKriyas, mainKriyas, primaryMain, fixedEdges, bestAsgn, optionsPerTok, h1Meta.length, h2Meta.length, usedH3, buildExplanations(bestAsgn, usedH3, null));
+  return {
+    output: formatV7Output(rec, canonToOrig, selIdx, nodes, liveKriyas, mainKriyas, primaryMain, fixedEdges, bestAsgn, optionsPerTok, h1Meta.length, h2Meta.length, usedH3, buildExplanations(bestAsgn, usedH3, null)),
+    score: bestTotSc,
+  };
 }
 
 /**
@@ -1858,7 +2479,15 @@ function resolveSharedAkankshaSlots(nodes, liveKriyas, mainKriyas, primaryMain, 
     // (1) samAnakartfka Shared KARTA (3.4.21 ktvA/lyap, 3.3.158 tumun, coordinated finite verbs)
     if (!hasKarta && mainKartaC !== undefined) {
       const isSubShare = kn.krt_class_str === 'KTVA_LYAP' || kn.krt_class_str === 'TUMUN';
-      const isCoordTin = hasCoord && kn.is_tinanta && kn.abhihita_str === 'KARTA';
+      let isCoordTin = hasCoord && kn.is_tinanta && kn.abhihita_str === 'KARTA';
+      if (isCoordTin) {
+        const akNode = nodes[mainKartaC];
+        if (!akNode || akNode.node_vibhakti !== 1) isCoordTin = false;
+        else if (kn.purusha === 3 && akNode.stem_slp1 !== 'asmad') isCoordTin = false;
+        else if (kn.purusha === 2 && akNode.stem_slp1 !== 'yuzmad') isCoordTin = false;
+        else if (kn.purusha === 1 && (akNode.stem_slp1 === 'asmad' || akNode.stem_slp1 === 'yuzmad')) isCoordTin = false;
+        else if (kn.node_vacana > 0 && akNode.node_vacana > 0 && kn.node_vacana !== akNode.node_vacana) isCoordTin = false;
+      }
       if (isSubShare || isCoordTin) {
         pushShared(
           kC, mainKartaC, 'KARTA', 0.99, undefined,
@@ -2063,7 +2692,7 @@ export const PaniniGraphV7Client = {
       ort.env.wasm.numThreads = 1;
       this.ort = ort;
 
-      onStatus('Fetching v7.3 vocabs, Amarakosha 28k & Dhatu metadata…');
+      onStatus('Fetching v7.4 vocabs, Amarakosha 28k (362/362 audited) & Dhatu metadata…');
       const [dBytes, pBytes, amBytes, dmBytes] = await Promise.all([
         fetchCachedBytes(`${V7_HF_BASE}/dhatu_vocab.json`),
         fetchCachedBytes(`${V7_HF_BASE}/prat_vocab.json`),
@@ -2076,12 +2705,12 @@ export const PaniniGraphV7Client = {
       this.amarakoshaMap = JSON.parse(td.decode(amBytes));
       this.dhatuMeta = JSON.parse(td.decode(dmBytes));
 
-      onStatus('Fetching PaniniGraph v7.3 Yogyata ONNX (32.6 MB)…');
+      onStatus('Fetching PaniniGraph v7.4 Yogyata ONNX (34.4 MB)…');
       const int8Url = `${V7_HF_BASE}/paninigraph_v7_yogyata_int8.onnx`;
       const webUrl = `${V7_HF_BASE}/paninigraph_v7_yogyata_web_int8.onnx`;
       let bytes = await fetchCachedBytes(int8Url, (pct, fromCache, loaded, total) => {
-        if (fromCache) onStatus('Loading PaniniGraph v7.3 from local cache…');
-        else if (total) onStatus(`Downloading PaniniGraph v7.3… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
+        if (fromCache) onStatus('Loading PaniniGraph v7.4 from local cache…');
+        else if (total) onStatus(`Downloading PaniniGraph v7.4… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
       });
       try {
         this.session = await ort.InferenceSession.create(bytes, {
@@ -2090,10 +2719,10 @@ export const PaniniGraphV7Client = {
         });
         this.activeVariant = 'int8';
       } catch (_) {
-        onStatus('Switching to WASM-safe PaniniGraph v7.3 Web-INT8 (44.9 MB)…');
+        onStatus('Switching to WASM-safe PaniniGraph v7.4 Web-INT8 (44.9 MB)…');
         bytes = await fetchCachedBytes(webUrl, (pct, fromCache, loaded, total) => {
-          if (fromCache) onStatus('Loading v7.3 Web-INT8 from local cache…');
-          else if (total) onStatus(`Downloading v7.3 Web-INT8… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
+          if (fromCache) onStatus('Loading v7.4 Web-INT8 from local cache…');
+          else if (total) onStatus(`Downloading v7.4 Web-INT8… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
         });
         this.session = await ort.InferenceSession.create(bytes, {
           executionProviders: ['wasm'],
@@ -2103,7 +2732,7 @@ export const PaniniGraphV7Client = {
       }
       this.ready = true;
       this.cachedLocally = true;
-      onStatus(`✓ PaniniGraph v7.3 Ready (${this.activeVariant === 'web_int8' ? 'Web-INT8 44.9 MB' : 'INT8 32.6 MB'} • 0% Order Drop)`);
+      onStatus(`✓ PaniniGraph v7.4 Ready (${this.activeVariant === 'web_int8' ? 'Web-INT8 44.9 MB' : 'INT8 34.4 MB'} • 0% Order Drop)`);
       return true;
     } catch (err) {
       this.lastError = err?.message || String(err);
@@ -2114,7 +2743,7 @@ export const PaniniGraphV7Client = {
   },
 
   async runOnGraph(graph, PaniniEngine) {
-    if (!this.ready || !this.session) throw new Error('PaniniGraph v7.3 not loaded yet');
+    if (!this.ready || !this.session) throw new Error('PaniniGraph v7.4 not loaded yet');
     const ort = this.ort;
     const rec = buildVakyaRecordFromGraph(graph, PaniniEngine);
     const t0 = performance.now();
@@ -2231,7 +2860,12 @@ export function applyV7PredictionToGraph(graph, v7Result, recompileFn) {
       continue;
     }
 
-    const rel = AI_LABEL_TO_VAKYA_REL[aiE.label] || 'visheshana';
+    let rel = AI_LABEL_TO_VAKYA_REL[aiE.label] || 'visheshana';
+    let subRel = aiE.subRelation || undefined;
+    if (rel === 'samanadhikarana' && srcNode.role !== 'kriya') {
+      rel = 'visheshana';
+      subRel = subRel || 'samana_adhikarana';
+    }
     const isSubKriya = srcNode.role === 'kriya' && ['sub_ktva', 'sub_lyap', 'sub_tumun'].includes(srcNode.manifestMode);
     const isAbh = !isSubKriya && (
       (rel === 'karta' && srcNode.role === 'kriya' && !['tin_karmani', 'tin_bhave', 'krt_kta', 'krt_tavyat', 'krt_aniyar', 'sati_kta_karma'].includes(srcNode.manifestMode))
@@ -2243,14 +2877,14 @@ export function applyV7PredictionToGraph(graph, v7Result, recompileFn) {
       relation: rel,
       isAbhihita: isAbh,
       isSecondaryDag: Boolean(aiE.isSecondaryDag),
-      subRelation: aiE.subRelation || undefined,
+      subRelation: subRel,
       sutra: aiE.sutra || undefined,
       aiVerified: true,
       aiConfidence: aiE.rel_prob,
       v7Score: aiE.v7_score,
       reason: aiE.isSecondaryDag
         ? (aiE.sharedReason || `Shared Akanksha (${aiE.label})`)
-        : `PaniniGraph v7.3 (${aiE.label}${aiE.sutra ? ` ${aiE.sutra}` : ''}${aiE.v7_score !== undefined ? `, yogyata=${aiE.v7_score}` : ''})`,
+        : `PaniniGraph v7.4 (${aiE.label}${aiE.sutra ? ` ${aiE.sutra}` : ''}${aiE.v7_score !== undefined ? `, yogyata=${aiE.v7_score}` : ''})`,
     });
     if (!aiE.isSecondaryDag) handledDsts.add(dId);
     const oldExact = graph.edges.find(e => e.targetId === dId && e.sourceId === sId && e.relation === rel);
@@ -2260,16 +2894,44 @@ export function applyV7PredictionToGraph(graph, v7Result, recompileFn) {
     }
   }
 
-  // Update selected subanta candidates from v7's Paninian disambiguator (without breaking morphology!)
+  // Sync v7.4 Paninian morph & Shadow V5/V6 candidate selection onto entity nodes (preserving recompilation!)
   const oldEdges = graph.edges;
   graph.edges = newEdges;
+  const savedCandIdx = new Map();
+  for (const sc of (v7Result.selected_candidates || [])) {
+    const nd = sc?.node_id ? nodeById.get(sc.node_id) : null;
+    const newCi = sc?.cand?._vakyaCandIdx;
+    if (nd && nd.role === 'entity' && !nd.userOverriddenMorph && typeof newCi === 'number' && newCi >= 0 && nd.candidates?.[newCi]) {
+      if (nd.selectedCandidateIdx !== newCi) {
+        savedCandIdx.set(nd, nd.selectedCandidateIdx);
+        nd.selectedCandidateIdx = newCi;
+      }
+    }
+  }
   if (typeof recompileFn === 'function') {
     try {
-      const rc = recompileFn(graph);
+      let rc = recompileFn(graph);
+      if (savedCandIdx.size) {
+        const newMatched = rc?.validation?.matched ?? 0;
+        for (const [nd, oldCi] of savedCandIdx.entries()) nd.selectedCandidateIdx = oldCi;
+        const rcOld = recompileFn(graph);
+        const oldMatched = rcOld?.validation?.matched ?? 0;
+        if (newMatched >= oldMatched) {
+          for (const sc of (v7Result.selected_candidates || [])) {
+            const nd = sc?.node_id ? nodeById.get(sc.node_id) : null;
+            const newCi = sc?.cand?._vakyaCandIdx;
+            if (nd && savedCandIdx.has(nd) && typeof newCi === 'number') nd.selectedCandidateIdx = newCi;
+          }
+          rc = recompileFn(graph);
+        } else {
+          rc = rcOld;
+        }
+      }
       // Sanity check: never drop all edges
       if (!newEdges.length && oldEdges.length) graph.edges = oldEdges;
       return { applied, guarded: 0, log: changes, changes, recompile: rc };
     } catch (_) {
+      for (const [nd, oldCi] of savedCandIdx.entries()) nd.selectedCandidateIdx = oldCi;
       graph.edges = oldEdges;
       return { applied: 0, guarded: 1, log: ['Reverted on recompile error'], changes: ['Reverted on recompile error'] };
     }

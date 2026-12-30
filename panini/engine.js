@@ -1688,10 +1688,13 @@ class PaniniEngineImpl {
           for (const al of YAK_STEM_ALIASES[rawStem]) stemSlps.push(al);
         }
         const addS = (s) => { if (s && !stemSlps.includes(s)) stemSlps.push(s); };
-        // Reverse guṇa / vṛddhi / अय् / आय् / अव् stems for both Kartari (trAy→trE, jay→ji, Bav→BU) & Nic!
+        // Reverse guṇa / vṛddhi / अय् / आय् / अव् / अर् stems for both Kartari (trAy→trE, jay→ji, Bav→BU, varz→vfz, roc→ruc) & Nic!
         if (rawStem.endsWith('ay')) { addS(rawStem.slice(0, -2) + 'i'); addS(rawStem.slice(0, -2) + 'I'); }
         if (rawStem.endsWith('Ay')) { addS(rawStem.slice(0, -2) + 'E'); addS(rawStem.slice(0, -2) + 'A'); addS(rawStem.slice(0, -2) + 'i'); }
         if (rawStem.endsWith('av')) { addS(rawStem.slice(0, -2) + 'u'); addS(rawStem.slice(0, -2) + 'U'); }
+        if (rawStem.includes('ar')) { addS(rawStem.replace('ar', 'f')); addS(rawStem.replace('ar', 'F')); }
+        if (rawStem.includes('o')) addS(rawStem.replace('o', 'u'));
+        if (rawStem.includes('e')) addS(rawStem.replace('e', 'i'));
         if (isNic) {
           // Reverse णिच् vṛddhi / guṇa / पुक् / युक् (७.२.११५–११६, ७.३.३६–३७): pAc→pac, kAr→kf, pAy→pA, BAv→BU, SrAv→Sru, boD→buD, darS→dfS, sTAp→sTA
           if (rawStem.includes('A')) addS(rawStem.replace('A', 'a'));
