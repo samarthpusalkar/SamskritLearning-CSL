@@ -20,7 +20,7 @@ import {
   AI_LABEL_TO_VAKYA_REL,
   buildVakyaRecordFromGraph,
   applyAIPredictionToGraph,
-} from './paninigraph_client.js?v=20261229v71';
+} from './paninigraph_client.js?v=20261230a';
 
 export const V7_MODEL_VERSION = 'v7.1';
 const V7_CACHE_NAME = 'paninigraph-v7-1';
@@ -90,6 +90,8 @@ const TRILINGA_ADJ_STEMS = new Set([
   'pItAmbara', 'caturBuja', 'nIlakaRWa', 'mahAbAhu', 'daSAnana', 'jitendriya',
   'kftakftya', 'prAptakAla', 'DarmAtman', 'mahAtman', 'lokABirAma', 'parama', 'kARa', 'KaYja',
   'SrezWa', 'varizWa', 'pramuKa', 'aDama', 'baDira', 'anDa', 'pavitra', 'pavitratama', 'unnatatama',
+  'tapasvin', 'tejasvin', 'manasvin', 'yaSasvin', 'jYAnin', 'balin', 'guRin',
+  'SrImat', 'budDimat', 'balavat', 'Danavat', 'Bagavat', 'vidvas',
 ]);
 
 // Audited v7.0 Amarakosha ontology overlay (24 verified mismatches/omissions reported in v7_1_upgrade_prompt.txt)
@@ -170,7 +172,7 @@ const UPAPADA_GOV_SPECS = {
   purataH: { vibs: new Set([6]), rel: 'UPAPADA_VIBHAKTI' },
 };
 
-const V1_M_PRONOUNS = new Set(['aham', 'ahaM', 'tvam', 'tvaM', 'vayam', 'vayaM', 'yUyam', 'yUyaM', 'ayam', 'ayaM', 'iyam', 'iyaM', 'idam', 'idaM', 'svayam', 'svayaM']);
+const V1_M_PRONOUNS = new Set(['aham', 'ahaM', 'tvam', 'tvaM', 'vayam', 'vayaM', 'yUyam', 'yUyaM', 'ayam', 'ayaM', 'iyam', 'iyaM', 'svayam', 'svayaM']);
 
 const SUF_FALLBACKS = [
   ['ena', 'a'], ['eRa', 'a'], ['asya', 'a'], ['AnAm', 'a'], ['eByaH', 'a'],
@@ -570,6 +572,8 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
   const needsMoreV1Subjects = hasCoordTok ? (nonNeutV1Tokens.size === 0) : (nonNeutV1Tokens.size < activeVerbCount);
   // Panini 1.4.105/1.4.107: 3rd-person Neuter V1/1 can ONLY be Karta of a Prathama-purusha (3rd-person) active verb!
   const hasPrathamaActive = !hasTinanta || tinNodes.some(x => x.abhihita_str === 'KARTA' && x.purusha === 1);
+  // Prescriptive Optative/Imperative (Vidhilin/Lot: satyaM brUyAt, pustakaM paWet) with transitive verb & no subject -> pro-drop human agent, Neuter = V2 KARMA!
+  const mainIsPrescriptive = tinNodes.length > 0 && tinNodes.every(x => x.lakara === 'VIDHILIN' || x.lakara === 'LOT');
 
   // Detect strong fixed-gender V2 nominals (to guide Trilinga/multi-gender adjective gender choice, position-free!)
   const fixedNounV2Lingas = new Set();
@@ -629,6 +633,7 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
       const cn = cl[ci];
       let sc = ci === 0 ? 0.35 : 0.0;
       if (GANAPATHA_AVYS.has(surf) && cn.node_pada_kind === 4) sc += 8.0;
+      if (V1_M_PRONOUNS.has(surf) && cn.node_vibhakti === 1) sc += 8.0;
       if (cn.is_tinanta) sc += 4.5;
       else if (['KTVA_LYAP', 'TUMUN', 'KTAVATU', 'TRIN_NVUL'].includes(cn.krt_class_str)) sc += 2.5;
       else if (['KTA', 'SHATRI', 'SHANAC', 'KRITYA_TAVYAT_ANIYAR_YAT'].includes(cn.krt_class_str)) sc += 1.5;
@@ -698,8 +703,11 @@ export function selectBestMorphCandidatesV7(rec, dVocab, pVocab, ontMap, dhatuMe
           } else if (mainActive && !mainPassive && !hasPrathamaActive) {
             // Strictly Madhyama/Uttama (2nd/1st-person) active verb (mA kuru pApaM, vanaM gacCAmi) -> 3rd-person Neuter MUST be V2 KARMA (1.4.105/1.4.107)!
             sc += cn.node_vibhakti === 2 ? 5.0 : -3.0;
+          } else if (mainActive && !mainPassive && !allMainsAkarmaka && mainIsPrescriptive && nonNeutV1Tokens.size === 0) {
+            // Prescriptive transitive Optative/Imperative with pro-drop human subject (satyaM brUyAt, pustakaM paWet) -> Neuter is V2 KARMA!
+            sc += cn.node_vibhakti === 2 ? 4.5 : -2.5;
           } else if (mainActive && !mainPassive && nonNeutV1Tokens.size === 0 && vacMatchesVerb) {
-            // ZERO non-neuter V1 nominals exist anywhere in the sentence (e.g. sUrye udite kamalaM vikasati) -> V1 KARTA!
+            // Indicative statement with ZERO non-neuter V1 nominals (e.g. sUrye udite kamalaM vikasati, satyameva jayate) -> V1 KARTA!
             sc += cn.node_vibhakti === 1 ? 5.5 : -2.5;
           } else if (mainActive && allMainsAkarmaka && needsMoreV1Subjects && vacMatchesVerb) {
             sc += cn.node_vibhakti === 1 ? 4.5 : -2.5;
@@ -811,6 +819,7 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
     else if (FOCUS_PARTICLES.has(st) && primaryMain !== null) { fixedEdges.push({ src: primaryMain, dst: i, label: 'PARTICLE_FOCUS', prob: 1.0 }); fixedDsts.add(i); }
     else if (COORD_PARTICLES.has(st) && primaryMain !== null) { fixedEdges.push({ src: primaryMain, dst: i, label: 'COORDINATION_CA_VA', prob: 1.0 }); fixedDsts.add(i); }
     else if (st === 'iti' && primaryMain !== null) { fixedEdges.push({ src: primaryMain, dst: i, label: 'QUOTATION_ITI', prob: 1.0 }); fixedDsts.add(i); }
+    else if (nodes[i].node_vibhakti === 8 && primaryMain !== null) { fixedEdges.push({ src: primaryMain, dst: i, label: 'SAMBODHANA', prob: 1.0 }); fixedDsts.add(i); }
     else if (UPAPADA_GOV_SPECS[st]) {
       upapadaGovs.push(i);
       if (primaryMain !== null) fixedEdges.push({ src: primaryMain, dst: i, label: 'PARTICLE_FOCUS', prob: 1.0 });

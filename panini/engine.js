@@ -1614,7 +1614,10 @@ class PaniniEngineImpl {
       ['yE', 'Lot', 'Karmani', 2, 0], ['yAvahE', 'Lot', 'Karmani', 2, 1], ['yAmahE', 'Lot', 'Karmani', 2, 2],
       ['yeta', 'Vidhilin', 'Karmani', 0, 0], ['yeyAtAm', 'Vidhilin', 'Karmani', 0, 1], ['yeran', 'Vidhilin', 'Karmani', 0, 2],
       ['yeTAH', 'Vidhilin', 'Karmani', 1, 0],
-      // Active (कर्तरि) — लट्, लोट्, लृट्, विधिलिङ् (परस्मैपद + आत्मनेपद)
+      // Active (कर्तरि) — लट्, लोट्, लृट्, विधिलिङ् (परस्मैपद + आत्मनेपद, including 4th-gana दिवादि श्यन् -यति/-यन्ति!)
+      ['yanti', 'Lat', 'Kartari', 0, 2], ['yati', 'Lat', 'Kartari', 0, 0], ['yataH', 'Lat', 'Kartari', 0, 1],
+      ['yasi', 'Lat', 'Kartari', 1, 0], ['yAmi', 'Lat', 'Kartari', 2, 0],
+      ['yatu', 'Lot', 'Kartari', 0, 0], ['yantu', 'Lot', 'Kartari', 0, 2], ['yet', 'Vidhilin', 'Kartari', 0, 0],
       ['anti', 'Lat', 'Kartari', 0, 2], ['ati', 'Lat', 'Kartari', 0, 0], ['ataH', 'Lat', 'Kartari', 0, 1],
       ['asi', 'Lat', 'Kartari', 1, 0], ['aTaH', 'Lat', 'Kartari', 1, 1], ['aTa', 'Lat', 'Kartari', 1, 2],
       ['Ami', 'Lat', 'Kartari', 2, 0], ['AvaH', 'Lat', 'Kartari', 2, 1], ['AmaH', 'Lat', 'Kartari', 2, 2],
@@ -1623,11 +1626,11 @@ class PaniniEngineImpl {
       ['atAm', 'Lot', 'Kartari', 0, 0], ['antAm', 'Lot', 'Kartari', 0, 2], ['asva', 'Lot', 'Kartari', 1, 0], ['aDvam', 'Lot', 'Kartari', 1, 2],
       ['et', 'Vidhilin', 'Kartari', 0, 0], ['eyuH', 'Vidhilin', 'Kartari', 0, 2], ['eta', 'Vidhilin', 'Kartari', 0, 0], ['eran', 'Vidhilin', 'Kartari', 0, 2],
       ['syati', 'Lrt', 'Kartari', 0, 0], ['zyati', 'Lrt', 'Kartari', 0, 0], ['isyati', 'Lrt', 'Kartari', 0, 0], ['izyati', 'Lrt', 'Kartari', 0, 0],
-      // Causative (णिच् ३.१.२६ — गमयति, पाचयति, कारयति, पाठयति, दर्शयति, बोधयति, श्रावयति)
+      // Causative (णिच् ३.१.२६ — गमयति, पाचयति, कारयति, पाठयति, दर्शयति, बोधयति, श्रावयति, गमय)
       ['ayati', 'Lat', 'Kartari', 0, 0, true], ['ayanti', 'Lat', 'Kartari', 0, 2, true], ['ayataH', 'Lat', 'Kartari', 0, 1, true],
       ['ayasi', 'Lat', 'Kartari', 1, 0, true], ['ayAmi', 'Lat', 'Kartari', 2, 0, true],
       ['ayate', 'Lat', 'Kartari', 0, 0, true], ['ayante', 'Lat', 'Kartari', 0, 2, true],
-      ['ayatu', 'Lot', 'Kartari', 0, 0, true], ['ayantu', 'Lot', 'Kartari', 0, 2, true],
+      ['ayatu', 'Lot', 'Kartari', 0, 0, true], ['ayantu', 'Lot', 'Kartari', 0, 2, true], ['aya', 'Lot', 'Kartari', 1, 0, true],
       ['ayet', 'Vidhilin', 'Kartari', 0, 0, true], ['ayeyuH', 'Vidhilin', 'Kartari', 0, 2, true],
       ['ayizyati', 'Lrt', 'Kartari', 0, 0, true],
       ['ti', 'Lat', 'Kartari', 0, 0], ['nti', 'Lat', 'Kartari', 0, 2], ['te', 'Lat', 'Kartari', 0, 0], ['nte', 'Lat', 'Kartari', 0, 2],

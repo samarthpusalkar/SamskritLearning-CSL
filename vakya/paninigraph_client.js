@@ -12,7 +12,7 @@
  *     Samasa Macro->Case INV-20..22 mask, 1.4.105 Adhyahara, Ambiguity Chips)
  */
 
-import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261229q';
+import { devaToSlp1, isDevanagari } from '../panini/engine.js?v=20261230a';
 
 export const HF_REPO_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/main';
 export const MODEL_VERSION = 'v6.0';
@@ -141,6 +141,7 @@ export const AI_LABEL_TO_VAKYA_REL = {
   SHESHA_SHASHTHI_VIKARA: 'sambandha',
   SHESHA_SHASHTHI_OTHER: 'sambandha',
   UPAPADA_VIBHAKTI: 'upapada',
+  SAMBODHANA: 'sambodhana',
   HETU: 'hetu',
   TADARTHYA_PRAYOJANA: 'prayojana',
   KRIYA_VISHESHANA: 'kriyavisheshana',
@@ -259,7 +260,8 @@ function mapKrtClassFromMode(mode, pratyayaId) {
  * Convert a /vakya/ parsed graph (with Vidyut candidate lattices) into a canonical VakyaSampleRecord.
  */
 export function buildVakyaRecordFromGraph(graph, PaniniEngine) {
-  const nodes = (graph?.nodes || []).filter(n => !n.isVirtual).slice(0, MAX_TOKS);
+  const hasRealKriya = (graph?.nodes || []).some(n => n.role === 'kriya' && !n.isVirtual);
+  const nodes = (graph?.nodes || []).filter(n => !n.isVirtual || !hasRealKriya).slice(0, MAX_TOKS);
   const tokens = nodes.map((n, idx) => {
     const surfSlp1 = toSlp1Safe(n.surface || n.norm || '');
     const cands = [];
