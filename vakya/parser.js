@@ -866,9 +866,50 @@ export function deduceEdgeForEntity(entityNode, kriyaNode, allNodes) {
       }
     }
     const myPos = allNodes.findIndex(n => n.id === entityNode.id);
-    const nextEnt = allNodes.slice(myPos + 1).find(n => n.role === 'entity');
-    const prevEnt = allNodes.slice(0, myPos).reverse().find(n => n.role === 'entity');
-    const host = nextEnt || prevEnt || kriyaNode;
+    const SUPERLATIVE_DEVA = new Set(['वर', 'प्रवर', 'श्रेष्ठ', 'उत्तम', 'वरिष्ठ', 'अग्र्य', 'मुख्य', 'प्रमुख', 'ज्येष्ठ', 'कनिष्ठ', 'अधम', 'परम']);
+    const isSuperlativeDeva = (st) => SUPERLATIVE_DEVA.has(st) || (st && st.length >= 4 && (st.endsWith('तम') || st.endsWith('इष्ठ')));
+    const isV6QualifierDeva = (c) => {
+      const st = c?.stem || '';
+      if (!st || ['जन', 'नर', 'पुरुष', 'मुनि', 'ऋषि', 'कवि', 'देव', 'राजन्', 'सिंह', 'मृग', 'बालक', 'शिष्य', 'मित्र', 'गुरु'].includes(st)) return false;
+      if (st.length >= 4 && (st.endsWith('विद्') || st.endsWith('वित्') || st.endsWith('कृत्') || st.endsWith('जित्') || st.endsWith('भृत्') || st.endsWith('ज्ञ'))) return true;
+      if (c?.krtId || c?.isKrdanta || ['सुप्त', 'महत्', 'प्रिय', 'साधु', 'सज्जन', 'उत्तम', 'श्रेष्ठ', 'तपस्विन्', 'विद्वस्'].includes(st)) return true;
+      return false;
+    };
+    // 3) Agreeing V6+V6 Visheshana (e.g. वाग्विदां जनानां वरम्, सुप्तस्य सिंहस्य मुखे):
+    //    If this V6 entity is a qualifier and another V6 entity in the sentence is a concrete head noun with matching vacana & linga,
+    //    attach as समानाधिकरण-विशेषणम् onto the concrete V6 head noun instead of hanging both off varam/mukhe!
+    if (isV6QualifierDeva(cand)) {
+      const agreeingV6Head = allNodes.find(x => {
+        if (x.id === entityNode.id || x.role !== 'entity') return false;
+        const xc = x.candidates?.[x.selectedCandidateIdx];
+        return xc && xc.vibhakti === 5 && xc.vacana === cand.vacana && (xc.linga === cand.linga || !xc.linga || !cand.linga) && !isV6QualifierDeva(xc);
+      });
+      if (agreeingV6Head) {
+        return {
+          sourceId: agreeingV6Head.id,
+          relation: 'visheshana',
+          isAbhihita: false,
+          reason: `${vibStr} समानाधिकरण-विशेषणम् — qualifies ${agreeingV6Head.surface}`,
+        };
+      }
+    }
+    // 4) 2.3.41 यतश्च निर्धारणम्: plural V6 group -> superlative noun (वर, श्रेष्ठ, उत्तम...)
+    if (cand.vacana === 2) {
+      const supHost = allNodes.find(x => x.id !== entityNode.id && x.role === 'entity' && isSuperlativeDeva(x.candidates?.[x.selectedCandidateIdx]?.stem));
+      if (supHost) {
+        return {
+          sourceId: supHost.id,
+          relation: 'sambandha',
+          subRelation: 'nirdharana',
+          isAbhihita: false,
+          reason: `${vibStr} → निर्धारण-षष्ठी (२.३.४१ यतश्च निर्धारणम् — on ${supHost.surface})`,
+        };
+      }
+    }
+    const nextEnt = allNodes.slice(myPos + 1).find(n => n.role === 'entity' && n.candidates?.[n.selectedCandidateIdx]?.vibhakti !== 5);
+    const prevEnt = allNodes.slice(0, myPos).reverse().find(n => n.role === 'entity' && n.candidates?.[n.selectedCandidateIdx]?.vibhakti !== 5);
+    const anyOtherEnt = allNodes.slice(myPos + 1).find(n => n.role === 'entity') || allNodes.slice(0, myPos).reverse().find(n => n.role === 'entity');
+    const host = nextEnt || prevEnt || anyOtherEnt || kriyaNode;
     return { sourceId: host?.id || null, relation: 'sambandha', isAbhihita: false, reason: `${vibStr} → सम्बन्धः (२.३.५० — on ${host ? host.surface : 'क्रिया'})` };
   }
   if (vib === 6) return { sourceId: kriyaNode?.id || null, relation: 'adhikarana', isAbhihita: false, reason: `${vibStr} → अधिकरणम् (२.३.३६)` };
@@ -1577,8 +1618,10 @@ export function parseVakyaToGraph(rawText) {
   //   Meanwhile, the shared अभिहित कर्ता (`बालकः`, `रामः`) links to Primary Kriyā (★) AND sub-kriyās!
   const edges = [];
   let eid = 0;
-  const pushEdge = (sourceId, targetId, relation, isAbhihita, reason) => {
-    edges.push({ id: 'e' + (eid++), sourceId, targetId, relation, isAbhihita, source: 'inferred', reason });
+  const pushEdge = (sourceId, targetId, relation, isAbhihita, reason, subRelation) => {
+    const edgeObj = { id: 'e' + (eid++), sourceId, targetId, relation, isAbhihita, source: 'inferred', reason };
+    if (subRelation) edgeObj.subRelation = subRelation;
+    edges.push(edgeObj);
   };
 
   // First connect sub-kriyās & viśeṣaṇa-kṛdantas!
@@ -1878,7 +1921,7 @@ export function parseVakyaToGraph(rawText) {
     }
 
     const d = deduceEdgeForEntity(n, localKriya, nodes);
-    pushEdge(d.sourceId || localKriya.id, n.id, d.relation, d.isAbhihita, d.reason);
+    pushEdge(d.sourceId || localKriya.id, n.id, d.relation, d.isAbhihita, d.reason, d.subRelation);
     if (d.relation === 'karta' && (d.sourceId === primaryKriya.id || localKriya.id === primaryKriya.id)) {
       primaryKartaNode = n;
     }
@@ -2166,6 +2209,8 @@ export function refreshInferredEdges(graph) {
     const d = deduceEdgeForEntity(tgt, hostKriya, graph.nodes);
     edge.sourceId = d.sourceId || (hostKriya ? hostKriya.id : edge.sourceId);
     edge.relation = d.relation;
+    if (d.subRelation) edge.subRelation = d.subRelation;
+    else delete edge.subRelation;
     edge.isAbhihita = d.isAbhihita;
     edge.reason = d.reason;
   }
@@ -2300,7 +2345,11 @@ export function recompileGraphToVakya(graph) {
     } else if (rel === 'apadana') {
       vib = 4; sutra = '२.३.२८'; rule = 'अपादाने पञ्चमी — अपादानम् → पञ्चमी';
     } else if (rel === 'sambandha') {
-      vib = 5; sutra = '२.३.५०'; rule = 'षष्ठी शेषे — सम्बन्धः (Non-Kāraka) → षष्ठी';
+      if (govEdge?.subRelation === 'nirdharana') {
+        vib = 5; sutra = '२.३.४१'; rule = 'यतश्च निर्धारणम् — निर्धारण-षष्ठी (Group from which best/one is singled out)';
+      } else {
+        vib = 5; sutra = '२.३.५०'; rule = 'षष्ठी शेषे — सम्बन्धः (Non-Kāraka) → षष्ठी';
+      }
     } else if (rel === 'adhikarana') {
       vib = 6; sutra = '२.३.३६'; rule = 'सप्तम्यधिकरणे च — अधिकरणम् → सप्तमी';
     } else if (rel === 'sambodhana') {
@@ -2591,16 +2640,18 @@ export function recompileGraphToVakya(graph) {
   const placed = new Set();
   const pushOrdered = (n) => { if (n && !placed.has(n.id)) { placed.add(n.id); orderedNodes.push(n); } };
 
+  const visitingMod = new Set();
   const attachModifiers = (ent) => {
-    if (!ent) return;
+    if (!ent || visitingMod.has(ent.id)) return;
+    visitingMod.add(ent.id);
     for (const e of graph.edges) {
       if (e.sourceId === ent.id && (e.relation === 'sambandha' || e.relation === 'visheshana' || e.relation === 'upapada')) {
-        pushOrdered(graph.nodes.find(x => x.id === e.targetId));
+        attachModifiers(graph.nodes.find(x => x.id === e.targetId));
       }
       if (e.targetId === ent.id && e.relation === 'samanadhikarana') {
         const vk = graph.nodes.find(x => x.id === e.sourceId);
         if (vk) {
-          graph.edges.filter(x => x.sourceId === vk.id && x.relation !== 'samanadhikarana').forEach(x => pushOrdered(graph.nodes.find(y => y.id === x.targetId)));
+          graph.edges.filter(x => x.sourceId === vk.id && x.relation !== 'samanadhikarana').forEach(x => attachModifiers(graph.nodes.find(y => y.id === x.targetId)));
           pushOrdered(vk);
         }
       }

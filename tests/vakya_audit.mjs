@@ -173,6 +173,9 @@ const SENT_TESTS = [
     checks: [['paripapracCa','vAlmIkiH',['karta']], ['paripapracCa','nAradam',['karma']], ['vAlmIkiH','tapasvI',['visheshana']], ['varam','vAgvidAm',['sambandha']], ['nAradam','tapaHsvADyAyaniratam',['visheshana']], ['nAradam','varam',['visheshana']], ['nAradam','munipuNgavam',['visheshana']]] },
   { id: 'VALMIKI_1_1_SANDHI', txt: 'तपःस्वाध्यायनिरतं तपस्वी वाग्विदां वरम् नारदं परिपप्रच्छ वाल्मीकिर्मुनिपुङ्गवम् ।',
     checks: [['paripapracCa','vAlmIkiH',['karta']], ['paripapracCa','nAradam',['karma']], ['vAlmIkiH','tapasvI',['visheshana']], ['varam','vAgvidAm',['sambandha']], ['nAradam','tapaHsvADyAyaniratam',['visheshana']], ['nAradam','varam',['visheshana']], ['nAradam','munipuNgavam',['visheshana']]] },
+  { id: 'VALMIKI_1_1_EXPLICIT_JANANAM', txt: 'तपःस्वाध्यायनिरतं तपस्वी वाग्विदां जनानां वरम् । नारदं परिपप्रच्छ वाल्मीकिर्मुनिपुङ्गवम् ॥',
+    checks: [['paripapracCa','vAlmIkiH',['karta']], ['paripapracCa','nAradam',['karma']], ['vAlmIkiH','tapasvI',['visheshana']], ['varam','janAnAm',['sambandha']], ['janAnAm','vAgvidAm',['visheshana']], ['nAradam','varam',['visheshana']]],
+    forbidEdge: [['varam','vAgvidAm','sambandha']] },
   { id: 'BHAJA_GOVINDAM', txt: 'सम्प्राप्ते सन्निहिते काले न हि न हि रक्षति "डुकृञ् करणे" ।',
     checks: [['samprApte','kAle',['karta']], ['sannihite','kAle',['karma','karta']], ['rakzati','"qukfY karaRe"',['karta']]] },
   { id: 'RAMA_RAKSHA', txt: 'आपदाम् अपहर्तारं दातारं सर्वसम्पदाम् लोकाभिरामं श्रीरामं भूयः भूयः नमाम्यहम् ।',
@@ -405,6 +408,38 @@ edges:
     imp2.graphs[0].edges.some(e => e.relation === 'ext:samuccaya' && e._dslMeta?.particle === 'ca');
   if (ok) dslPass++;
   else dslFails.push(`[MULTI_EXT_META] ok=${imp.ok}/${imp2.ok} errs=${JSON.stringify(imp.errors)}`);
+}
+
+// 4D. Virtual Arthapatti intermediate Visheshya bridge ([jana] -> vAgvidAm) DSL + Recompiler round-trip
+dslTotal++;
+{
+  const arthDsl = `
+ssl: 1
+meta:
+  script: slp1
+nodes:
+  k1: kriya.primary { dhatu: "06.0149", root: pracC, prefix: pari, manifest: tin_kartari, lakara: Lit, purusha: prathama, vacana: sg }
+  e1: entity { stem: vAlmIki, linga: m, vacana: sg }
+  e2: entity { stem: nArada, linga: m, vacana: sg }
+  e3: entity { stem: vara, linga: m, vacana: sg }
+  e_jana: entity { stem: jana, linga: m, vacana: pl, virtual: arthapatti }
+  e4: entity { stem: vAgvid, linga: m, vacana: pl }
+edges:
+  - k1 -[karta @abhihita @verified]-> e1
+  - k1 -[karma @verified]-> e2
+  - e2 -[visheshana @verified]-> e3
+  - e3 -[sambandha @verified]-> e_jana { sub: nirdharana, sutra: "2.3.41" }
+  - e_jana -[visheshana @verified]-> e4 { sub: bhedaka }
+`;
+  const imp = importDslToGraphs(arthDsl);
+  const gA = imp.ok ? imp.graphs[0] : null;
+  const recA = gA ? recompileGraphToVakya(gA) : null;
+  const outSsl = gA ? exportGraphToDsl(gA, { script: 'slp1', includeObserved: false, includeMeta: true }) : '';
+  const hasVirt = /virtual:\s*arthapatti/.test(outSsl);
+  const surfaceWords = recA ? recA.sentence : '';
+  const ok = imp.ok && hasVirt && surfaceWords.includes('वाग्विदां') && !surfaceWords.includes('जनानां') && !surfaceWords.includes('जनानाम्');
+  if (ok) dslPass++;
+  else dslFails.push(`[ARTHAPATTI_BRIDGE] ok=${imp.ok} hasVirt=${hasVirt} sent=${surfaceWords}`);
 }
 
 console.log(`=== SUITE 4: VAKYAGRAPH DSL (vkg/1) ROUND-TRIP + SCHEMA + EXT === ${dslPass}/${dslTotal}`);

@@ -1277,11 +1277,11 @@ import {
   refreshInferredEdges,
   recompileGraphToVakya,
   splitPrefixes,
-} from './parser.js?v=20261230a';
+} from './parser.js?v=20261230b';
 import {
   PaniniGraphV7Client as PaniniGraphClient,
   applyV7PredictionToGraph as applyAIPredictionToGraph,
-} from './paninigraph_v7_client.js?v=20261230a';
+} from './paninigraph_v7_client.js?v=20261230b';
 import {
   exportGraphToDsl,
   exportVakyasToDsl,
@@ -2274,6 +2274,110 @@ import {
     }
   }
 
+  const ARTHAPATTI_SUPERLATIVE_STEMS = new Set(['वर', 'श्रेष्ठ', 'उत्तम', 'अग्र्य', 'मुख्य', 'प्रवर', 'प्रमुख', 'प्रथम', 'पुङ्गव', 'शार्दूल', 'ऋषभ']);
+  const ARTHAPATTI_CONCRETE_GROUP_STEMS = new Set([
+    'जन', 'नर', 'मनुष्य', 'पुरुष', 'मानव', 'लोक', 'मुनि', 'ऋषि', 'देव', 'सुर', 'असुर', 'कवि',
+    'नृप', 'राजन्', 'ब्राह्मण', 'क्षत्रिय', 'पुत्र', 'बालक', 'छात्र', 'शिष्य', 'सखि', 'मित्र',
+    'गौ', 'गो', 'धेनु', 'पक्षिन्', 'खग', 'पशु', 'मृग', 'पर्वत', 'नदी', 'वृक्ष', 'पुष्प', 'फल',
+  ]);
+  const ARTHAPATTI_QUALIFIER_STEMS = new Set([
+    'वाग्विद्', 'वेदविद्', 'धर्मविद्', 'तत्त्वविद्', 'सर्वविद्', 'शास्त्रविद्', 'आत्मविद्', 'ब्रह्मविद्', 'मर्मविद्',
+    'विद्वस्', 'साधु', 'असाधु', 'दुष्कृत्', 'सुकृत्', 'धीमत्', 'प्रज्ञ', 'पण्डित', 'विपश्चित्', 'सुधी', 'बुध', 'ज्ञानी', 'ज्ञानिन्',
+  ]);
+
+  function findImplicitVisheshyaSuggestions(g) {
+    if (!g || !Array.isArray(g.nodes) || !Array.isArray(g.edges)) return [];
+    const nodeById = new Map(g.nodes.map(n => [n.id, n]));
+    const out = [];
+    for (const e of g.edges) {
+      if (e.relation !== 'sambandha') continue;
+      const src = nodeById.get(e.sourceId);
+      const tgt = nodeById.get(e.targetId);
+      if (!src || !tgt || src.role !== 'entity' || tgt.role !== 'entity' || tgt.isVirtual) continue;
+      const sCand = src.candidates?.[src.selectedCandidateIdx] || src.candidates?.[0];
+      const tCand = tgt.candidates?.[tgt.selectedCandidateIdx] || tgt.candidates?.[0];
+      if (!tCand || tCand.vibhakti !== 5 || tCand.vacana !== 2) continue;
+      const isNirdharana = e.subRelation === 'nirdharana' || (sCand && ARTHAPATTI_SUPERLATIVE_STEMS.has(sCand.stem));
+      if (!isNirdharana) continue;
+      const tStem = String(tCand.stem || '');
+      if (!tStem || ARTHAPATTI_CONCRETE_GROUP_STEMS.has(tStem)) continue;
+      const kfEntry = PaniniEngine.koshaFull?.[tStem];
+      const isKoshaTri = typeof kfEntry === 'string' && /^(?:[^|]*[,/])?t\|/.test(kfEntry);
+      const isQual = ARTHAPATTI_QUALIFIER_STEMS.has(tStem) || isKoshaTri || tCand.linga === 't' || /(?:विद्|ज्ञ|कृत्|मत्|वत्)$/.test(tStem);
+      if (!isQual) continue;
+      out.push({
+        edge: e,
+        src,
+        tgt,
+        suggestedStem: 'जन',
+        suggestedLinga: tCand.linga === 'f' ? 'f' : 'm',
+        suggestedVacana: tCand.vacana ?? 2,
+      });
+    }
+    return out;
+  }
+
+  function insertArthapattiBridge(g, edge, stemInput, linga, vacana) {
+    if (!g || !edge) return null;
+    const rawStem = String(stemInput || '').trim() || 'जन';
+    const stemDeva = isDevanagari(rawStem) ? rawStem : slp1ToDeva(rawStem);
+    const tgt = g.nodes.find(n => n.id === edge.targetId);
+    if (!tgt) return null;
+    const tCand = tgt.candidates?.[tgt.selectedCandidateIdx] || tgt.candidates?.[0];
+    const vib = Number.isInteger(tCand?.vibhakti) ? tCand.vibhakti : (edge.relation === 'sambandha' ? 5 : 0);
+    const lg = ['m', 'f', 'n'].includes(linga) ? linga : 'm';
+    const vac = Number.isInteger(vacana) ? vacana : (Number.isInteger(tCand?.vacana) ? tCand.vacana : 2);
+    const tbl = getCachedSubantaTable(stemDeva, lg);
+    const realized = (tbl && tbl[vib] && tbl[vib][vac] && tbl[vib][vac].length) ? tbl[vib][vac][0].deva : stemDeva;
+    const uid = Date.now() + '_' + Math.floor(Math.random() * 1000);
+    const bridgeNode = {
+      id: 'v_art_' + uid,
+      surface: '[' + realized + ']',
+      norm: realized,
+      role: 'entity',
+      isVirtual: true,
+      virtualMode: 'arthapatti',
+      hasObservedSurface: false,
+      candidates: [{
+        stem: stemDeva,
+        linga: lg,
+        vibhakti: vib,
+        vacana: vac,
+        verified: true,
+        source: 'arthapatti',
+      }],
+      selectedCandidateIdx: 0,
+      _dslMeta: { gloss: 'implied visheshya via arthapatti' },
+    };
+    const tgtIdx = g.nodes.indexOf(tgt);
+    if (tgtIdx >= 0) g.nodes.splice(tgtIdx, 0, bridgeNode);
+    else g.nodes.push(bridgeNode);
+
+    const origTargetId = edge.targetId;
+    edge.targetId = bridgeNode.id;
+    edge.source = 'override';
+    if (edge.relation === 'sambandha' && !edge.subRelation) {
+      edge.subRelation = 'nirdharana';
+    }
+    g.edges.push({
+      id: 'e_art_' + uid,
+      sourceId: bridgeNode.id,
+      targetId: origTargetId,
+      relation: 'visheshana',
+      subRelation: 'bhedaka',
+      isAbhihita: false,
+      source: 'override',
+      reason: 'अर्थापत्तिः (अध्याहारः) — ' + tgt.surface + ' qualifies implied Viśeṣya [' + realized + '] (समानाधिकरणम्)',
+    });
+
+    state.selectedType = 'node';
+    state.selectedId = bridgeNode.id;
+    state.userModified = true;
+    computeCanonicalLayout(g);
+    renderAll();
+    return bridgeNode;
+  }
+
   function renderRecompiledBar() {
     const el = document.getElementById('recompiled-bar');
     const rec = state.recompiled;
@@ -2285,7 +2389,21 @@ import {
     const isMismatch = !state.userModified && !val.isExact;
 
     const gWarnings = state.graph?.grammarWarnings || [];
+    const arthapattiSuggs = findImplicitVisheshyaSuggestions(state.graph);
     const hasGramErr = gWarnings.some(w => w.severity === 'error');
+    const arthHTML = arthapattiSuggs.length
+      ? '<div style="display:flex; flex-direction:column; gap:6px; margin-top:7px;">' +
+        arthapattiSuggs.map((s, si) =>
+          '<div style="background:#F8FAFC; border:1px dashed #64748B; border-radius:9px; padding:7px 10px; font-size:12px; color:#1E293B; line-height:1.45;">' +
+            '<div style="font-weight:800;">👻 Implied Intermediate Viśeṣya [अर्थापत्तिः / २.३.४१] — <span class="dev">' + esc(s.src.surface) + ' → [' + esc(s.suggestedStem) + '] → ' + esc(s.tgt.surface) + '</span></div>' +
+            '<div style="margin-top:2px;"><span class="dev">' + esc(s.tgt.surface) + '</span> is a substantivized qualifier (त्रिलिङ्ग/उपपद-कृदन्त) attached directly to <span class="dev">' + esc(s.src.surface) + '</span>. By <em>Arthāpatti</em> (अध्याहारः), supply an implicit concrete Viśeṣya node <span class="dev">[' + esc(s.suggestedStem) + ']</span> (omitted from surface output, preserved in .ssl):</div>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">' +
+              '<button type="button" class="btn sm" data-arth-idx="' + si + '" style="background:#fff; border-color:#475569; color:#0F172A; font-weight:700;">👻 Insert Implicit <span class="dev">[' + esc(s.suggestedStem) + ']</span> Bridge</button>' +
+            '</div>' +
+          '</div>'
+        ).join('') +
+        '</div>'
+      : '';
     const warnHTML = gWarnings.length
       ? '<div style="display:flex; flex-direction:column; gap:6px; margin-top:7px;">' +
         gWarnings.map((w, wi) => {
@@ -2343,6 +2461,7 @@ import {
         '<div class="recompiled-text" style="color:' + (isMismatch ? '#92400E' : (state.userModified ? 'var(--blue)' : 'var(--green)')) + ';">' + esc(rec.sentence) + '</div>' +
         verifyHTML +
         warnHTML +
+        arthHTML +
         (glossStrip ? '<div style="font-size:12px; color:#4A433A; margin-top:4px; line-height:1.45;">' + glossStrip + '</div>' : '') +
       '</div>' +
       '<div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">' +
@@ -2358,6 +2477,13 @@ import {
       renderGraph();
       renderTraceTable();
       renderInspector();
+    }));
+    el.querySelectorAll('[data-arth-idx]').forEach(b => b.addEventListener('click', () => {
+      const idx = parseInt(b.getAttribute('data-arth-idx'), 10);
+      const s = arthapattiSuggs[idx];
+      if (s && state.graph) {
+        insertArthapattiBridge(state.graph, s.edge, s.suggestedStem, s.suggestedLinga, s.suggestedVacana);
+      }
     }));
     el.querySelectorAll('[data-apply-fix]').forEach(b => b.addEventListener('click', () => {
       const fixed = b.getAttribute('data-apply-fix');
@@ -2955,15 +3081,47 @@ import {
       badgeEl.className = 'pill ' + (edge.source === 'override' ? 'green' : 'amber');
       badgeEl.textContent = edge.source === 'override' ? '✓ Verified' : '~ Deduced';
 
+      const tCandEdge = tgt?.candidates?.[tgt?.selectedCandidateIdx] || tgt?.candidates?.[0];
+      const defBridgeStem = edge.relation === 'sambandha' ? 'जन' : 'वस्तु';
+      const defBridgeLg = (tCandEdge?.linga && ['m', 'f', 'n'].includes(tCandEdge.linga)) ? tCandEdge.linga : 'm';
+      const defBridgeVac = Number.isInteger(tCandEdge?.vacana) ? tCandEdge.vacana : 2;
+      const bridgeBoxHTML = (tgt && tgt.role === 'entity')
+        ? '<div class="override-box" style="background:#F8FAFC; border:1.5px dashed #64748B;">' +
+            '<span class="sec-lbl" style="margin:0; color:#334155;">👻 Insert Implicit Intermediate Node (अर्थापत्तिः / अध्याहारः)</span>' +
+            '<div style="font-size:11.5px; color:#475569; line-height:1.4;">Split <span class="dev">' + esc(src?.surface) + ' → ' + esc(tgt?.surface) + '</span> into <span class="dev">' + esc(src?.surface) + ' —[' + rel.sa + ']→ [Virtual] —[विशेषणम्]→ ' + esc(tgt?.surface) + '</span>. Virtual nodes stay omitted from surface output while passing their विभक्ति+वचन to modifiers.</div>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:4px;">' +
+              '<input id="in-arth-stem" type="text" value="' + esc(defBridgeStem) + '" placeholder="Stem (e.g. जन / नर)" style="width:110px; padding:5px 8px; border:1px solid #CBD5E1; border-radius:7px; font-family:Shobhika, serif; font-size:15px;">' +
+              '<select id="sel-arth-lg" style="padding:5px 7px; border:1px solid #CBD5E1; border-radius:7px; font-size:12px;">' +
+                '<option value="m"' + (defBridgeLg === 'm' ? ' selected' : '') + '>पुं. (m)</option>' +
+                '<option value="f"' + (defBridgeLg === 'f' ? ' selected' : '') + '>स्त्री. (f)</option>' +
+                '<option value="n"' + (defBridgeLg === 'n' ? ' selected' : '') + '>नपुं. (n)</option>' +
+              '</select>' +
+              '<select id="sel-arth-vac" style="padding:5px 7px; border:1px solid #CBD5E1; border-radius:7px; font-size:12px;">' +
+                '<option value="0"' + (defBridgeVac === 0 ? ' selected' : '') + '>एक. (sg)</option>' +
+                '<option value="1"' + (defBridgeVac === 1 ? ' selected' : '') + '>द्वि. (du)</option>' +
+                '<option value="2"' + (defBridgeVac === 2 ? ' selected' : '') + '>बहु. (pl)</option>' +
+              '</select>' +
+              '<button type="button" class="btn sm" id="btn-insert-arth" style="background:#334155; color:#fff; border-color:#334155;">👻 Insert Bridge</button>' +
+            '</div>' +
+          '</div>'
+        : '';
+
       bodyEl.innerHTML =
         '<div class="hero-card">' +
-          '<div class="dev" style="font-size:22px; font-weight:700;">' + esc(src?.surface) + ' <span style="color:' + rel.color + ';">—[' + rel.sa + (edge.isAbhihita ? ' ★' : '') + ']→</span> ' + esc(tgt?.surface) + '</div>' +
+          '<div class="dev" style="font-size:22px; font-weight:700;">' + esc(src?.surface) + ' <span style="color:' + rel.color + ';">—[' + rel.sa + (edge.subRelation === 'nirdharana' ? ' · निर्धारणम्' : '') + (edge.isAbhihita ? ' ★' : '') + ']→</span> ' + esc(tgt?.surface) + '</div>' +
           '<div style="font-size:12px; color:var(--ink-muted);">Override the semantic relation or parent node below — the manifested sentence recompiles instantly!</div>' +
         '</div>' +
         renderEdgeEditorHTML(edge, g) +
+        bridgeBoxHTML +
         '<button type="button" class="btn sm" id="btn-jump-tgt">Inspect Node "' + esc(tgt?.surface) + '" →</button>';
 
       bindEdgeEditorEvents(bodyEl, edge, g);
+      bodyEl.querySelector('#btn-insert-arth')?.addEventListener('click', () => {
+        const st = bodyEl.querySelector('#in-arth-stem')?.value || defBridgeStem;
+        const lg = bodyEl.querySelector('#sel-arth-lg')?.value || defBridgeLg;
+        const vc = parseInt(bodyEl.querySelector('#sel-arth-vac')?.value ?? String(defBridgeVac), 10);
+        insertArthapattiBridge(g, edge, st, lg, vc);
+      });
       bodyEl.querySelector('#btn-jump-tgt')?.addEventListener('click', () => {
         state.selectedType = 'node'; state.selectedId = tgt.id; renderAll();
       });

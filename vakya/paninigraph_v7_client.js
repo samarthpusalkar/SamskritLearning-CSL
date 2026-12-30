@@ -114,6 +114,36 @@ function isPossessiveTaddhitaAdjNode(node) {
   return false;
 }
 
+// Upapada-Kvip / Upapada-Ka / Upapada-Da Trilinga qualifiers (e.g. vAgvid, vedavid, Darmavid, sarvajYa, puRyakft)
+const UPAPADA_QUALIFIER_STEMS = new Set([
+  'vAgvid', 'vedavid', 'Darmavid', 'tattvavid', 'SAstravid', 'sarvavid', 'brahmavid', 'satyavid', 'kAlavid', 'nayavid',
+  'sarvajYa', 'DarmajYa', 'kftajYa', 'vedajYa', 'SAstrajYa', 'marmaJYa', 'tatvajYa',
+  'puRyakft', 'pApakft', 'Darmakft', 'satyakft', 'upakft', 'indrajit', 'DarmaBft', 'SastraBft',
+]);
+const CONCRETE_GROUP_NOUNS = new Set([
+  'jana', 'nara', 'puruza', 'muni', 'fzi', 'kavi', 'deva', 'sura', 'rAjan', 'nfpa', 'siMha', 'mfga',
+  'pakzin', 'bAla', 'bAlaka', 'Sizya', 'CAtra', 'brAhmaRa', 'kzatriya', 'vIra', 'yoDa', 'strI', 'nArI',
+  'mitra', 'saKi', 'banDu', 'guru', 'AcArya', 'paRqita', 'vfkza', 'parvata', 'nadI', 'grAma', 'nagara',
+]);
+
+function isUpapadaQualifierNode(node) {
+  const st = node?.stem_slp1 || '';
+  if (!st || CONCRETE_GROUP_NOUNS.has(st)) return false;
+  if (UPAPADA_QUALIFIER_STEMS.has(st)) return true;
+  if (st.length >= 5 && (st.endsWith('vid') || st.endsWith('kft') || st.endsWith('jit') || st.endsWith('Bft') || st.endsWith('jYa'))) return true;
+  return false;
+}
+
+function isQualifierV6Node(node) {
+  if (!node) return false;
+  if (CONCRETE_GROUP_NOUNS.has(node.stem_slp1)) return false;
+  return isUpapadaQualifierNode(node)
+    || TRILINGA_ADJ_STEMS.has(node.stem_slp1)
+    || isPossessiveTaddhitaAdjNode(node)
+    || (node.node_ont_mh?.[ONTOLOGY_TO_ID.O10_QUALITY_GUNA] > 0.5)
+    || (node.krt_class_str && ['KTA', 'KTAVATU', 'SHATRI', 'SHANAC', 'KRITYA_TAVYAT_ANIYAR_YAT'].includes(node.krt_class_str));
+}
+
 const TRILINGA_ADJ_STEMS = new Set([
   'vara', 'pravara', 'sattama', 'agrya', 'muKya', 'jyezWa', 'kanizWa',
   'nirata', 'rata', 'yukta', 'parAyaRa', 'tatpara', 'Asakta', 'anvita', 'upeta', 'sampanna',
@@ -157,6 +187,11 @@ const V7_ONTOLOGY_PATCHES = {
   paropakAra: [ONTOLOGY_TO_ID.O13_ABSTRACT_VALUE_GOAL],
   ahiMsA: [ONTOLOGY_TO_ID.O13_ABSTRACT_VALUE_GOAL],
   pApa: [ONTOLOGY_TO_ID.O13_ABSTRACT_VALUE_GOAL],
+  jana: [ONTOLOGY_TO_ID.O1_HUMAN_DEVA],
+  vAgvid: [ONTOLOGY_TO_ID.O10_QUALITY_GUNA, ONTOLOGY_TO_ID.O1_HUMAN_DEVA],
+  vedavid: [ONTOLOGY_TO_ID.O10_QUALITY_GUNA, ONTOLOGY_TO_ID.O1_HUMAN_DEVA],
+  Darmavid: [ONTOLOGY_TO_ID.O10_QUALITY_GUNA, ONTOLOGY_TO_ID.O1_HUMAN_DEVA],
+  tattvavid: [ONTOLOGY_TO_ID.O10_QUALITY_GUNA, ONTOLOGY_TO_ID.O1_HUMAN_DEVA],
 };
 
 // Passive perception/naming/calling verbs that license V1 VIDHEYA_VISHESHANA in Karmani (e.g. muniH tApasaH dfSyate)
@@ -1287,6 +1322,28 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
     const isNirdharanaShashthi = nodes[mI].node_vibhakti === 6 && nodes[mI].node_vacana === 3 && isSuperlativeNode(nodes[hI]);
     if (isNirdharana2341 || isNirdharanaShashthi) {
       paniniBoost += 2.8;
+      // When both a concrete group noun (janAnAm, munInAm) and a Trilinga/Kvip qualifier (vAgvidAm) compete for the unique
+      // 2.3.41 Nirdharana slot on a superlative (varam), prefer the concrete group noun as the direct Nirdharana head!
+      if (isNirdharanaShashthi && !isQualifierV6Node(nodes[mI])) {
+        paniniBoost += 0.9;
+      }
+    }
+    // Agreeing V6+V6 Visheshana (ISSUE-0002 / ISSUE-0004): e.g. suptasya siMhasya, vAgvidAm janAnAm!
+    // When an agreeing V6 qualifier (mI) pairs with a concrete V6 head noun (hI), prefer VISHESHANA_ATTRIBUTIVE over SHESHA_SHASHTHI!
+    const isAgreeingV6Pair = nodes[hI].node_vibhakti === 6 && nodes[mI].node_vibhakti === 6
+      && nodes[hI].node_vacana === nodes[mI].node_vacana
+      && nodes[hI].node_linga_used === nodes[mI].node_linga_used
+      && legalMrels.includes(MOD_REL_TO_ID.VISHESHANA_ATTRIBUTIVE);
+    if (isAgreeingV6Pair && !isSuperlativeNode(nodes[hI])) {
+      const mIsQual = isQualifierV6Node(nodes[mI]);
+      const hIsQual = isQualifierV6Node(nodes[hI]);
+      if (mIsQual && !hIsQual) {
+        bestMrid = MOD_REL_TO_ID.VISHESHANA_ATTRIBUTIVE;
+        paniniBoost += 3.2;
+      } else if (!mIsQual && hIsQual) {
+        // Concrete noun (janAnAm) must NOT be subordinate Visheshana of a qualifier (vAgvidAm)!
+        paniniBoost -= 3.5;
+      }
     }
     if (upamanaSet.has(mI) && !upamanaSet.has(hI)) paniniBoost += 3.0;
     if (upamanaSet.has(hI) && !upamanaSet.has(mI)) paniniBoost -= 6.0;
@@ -1460,6 +1517,12 @@ export async function solvePaninianV7(rec, resources, runNeuralFn, opts = {}) {
         } else if (opt.kind === 'MOD' && opt.label === 'KARTA') {
           // v7.1 Panini 2.3.71: at most 1 KARTA per KRITYA/Kridanta head across V6 MOD & V3 KRIYA edges!
           if (!hasCoordParticle && Array.from(st.asgn.values()).some(v => v.parent === opt.parent && (v.label === 'KARTA' || v.label === 'PRAYOJAKA_KARTA'))) {
+            continue;
+          }
+        } else if (opt.kind === 'MOD' && opt.label === 'NIRDHARANA') {
+          // v7.3+ ISSUE-0004 Panini 2.3.41: at most ONE uncoordinated Nirdharana comparison-set (samudaya) per superlative head!
+          // Prevents varam from attaching BOTH janAnAm AND vAgvidAm directly; forces vAgvidAm -> janAnAm (VISHESHANA)!
+          if (!hasCoordParticle && Array.from(st.asgn.values()).some(v => v.kind === 'MOD' && v.parent === opt.parent && v.label === 'NIRDHARANA')) {
             continue;
           }
         }
