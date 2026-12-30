@@ -975,7 +975,8 @@ function hydrateDocToGraph(doc) {
       const dhatu = resolveDhatuFromProps(p, script);
       const kriyaRole = dn.kind === 'kriya.primary' ? 'primary' : (dn.kind === 'kriya.visheshana' ? 'visheshana' : 'sub');
       const manifestMode = p.manifest || (kriyaRole === 'primary' ? 'tin_kartari' : (kriyaRole === 'visheshana' ? 'vish_shatr' : 'sub_ktva'));
-      const prefix = convertTextIn(p.prefix || '', script);
+      const rawPrefix = String(p.prefix || '');
+      const prefix = rawPrefix ? (isDevanagari(rawPrefix) ? devaToSlp1(rawPrefix) : rawPrefix) : '';
       const surface = convertTextIn(p.surface || (p.virtual ? '[अस्ति]' : (dhatu?.r || dn.id)), script);
       const norm = convertTextIn(p.norm || surface, script);
       if (kriyaRole === 'primary') primaryKriyaId = dn.id;
