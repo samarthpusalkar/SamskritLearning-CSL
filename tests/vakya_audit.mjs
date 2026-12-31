@@ -103,13 +103,18 @@ console.log('=== SUITE 1B: SHLOKA / PROSE / 1-VAKYA MAHAVAKYA SPLIT === PASS (1,
 const bridgeScript = `
 import json, os, sys, numpy as np, onnxruntime as ort
 from huggingface_hub import hf_hub_download
-rev = os.environ.get("V7_REV", "v7.5.1")
+rev = os.environ.get("V7_REV", "v7.6")
 dl = lambda fn: hf_hub_download("CodeIsAbstract/PaniniGraph-70M", fn, revision=rev)
 onnx_p = dl(os.environ.get("V7_ONNX_FILE", "paninigraph_v7_yogyata_int8.onnx"))
 so = ort.SessionOptions(); so.intra_op_num_threads = 4
 sess = ort.InferenceSession(str(onnx_p), sess_options=so, providers=["CPUExecutionProvider"])
 OUT = ["h1_yogyata_logit", "h1_role_logits", "h2_attach_logit", "h2_mod_rel_logits", "h3_coherence_logits"]
-sys.stdout.write(json.dumps({"d_vocab": dl("dhatu_vocab.json"), "p_vocab": dl("prat_vocab.json"), "ont_map": dl("amarakosha_ontology.json"), "dhatu_meta": dl("v7_dhatu_meta.json")}) + "\\n")
+def tdl(fn):
+    try:
+        return dl(fn)
+    except Exception:
+        return ""
+sys.stdout.write(json.dumps({"kosha_fl": tdl("v7_kosha_fixed_linga.json"), "d_vocab": dl("dhatu_vocab.json"), "p_vocab": dl("prat_vocab.json"), "ont_map": dl("amarakosha_ontology.json"), "dhatu_meta": dl("v7_dhatu_meta.json")}) + "\\n")
 sys.stdout.flush()
 for line in sys.stdin:
     if not line.strip(): continue
@@ -160,6 +165,7 @@ const resources = {
   pVocab: JSON.parse(fs.readFileSync(meta.p_vocab, 'utf8')),
   ontMap: JSON.parse(fs.readFileSync(meta.ont_map, 'utf8')),
   dhatuMeta: JSON.parse(fs.readFileSync(meta.dhatu_meta, 'utf8')),
+  koshaFixedLinga: meta.kosha_fl ? JSON.parse(fs.readFileSync(meta.kosha_fl, 'utf8')) : null,
 };
 const runNeural = async (t) => {
   const p = {};
@@ -316,7 +322,7 @@ for (const [label, g] of layoutGraphs) {
   if (!label.endsWith(':v7')) continue;
   dslTotal++;
   const origSentence = recompileGraphToVakya(g).sentence;
-  const dslSem = exportGraphToDsl(g, { script: 'deva', includeObserved: false, includeLayout: true, includeMeta: true, aiModel: 'PaniniGraph-v7.5.1' });
+  const dslSem = exportGraphToDsl(g, { script: 'deva', includeObserved: false, includeLayout: true, includeMeta: true, aiModel: 'PaniniGraph-v7.6' });
   const impSem = importDslToGraphs(dslSem);
   const dslObs = exportGraphToDsl(g, { script: 'deva', includeObserved: true, includeLayout: true, includeMeta: true });
   const impObs = importDslToGraphs(dslObs);

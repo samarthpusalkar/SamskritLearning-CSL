@@ -46,11 +46,16 @@ await Promise.all([
 const py = spawn('python3', ['-c', `
 import json, os, sys, numpy as np, onnxruntime as ort
 from huggingface_hub import hf_hub_download
-rev = os.environ.get("V7_REV", "v7.5.1")
+rev = os.environ.get("V7_REV", "v7.6")
 dl = lambda fn: hf_hub_download("CodeIsAbstract/PaniniGraph-70M", fn, revision=rev)
 sess = ort.InferenceSession(str(dl(os.environ.get("V7_ONNX_FILE", "paninigraph_v7_yogyata_int8.onnx"))), providers=["CPUExecutionProvider"])
 OUT = ["h1_yogyata_logit", "h1_role_logits", "h2_attach_logit", "h2_mod_rel_logits", "h3_coherence_logits"]
-sys.stdout.write(json.dumps({k: dl(f) for k,f in [("d","dhatu_vocab.json"),("p","prat_vocab.json"),("o","amarakosha_ontology.json"),("m","v7_dhatu_meta.json")]}) + "\\n"); sys.stdout.flush()
+def tdl(fn):
+    try:
+        return dl(fn)
+    except Exception:
+        return ""
+sys.stdout.write(json.dumps({"k": tdl("v7_kosha_fixed_linga.json"), **{k: dl(f) for k,f in [("d","dhatu_vocab.json"),("p","prat_vocab.json"),("o","amarakosha_ontology.json"),("m","v7_dhatu_meta.json")]}}) + "\\n"); sys.stdout.flush()
 for l in sys.stdin:
   if not l.strip(): continue
   d = json.loads(l); N,P1,P2,C,M,S = d["N"],d["P1"],d["P2"],d["C"],d["M"],d["S"]
@@ -97,6 +102,7 @@ const res = {
   pVocab: JSON.parse(fs.readFileSync(m.p, 'utf8')),
   ontMap: JSON.parse(fs.readFileSync(m.o, 'utf8')),
   dhatuMeta: JSON.parse(fs.readFileSync(m.m, 'utf8')),
+  koshaFixedLinga: m.k ? JSON.parse(fs.readFileSync(m.k, 'utf8')) : null,
 };
 const runN = async t => {
   const p = {};
@@ -418,7 +424,7 @@ for (const tc of CASES) {
 py.kill();
 
 console.log(`\n=====================================================================`);
-console.log(`TIER 2 — 100-SENTENCE STRATIFIED BENCHMARK (PaniniGraph ${process.env.V7_REV || 'v7.5.1'})`);
+console.log(`TIER 2 — 100-SENTENCE STRATIFIED BENCHMARK (PaniniGraph ${process.env.V7_REV || 'v7.6'})`);
 console.log(`=====================================================================`);
 console.log(`  OVERALL        : ${passTotal}/${CASES.length} (${((passTotal/CASES.length)*100).toFixed(1)}%)`);
 console.log(`  DEV SPLIT (50) : ${bySplit.dev.pass}/${bySplit.dev.total} (${((bySplit.dev.pass/bySplit.dev.total)*100).toFixed(1)}%)`);
