@@ -324,20 +324,31 @@ export function buildVakyaRecordFromGraph(graph, PaniniEngine = DefaultPaniniEng
           ? 'KARMA'
           : (n.manifestMode === 'krt_lyut' ? 'BHAVA' : 'KARTA');
         const krtKarm = dh?.k === 'A' ? 'AKARMAKA' : (dh?.k === 'D' ? 'DVIKARMAKA' : 'SAKARMAKA');
-        cands.push({
-          candidate_id: 'C0',
-          pada_kind: 'SUBANTA',
-          _vakyaCandIdx: 0,
-          subanta: {
-            pratipadika_id: `PRAT:${stemSlp1 || surfSlp1}:1`,
-            pratipadika_linga: isAvy ? 'AVY' : lgUsed,
-            pada_linga: lgUsed,
-            pada_vibhakti: vib,
-            pada_vacana: vac,
-            ontology_classes: kcls === 'TRIN_NVUL' ? ['O1_HUMAN_DEVA'] : [],
-            vritti_flags: { is_avyaya: isAvy, is_kridanta: true, is_taddhitanta: false, is_samasta_pada: false },
-            kridanta_spec: { dhatu_id: dhatuId, upasargas_slp1: upas, kridanta_class: kcls, kridanta_abhihita_slot: krtAbhiSlot, karmakatva: krtKarm },
-          },
+        const formList = (!isAvy && Array.isArray(n.krdForms) && n.krdForms.length > 1)
+          ? [
+              { linga: n.krdLinga || 'm', vib: n.krdVib ?? 0, vac: n.krdVac ?? 0 },
+              ...n.krdForms.filter(f => !(f.linga === (n.krdLinga || 'm') && f.vib === (n.krdVib ?? 0) && f.vac === (n.krdVac ?? 0))),
+            ].slice(0, MAX_CANDS)
+          : [{ linga: n.krdLinga || 'm', vib: n.krdVib ?? 0, vac: n.krdVac ?? 0 }];
+        formList.forEach((fm, fi) => {
+          const fmLg = isAvy ? 'AVY' : mapLingaCanon(fm.linga || 'm');
+          const fmVib = isAvy ? 0 : ((fm.vib ?? 0) + 1);
+          const fmVac = isAvy ? 0 : ((fm.vac ?? 0) + 1);
+          cands.push({
+            candidate_id: `C${fi}`,
+            pada_kind: 'SUBANTA',
+            _vakyaCandIdx: fi,
+            subanta: {
+              pratipadika_id: `PRAT:${stemSlp1 || surfSlp1}:1`,
+              pratipadika_linga: isAvy ? 'AVY' : fmLg,
+              pada_linga: fmLg,
+              pada_vibhakti: fmVib,
+              pada_vacana: fmVac,
+              ontology_classes: kcls === 'TRIN_NVUL' ? ['O1_HUMAN_DEVA'] : [],
+              vritti_flags: { is_avyaya: isAvy, is_kridanta: true, is_taddhitanta: false, is_samasta_pada: false },
+              kridanta_spec: { dhatu_id: dhatuId, upasargas_slp1: upas, kridanta_class: kcls, kridanta_abhihita_slot: krtAbhiSlot, karmakatva: krtKarm },
+            },
+          });
         });
       }
     } else if (n.role === 'avyaya') {

@@ -277,10 +277,11 @@ for (const [stem, gMap] of Object.entries(PRONOUN_TABLES)) {
     });
   }
 }
-// Pāṇini 8.1.20–23 Enclitic personal pronoun alternatives (मे, ते, त्वा, नः, वः)
+// Pāṇini 8.1.20–23 Enclitic personal pronoun alternatives (मे, ते, मा, त्वा, नः, वः)
 for (const [form, entries] of [
   ['मे', [{ stem: 'अस्मद्', linga: 'm', vib: 5, vac: 0 }, { stem: 'अस्मद्', linga: 'm', vib: 3, vac: 0 }]],
   ['ते', [{ stem: 'युष्मद्', linga: 'm', vib: 5, vac: 0 }, { stem: 'युष्मद्', linga: 'm', vib: 3, vac: 0 }]],
+  ['मा', [{ stem: 'अस्मद्', linga: 'm', vib: 1, vac: 0 }]],
   ['त्वा', [{ stem: 'युष्मद्', linga: 'm', vib: 1, vac: 0 }]],
   ['नः', [{ stem: 'अस्मद्', linga: 'm', vib: 5, vac: 2 }, { stem: 'अस्मद्', linga: 'm', vib: 3, vac: 2 }, { stem: 'अस्मद्', linga: 'm', vib: 1, vac: 2 }]],
   ['वः', [{ stem: 'युष्मद्', linga: 'm', vib: 5, vac: 2 }, { stem: 'युष्मद्', linga: 'm', vib: 3, vac: 2 }, { stem: 'युष्मद्', linga: 'm', vib: 1, vac: 2 }]],
@@ -777,7 +778,7 @@ function detectKrdantaRole(normWord) {
   // Don't misclassify common concrete / lexicalized everyday nouns & adjectives in Shabdapatha/Kosha as Kriya predicates!
   const COMMON_NOUNS = new Set([
     'राम','श्रीराम','श्रिराम','आपद्','आपदाम्','ग्राम','भोजन','पुस्तक','धन','पाठ','ग्रन्थ','विद्यालय','बालक','बालिका','गुरु','राजा','हस्त','कोश','ब्राह्मण','फल','वन','पुत्र','दशरथ','वृक्ष','स्वर्ग','चित्रकूट','चित्रकूत','माता','मातृ','पिता','पितृ','भ्राता','भ्रातृ','दुहिता','दुग्ध','दुग्धम्','सिंहासन','सिंहासनम्','मोदक','शिशु',
-    'विद्या','पण्डित','पण्डिता','मन्त्री','मन्त्रिन्','योगी','योगिन्','तपस्वी','तपस्विन्','पक्षी','पक्षिन्','हस्ती','हस्तिन्','स्वामी','स्वामिन्','प्राणी','प्राणिन्','ज्ञानी','ज्ञानिन्','विद्वान्','महान्','भगवान्','श्रीमान्','बुद्धिमान्','हनुमान्','भक्त','दूत','मित्र','मूर्ख','शान्त','वृद्ध','अमृत','घृत','सत्य','दुःखित','सुखित','कार्य','हित','अहित','पवित्र',
+    'विद्या','पण्डित','पण्डिता','मन्त्री','मन्त्रिन्','योगी','योगिन्','तपस्वी','तपस्विन्','पक्षी','पक्षिन्','हस्ती','हस्तिन्','स्वामी','स्वामिन्','प्राणी','प्राणिन्','ज्ञानी','ज्ञानिन्','विद्वान्','महान्','भगवान्','श्रीमान्','बुद्धिमान्','हनुमान्','भक्त','दूत','मित्र','मूर्ख','शान्त','वृद्ध','अमृत','घृत','सत्','सत्य','दुःखित','सुखित','कार्य','हित','अहित','पवित्र',
   ]);
   const bare = normWord.replace(/(ः|म्|ेन|ेण|ाय|ात्|स्य|े|ानि|ाणि|ाम्)$/, '');
   if (COMMON_NOUNS.has(normWord) || COMMON_NOUNS.has(bare)) return null;
@@ -795,7 +796,7 @@ function detectKrdantaRole(normWord) {
     const alts = [];
     const seen = new Set();
     for (const x of hits) {
-      if (x.matchType === 'prefix' || x.matchType === 'compound-tail' || x.matchType === 'compound-head') continue;
+      if (x.matchType === 'prefix' || x.matchType === 'compound-tail' || x.matchType === 'compound-head' || x.matchType === 'compound-upasarga') continue;
       if (x.pratyayaId !== pratyayaId) continue;
       if (pratyayaId !== 'kta' && (x.prefix || '') !== (prefix || '')) continue;
       const key = `${x.prefix || ''}|${x.dhatu?.c || ''}`;
@@ -807,7 +808,7 @@ function detectKrdantaRole(normWord) {
   };
 
   for (const h of hits) {
-    if (h.matchType === 'prefix' || h.matchType === 'compound-tail' || h.matchType === 'compound-head') continue;
+    if (h.matchType === 'prefix' || h.matchType === 'compound-tail' || h.matchType === 'compound-head' || h.matchType === 'compound-upasarga') continue;
     if (!h.prefix && COMMON_NOUNS.has(h.formDeva)) continue;
     if (SUB_KRIYA_PRATYAYAS.has(h.pratyayaId)) {
       return { kind: 'sub_kriya', hit: { ...h, altHits: collectAltDhatus(h.pratyayaId, h.prefix) } };
@@ -1177,13 +1178,24 @@ export function parseVakyaToGraph(rawText, opts = {}) {
     if (isVerifiedStandalone(nw)) return null;
     // Protect live-traced finite Tinantas (e.g. त्रायते, अधितिष्ठति, उपवसति, पाययति, जयते) from bogus Sandhi splitting!
     if (FINITE_VERB_HINT.test(nw) && PaniniEngine.reverseTraceTinantaLive?.(nw)?.length > 0) return null;
-    // Also skip if analyzeSubanta finds a verified non-Vocative Kośa stem or valid Samāsa compound (e.g. सिंहासनम्, राजपुत्रः)
+    // Also skip if analyzeSubanta finds a verified non-Vocative Kośa stem or valid Samāsa compound (2.1.4 सह सुपा: both parts nominal stems, NEVER subanta+tinanta or pronoun+avyaya!)
     const subCheck = analyzeSubanta(nw);
+    const isGenuineNominalSamasa = (stDeva) => {
+      if (!stDeva || stDeva.length < 5 || /[ैौ]/.test(stDeva) || /श्च/.test(stDeva)) return false;
+      const sam = PaniniEngine.analyzeSamasaAndVyutpatti?.(stDeva);
+      if (!sam?.isSamasa || !Array.isArray(sam.parts) || sam.parts.length < 2) return false;
+      return sam.parts.every(pt => {
+        const ps = (typeof pt === 'string' ? pt : (pt?.sa || pt?.stem || '')).split('→')[0].trim();
+        if (!ps || ps.length < 2 || AVYAYA_MAP[ps]) return false;
+        if (FINITE_VERB_HINT.test(ps) && (PaniniEngine.lookupTinanta?.(ps)?.length > 0 || PaniniEngine.reverseTraceTinantaLive?.(ps)?.length > 0)) return false;
+        return Boolean(PaniniEngine.koshaFull?.[ps] || PaniniEngine.shabdas?.some(x => x.w === ps));
+      });
+    };
     const hasKnownStem = subCheck.some(c => c.verified && c.vibhakti !== 7 && (
       c.source === 'subanta-index' || c.source === 'samasa-tail-2.4.26'
       || PaniniEngine.shabdas?.some(x => x.w === c.stem)
       || PaniniEngine.koshaFull?.[c.stem]
-      || (c.stem && c.stem.length >= 5 && !/[ैौ]/.test(c.stem) && !/श्च/.test(c.stem) && PaniniEngine.analyzeSamasaAndVyutpatti?.(c.stem)?.isSamasa)
+      || isGenuineNominalSamasa(c.stem)
     ));
     if (hasKnownStem) return null;
 
@@ -1313,7 +1325,7 @@ export function parseVakyaToGraph(rawText, opts = {}) {
     const avyGloss = lookupGlobalAvyaya(norm);
     if (avyGloss) return { i, tok, norm, type: 'avyaya', avyGloss };
 
-    // Protect common Subanta -म् nouns (e.g. दुग्धम् "milk", विद्याम् "knowledge") from rare homonymous Lot / Vidhilin-1SG Tinantas!
+    // Protect common Subanta -म् nouns (दुग्धम्, विद्याम्) and plural -ाः nouns (शिष्याः) from rare homonymous Lot / Vidhilin Tinantas!
     const bareM = norm.endsWith('म्') ? norm.slice(0, -2) : '';
     const revSubM = bareM ? (PaniniEngine.lookupSubantaReverse?.(norm) || []) : [];
     const isCommonNeutNounM = Boolean(bareM) && (
@@ -1321,13 +1333,22 @@ export function parseVakyaToGraph(rawText, opts = {}) {
       || Boolean(PaniniEngine.koshaFull?.[bareM])
     );
     const isCommonFemAccM = Boolean(bareM) && revSubM.some(h => h.linga === 'f' && h.vibhakti === 1 && h.vacana === 0);
+    const bareAH = norm.endsWith('ाः') ? norm.slice(0, -2) : '';
+    const isCommonNomPlAH = Boolean(bareAH) && (
+      Boolean(PaniniEngine.koshaFull?.[bareAH] || PaniniEngine.koshaFull?.[bareAH + 'ा'])
+      || Boolean(PaniniEngine.shabdas?.some(x => x.w === bareAH || x.w === bareAH + 'ा'))
+      || (PaniniEngine.lookupSubantaReverse?.(norm) || []).some(
+        h => (h.linga === 'm' || h.linga === 'f') && h.vibhakti === 0 && h.vacana === 2
+      )
+    );
     const rawTinHits = PaniniEngine.lookupTinanta(norm);
     const tinHits = (
       (isCommonNeutNounM && rawTinHits.length && rawTinHits.every(h => String(h.lakara || '').toLowerCase() === 'lot'))
       || (isCommonFemAccM && rawTinHits.length && rawTinHits.every(h => ['vidhilin', 'lot'].includes(String(h.lakara || '').toLowerCase()) && h.purusha === 2 && h.vacana === 0))
+      || (isCommonNomPlAH && rawTinHits.length && rawTinHits.every(h => ['vidhilin', 'ashirlin'].includes(String(h.lakara || '').toLowerCase()) && h.purusha === 1 && h.vacana === 0))
     ) ? [] : rawTinHits;
     if (tinHits.length > 0) {
-      const altKrd = norm.endsWith('ते') ? detectKrdantaRole(norm) : null;
+      const altKrd = (norm.endsWith('ते') || norm.endsWith('ति')) ? detectKrdantaRole(norm) : null;
       return { i, tok, norm, type: 'tinanta', tinHits, altKrd };
     }
 
@@ -1335,7 +1356,7 @@ export function parseVakyaToGraph(rawText, opts = {}) {
     if (FINITE_VERB_HINT.test(norm) && typeof PaniniEngine.reverseTraceTinantaLive === 'function') {
       const liveTin = PaniniEngine.reverseTraceTinantaLive(norm);
       if (liveTin.length > 0) {
-        const altKrd = norm.endsWith('ते') ? detectKrdantaRole(norm) : null;
+        const altKrd = (norm.endsWith('ते') || norm.endsWith('ति')) ? detectKrdantaRole(norm) : null;
         return { i, tok, norm, type: 'tinanta', tinHits: liveTin, liveTraced: true, altKrd };
       }
       // Classical / Upanishadic Ārṣa Ātmanepada fallback (e.g. सत्यमेव जयते = जि Lat 3SG Ātmanepada!)
@@ -1356,15 +1377,32 @@ export function parseVakyaToGraph(rawText, opts = {}) {
     return { i, tok, norm, type: 'entity' };
   });
 
-  // Disambiguate live-traced -ते homographs (e.g. उदिते = ud+i+kta V7/1 Sati-Saptami vs archaic Atmanepada Tinanta):
-  // when another genuine finite Tinanta exists AND a V7 entity exists, prefer the Sati-Saptami kta participle (2.3.37)!
-  const strongTinCount = classified.filter(c => c.type === 'tinanta' && !c.altKrd).length;
-  if (strongTinCount >= 1) {
-    const hasAnyV7Entity = classified.some(c => c.type === 'entity' && analyzeSubanta(c.tok).some(sc => sc.vibhakti === 6));
-    if (hasAnyV7Entity) {
+  // Disambiguate Sati-Saptami (2.3.37) cross-POS homographs:
+  //   (a) -ते (उदिते = ud+i+kta V7/1 vs archaic Atmanepada Tinanta)
+  //   (b) -ति (आगच्छति = A+gam+shatr M/N.7/1 vs Lat 3SG Tinanta, e.g. गुरौ आगच्छति शिष्याः उत्तिष्ठन्ति!)
+  // Fires ONLY when another unambiguous finite Tinanta exists AND an agreeing V7 entity exists (and no च/वा verb coordination for -ति)!
+  const hasCoordCaOrVa = classified.some(c => c.type === 'avyaya' && (c.norm === 'च' || c.norm === 'वा'));
+  const hasAnyV7Entity = classified.some(c => c.type === 'entity' && analyzeSubanta(c.tok).some(sc => sc.vibhakti === 6));
+  if (hasAnyV7Entity) {
+    const isTeSatiCand = (x) => x.type === 'tinanta' && x.norm.endsWith('ते') && x.altKrd?.hit?.pratyayaId === 'kta'
+      && (x.altKrd.hit.krdForms || []).some(f => f.vib === 6);
+    const isTiSatiCand = (x) => x.type === 'tinanta' && x.norm.endsWith('ति') && x.altKrd?.hit?.pratyayaId === 'shatr'
+      && (x.altKrd.hit.krdForms || []).some(f => f.vib === 6 && f.vac === 0);
+    if (classified.some(x => x.type === 'tinanta' && !isTeSatiCand(x))) {
       for (const c of classified) {
-        if (c.type === 'tinanta' && c.altKrd && c.altKrd.hit?.pratyayaId === 'kta'
-            && (c.altKrd.hit.krdForms || []).some(f => f.vib === 6)) {
+        if (isTeSatiCand(c)) {
+          c.type = c.altKrd.kind;
+          c.krdHit = c.altKrd.hit;
+          delete c.tinHits;
+        }
+      }
+    }
+    const hasV7SgMNEntity = classified.some(c => c.type === 'entity' && analyzeSubanta(c.tok).some(
+      sc => sc.vibhakti === 6 && sc.vacana === 0 && (sc.linga === 'm' || sc.linga === 'n')
+    ));
+    if (!hasCoordCaOrVa && hasV7SgMNEntity && classified.some(x => x.type === 'tinanta' && !isTiSatiCand(x))) {
+      for (const c of classified) {
+        if (isTiSatiCand(c)) {
           c.type = c.altKrd.kind;
           c.krdHit = c.altKrd.hit;
           delete c.tinHits;
@@ -1409,6 +1447,36 @@ export function parseVakyaToGraph(rawText, opts = {}) {
         c.tinHits = liveLot.filter(h => h.lakara === 'Lot');
         c.liveTraced = true;
         break;
+      }
+    }
+  }
+
+  // Pāṇini 8.1.23 vs 3.3.175 Enclitic `मा` (अस्मद् V2.1 "me") vs Prohibitive `मा` (अव्ययम् "do not"):
+  // Reclassify `मा` to `अस्मद्` V2.1 entity ONLY when a णिच्-causative / Dvikarmaka verb (e.g. गमय in असतो मा सद् गमय)
+  // lacks another singular animate/pronoun V2 object, OR an indicative (non-Lot/Lun/Vidhilin) active Sakarmaka verb lacks any V2 object!
+  if (classified.some(c => c.type === 'avyaya' && c.norm === 'मा')) {
+    const tinToks = classified.filter(x => x.type === 'tinanta' && x.tinHits?.length);
+    if (tinToks.length > 0) {
+      const hasProhibMood = tinToks.some(x => x.tinHits.some(h => ['lot', 'lun', 'vidhilin', 'ashirlin'].includes(String(h.lakara || '').toLowerCase())));
+      const hasNicOrDvik = tinToks.some(x => x.tinHits.some(h =>
+        (Array.isArray(h.sanadi) && h.sanadi.some(s => ['nic', 'ric'].includes(String(s).toLowerCase())))
+        || h.dhatu?.k === 'D'
+      ));
+      const hasActiveSak = tinToks.some(x => x.tinHits.some(h => h.dhatu?.k !== 'A' && h.prayoga !== 'Karmani' && h.prayoga !== 'Bhave'));
+      const otherEnts = classified.filter(x => x.norm !== 'मा' && x.type === 'entity');
+      const hasOtherAnimV2Sg = otherEnts.some(x => {
+        if (PRONOUN_REVERSE[x.norm]?.some(p => p.vib === 1)) return true;
+        const cs = analyzeSubanta(x.tok);
+        return cs.some(sc => sc.vibhakti === 1 && sc.vacana === 0 && sc.linga !== 'n' && sc.verified);
+      });
+      const hasOtherAnyV2 = otherEnts.some(x => analyzeSubanta(x.tok).some(sc => sc.vibhakti === 1));
+      if ((hasNicOrDvik && !hasOtherAnimV2Sg) || (hasActiveSak && !hasProhibMood && !hasOtherAnyV2)) {
+        for (const c of classified) {
+          if (c.type === 'avyaya' && c.norm === 'मा') {
+            c.type = 'entity';
+            delete c.avyGloss;
+          }
+        }
       }
     }
   }
@@ -1778,6 +1846,16 @@ export function parseVakyaToGraph(rawText, opts = {}) {
       }
       const vModeMap = { trch: 'vish_trch', nvul: 'vish_nvul', shanach: 'vish_shanach', shatr: 'vish_shatr' };
       const mKey = vModeMap[c.krdHit.pratyayaId] || 'vish_shatr';
+      const allKForms = c.krdHit.krdForms || [];
+      let chosenKF = allKForms[0] || null;
+      if (allKForms.length > 1) {
+        const matchKF = allKForms.find(kf =>
+          classified.some((oc, oi) => oi !== i && oc.type === 'entity' && analyzeSubanta(oc.tok).some(
+            sc => sc.linga === kf.linga && sc.vibhakti === kf.vib && sc.vacana === kf.vac
+          ))
+        );
+        if (matchKF) chosenKF = matchKF;
+      }
       return {
         id, surface: c.tok, norm: c.norm, role: 'kriya', kriyaRole: 'visheshana',
         manifestMode: mKey,
@@ -1786,8 +1864,10 @@ export function parseVakyaToGraph(rawText, opts = {}) {
         prefix: c.krdHit.prefix || '',
         padaFilter: '',
         purusha: 0, vacana: 0,
-        krdVib: c.krdHit.krdVib,
-        krdVac: c.krdHit.krdVac,
+        krdLinga: chosenKF?.linga ?? c.krdHit.krdLinga ?? 'm',
+        krdVib: chosenKF?.vib ?? c.krdHit.krdVib,
+        krdVac: chosenKF?.vac ?? c.krdHit.krdVac,
+        krdForms: allKForms,
         altDhatuHits: c.krdHit.altHits || [],
         kriyaCandidates: [{ dhatu: c.krdHit.dhatu, lakara: 'Lat', prayoga: 'Kartari', purusha: 0, vacana: 0 }],
         selectedKriyaIdx: 0,

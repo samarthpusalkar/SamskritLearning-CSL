@@ -37,7 +37,7 @@ import {
   analyzeSubanta,
   getManifestMeta,
   getRelationMeta,
-} from './parser.js?v=20261230a';
+} from './parser.js?v=20261231a';
 
 export const DSL_VERSION = 1;
 
@@ -136,7 +136,7 @@ export const EDGE_SCHEMAS = {
   prayojana:       { src: new Set(['kriya.primary', 'kriya.sub']), tgt: new Set(['kriya.sub', 'entity']) },
   samanadhikarana: { src: new Set(['kriya.visheshana']), tgt: ENTITY_ONLY },
   sambandha:       { src: new Set(['entity', 'kriya.primary', 'kriya.sub', 'kriya.visheshana']), tgt: ENTITY_ONLY },
-  visheshana:      { src: new Set(['entity', 'kriya.primary', 'kriya.sub', 'kriya.visheshana']), tgt: ENTITY_ONLY },
+  visheshana:      { src: new Set(['entity', 'kriya.primary', 'kriya.sub', 'kriya.visheshana']), tgt: new Set(['entity', 'kriya.visheshana']) },
   upapada:         { src: new Set(['kriya.primary', 'kriya.sub', 'kriya.visheshana', 'entity', 'avyaya']), tgt: ENTITY_OR_AVYAYA },
   avyaya:          { src: new Set(['kriya.primary', 'kriya.sub', 'kriya.visheshana', 'entity']), tgt: new Set(['avyaya']) },
 };
