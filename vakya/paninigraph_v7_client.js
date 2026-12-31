@@ -3175,9 +3175,28 @@ export const PaniniGraphV7Client = {
   lastError: null,
   version: V7_MODEL_VERSION,
 
+  async purgeStaleCaches({ includeActive = false } = {}) {
+    if (typeof caches === 'undefined') return [];
+    try {
+      const keys = await caches.keys();
+      const deleted = [];
+      for (const k of keys) {
+        if (k.startsWith('paninigraph-') && (includeActive || k !== V7_CACHE_NAME)) {
+          await caches.delete(k);
+          deleted.push(k);
+        }
+      }
+      if (includeActive) this.cachedLocally = false;
+      return deleted;
+    } catch (_) {
+      return [];
+    }
+  },
+
   async checkCached() {
     if (typeof caches === 'undefined') return false;
     try {
+      await this.purgeStaleCaches({ includeActive: false });
       const cache = await caches.open(V7_CACHE_NAME);
       const m1 = await cache.match(`${V7_HF_BASE}/paninigraph_v7_yogyata_int8.onnx`);
       const m2 = await cache.match(`${V7_HF_BASE}/paninigraph_v7_yogyata_web_int8.onnx`);
