@@ -67,7 +67,7 @@ export const EDGE_SUB_SCHEMAS = {
   karta:      new Set(['svatantra', 'prayojaka']),
   karma:      new Set(['ipsitatama', 'pradhana', 'gauna', 'prayojya', 'vidheya', 'akathita']),
   karana:     new Set(['sadhakatama', 'angavikara', 'itthambhuta_lakshana']),
-  adhikarana: new Set(['aupashleshika', 'vaishayika', 'abhivyapaka', 'kala_adhva', 'nirdharana']),
+  adhikarana: new Set(['aupashleshika', 'vaishayika', 'abhivyapaka', 'kala_adhva', 'nirdharana', 'nimitta']),
   sambandha:  new Set(['nirdharana', 'sva_svami', 'janya_janaka', 'avayava_avayavi', 'anadara', 'shesha', 'karyakarana']),
   visheshana: new Set(['bhedaka', 'vidheya', 'samana_adhikarana']),
   upapada:    new Set(['sahayukta', 'vibhakti']),
@@ -122,7 +122,7 @@ const ENTITY_OR_AVYAYA = new Set(['entity', 'avyaya']);
 const ENTITY_ONLY = new Set(['entity']);
 
 export const EDGE_SCHEMAS = {
-  karta:           { src: ALL_KRIYA_KINDS, tgt: ENTITY_OR_AVYAYA },
+  karta:           { src: ALL_KRIYA_KINDS, tgt: new Set(['entity', 'avyaya', 'kriya.sub']) },
   karma:           { src: ALL_KRIYA_KINDS, tgt: new Set(['entity', 'avyaya', 'kriya.sub']) },
   karana:          { src: ALL_KRIYA_KINDS, tgt: ENTITY_OR_AVYAYA },
   sampradana:      { src: ALL_KRIYA_KINDS, tgt: ENTITY_OR_AVYAYA },
@@ -805,10 +805,10 @@ function convertTextOut(str, script) {
 }
 
 function extractSutraFromReason(reason) {
-  const m = String(reason || '').match(/[०-९0-9]+\.[०-९0-9]+\.[०-९0-9]+/);
+  const m = String(reason || '').match(/(?<![A-Za-z0-9_vV.])([१-८1-8]\.[१-४1-4]\.[०-९0-9]{1,3})(?![0-9.])/);
   if (!m) return '';
   const map = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
-  return m[0].replace(/[०-९]/g, ch => map[ch] || ch);
+  return m[1].replace(/[०-९]/g, ch => map[ch] || ch);
 }
 
 function assignCleanDslIds(graph) {

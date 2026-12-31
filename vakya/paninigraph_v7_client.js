@@ -416,6 +416,11 @@ function computeEffectiveKarmakatva(dhatuId, upasargas, sanadi, dhatuMeta) {
   if (root === 'gE' || root === 'raca' || root === 'rac' || root === 'ji' || dhatuId === 'DHATU:01.0642' || dhatuId === 'DHATU:01.1096') baseK = 'SAKARMAKA';
   if ((root === 'kas' || aup === 'kasa') && (!upasargas.length || upasargas.includes('vi'))) baseK = 'AKARMAKA';
   if (['sru', 'Sram', 'Bram', 'vfz'].includes(root) && !upasargas.length) baseK = 'AKARMAKA';
+  // Panini 1.4.37 vs 1.4.38 (krudhadruhor upasrstayoh karma): bare kruD/druh is Akarmaka (V4 Sampradana),
+  // whereas ANY Upasarga-prefixed kruD/druh (aBikruDyati, saMkruDyati, aBidruhyati) governs V2 Karma!
+  if (['kruD', 'druh', 'kruDa', 'druha'].includes(root) || ['kruD', 'druh', 'kruDa', 'druha'].includes(aup)) {
+    baseK = upasargas.length > 0 ? 'SAKARMAKA' : 'AKARMAKA';
+  }
   if (root === 'vas' || aup === 'vas' || aup === 'vasa') {
     baseK = upasargas.some(u => UPASARGA_1_4_48_SET.has(u)) ? 'SAKARMAKA' : 'AKARMAKA';
   }
@@ -704,8 +709,20 @@ export function featurizeV7Node(tok, cand, dVocab, pVocab, ontMap, dhatuMeta) {
   const lBase = (!isAvy && !isVerbalKrd && (isRudhaAdj || TRILINGA_ADJ_STEMS.has(stemC))) ? LINGA_BASE_TO_ID.TRI : rawLBase;
   const lUsed = isAvy ? LINGA_USED_TO_ID.AVY : (LINGA_USED_TO_ID[sub.pada_linga || 'M'] ?? 1);
 
-  // v7.5 WS-1A: Structural Panini 2.2.24 vs 2.4.26 Bahuvrihi Detection!
-  const tailFixedLg = tailStr ? (FIXED_GENDER_BAHUVRIHI_TAILS[tailStr] || '') : '';
+  // v7.5 WS-1A: Structural Panini 2.2.24 vs 2.4.26 Bahuvrihi Detection (generalized dynamically via Kosha)!
+  let tailFixedLg = tailStr ? (FIXED_GENDER_BAHUVRIHI_TAILS[tailStr] || '') : '';
+  if (!tailFixedLg && tailStr && !TRILINGA_ADJ_STEMS.has(tailStr) && !COMPOUND_QUALIFIER_TAILS.has(tailStr) && !SUPERLATIVE_ADJ_STEMS.has(tailStr)) {
+    const kfObj = globalThis.PaniniEngine?.koshaFull;
+    if (kfObj && typeof slp1ToDeva === 'function') {
+      const tailDeva = slp1ToDeva(tailStr);
+      const rawEntry = kfObj[tailDeva];
+      if (typeof rawEntry === 'string') {
+        const posTag = rawEntry.split('|')[0].trim();
+        if (posTag === 'n' && !['SUra', 'uttama', 'aDama'].includes(tailStr)) tailFixedLg = 'N';
+        else if (posTag === 'f') tailFixedLg = 'F';
+      }
+    }
+  }
   let isStructBahu = false;
   if (!isAvy && (
     BAHUVRIHI_STEMS.has(stemC)
@@ -3355,8 +3372,25 @@ export function applyV7PredictionToGraph(graph, v7Result, recompileFn) {
       continue;
     }
 
+    const AI_LABEL_TO_SUBREL = {
+      GAUNA_KARMA: 'gauna',
+      PRADHANA_KARMA: 'pradhana',
+      VIDHEYA_KARMA: 'vidheya',
+      VIDHEYA_VISHESHANA: 'vidheya',
+      VISHESHANA_ATTRIBUTIVE: 'bhedaka',
+      SHESHA_SHASHTHI_SVASVAMI: 'sva_svami',
+      NIRDHARANA_SHASHTHI: 'nirdharana',
+      NIRDHARANA_SAPTAMI: 'nirdharana',
+      ADHIKARANA_VAISHAYIKA: 'vaishayika',
+      ADHIKARANA_AUPASHLESHIKA: 'aupashleshika',
+      ADHIKARANA_ABHIVYAPAKA: 'abhivyapaka',
+      KALA_ADHIKARANA: 'kala_adhva',
+      ADHVA_ADHIKARANA: 'kala_adhva',
+      KARANA_ANGAVIKARA: 'angavikara',
+      ANADARA_SHASHTHI: 'anadara',
+    };
     let rel = AI_LABEL_TO_VAKYA_REL[aiE.label] || 'visheshana';
-    let subRel = aiE.subRelation || undefined;
+    let subRel = aiE.subRelation || AI_LABEL_TO_SUBREL[aiE.label] || undefined;
     if (rel === 'samanadhikarana' && srcNode.role !== 'kriya') {
       rel = 'visheshana';
       subRel = subRel || 'samana_adhikarana';
