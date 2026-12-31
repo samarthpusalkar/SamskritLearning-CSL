@@ -1,7 +1,7 @@
 /**
- * PaniniGraph v7.5 Browser Client — Pure Order-Invariant Paninian Yogyata & Sub-Clause Solver
- * ============================================================================================
- * Runs CodeIsAbstract/PaniniGraph-70M v7.5 (34.9 MB INT8 ONNX / 42.2 MB WASM-safe Web-INT8,
+ * PaniniGraph v7.5.1 Browser Client — Pure Order-Invariant Paninian Yogyata & Sub-Clause Solver
+ * ==============================================================================================
+ * Runs CodeIsAbstract/PaniniGraph-70M v7.5.1 (34.5 MB INT8 ONNX / 43.7 MB WASM-safe Web-INT8,
  * ~0.55-1.65 ms/sent, 27.15M params, ZERO positional features -> mathematically 0.00% free-word-order drop!)
  * 100% client-side in the browser alongside our deterministic Stage 1/2/4/5 Paninian Sub-Clause
  * Factorizer, Star-on-Visheshya Anti-Chaining, Shadow V5/V6 Syncretism, Multi-Clause Scoper,
@@ -20,11 +20,11 @@ import {
   AI_LABEL_TO_VAKYA_REL,
   buildVakyaRecordFromGraph,
   applyAIPredictionToGraph,
-} from './paninigraph_client.js?v=20261231a';
+} from './paninigraph_client.js?v=20261231b';
 
-export const V7_MODEL_VERSION = 'v7.5';
-const V7_CACHE_NAME = 'paninigraph-v7-5';
-const V7_HF_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/v7.5';
+export const V7_MODEL_VERSION = 'v7.5.1';
+const V7_CACHE_NAME = 'paninigraph-v7-5-1';
+const V7_HF_BASE = 'https://huggingface.co/CodeIsAbstract/PaniniGraph-70M/resolve/v7.5.1';
 const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.mjs';
 const ORT_WASM_DIR = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 const MAX_CHARS = 20;
@@ -3183,7 +3183,7 @@ export const PaniniGraphV7Client = {
       ort.env.wasm.numThreads = 1;
       this.ort = ort;
 
-      onStatus('Fetching v7.5 vocabs, Amarakosha 28.3k (403/403 audited) & Dhatu metadata…');
+      onStatus('Fetching v7.5.1 vocabs, Amarakosha 28.3k (403/403 audited) & Dhatu metadata…');
       const [dBytes, pBytes, amBytes, dmBytes] = await Promise.all([
         fetchCachedBytes(`${V7_HF_BASE}/dhatu_vocab.json`),
         fetchCachedBytes(`${V7_HF_BASE}/prat_vocab.json`),
@@ -3196,12 +3196,12 @@ export const PaniniGraphV7Client = {
       this.amarakoshaMap = JSON.parse(td.decode(amBytes));
       this.dhatuMeta = JSON.parse(td.decode(dmBytes));
 
-      onStatus('Fetching PaniniGraph v7.5 Yogyata ONNX (34.9 MB)…');
+      onStatus('Fetching PaniniGraph v7.5.1 Yogyata ONNX (34.5 MB)…');
       const int8Url = `${V7_HF_BASE}/paninigraph_v7_yogyata_int8.onnx`;
       const webUrl = `${V7_HF_BASE}/paninigraph_v7_yogyata_web_int8.onnx`;
       let bytes = await fetchCachedBytes(int8Url, (pct, fromCache, loaded, total) => {
-        if (fromCache) onStatus('Loading PaniniGraph v7.5 from local cache…');
-        else if (total) onStatus(`Downloading PaniniGraph v7.5… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
+        if (fromCache) onStatus('Loading PaniniGraph v7.5.1 from local cache…');
+        else if (total) onStatus(`Downloading PaniniGraph v7.5.1… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
       });
       try {
         this.session = await ort.InferenceSession.create(bytes, {
@@ -3210,10 +3210,10 @@ export const PaniniGraphV7Client = {
         });
         this.activeVariant = 'int8';
       } catch (_) {
-        onStatus('Switching to WASM-safe PaniniGraph v7.5 Web-INT8 (42.2 MB)…');
+        onStatus('Switching to WASM-safe PaniniGraph v7.5.1 Web-INT8 (43.7 MB)…');
         bytes = await fetchCachedBytes(webUrl, (pct, fromCache, loaded, total) => {
-          if (fromCache) onStatus('Loading v7.5 Web-INT8 from local cache…');
-          else if (total) onStatus(`Downloading v7.5 Web-INT8… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
+          if (fromCache) onStatus('Loading v7.5.1 Web-INT8 from local cache…');
+          else if (total) onStatus(`Downloading v7.5.1 Web-INT8… ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (${pct}%)`);
         });
         this.session = await ort.InferenceSession.create(bytes, {
           executionProviders: ['wasm'],
@@ -3223,7 +3223,7 @@ export const PaniniGraphV7Client = {
       }
       this.ready = true;
       this.cachedLocally = true;
-      onStatus(`✓ PaniniGraph v7.5 Ready (${this.activeVariant === 'web_int8' ? 'Web-INT8 42.2 MB' : 'INT8 34.9 MB'} • 0% Order Drop)`);
+      onStatus(`✓ PaniniGraph v7.5.1 Ready (${this.activeVariant === 'web_int8' ? 'Web-INT8 43.7 MB' : 'INT8 34.5 MB'} • 0% Order Drop)`);
       return true;
     } catch (err) {
       this.lastError = err?.message || String(err);
@@ -3234,7 +3234,7 @@ export const PaniniGraphV7Client = {
   },
 
   async runOnGraph(graph, PaniniEngine) {
-    if (!this.ready || !this.session) throw new Error('PaniniGraph v7.5 not loaded yet');
+    if (!this.ready || !this.session) throw new Error('PaniniGraph v7.5.1 not loaded yet');
     const ort = this.ort;
     const rec = buildVakyaRecordFromGraph(graph, PaniniEngine);
     const t0 = performance.now();
@@ -3388,7 +3388,7 @@ export function applyV7PredictionToGraph(graph, v7Result, recompileFn) {
       v7Score: aiE.v7_score,
       reason: aiE.isSecondaryDag
         ? (aiE.sharedReason || `Shared Akanksha (${aiE.label})`)
-        : `PaniniGraph v7.5 (${aiE.label}${aiE.sutra ? ` ${aiE.sutra}` : ''}${aiE.v7_score !== undefined ? `, yogyata=${aiE.v7_score}` : ''})`,
+        : `PaniniGraph v7.5.1 (${aiE.label}${aiE.sutra ? ` ${aiE.sutra}` : ''}${aiE.v7_score !== undefined ? `, yogyata=${aiE.v7_score}` : ''})`,
     });
     if (!aiE.isSecondaryDag) handledDsts.add(dId);
     const oldExact = graph.edges.find(e => e.targetId === dId && e.sourceId === sId && e.relation === rel);

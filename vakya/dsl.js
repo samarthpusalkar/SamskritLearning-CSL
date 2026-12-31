@@ -37,7 +37,7 @@ import {
   analyzeSubanta,
   getManifestMeta,
   getRelationMeta,
-} from './parser.js?v=20261231a';
+} from './parser.js?v=20261231b';
 
 export const DSL_VERSION = 1;
 

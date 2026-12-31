@@ -103,7 +103,7 @@ console.log('=== SUITE 1B: SHLOKA / PROSE / 1-VAKYA MAHAVAKYA SPLIT === PASS (1,
 const bridgeScript = `
 import json, os, sys, numpy as np, onnxruntime as ort
 from huggingface_hub import hf_hub_download
-rev = os.environ.get("V7_REV", "v7.5")
+rev = os.environ.get("V7_REV", "v7.5.1")
 dl = lambda fn: hf_hub_download("CodeIsAbstract/PaniniGraph-70M", fn, revision=rev)
 onnx_p = dl(os.environ.get("V7_ONNX_FILE", "paninigraph_v7_yogyata_int8.onnx"))
 so = ort.SessionOptions(); so.intra_op_num_threads = 4
@@ -316,7 +316,7 @@ for (const [label, g] of layoutGraphs) {
   if (!label.endsWith(':v7')) continue;
   dslTotal++;
   const origSentence = recompileGraphToVakya(g).sentence;
-  const dslSem = exportGraphToDsl(g, { script: 'deva', includeObserved: false, includeLayout: true, includeMeta: true, aiModel: 'PaniniGraph-v7.5' });
+  const dslSem = exportGraphToDsl(g, { script: 'deva', includeObserved: false, includeLayout: true, includeMeta: true, aiModel: 'PaniniGraph-v7.5.1' });
   const impSem = importDslToGraphs(dslSem);
   const dslObs = exportGraphToDsl(g, { script: 'deva', includeObserved: true, includeLayout: true, includeMeta: true });
   const impObs = importDslToGraphs(dslObs);
